@@ -1,0 +1,180 @@
+#!/usr/bin/env node
+/**
+ * Lean 4 ikilisinden (`lake exe trlaw golden`) uretilen 95 altin test vektorunu
+ * `tools/leanCalculators.ts` TypeScript cekirdegiyle birebir karsilastirir.
+ *
+ * Kullanim:
+ *   node tools/verify_golden.mjs
+ */
+
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as calc from './leanCalculators.ts';
+
+const rootDir = dirname(dirname(fileURLToPath(import.meta.url)));
+const goldenVectors = JSON.parse(readFileSync(join(rootDir, 'results/golden_vectors.json'), 'utf8'));
+
+function assert(cond, msg) {
+  if (!cond) {
+    console.error(`FAIL: ${msg}`);
+    process.exit(1);
+  }
+}
+
+let checked = 0;
+
+for (const v of goldenVectors.iyuk) {
+  const res = calc.calculateProceduralDeadline({
+    regime: 'iyuk',
+    startDateIso: v.startDate,
+    iyukSuit: v.suit,
+    iyukCustomDays: v.customDays,
+    iyukFlow: v.flow,
+    iyukElapsedBeforeAppeal: v.elapsed,
+    hmkKind: 'istinafBasvurusu',
+  });
+  assert(res.finalIso === v.expectedFinalDate, `IYUK (${v.id}): expected ${v.expectedFinalDate}, got ${res.finalIso}`);
+  checked += 1;
+}
+
+for (const v of goldenVectors.hmk) {
+  const res = calc.calculateProceduralDeadline({
+    regime: 'hmk',
+    startDateIso: v.startDate,
+    iyukSuit: 'vergi',
+    iyukCustomDays: 30,
+    iyukFlow: 'dogrudan',
+    iyukElapsedBeforeAppeal: 0,
+    hmkKind: v.kind,
+    hmkCustomDays: v.customDays,
+  });
+  assert(res.finalIso === v.expectedFinalDate, `HMK (${v.id}): expected ${v.expectedFinalDate}, got ${res.finalIso}`);
+  checked += 1;
+}
+
+for (const v of goldenVectors.labor) {
+  const nw = calc.noticeWeeks(v.tenureMonths);
+  const bf = nw * 3;
+  const lv = calc.annualLeaveDays(Math.floor(v.tenureMonths / 12), v.age, v.underground);
+  const sv = calc.computeSeveranceKurus(v.grossMonthlyKurus, v.capKurus, v.tenureDays, v.reason);
+  assert(
+    nw === v.expectedNoticeWeeks &&
+      bf === v.expectedBadFaithWeeks &&
+      lv === v.expectedAnnualLeaveDays &&
+      sv === v.expectedSeveranceKurus,
+    `Labor (${v.id}) mismatch`,
+  );
+  checked += 1;
+}
+
+for (const v of goldenVectors.tck) {
+  const res = calc.computeTckChain({
+    baseDays: v.baseDays,
+    age: v.age,
+    isAttempt: v.isAttempt,
+    attemptQuarter: v.attemptQuarter,
+    isAiding: v.isAiding,
+    applyM62: v.applyM62,
+    applyM31F4: v.applyM31F4,
+    ceiling: v.ceiling,
+  });
+  assert(
+    res.finalDays === v.expectedFinalDays && res.minorLimMonths === v.expectedLimitationMonths,
+    `TCK (${v.id}): expected ${v.expectedFinalDays}/${v.expectedLimitationMonths}, got ${res.finalDays}/${res.minorLimMonths}`,
+  );
+  checked += 1;
+}
+
+for (const v of goldenVectors.gvk) {
+  const tariff =
+    v.year === 2025
+      ? v.mode === 'wage'
+        ? calc.TARIFF_2025_WAGE
+        : calc.TARIFF_2025_NON_WAGE
+      : v.mode === 'wage'
+        ? calc.TARIFF_2026_WAGE
+        : calc.TARIFF_2026_NON_WAGE;
+  const res = calc.computeGvkTax(tariff, v.income);
+  assert(
+    res.tax === v.expectedTax && res.net === v.expectedNet,
+    `GVK (${v.id}): expected ${v.expectedTax}/${v.expectedNet}, got ${res.tax}/${res.net}`,
+  );
+  checked += 1;
+}
+
+for (const v of goldenVectors.etebAndMonth || []) {
+  if (v.mode === 'monthly') {
+    const raw = calc.toIsoDate(calc.addMonthsClamped(calc.fromIsoDate(v.startDate), v.months));
+    const full = calc.computeHmkMonthlyDeadline(calc.fromIsoDate(v.startDate), v.months, Boolean(v.urgent));
+    const fin = calc.toIsoDate(full.finalDate);
+    assert(
+      raw === v.expectedRawDate && fin === v.expectedFinalDate,
+      `HMK monthly (${v.id}): expected ${v.expectedRawDate}/${v.expectedFinalDate}, got ${raw}/${fin}`,
+    );
+  } else if (v.mode === 'etebligat_iyuk') {
+    const served = calc.toIsoDate(calc.eTebligatServedDate(calc.fromIsoDate(v.arrivedDate)));
+    const res = calc.calculateProceduralDeadline({
+      regime: 'iyuk',
+      startDateIso: served,
+      iyukSuit: v.suit,
+      iyukCustomDays: 30,
+      iyukFlow: 'dogrudan',
+      iyukElapsedBeforeAppeal: 0,
+      hmkKind: 'istinafBasvurusu',
+      hmkCustomDays: 14,
+    });
+    assert(
+      served === v.expectedServedDate && res.finalIso === v.expectedFinalDate,
+      `IYUK e-Tebligat (${v.id}): expected ${v.expectedServedDate}/${v.expectedFinalDate}, got ${served}/${res.finalIso}`,
+    );
+  } else {
+    const served = calc.toIsoDate(calc.eTebligatServedDate(calc.fromIsoDate(v.arrivedDate)));
+    const res = calc.calculateProceduralDeadline({
+      regime: 'hmk',
+      startDateIso: served,
+      iyukSuit: 'vergi',
+      iyukCustomDays: 30,
+      iyukFlow: 'dogrudan',
+      iyukElapsedBeforeAppeal: 0,
+      hmkKind: v.kind,
+      hmkCustomDays: 14,
+    });
+    assert(
+      served === v.expectedServedDate && res.finalIso === v.expectedFinalDate,
+      `HMK e-Tebligat (${v.id}): expected ${v.expectedServedDate}/${v.expectedFinalDate}, got ${served}/${res.finalIso}`,
+    );
+  }
+  checked += 1;
+}
+
+for (const v of goldenVectors.tmk || []) {
+  const res = calc.computeTmkInheritance({
+    hasSpouse: v.hasSpouse,
+    zumre: v.zumre,
+    heads: v.heads,
+    motherSide: v.motherSide,
+    fatherSide: v.fatherSide,
+  });
+  assert(
+    calc.fracToString(res.spouseLegal) === v.expectedSpouseLegal &&
+      calc.fracToString(res.kinGroupTotalLegal) === v.expectedKinTotalLegal &&
+      calc.fracToString(res.perKinHeadLegal) === v.expectedPerHeadLegal &&
+      calc.fracToString(res.stateLegal) === v.expectedStateLegal &&
+      calc.fracToString(res.spouseReserved) === v.expectedSpouseReserved &&
+      calc.fracToString(res.kinGroupTotalReserved) === v.expectedKinTotalReserved &&
+      calc.fracToString(res.perKinHeadReserved) === v.expectedPerHeadReserved &&
+      calc.fracToString(res.motherSideLegal) === v.expectedMotherLegal &&
+      calc.fracToString(res.motherSideReserved) === v.expectedMotherReserved &&
+      calc.fracToString(res.fatherSideLegal) === v.expectedFatherLegal &&
+      calc.fracToString(res.fatherSideReserved) === v.expectedFatherReserved &&
+      calc.fracToString(res.totalReserved) === v.expectedTotalReserved &&
+      calc.fracToString(res.disposablePortion) === v.expectedDisposable,
+    `TMK (${v.id}) mismatch`,
+  );
+  checked += 1;
+}
+
+const nonTemporalExpected = goldenVectors.totalVectors - (goldenVectors.temporal?.length ?? 0);
+assert(checked === nonTemporalExpected, `Expected ${nonTemporalExpected} calculator vectors, checked ${checked}`);
+console.log(`OK: ${checked}/${nonTemporalExpected} Lean 4 golden calculator vectors match TypeScript 1:1 (plus ${goldenVectors.temporal?.length ?? 0} temporal vectors in Lean).`);

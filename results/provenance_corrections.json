@@ -1,0 +1,341 @@
+{
+  "updatedAt": "2026-12-09",
+  "reproduceGuide": "derleme/REPRODUCE.md",
+  "verified20Count": 20,
+  "verified20Provenance": [
+    {
+      "findingId": "TR-V01",
+      "caseId": 1,
+      "sourceId": "2935:madde:4:",
+      "targetId": "2709:madde:91:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "sonradan_ilga",
+      "causeLabel": "Sonradan ilga (2017 Anayasa değişikliği)",
+      "repealOrDecisionRef": "21/1/2017 tarihli ve 6771 sayılı Kanun m.16",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 2935 sayılı Kanun m.4 ve 2709 sayılı Anayasa m.91",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve Lean graf kayıt kontrolü"
+    },
+    {
+      "findingId": "TR-V02",
+      "caseId": 2,
+      "sourceId": "2935:madde:11:",
+      "targetId": "2709:madde:121:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "sonradan_ilga",
+      "causeLabel": "Sonradan ilga (2017 Anayasa değişikliği)",
+      "repealOrDecisionRef": "21/1/2017 tarihli ve 6771 sayılı Kanun m.16",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 2935 sayılı Kanun m.11/p ve 2709 sayılı Anayasa m.121",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve Lean graf kayıt kontrolü"
+    },
+    {
+      "findingId": "TR-V03",
+      "caseId": 3,
+      "sourceId": "3713:madde:4:",
+      "targetId": "2709:madde:120:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "sonradan_ilga",
+      "causeLabel": "Sonradan ilga (2017 Anayasa değişikliği)",
+      "repealOrDecisionRef": "21/1/2017 tarihli ve 6771 sayılı Kanun m.16 (kaynak madde 5532/3 md. ile değişik)",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 3713 sayılı Kanun m.4/d ve 2709 sayılı Anayasa m.120",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve Lean graf kayıt kontrolü"
+    },
+    {
+      "findingId": "TR-V04",
+      "caseId": 4,
+      "sourceId": "3346:madde:2:",
+      "targetId": "2709:madde:162:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "sonradan_ilga",
+      "causeLabel": "Sonradan ilga (2017 Anayasa değişikliği)",
+      "repealOrDecisionRef": "21/1/2017 tarihli ve 6771 sayılı Kanun m.16",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 3346 sayılı Kanun m.2 ve 2709 sayılı Anayasa m.162",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve Lean graf kayıt kontrolü"
+    },
+    {
+      "findingId": "TR-V05",
+      "caseId": 5,
+      "sourceId": "cbk-4:madde:561:",
+      "targetId": "khk-375:ek:31:",
+      "sourceCopy": "Konsolide CBK metni (Resmi Gazete ve MBS ile teyit edilmelidir)",
+      "causeStage": "sonradan_aym_iptali",
+      "causeLabel": "Sonradan AYM tam iptali (2023)",
+      "repealOrDecisionRef": "AYM, 7/12/2023, E.2018/117, K.2023/212",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 4 sayılı CBK m.561/5 ve 375 sayılı KHK Ek m.31",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve Lean graf kayıt kontrolü"
+    },
+    {
+      "findingId": "TR-V06",
+      "caseId": 6,
+      "sourceId": "1136:madde:95:",
+      "targetId": "1136:madde:167:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "sonradan_aym_iptali",
+      "causeLabel": "Sonradan AYM tam iptali (2004)",
+      "repealOrDecisionRef": "AYM, 3/3/2004, E.2003/98, K.2004/31",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 1136 sayılı Avukatlık Kanunu m.95/20 ve m.167",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve Lean graf kayıt kontrolü"
+    },
+    {
+      "findingId": "TR-V07",
+      "caseId": 7,
+      "sourceId": "2942:madde:8:",
+      "targetId": "2942:madde:10:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "bekleyen_kismi_aym_iptali",
+      "causeLabel": "Bekleyen kısmi AYM iptali (8. fıkra ibaresi)",
+      "repealOrDecisionRef": "AYM, 12/2/2026, E.2025/190, K.2026/38 (RG 21/05/2026, 9 ay erteleme)",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 2942 sayılı Kamulaştırma Kanunu m.8 ve m.10",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve Lean tarih/etki kontrolü"
+    },
+    {
+      "findingId": "TR-V08",
+      "caseId": 8,
+      "sourceId": "1512:madde:197:",
+      "targetId": "1512:madde:148:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "bekleyen_kismi_aym_iptali",
+      "causeLabel": "Bekleyen kısmi AYM iptali (1. ve 2. fıkralar)",
+      "repealOrDecisionRef": "AYM, 16/4/2026, E.2026/86, K.2026/76 (RG 06/07/2026; dipnot 9 ay / özet 7 ay çelişkisi notlu)",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 1512 sayılı Noterlik Kanunu m.197 ve m.148",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve Lean graf kayıt kontrolü"
+    },
+    {
+      "findingId": "TR-V09",
+      "caseId": 9,
+      "sourceId": "193:madde:63:",
+      "targetId": "t5-657:madde:190:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "sonradan_ilga",
+      "causeLabel": "Sonradan ilga (1982)",
+      "repealOrDecisionRef": "12/2/1982 tarihli ve 2595 sayılı Kanun m.19-a",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 193 sayılı GVK m.63/1 ve 657 sayılı DMK m.190",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve Lean graf kayıt kontrolü"
+    },
+    {
+      "findingId": "TR-V10",
+      "caseId": 10,
+      "sourceId": "2575:madde:54:",
+      "targetId": "t5-657:madde:226:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "sonradan_ilga",
+      "causeLabel": "Sonradan ilga (2011)",
+      "repealOrDecisionRef": "13/2/2011 tarihli ve 6111 sayılı Kanun m.117",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 2575 sayılı Danıştay Kanunu m.54/c ve 657 sayılı DMK m.226",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve Lean graf kayıt kontrolü"
+    },
+    {
+      "findingId": "TR-V11",
+      "caseId": 11,
+      "sourceId": "4447:madde:51:",
+      "targetId": "1475:madde:17:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "sonradan_ilga",
+      "causeLabel": "Sonradan ilga (2003 İş Kanunu reformu)",
+      "repealOrDecisionRef": "22/5/2003 tarihli ve 4857 sayılı İş Kanunu m.120",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 4447 sayılı Kanun m.51 ve 1475 sayılı Kanun m.13, 16, 17",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve Lean graf kayıt kontrolü"
+    },
+    {
+      "findingId": "TR-V12",
+      "caseId": 12,
+      "sourceId": "1219:ek:7:",
+      "targetId": "1219:ek:4:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "sonradan_ilga",
+      "causeLabel": "Sonradan ilga (2014)",
+      "repealOrDecisionRef": "2/1/2014 tarihli ve 6514 sayılı Kanun m.26 (kaynak 5181/2 md. ile değişik)",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 1219 sayılı Kanun Ek m.7 ve Ek m.4",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve Lean graf kayıt kontrolü"
+    },
+    {
+      "findingId": "TR-V13",
+      "caseId": 13,
+      "sourceId": "1053:madde:1:",
+      "targetId": "6200:madde:37:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "sonradan_ilga",
+      "causeLabel": "Sonradan ilga (2018)",
+      "repealOrDecisionRef": "2/7/2018 tarihli ve 703 sayılı KHK m.69",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 1053 sayılı Kanun m.1 ve 6200 sayılı DSİ Kanunu m.37",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve Lean graf kayıt kontrolü"
+    },
+    {
+      "findingId": "TR-V14",
+      "caseId": 14,
+      "sourceId": "2873:madde:23:",
+      "targetId": "6831:ek:3:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "sonradan_ilga",
+      "causeLabel": "Sonradan ilga (2001)",
+      "repealOrDecisionRef": "21/2/2001 tarihli ve 4629 sayılı Kanun m.1",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 2873 sayılı Kanun m.23 ve 6831 sayılı Orman Kanunu Ek m.3",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve Lean graf kayıt kontrolü"
+    },
+    {
+      "findingId": "TR-V15",
+      "caseId": 15,
+      "sourceId": "t5-4483:madde:2:",
+      "targetId": "765:madde:243:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "eski_kod_yerine_yeni_kod",
+      "causeLabel": "Eski temel kanun yerine yeni kanun (genel geçiş hükmü mevcut)",
+      "repealOrDecisionRef": "5252 sayılı Kanun m.3/1 (765 -> 5237) ve 5320 sayılı Kanun m.3/1 (1412 -> 5271)",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 4483 sayılı Kanun m.2/son",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve geçiş hükmü eşleştirmesi"
+    },
+    {
+      "findingId": "TR-V16",
+      "caseId": 16,
+      "sourceId": "2797:madde:14:",
+      "targetId": "1086:madde:186:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "eski_kod_yerine_yeni_kod",
+      "causeLabel": "Eski temel kanun yerine yeni kanun (genel geçiş hükmü mevcut)",
+      "repealOrDecisionRef": "6100 sayılı HMK m.447/2 (1086 -> 6100) ve 6101 sayılı Kanun m.8/1 (818 -> 6098)",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 2797 sayılı Yargıtay Kanunu m.14",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve geçiş hükmü eşleştirmesi"
+    },
+    {
+      "findingId": "TR-V17",
+      "caseId": 17,
+      "sourceId": "4857:madde:5:",
+      "targetId": "2821:madde:31:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "eski_kod_yerine_yeni_kod",
+      "causeLabel": "Eski temel kanun yerine yeni kanun (genel geçiş hükmü mevcut)",
+      "repealOrDecisionRef": "6356 sayılı Kanun m.81/2 (2821 -> 6356)",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 4857 sayılı İş Kanunu m.5",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve geçiş hükmü eşleştirmesi"
+    },
+    {
+      "findingId": "TR-V18",
+      "caseId": 18,
+      "sourceId": "5187:madde:21:",
+      "targetId": "765:madde:414:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "eski_kod_yerine_yeni_kod",
+      "causeLabel": "Eski temel kanun yerine yeni kanun (genel geçiş hükmü mevcut)",
+      "repealOrDecisionRef": "5252 sayılı Kanun m.3/1 (765 -> 5237)",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 5187 sayılı Basın Kanunu m.21/b",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve geçiş hükmü eşleştirmesi"
+    },
+    {
+      "findingId": "TR-V19",
+      "caseId": 19,
+      "sourceId": "2839:madde:19:",
+      "targetId": "1402:madde:2:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "sonradan_ilga",
+      "causeLabel": "Kurum ve kanun tamamen mülga (2018)",
+      "repealOrDecisionRef": "25/7/2018 tarihli ve 7145 sayılı Kanun m.11 (1402 mülga, yerine yeni kanun konmadı)",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 2839 sayılı Milletvekili Seçimi Kanunu m.19",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve Lean graf kayıt kontrolü"
+    },
+    {
+      "findingId": "TR-V20",
+      "caseId": 20,
+      "sourceId": "2004:madde:125:",
+      "targetId": "743:madde:803:",
+      "sourceCopy": "Mevzuat Bilgi Sistemi (konsolide metin)",
+      "causeStage": "eski_kod_yerine_yeni_kod",
+      "causeLabel": "Eski temel kanun yerine yeni kanun (genel geçiş hükmü mevcut)",
+      "repealOrDecisionRef": "4722 sayılı Kanun m.22 (743 -> 4721, karşılığı m.888)",
+      "officialLookup": "Mevzuat Bilgi Sistemi — 2004 sayılı İİK m.125",
+      "officialUrl": "https://www.mevzuat.gov.tr/",
+      "verificationBasis": "Kural taraması, elle tam metin okuması ve geçiş hükmü eşleştirmesi"
+    }
+  ],
+  "corrections": [
+    {
+      "id": "CORR-01",
+      "date": "2026-12-09",
+      "area": "Ceza indirimi çekirdeği (TCK m.31)",
+      "before": "12-15 yaş için 7 yıl ve 15-18 yaş için 12 yıl tavanı (2005 ilk metni) Lean 4 içinde sıfır açık kanıtla ispatlanmıştı.",
+      "after": "Yürürlükteki 5377 sayılı Kanun m.5 değişikliği (9 yıl ve 15 yıl tavanları) ile 7593 sayılı Kanun m.2 ayrımı işlendi; 12 kanun metni çıpası derleme kapısına eklendi.",
+      "lesson": "Biçimsel ispat yalnız yazılan kuralın iç tutarlılığını güvenceye alır; güncel kanun metniyle eşleşme ayrıca doğrulanmalıdır."
+    },
+    {
+      "id": "CORR-02",
+      "date": "2026-12-09",
+      "area": "Miras ve saklı pay motoru (TMK m.495-506)",
+      "before": "İkinci zümrede anne ve baba tarafı tek bayrakla modellenmişti (karışık durumda yanlış tasarruf edilebilir kısım üretiyordu); üçüncü zümrede kök payı sabit dörde bölünüyordu.",
+      "after": "Anne ve baba tarafı üçer durumlu (sağ, altsoy, boş) ayrı tiplerle kuruldu (eş + sağ anne + ölmüş babanın çocuğu -> 7/16 tasarruf edilebilir kısım ispatlandı); üçüncü zümrede sabit 1/4 bölümü kaldırılıp TMK m.499/3 kuzen dışlaması eklendi.",
+      "lesson": "Payların toplamının 1 ettiğini ispatlayan teorem her yanlış bölüşümde de sağlanabilir; her miras senaryosu TMK metniyle ayrıca test edilmelidir."
+    },
+    {
+      "id": "CORR-03",
+      "date": "2026-12-09",
+      "area": "Eskiyen atıflarda geçiş hükmü aktarımı",
+      "before": "İkincil mevzuat belge düzeyi eski kanun tablosundaki 661 kaydın hiçbirine geçiş hükmü aktarılmamış ve eşleşmeyenlere 'Genel geçiş hükmü yok' yazılmıştı.",
+      "after": "18 eski kanun (17 ayrı hüküm) kapsam ayrımıyla ('tüm mevzuat' ve 'yalnız kanunlar') modellendi; 236/243 birincil ve 476/661 ikincil kayıt eşleştirildi, eşleşmeyenler 'Bu taramada geçiş hükmü eşleştirilmedi' olarak etiketlendi.",
+      "lesson": "Bir geçiş hükmünün yalnız kanunlara mı yoksa yönetmelik ve tebliğlere de mi uygulanacağı hüküm metnine göre ayrılmalıdır."
+    },
+    {
+      "id": "CORR-04",
+      "date": "2026-12-09",
+      "area": "AYM erteleme süresi dipnot uyumu",
+      "before": "1512 m.148, 4458 m.216, 4737 m.4 ve 5174 m.53 kayıtlarında AYM özet tablosundaki 7 ay verisi ile mevzuat metni dipnotundaki 9 ay farkı görünmüyordu.",
+      "after": "Dört kayıtta iki kaynak arasındaki fark açık notla takvime işlendi ve kesin tarihin Resmi Gazete karar metninden teyit edilmesi gerektiği belirtildi.",
+      "lesson": "İkincil özet listelerle konsolide mevzuat dipnotları ayrışabildiğinde ikisi birden gösterilmelidir."
+    },
+    {
+      "id": "CORR-05",
+      "date": "2026-12-09",
+      "area": "Teorem sayımı ve katman ayrımı",
+      "before": "Graf doğrulama teoremleri ile çalıştırılabilir hesap kuralları tek toplam altında sunuluyordu.",
+      "after": "Çalıştırılabilir hesap modüllerindeki teorem bildirimleri ile graf ve kayıt kontrolü bildirimleri ayrıldı; `private theorem` yardımcıları sayım dışı bırakıldı.",
+      "lesson": "Bir ispatın evrensel kural özelliği mi yoksa sabit kayıt listesi kontrolü mü olduğu sayımda ayrılmalıdır."
+    }
+  ],
+  "rejectedCandidates": [
+    {
+      "id": "REJ-01",
+      "sourceLabel": "2577 sayılı İYUK m.31 -> 1086 sayılı HUMK",
+      "flaggedAs": "Eski temel kanun anması (STALE_SUPERSEDED_LAW)",
+      "whyRejected": "HMK m.447/2, diğer kanunlarda 1086 sayılı HUMK'a yapılan yollamaları HMK'nin karşılık gelen hükümlerine taşır. Metin eski kanun adını korusa da uygulanacak hüküm boşlukta kalmaz; bu nedenle kopukluk değil geçiş köprüsü kaydı olarak gösterilir."
+    },
+    {
+      "id": "REJ-02",
+      "sourceLabel": "2547 sayılı YÖK Kanunu m.36 <-> 2914 sayılı Kanun m.11",
+      "flaggedAs": "Kanunlar arası ikili döngü (SELF_OR_CYCLE)",
+      "whyRejected": "İki madde birbirine gönderme yapar; ancak tam metin okumasında 2547 m.36 çalışma esaslarını ve haftalık ders yükünü, 2914 m.11 ise ek ders ücretini düzenler. Karşılıklı tanımlama veya çözümsüz kısır döngü oluşturmadığı için hukuki kusur sayılmaz."
+    },
+    {
+      "id": "REJ-03",
+      "sourceLabel": "6083 sayılı Kanun m.12 -> 'M 15,00--TL' ve 'M 81,00--TL'",
+      "flaggedAs": "Eksik madde adayı (BROKEN_MISSING_ARTICLE)",
+      "whyRejected": "Tapu ve Kadastro döner sermaye ücret tarifesindeki 'M 15,00' ve 'M 81,00' kodları kural tabanlı taramada 'Madde 15' ve 'Madde 81' olarak yakalandı. Tam metin okumasında fiyat kodu olduğu görülerek elendi."
+    },
+    {
+      "id": "REJ-04",
+      "sourceLabel": "Resmi İlan ve Reklam Yönetmeliği m.77 -> 2942 m.10/4",
+      "flaggedAs": "Bekleyen AYM iptali madde eşleşmesi (AYM_CLIFF)",
+      "whyRejected": "AYM'nin E.2025/190, K.2026/38 kararı 2942 m.10'un yalnız sekizinci fıkrasındaki tescil kesinliği ibaresini iptal eder; yönetmeliğin atıf yaptığı dördüncü fıkra yürürlüktedir. Madde düzeyi eşleşmesi doğrudan kusur sayılmaz, yalnız kapsam notuyla işaretlenir."
+    },
+    {
+      "id": "REJ-05",
+      "sourceLabel": "Tebliğ / kanun metinlerinde 'otuz (1) gün' ve 'yedi (80) iş günü'",
+      "flaggedAs": "Yazı-rakam çelişkisi ham adayı (figureWordMismatch)",
+      "whyRejected": "Tam metin kontrolünde parantez içindeki '(1)' ve '(80)' rakamlarının sayı tekrarı değil, konsolide metin dipnot işareti olduğu saptandı ve adaylar elendi. Bu sınıfta kalan tek örnek 2004/8 sayılı Tebliğdeki sonradan düzeltilmiş 'bir (2) yıl' kaydıdır."
+    }
+  ]
+}

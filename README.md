@@ -1,0 +1,110 @@
+# lean-turkish-law
+
+Formal verification experiments, statutory citation-graph auditing, and executable deterministic legal calculators for Turkish legislation in **Lean 4 (v4.36.0)**, zero `sorry`, zero Mathlib dependencies.
+
+Live interactive explorer: **[derleme.mfurkan.dev](https://derleme.mfurkan.dev)** · Project note (Turkish): **[mfurkan.dev/projeler/mevzuat-derlemesi](https://mfurkan.dev/projeler/mevzuat-derlemesi/)**
+
+> **Disclaimer:** This repository is an independent academic research project. It is not an official source and does not provide legal advice. Authoritative Turkish legislation is published on [mevzuat.gov.tr](https://www.mevzuat.gov.tr/) and the Official Gazette (Resmi Gazete).
+
+---
+
+## Scope and Three Levels of Formalization
+
+In informal, interpretation-heavy domains like law, "formalizing legislation" can mean three very different things. This repository explicitly separates them:
+
+1. **Level 1 — Structural representation (broad coverage):** A deterministic citation graph extracted from **949 primary instruments** (Constitution, laws, KHKs, CBKs; **35,025 articles**) and **9,451 secondary regulations** (regulations, communiques, bylaws), totaling **37,986 checked citations** and **8,309 direct enabling-authority (`dayanak`) edges**. Used as a diagnostic lens for stale citations, repealed targets, Constitutional Court (AYM) deferred annulment cliffs, paragraph-level amendment impact, and structural drafting defects.
+2. **Level 2 — Propositional translation of closed rules (narrow, bounded):** Seven executable Turkish statutory calculation engines written directly in Lean 4 with **68 theorem declarations** (universal invariants and boundary examples), **95 Lean-generated golden test vectors** verified 1:1 against TypeScript, and **14 statute-text anchors**:
+   - **2429** National Holidays and General Holidays Act (fixed holidays, 2020–2035 religious holidays, half-day eves from 13:00)
+   - **2577 İYUK** Administrative Procedure deadlines (m. 7, 8, 10, 11, 61 judicial recess)
+   - **6100 HMK** Civil Procedure deadlines (m. 90–94, m. 92/2 month-end clamping, m. 102–104 judicial recess) + **7201 m. 7/a** e-Tebligat (+5 days)
+   - **4857 İş Kanunu** notice & annual leave + **1475 m. 14** severance pay cap (exact kurus arithmetic)
+   - **5237 TCK** juvenile sentence reductions (m. 31/1–4 including Law 7593/2), attempt/aiding/m. 62 chain, and m. 66 statute of limitations
+   - **193 GVK m. 103** progressive income tax brackets (2025 & 2026 wage / non-wage), net-income monotonicity, and 40% ceiling
+   - **4721 TMK m. 495–506** intestate inheritance shares, separate mother/father parent sides in 2nd zumre, reserved shares (`saklı pay`), and disposable portion (exact rational arithmetic)
+3. **Level 3 — Semantic and judicial interpretation (explicitly out of scope):** Open-textured legal standards (just cause, good faith, proportionality, culpability discretion) are not formalized. Mathematical proof guarantees internal consistency of the encoded rules, never that the encoding captures judicial interpretation or supersedes statutory text.
+
+In addition to the 68 calculator theorems, **88 graph, text-reader, and audit verifications** compile with zero `sorry` and zero warnings (total **156** theorem declarations, **117** Lake build jobs), including:
+- `TrLaw.TextReader`: pure Lean 4 kernel text-to-value parser reading verbatim clauses of **7201 m. 7/a** (`"izleyen beşinci günün sonunda"` → `5`) and **2577 İYUK m. 7/1** (`"altmış"` / `"otuz"` → `(60, 30)`), plus the historical corrected **2004/8 Communique** phrase `"bir (2)"`.
+- `TrLaw.ExactFaultLists`: exact sorted `(source, target)` equality theorems preventing silent regressions where fault totals stay constant while individual findings drift.
+
+---
+
+## Repository Layout
+
+```text
+lean/
+  lakefile.toml              # Lean 4.36.0 package (zero Mathlib)
+  lean-toolchain
+  Main.lean                  # CLI binary (`lake exe trlaw golden` / audit / linter)
+  TrLaw.lean
+  TrLaw/
+    Schema.lean              # Statutory graph types and 6 decidability equivalences
+    Temporal.lean            # Paragraph- and date-aware AYM annulment evaluator
+    Linter.lean              # Repeal impact & orphan analysis
+    ParagraphImpact.lean     # Direct / general / neighbor paragraph impact classifier
+    LogicalErrors.lean       # 8 structural fault checkers & extracted record checks
+    EnhancementsAudit.lean   # Birth-time validity, event ledger & orphan delegations
+    TextReader.lean          # Verbatim Turkish text-to-value pilot (pure kernel)
+    ExactFaultLists.lean     # Exact fault-list equality theorems
+    ExecutablePilot.lean     # 2577 IYUK deadline engine
+    Codes/                   # Tatiller2429, Hmk6100, IsKanunu4857, Tck5237, Gvk193, Tmk4721
+    Corpus/Shard0..7.lean    # Compiled primary graph (35,025 nodes, 14,868 edges)
+    Secondary/Shard0..7.lean # Compiled secondary graph (9,451 docs, 23,118 edges)
+results/
+  summary.json               # Aggregate corpus and audit counts
+  golden_vectors.json        # 95 golden vectors generated by `lake exe trlaw golden`
+  statute_anchors.json       # 14 verified statute-to-Lean anchors
+  extractor_eval.json        # Seeded (20261209) 50-item stratified extractor evaluation + 12 regression tests
+  provenance_corrections.json # TR-V01..TR-V20 provenance, corrections log & rejected candidates
+  verified_cases_primary.json # 20 manually verified primary cases with stable IDs
+  verified_cases_secondary.json # 20 manually verified secondary cases
+  logical_errors_verified.json # 25 verified structural/logical fault records
+tools/
+  leanCalculators.ts         # Browser/Node TypeScript calculators verified against Lean golden vectors
+  draftingChecker.ts         # Document-type-aware drafting checker (Yonetmelik m.13 & m.1/3)
+  trlaw-tool.mjs             # Zero-dependency CLI JSON + stdio MCP server (Node 22+)
+  verify_golden.mjs          # Verifies Lean golden vectors against TypeScript 1:1
+  verify_statute_anchors.py  # Verifies all 14 statute anchors against comment-stripped Lean code
+REPRODUCE.md                 # Step-by-step reproduction and official verification guide
+CORRECTIONS.md               # Transparent log of historical corrections and rejected candidates
+```
+
+---
+
+## Quick Start
+
+### 1. Build Lean 4 proofs (0 `sorry`, 0 warnings)
+
+```bash
+cd lean
+lake build
+lake exe trlaw golden > ../results/golden_vectors.json
+```
+
+### 2. Verify golden vectors and statute anchors
+
+```bash
+node tools/verify_golden.mjs
+python3 tools/verify_statute_anchors.py
+```
+
+### 3. Use as a deterministic CLI or MCP server (Node 22+, zero dependencies)
+
+```bash
+node tools/trlaw-tool.mjs list
+node tools/trlaw-tool.mjs call trlaw_tmk_inheritance \
+  '{"hasSpouse":true,"zumre":"second","heads":1,"motherSide":"alive","fatherSide":"descendantsOnly"}'
+
+# Run as a stdio MCP JSON-RPC 2.0 server:
+node tools/trlaw-tool.mjs --mcp
+```
+
+---
+
+## Türkçe Özet
+
+Bu depo, Türk mevzuatı üzerinde Lean 4 (v4.36.0) ile yürütülen iki ayrı katmanı açık biçimde paylaşır:
+
+- **Metin taraması ve atıf grafı (Düzey 1):** 949 temel mevzuat (35.025 madde) ile 9.451 ikincil düzenlemedeki 37.986 atıf incelendi. Birincil çıkarıcının başarımı sabit tohumlu (`seed=20261209`) 50 örneklik katmanlı taramayla (35 koşulsuz maddede %85,7 kesinlik ve %37,5 duyarlılık; 15 ham kusur kenarında 9 gerçek atıf ve 4 gerçek kusur) ve 12 sabit regresyon testiyle ayrı ölçüldü (`results/extractor_eval.json`).
+- **Çalıştırılabilir hesap çekirdekleri (Düzey 2):** İYUK, HMK, 7201 m. 7/a e-Tebligat, 2429 tatiller, 4857 İş / 1475 m. 14 kıdem, 5237 TCK, 193 GVK m. 103 ve 4721 TMK miras kuralları 68 teorem bildirimi, 14 kanun çıpası ve 95 altın test vektörüyle sıfır açık kanıtla derlendi.
+- **Sınırlar ve şeffaflık:** Düzeltilen önceki hatalar (örneğin TCK m. 31'deki 7/12 → 9/15 güncellemesi ve TMK ikinci zümre ayrımı) ile tam metin okumasında hukuki kusur sayılmadığı için elenen adaylar `CORRECTIONS.md` dosyasında açıkça kayıtlıdır. Etkileşimli web arayüzü [derleme.mfurkan.dev](https://derleme.mfurkan.dev) adresindedir.

@@ -1,0 +1,147 @@
+{
+  "totalAnchors": 14,
+  "archiveVerified": true,
+  "allPassed": true,
+  "anchors": [
+    {
+      "id": "tck5237-m31-f2-cap9",
+      "law": "5237",
+      "lawName": "5237 sayili Turk Ceza Kanunu",
+      "article": "Madde 31/2",
+      "leanModule": "TrLaw.Codes.Tck5237",
+      "ruleSummary": "12-15 yas bandinda sureli hapis ust siniri 9 yil",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "tck5237-m31-f3-cap15",
+      "law": "5237",
+      "lawName": "5237 sayili Turk Ceza Kanunu",
+      "article": "Madde 31/3",
+      "leanModule": "TrLaw.Codes.Tck5237",
+      "ruleSummary": "15-18 yas bandinda sureli hapis ust siniri 15 yil",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "tck5237-m31-f4-7593",
+      "law": "5237",
+      "lawName": "5237 sayili Turk Ceza Kanunu",
+      "article": "Madde 31/4 (7593/2 md.)",
+      "leanModule": "TrLaw.Codes.Tck5237",
+      "ruleSummary": "8/8/2026 tarihli 7593/2 md. istisna rejimi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "hmk6100-m92-f2-month-end",
+      "law": "6100",
+      "lawName": "6100 sayili Hukuk Muhakemeleri Kanunu",
+      "article": "Madde 92/2",
+      "leanModule": "TrLaw.Codes.Hmk6100",
+      "ruleSummary": "Ay surelerinde karsilik gelen gun yoksa ayin son gunu kurali",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "hmk6100-m93-holiday-roll",
+      "law": "6100",
+      "lawName": "6100 sayili Hukuk Muhakemeleri Kanunu",
+      "article": "Madde 93/1",
+      "leanModule": "TrLaw.Codes.Hmk6100",
+      "ruleSummary": "Resmi tatile rastlayan son gunun ilk is gunune uzamasi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "tebligat7201-m7a-five-days",
+      "law": "7201",
+      "lawName": "7201 sayili Tebligat Kanunu",
+      "article": "Madde 7/a f.4",
+      "leanModule": "TrLaw.Codes.Hmk6100",
+      "ruleSummary": "Elektronik tebligatta ulasmayi izleyen 5 inci gun kurali",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "iyuk2577-m7-60-30",
+      "law": "2577",
+      "lawName": "2577 sayili Idari Yargilama Usulu Kanunu",
+      "article": "Madde 7/1",
+      "leanModule": "TrLaw.Iyuk",
+      "ruleSummary": "Idare mahkemelerinde 60 gun, vergi mahkemelerinde 30 gun dava suresi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "tatil2429-m2-arefe",
+      "law": "2429",
+      "lawName": "2429 sayili Ulusal Bayram ve Genel Tatiller Kanunu",
+      "article": "Madde 2",
+      "leanModule": "TrLaw.Codes.Tatiller2429",
+      "ruleSummary": "28 Ekim ile Ramazan ve Kurban arefelerinin saat 13.00'ten itibaren tatil sayilmasi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "isk4857-m53-age-floor",
+      "law": "4857",
+      "lawName": "4857 sayili Is Kanunu",
+      "article": "Madde 53/5",
+      "leanModule": "TrLaw.Codes.IsKanunu4857",
+      "ruleSummary": "18 yas ve alti ile 50 yas ve ustu iscilerde en az 20 gun yillik izin tabani",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "gvk193-m103-rates-and-2026",
+      "law": "193",
+      "lawName": "193 sayili Gelir Vergisi Kanunu",
+      "article": "Madde 103",
+      "leanModule": "TrLaw.Codes.Gvk193",
+      "ruleSummary": "Artan oranli tarife oranlari (%15-%40) ve 2026 dilim sinirlari",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "tmk4721-m499-spouse",
+      "law": "4721",
+      "lawName": "4721 sayili Turk Medeni Kanunu",
+      "article": "Madde 499",
+      "leanModule": "TrLaw.Codes.Tmk4721",
+      "ruleSummary": "Sag kalan esin zumrelere gore 1/4, 1/2, 3/4 ve 1/1 yasal miras paylari",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "tmk4721-m506-reserved",
+      "law": "4721",
+      "lawName": "4721 sayili Turk Medeni Kanunu",
+      "article": "Madde 506",
+      "leanModule": "TrLaw.Codes.Tmk4721",
+      "ruleSummary": "Altsoy 1/2, ana-baba 1/4, es 1. ve 2. zumrede tam, diger hallerde 3/4 sakli payi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "textreader-7201-m7a-verbatim",
+      "law": "7201",
+      "lawName": "7201 sayili Tebligat Kanunu",
+      "article": "Madde 7/a (Metinden Degere)",
+      "leanModule": "TrLaw.TextReader",
+      "ruleSummary": "7201 m.7/a resmi ibaresinin Lean cekirdeginde dogrudan okunup +5 gun hesabina baglanmasi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "textreader-iyuk2577-m7-verbatim",
+      "law": "2577",
+      "lawName": "2577 sayili IYUK",
+      "article": "Madde 7/1 (Metinden Degere)",
+      "leanModule": "TrLaw.TextReader",
+      "ruleSummary": "IYUK m.7/1 resmi ibaresinin Lean cekirdeginde dogrudan okunup (60, 30) gun hesabina baglanmasi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    }
+  ]
+}

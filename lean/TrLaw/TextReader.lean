@@ -1,0 +1,216 @@
+/-
+  TrLaw/TextReader.lean
+  Metinden Degere (Text-to-Value) Turkce Kanun Ibaresi Okuyucu Pilotu (Lean 4).
+
+  Bu modul iki sinirli ornek uzerinde, kanun veya teblig ibaresinden sayisal
+  degerin dogrudan Lean 4 cekirdegi icinde okunabilecegini gosterir:
+    1. Sure kurallari:
+       - 7201 sayili Tebligat Kanunu m.7/a ("izleyen besinci gunun sonunda") -> 5
+       - 2577 sayili IYUK m.7/1 ("idare mahkemelerinde altmis ve vergi mahkemelerinde otuz gundur") -> (60, 30)
+    2. Yazi-rakam uyusmazligi (tarihsel duzeltilmis kayit):
+       - 2004/8 sayili Teblig ilk metni ("ithalattan bir (2) yil") -> (1, 2) ve 1 != 2
+       - Duzeltme sonrasi metin ("ithalattan iki (2) yil") -> (2, 2) ve 2 == 2
+
+  Kapsam disi veya taninmayan metinler icin okuyucu acikca `none` dondurur.
+  Sifir `sorry`, sifir uyari.
+-/
+
+import TrLaw.ExecutablePilot
+import TrLaw.Codes.Hmk6100
+import TrLaw.LogicalErrors
+
+namespace TrLaw.TextReader
+
+open TrLaw.Codes.Tatiller2429
+open TrLaw.Iyuk
+open TrLaw.Codes.Hmk6100
+open TrLaw.LogicalErrors
+
+/-! ### 1. Turkce Sayi, Sira Sayisi ve Rakam Okuyuculari -/
+
+/-- Temel Turkce sayma sayilarini dogal sayiya cevirir; kapsam disi sozcuklerde `none` doner. -/
+def parseTrCardinal : String → Option Nat
+  | "bir"     => some 1
+  | "iki"     => some 2
+  | "üç"      => some 3
+  | "dört"    => some 4
+  | "beş"     => some 5
+  | "altı"    => some 6
+  | "yedi"    => some 7
+  | "sekiz"   => some 8
+  | "dokuz"   => some 9
+  | "on"      => some 10
+  | "onbeş"   => some 15
+  | "yirmi"   => some 20
+  | "otuz"    => some 30
+  | "kırk"    => some 40
+  | "elli"    => some 50
+  | "altmış"  => some 60
+  | "doksan"  => some 90
+  | _         => none
+
+/-- Temel Turkce sira sayilarini dogal sayiya cevirir; kapsam disi sozcuklerde `none` doner. -/
+def parseTrOrdinal : String → Option Nat
+  | "birinci"   => some 1
+  | "ikinci"    => some 2
+  | "üçüncü"    => some 3
+  | "dördüncü"  => some 4
+  | "beşinci"   => some 5
+  | "altıncı"   => some 6
+  | "yedinci"   => some 7
+  | "sekizinci" => some 8
+  | "dokuzuncu" => some 9
+  | "onuncu"    => some 10
+  | _           => none
+
+/-- Yalniz ASCII rakamlardan olusan bos olmayan dizgiyi dogal sayiya cevirir. -/
+def parseAsciiNat (s : String) : Option Nat :=
+  let cs := s.toList
+  if cs.isEmpty then none
+  else
+    cs.foldl (fun acc c =>
+      match acc with
+      | none => none
+      | some n =>
+        if '0' ≤ c && c ≤ '9' then
+          some (n * 10 + (c.toNat - '0'.toNat))
+        else
+          none) (some 0)
+
+/-- Metni `List Char` uzerinde saf yapisal ozyinelemeyle bosluklardan boler (tam cekirdek indirgenebilir). -/
+def splitSpacesChars (cs : List Char) (cur : List Char) : List (List Char) :=
+  match cs with
+  | [] => if cur.isEmpty then [] else [cur.reverse]
+  | c :: rest =>
+      if c == ' ' || c == '\n' || c == '\t' then
+        if cur.isEmpty then splitSpacesChars rest []
+        else cur.reverse :: splitSpacesChars rest []
+      else
+        splitSpacesChars rest (c :: cur)
+
+/-- Sozcugun kenarindaki noktalama isaretlerini temizler (parantez haric). -/
+def stripEdgePunctChars (cs : List Char) : List Char :=
+  let isPunct (c : Char) : Bool :=
+    c == ',' || c == '.' || c == ';' || c == ':'
+  (cs.dropWhile isPunct).reverse.dropWhile isPunct |>.reverse
+
+/-- Metni bosluklardan bolerek temiz sozcuk listesine donusturur. -/
+def tokenizeWords (s : String) : List String :=
+  (splitSpacesChars s.toList []).filterMap fun cs =>
+    let clean := stripEdgePunctChars cs
+    if clean.isEmpty then none else some (String.ofList clean)
+
+/-! ### 2. Sure Ibarelerinden Deger Okuma (7201 m.7/a ve IYUK m.7/1) -/
+
+/-- `izleyen <sira_sayisi> günün` kalibindan teblig bekleme gununu okur. -/
+def parseETebligatFromTokens : List String → Option Nat
+  | "izleyen" :: ordWord :: "günün" :: _ => parseTrOrdinal ordWord
+  | _ :: rest => parseETebligatFromTokens rest
+  | [] => none
+
+/-- 7201 m.7/a cumlesinden e-Tebligat teblig sayilma gununu (orn. 5) dogrudan metinden okur. -/
+def parseETebligatDelayDays (clause : String) : Option Nat :=
+  parseETebligatFromTokens (tokenizeWords clause)
+
+/-- `idare mahkemelerinde <n1> ve vergi mahkemelerinde <n2> gündür` kalibini okur. -/
+def parseIyukFromTokens : List String → Option (Nat × Nat)
+  | "idare" :: "mahkemelerinde" :: w1 :: "ve" :: "vergi" :: "mahkemelerinde" :: w2 :: "gündür" :: _ =>
+      match parseTrCardinal w1, parseTrCardinal w2 with
+      | some d1, some d2 => some (d1, d2)
+      | _, _ => none
+  | _ :: rest => parseIyukFromTokens rest
+  | [] => none
+
+/-- 2577 sayili IYUK m.7/1 cumlesinden idare ve vergi dava surelerini (60, 30) okur. -/
+def parseIyukBaseDays (clause : String) : Option (Nat × Nat) :=
+  parseIyukFromTokens (tokenizeWords clause)
+
+/-! ### 3. Yazi-Rakam Cifti Okuyucu ("bir (2)") -/
+
+/-- Parantez icindeki `(N)` rakamini cozer; bicim uymazsa `none` doner. -/
+def parseParenNat (tok : String) : Option Nat :=
+  match tok.toList with
+  | '(' :: rest =>
+      match rest.reverse with
+      | ')' :: digitsRev => parseAsciiNat (String.ofList digitsRev.reverse)
+      | _ => none
+  | _ => none
+
+/-- Ardışık `<turkce_sayi> (<rakam>)` ciftini metin icinden okur. -/
+def parseWordAndParenFromTokens : List String → Option (Nat × Nat)
+  | w :: p :: rest =>
+      match parseTrCardinal w, parseParenNat p with
+      | some wVal, some pVal => some (wVal, pVal)
+      | _, _ => parseWordAndParenFromTokens (p :: rest)
+  | _ => none
+
+/-- Metin icindeki ilk `<yaziyla_sayi> (<rakam>)` ciftini cozer; bulamazsa `none` doner. -/
+def parseWordAndParenDigit (phrase : String) : Option (Nat × Nat) :=
+  parseWordAndParenFromTokens (tokenizeWords phrase)
+
+/-- Metinden okunan yazi-rakam ciftinde celiski olup olmadigini dondurur (`none` = eslesmedi). -/
+def checkTextFigureMismatch (phrase : String) : Option Bool :=
+  match parseWordAndParenDigit phrase with
+  | some (wVal, pVal) => some (hasFigureMismatch wVal pVal)
+  | none => none
+
+/-! ### 4. Kanun ve Teblig Metinlerinden Dogrudan Kanitlar (Sifir `sorry`) -/
+
+/-- 7201 sayili Tebligat Kanunu m.7/a dorduncu fikra (birebir resmi ibare). -/
+def clause7201M7a : String :=
+  "Elektronik yolla tebligat, muhatabın elektronik adresine ulaştığı tarihi izleyen beşinci günün sonunda yapılmış sayılır."
+
+/-- 2577 sayili IYUK m.7/1 (birebir resmi ibare). -/
+def clauseIyukM7 : String :=
+  "Dava açma süresi, özel kanunlarında ayrı süre gösterilmeyen hallerde Danıştayda ve idare mahkemelerinde altmış ve vergi mahkemelerinde otuz gündür."
+
+/-- 2004/8 sayili Teblig ilk yayimindaki (sonradan Resmi Gazete ile duzeltilen) tarihsel ibare. -/
+def historicalTeblig2004Phrase : String :=
+  "ithalattan bir (2) yıl"
+
+/-- 2004/8 sayili Tebligin 6/2/2004 tarihli Resmi Gazete duzeltmesi sonrasindaki ibaresi. -/
+def correctedTeblig2004Phrase : String :=
+  "ithalattan iki (2) yıl"
+
+set_option maxRecDepth 2000 in
+/-- 7201 m.7/a metninden Lean cekirdeginin okudugu gun sayisi 5'tir. -/
+theorem tebligat7201_m7a_text_yields_five :
+    parseETebligatDelayDays clause7201M7a = some 5 := by
+  decide
+
+/-- 7201 m.7/a metninden okunan 5 gun, her tarih `d` icin `eTebligatServedDate d` hesabina esittir. -/
+theorem tebligat7201_text_matches_calculator (d : SimpleDate) :
+    match parseETebligatDelayDays clause7201M7a with
+    | some n => eTebligatServedDate d = addDays d n
+    | none => False := by
+  rw [tebligat7201_m7a_text_yields_five]
+  exact eTebligat_adds_five_days d
+
+set_option maxRecDepth 2500 in
+/-- 2577 sayili IYUK m.7/1 metninden okunan (60, 30) sureleri `SuitKind.baseDays` ile birebir uyusur. -/
+theorem iyuk2577_m7_text_matches_calculator :
+    parseIyukBaseDays clauseIyukM7 = some (SuitKind.idareDanistay.baseDays, SuitKind.vergi.baseDays) := by
+  decide
+
+/-- Tarihsel (duzeltilmis) 2004/8 Teblig ibaresi ("bir (2)") Lean cekirdeginde (1, 2) olarak okunur ve celiski verir. -/
+theorem dts_2004_8_text_reader_detects_mismatch :
+    parseWordAndParenDigit historicalTeblig2004Phrase = some (1, 2) ∧
+    checkTextFigureMismatch historicalTeblig2004Phrase = some true := by
+  decide
+
+/-- Duzeltme sonrasi ibare ("iki (2)") Lean cekirdeginde (2, 2) olarak okunur ve tutarlidir. -/
+theorem dts_2004_8_corrected_text_consistent :
+    parseWordAndParenDigit correctedTeblig2004Phrase = some (2, 2) ∧
+    checkTextFigureMismatch correctedTeblig2004Phrase = some false := by
+  decide
+
+/-- Kapsam disi veya bozuk bicimli metinlerde okuyucu hata gizlemez, acikca `none` dondurur. -/
+theorem text_reader_oov_returns_none :
+    parseTrCardinal "yüz" = none ∧
+    parseTrOrdinal "yirminci" = none ∧
+    parseWordAndParenDigit "ithalattan bilinmeyen (2) yıl" = none ∧
+    parseWordAndParenDigit "ithalattan iki (abc) yıl" = none ∧
+    parseETebligatDelayDays "tebligat derhal yapılır." = none := by
+  decide
+
+end TrLaw.TextReader

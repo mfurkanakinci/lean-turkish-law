@@ -1,0 +1,10 @@
+name = "trlaw"
+version = "0.1.0"
+defaultTargets = ["TrLaw", "trlaw"]
+
+[[lean_lib]]
+name = "TrLaw"
+
+[[lean_exe]]
+name = "trlaw"
+root = "Main"

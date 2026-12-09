@@ -1,0 +1,725 @@
+{
+  "generatedAt": "2026-12-08T21:44:27",
+  "corpusStats": {
+    "primaryInstruments": 949,
+    "primaryArticles": 35025,
+    "secondaryDocs": 9451,
+    "totalInstruments": 10400
+  },
+  "rawCandidateCounts": {
+    "duplicateDesignation": 490,
+    "duplicateDesignationCleanPrimary": 5,
+    "outOfRangeParagraph": 501,
+    "outOfRangeParagraphNumberedTarget": 2,
+    "missingBent": 94,
+    "missingBentPrimary": 44,
+    "missingBentSecondary": 50,
+    "noAntecedent": 19,
+    "figureWordMismatch": 3,
+    "countListMismatch": 11,
+    "circularDefinition": 192,
+    "conflictingDefinitionTerms": 23,
+    "pastAtEnactment": 51
+  },
+  "summary": {
+    "totalVerified": 25,
+    "leanVerified": 21,
+    "manualScanVerified": 4,
+    "primaryCases": 14,
+    "secondaryCases": 11,
+    "byClass": {
+      "subdivision_antecedent": 12,
+      "number_count_mismatch": 2,
+      "definition_faults": 8,
+      "past_at_enactment": 3
+    },
+    "byFaultKind": {
+      "missingBent": 6,
+      "duplicateDesignation": 1,
+      "outOfRangeParagraph": 1,
+      "noAntecedent": 4,
+      "figureWordMismatch": 1,
+      "countListMismatch": 1,
+      "circularDefinition": 4,
+      "conflictingDefinitions": 4,
+      "pastAtEnactment": 3
+    }
+  },
+  "classes": [
+    {
+      "id": "subdivision_antecedent",
+      "title": "Alt-birim ve öncülsüz gönderme hataları",
+      "shortLabel": "Alt-birim ve gönderme",
+      "faultKinds": [
+        "missingBent",
+        "duplicateDesignation",
+        "outOfRangeParagraph",
+        "noAntecedent"
+      ],
+      "summary": "Hedef maddede artık bulunmayan bentlere yapılan göndermeler, aynı listede iki kez kullanılan bent harfleri, fıkra sayısını aşan atıflar ve birinci fıkrada üstteki fıkraya gönderme yapan hükümler.",
+      "honestNote": "Aday kayıtların tamamı değişiklik şerhleri, mülga veya iptal bentler, şema değişimleri ve alt listeler yönünden kaynak ve hedef maddelerin tam metninden okunarak elendi. Yalnızca yürürlükteki metinde doğrudan doğrulanan on iki vaka rapora alındı."
+    },
+    {
+      "id": "number_count_mismatch",
+      "title": "Sayı-metin ve sayı-liste uyuşmazlıkları",
+      "shortLabel": "Sayı ve liste",
+      "faultKinds": [
+        "figureWordMismatch",
+        "countListMismatch"
+      ],
+      "summary": "Yazıyla yazılan sayı ile parantez içindeki rakamın çeliştiği hükümler ve giriş cümlesindeki sayı ile altındaki bent sayısının uyuşmadığı maddeler.",
+      "honestNote": "Arşivdeki 10.400 belgede bileşik Türkçe sayılar çözümlenerek yapılan taramada yürürlükte kalan düzeltilmemiş yazı-rakam çelişkisi bulunmadı. 2004/8 sayılı Tebliğdeki resmi düzeltme kaydı tarihsel örnek olarak, 6200 sayılı Kanun m.27 ise baştan gelen harf dizisi uyuşmazlığı olarak doğrulandı. İkincil mevzuatta mülga bent nedeniyle sayım bozulması doğuran kesin vaka saptanmadı."
+    },
+    {
+      "id": "definition_faults",
+      "title": "Tanım döngüleri ve ayrışan tanımlar",
+      "shortLabel": "Tanımlar",
+      "faultKinds": [
+        "circularDefinition",
+        "conflictingDefinitions"
+      ],
+      "summary": "Aynı Tanımlar maddesinde birbirine dönen kapalı terim zincirleri ile aynı hukuki terime farklı mevzuatlarda farklı yaş, saat veya kapsam sınırı koyan hükümler.",
+      "honestNote": "Döngüsel tanımlar kural taraması ve tam metin okumasıyla saptandı, çıkarılan yönlü terim grafı Lean 4 ile mekanik olarak kontrol edildi. Ayrışan tanımlar ise örüntü taraması ve tam metin karşılaştırmasıyla doğrulandı."
+    },
+    {
+      "id": "past_at_enactment",
+      "title": "Yürürlüğe girdiği anda geçmiş tarih",
+      "shortLabel": "Geçmiş son tarih",
+      "faultKinds": [
+        "pastAtEnactment"
+      ],
+      "summary": "Mevzuatın veya ilgili değişikliğin Resmi Gazete'de yayımlandığı gün süresi çoktan dolmuş olan başvuru ve uyum tarihleri.",
+      "honestNote": "Vergi yapılandırma tebliğlerindeki geriye dönük faiz hesabı ve örnek anlatımları tamamen elendi. Yalnızca yürürlüğe girdiği tarihten önce sona eren gerçek geçiş ve uyum hükümleri rapora alındı."
+    }
+  ],
+  "verifiedCases": [
+    {
+      "id": "fsek5846-ek8-m72-bent3",
+      "classId": "subdivision_antecedent",
+      "faultKind": "missingBent",
+      "faultKindLabel": "Olmayan bent atfı",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "fsek5846_ek8_m72_bent3_missing",
+      "sourceType": "primary",
+      "sourceId": "5846:ek:8:",
+      "targetId": "5846:madde:72:",
+      "sourceTitle": "5846 sayılı Fikir ve Sanat Eserleri Kanunu",
+      "sourceLocation": "Ek Madde 8, son fıkra -> Madde 72/(3)",
+      "featured": true,
+      "headline": "Veri tabanı yapımcısına ilişkin ceza atfı m.72'de bulunmayan (3) numaralı bende gidiyor",
+      "quote": "Bu maddede tanınmış hakları ihlal edenler hakkında bu Kanunun 72 nci maddesinin (3) numaralı bendi hükümleri uygulanır.",
+      "explanation": "5846 sayılı Kanunun Ek 8 inci maddesi, veri tabanı yapımcısının sui generis hakkını ihlal edenlere 72 nci maddenin (3) numaralı bendinin uygulanacağını öngörür. Oysa 72 nci madde önce 5728 sayılı Kanunla, ardından 21/12/2021 tarihli ve 7346 sayılı Kanunun 1 inci maddesiyle başlığı ile birlikte yeniden yazılmış olup bugün yalnız teknolojik önlemleri etkisiz kılmaya ilişkin (a) ve (b) bentlerinden oluşan tek fıkralı bir hükümdür. Maddenin yeniden yazılmasıyla numaralı bent şeması tamamen kalktığı ve (3) numaralı bent ortadan kalktığı için ceza göndermesi boşta kalmıştır. Suçta ve cezada kanunilik ilkesi gereği kıyasla ceza kurulamayacağından bu atıf üzerinden doğrudan ceza yaptırımı uygulanamaz.",
+      "checkNote": "5846 sayılı Kanun Ek Madde 8 ve Madde 72 tam metinleri okundu. 72 nci maddenin aktif bent listesi yalnız (a) ve (b) harflerinden oluşur, başka fıkra veya alt bentte (3) numaralı bent yoktur. Mülga bırakma değil, yeniden yazımla şema değişimi söz konusudur.",
+      "metrics": {
+        "citedBent": "3",
+        "targetActiveBents": [
+          "a",
+          "b"
+        ],
+        "cause": "schema_rewrite"
+      }
+    },
+    {
+      "id": "isk4857-m112-4734-ek8-a",
+      "classId": "subdivision_antecedent",
+      "faultKind": "missingBent",
+      "faultKindLabel": "Olmayan bent atfı",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "isk4857_m112_4734_ek8_missing_ab",
+      "sourceType": "primary",
+      "sourceId": "4857:madde:112:",
+      "targetId": "4734:ek:8:",
+      "sourceTitle": "4857 sayılı İş Kanunu",
+      "sourceLocation": "Madde 112, beşinci fıkra -> 4734 sayılı Kanun Ek Madde 8/1-(a) ve (b)",
+      "featured": false,
+      "headline": "Kıdem tazminatı bütçe ayrımı, yeniden yazımla bentsiz kalan 4734 Ek m.8/(a)-(b) bentlerine bağlı",
+      "quote": "Kıdem tazminatı tutarı, 4734 sayılı Kanunun ek 8 inci maddesinin birinci fıkrasının (a) bendi kapsamında belirtilen işyerlerinde kıdem tazminatı ile ilgili açılacak bütçe tertibinden, (b) bendi kapsamında belirtilen işyerlerinde ise hizmet alımı gider kaleminden, ödeneğin yetip yetmediğine bakılmaksızın ödenir.",
+      "explanation": "4857 sayılı İş Kanununun 112 nci maddesi, kamu kurumlarındaki alt işveren işçilerinin kıdem tazminatı ödeme kalemini 4734 sayılı Kamu İhale Kanunu Ek 8 inci maddesinin birinci fıkrasındaki (a) ve (b) bentlerine göre ayırır. Ancak Ek 8 inci maddenin birinci fıkrası 20/11/2017 tarihli ve 696 sayılı KHK'nin 84 üncü maddesiyle (7079 sayılı Kanun m.79 ile aynen kabul edilmiştir) tek düz paragraf halinde yeniden yazılmış, (a) ve (b) bentleri maddeden tamamen çıkarılmıştır. Aynı olmayan bentlere 2015 tarihli ilgili kıdem tazminatı yönetmeliği de atıf yapmayı sürdürür.",
+      "checkNote": "4857 m.112 ve 4734 Ek m.8 tam metinleri okundu. 4734 Ek m.8 içinde hiçbir harfli veya numaralı bent bulunmaz. Birinci fıkranın yeniden yazılmasıyla bent şeması bütünüyle ortadan kalkmıştır.",
+      "metrics": {
+        "citedBent": "a",
+        "citedBents": [
+          "a",
+          "b"
+        ],
+        "targetActiveBents": [],
+        "cause": "schema_rewrite"
+      }
+    },
+    {
+      "id": "enerji5627-m10-m7-bent-h",
+      "classId": "subdivision_antecedent",
+      "faultKind": "missingBent",
+      "faultKindLabel": "Olmayan bent atfı",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "enerji5627_m10_m7_bent_h_missing",
+      "sourceType": "primary",
+      "sourceId": "5627:madde:10:",
+      "targetId": "5627:madde:7:",
+      "sourceTitle": "5627 sayılı Enerji Verimliliği Kanunu",
+      "sourceLocation": "Madde 10/1-(a)-(9) -> Madde 7/1-(h)",
+      "featured": false,
+      "headline": "İdari para cezası hükmü, 2008'de yürürlükten kaldırılan 7 nci madde (h) bendine gönderme yapıyor",
+      "quote": "9) 7 nci maddenin birinci fıkrasının (ğ) ve (h) bentlerine aykırı olarak satış yapan gerçek ve tüzel kişilere, Sanayi ve Ticaret Bakanlığı tarafından yirmibin Türk Lirası idari para cezası verilir.",
+      "explanation": "5627 sayılı Kanunun 10 uncu maddesi, 7 nci maddenin birinci fıkrasındaki (ğ) ve (h) bentlerine aykırı satış fiillerine idari para cezası bağlar. Oysa 7 nci maddenin (h) bendi 9/7/2008 tarihli ve 5784 sayılı Kanunun 21 inci maddesiyle yürürlükten kaldırılmıştır. Yaptırım hükmündeki (h) bendi göndermesi on sekiz yıldır mülga bir bende dayanır.",
+      "checkNote": "5627 sayılı Kanun m.10 ve m.7 tam metinleri incelendi. m.7/1 aktif bent listesi (a)-(ğ) harflerinden oluşur ve başka fıkrada (h) bendi yoktur. Hedef bent 5784/21 md. ile mülga edilmiştir.",
+      "metrics": {
+        "citedBent": "h",
+        "targetActiveBents": [
+          "a",
+          "b",
+          "c",
+          "ç",
+          "d",
+          "e",
+          "f",
+          "g",
+          "ğ"
+        ],
+        "cause": "repealed_bent"
+      }
+    },
+    {
+      "id": "uzman3269-m16-m12-bent-c",
+      "classId": "subdivision_antecedent",
+      "faultKind": "missingBent",
+      "faultKindLabel": "Olmayan bent atfı",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "uzman3269_m16_m12_bent_c_missing",
+      "sourceType": "primary",
+      "sourceId": "3269:madde:16:",
+      "targetId": "3269:madde:12:",
+      "sourceTitle": "3269 sayılı Uzman Erbaş Kanunu",
+      "sourceLocation": "Madde 16 (ve Madde 10) -> Madde 12/4-(ç)",
+      "featured": false,
+      "headline": "İkramiye bekletme kuralı, Anayasa Mahkemesinin 2024'te iptal ettiği 12 nci madde (ç) bendine atıf yapıyor",
+      "quote": "Görevde iken işledikleri ve 12 nci maddenin dördüncü fıkrasının (b), (c), (ç) ve (d) bentlerinde belirtilen hususlar nedeniyle haklarında dava açılan ancak, yargılama sırasında sözleşme süresinin bitmesi nedeniyle kendi istekleri ile ayrılan uzman erbaşlara, yargılama sonuçlanıp kesinlik kazanıncaya kadar ikramiye ödemesi yapılmaz.",
+      "explanation": "3269 sayılı Uzman Erbaş Kanununun 16 ncı maddesi, belirli suç ve disiplin halleri nedeniyle yargılananların ikramiye ödemesini 12 nci maddenin dördüncü fıkrasının (b), (c), (ç) ve (d) bentlerine bağlar. Ancak 12 nci maddenin (ç) bendi Anayasa Mahkemesinin 14/3/2024 tarihli ve E.2024/26, K.2024/83 sayılı kararıyla iptal edilerek yürürlükten kalkmıştır. Aynı (ç) bendi atfı sağlık haklarını düzenleyen 10 uncu maddede de yer almaya devam eder.",
+      "checkNote": "3269 sayılı Kanun m.16, m.10 ve m.12 tam metinleri kontrol edildi. m.12 aktif bent listesi (a), (b), (c), (d), (e), (f) ve (g) harflerinden oluşur. Hedef bent AYM iptali ile yürürlükten kalkmıştır.",
+      "metrics": {
+        "citedBent": "ç",
+        "targetActiveBents": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g"
+        ],
+        "cause": "annulled_bent"
+      }
+    },
+    {
+      "id": "disisleri-arsiv-6004-m8-d",
+      "classId": "subdivision_antecedent",
+      "faultKind": "missingBent",
+      "faultKindLabel": "Olmayan bent atfı",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "disisleri_arsiv_6004_m8_bent_d_missing",
+      "sourceType": "secondary",
+      "sourceId": "yon:106737",
+      "targetId": "6004:madde:8:",
+      "sourceTitle": "Dışişleri Bakanlığı Arşiv Hizmetleri Yönetmeliği",
+      "sourceLocation": "Dayanak maddesi ve görev maddesi (RG 13 Aralık 2016) -> 6004 sayılı Kanun m.8/1-(d)",
+      "featured": false,
+      "headline": "Arşiv Yönetmeliğinin dayandığı 6004 m.8/(d) bendi kalktı, madde bugün yalnız ders ücreti düzenliyor",
+      "quote": "Dayanak (1) Bu Yönetmelik, 7/7/2010 tarihli ve 6004 sayılı Dışişleri Bakanlığının Kuruluş ve Görevleri Hakkında Kanunun 8 inci maddesinin birinci fıkrasının (d) bendine dayanılarak hazırlanmıştır.",
+      "explanation": "Dışişleri Bakanlığı Arşiv Hizmetleri Yönetmeliği hem yetki dayanağını hem de Diplomatik Arşiv Dairesi Başkanlığının görev çerçevesini 6004 sayılı Kanunun 8 inci maddesinin birinci fıkrasının (d) bendine bağlar. Oysa 6004 sayılı Kanunun 8 inci maddesi önce 2018'de 703 sayılı KHK ile, ardından 8/5/2025 tarihli ve 7547 sayılı Kanunun 14 üncü maddesiyle başlığı ile birlikte yeniden yazılmıştır. Yürürlükteki 8 inci madde yalnız Diplomasi Akademisi Başkanlığında verilecek ders ücretlerini düzenleyen bentsiz tek bir fıkradan oluşur.",
+      "checkNote": "yon:106737 ve 6004 sayılı Kanun m.8 tam metinleri okundu. 6004 m.8 içinde hiçbir bent bulunmaz. Yeniden yazımla maddenin konusu ve bent şeması bütünüyle değişmiştir.",
+      "metrics": {
+        "citedBent": "d",
+        "targetActiveBents": [],
+        "cause": "schema_rewrite"
+      }
+    },
+    {
+      "id": "kamunet-5809-m5-h",
+      "classId": "subdivision_antecedent",
+      "faultKind": "missingBent",
+      "faultKindLabel": "Olmayan bent atfı",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "kamunet_5809_m5_bent_h_missing",
+      "sourceType": "secondary",
+      "sourceId": "yon:109234",
+      "targetId": "5809:madde:5:",
+      "sourceTitle": "Kamunet Ağına Bağlanma ve Kamunet Ağının Denetimine İlişkin Usul ve Esaslar Hakkında Tebliğ",
+      "sourceLocation": "Dayanak maddesi (RG 21 Haziran 2017) -> 5809 sayılı Kanun m.5/1-(h)",
+      "featured": false,
+      "headline": "Kamunet Tebliğinin tek dayanağı olan 5809 m.5/1-(h) bendi 2025'te mülga edildi",
+      "quote": "Dayanak (1) Bu Tebliğ, 5/11/2008 tarihli ve 5809 sayılı Elektronik Haberleşme Kanununun 5 inci maddesinin birinci fıkrasının (h) bendine dayanılarak hazırlanmıştır.",
+      "explanation": "Kamu kurumlarının Kamunet ağına bağlanma ve denetim usulünü düzenleyen Tebliğ, yetki dayanağı olarak yalnız 5809 sayılı Elektronik Haberleşme Kanununun 5 inci maddesinin birinci fıkrasının (h) bendini gösterir. Bu bent, 12/3/2025 tarihli ve 7545 sayılı Siber Güvenlik Kanununun 19 uncu maddesiyle yürürlükten kaldırılmıştır. Hedef maddenin kendisi yürürlükte kaldığı için madde düzeyindeki taramalar bu kopukluğu yakalayamaz, bent düzeyinde ise dayanak boşta kalmıştır.",
+      "checkNote": "yon:109234 ve 5809 sayılı Kanun m.5 tam metinleri okundu. m.5/1 aktif bent listesi (a)-(ğ) ve (ı) harflerinden oluşur. Hedef (h) bendi 7545/19 md. ile mülga edilmiştir.",
+      "metrics": {
+        "citedBent": "h",
+        "targetActiveBents": [
+          "a",
+          "b",
+          "c",
+          "ç",
+          "d",
+          "e",
+          "f",
+          "g",
+          "ğ",
+          "ı"
+        ],
+        "cause": "repealed_bent"
+      }
+    },
+    {
+      "id": "cbk1-m256-dup-h",
+      "classId": "subdivision_antecedent",
+      "faultKind": "duplicateDesignation",
+      "faultKindLabel": "Mükerrer bent harfi",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "cbk1_m256_has_duplicate_h",
+      "sourceType": "primary",
+      "sourceId": "cbk-1:madde:256:",
+      "sourceTitle": "1 sayılı Cumhurbaşkanlığı Teşkilatı Hakkında CBK",
+      "sourceLocation": "Madde 256, birinci fıkra",
+      "featured": true,
+      "headline": "İçişleri Bakanlığının hizmet birimlerinde iki ayrı (h) bendi",
+      "quote": "(1) Bakanlığın hizmet birimleri şunlardır: ... ğ) Kaçakçılık İstihbarat, Harekat ve Bilgi Toplama Dairesi Başkanlığı, h) Sivil Toplumla İlişkiler Genel Müdürlüğü, h) Güvenlik ve Acil Durumlar Koordinasyon Merkezi, i) Avrupa Birliği ve Dış İlişkiler Dairesi Başkanlığı...",
+      "explanation": "Aynı fıkradaki tek düzeyli hizmet birimleri listesinde (h) harfi ardışık iki ayrı birime verilmiş ve (ı) harfi atlanmıştır. Bu nedenle 1 sayılı CBK m.256/1-(h) biçiminde yapılan bir atıf iki farklı birimi birden gösterir.",
+      "checkNote": "1 sayılı CBK m.256 tam metninde 201 sayılı CBK ile yapılan bent eklemesi ve teselsül şerhi denetlenerek iki ayrı birimin de (h) harfi taşıdığı doğrulandı.",
+      "metrics": {
+        "duplicateLetter": "h",
+        "totalBents": 18
+      }
+    },
+    {
+      "id": "teblig324-6446-m19-f8",
+      "classId": "subdivision_antecedent",
+      "faultKind": "outOfRangeParagraph",
+      "faultKindLabel": "Fıkra aşan atıf",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "teblig324_6446_m19_out_of_range",
+      "sourceType": "secondary",
+      "sourceId": "yon:114264",
+      "targetId": "6446:madde:19:",
+      "sourceTitle": "Milli Emlak Genel Tebliği (Sıra No: 324)",
+      "sourceLocation": "Bölüm 4 (Enerji yatırımları), 1. fıkra -> 6446 sayılı Kanun m.19/8",
+      "featured": false,
+      "headline": "Altı fıkralı kanun maddesinin sekizinci fıkrasına yapılan atıf",
+      "quote": "14/3/2013 tarihli ve 6446 sayılı Elektrik Piyasası Kanununun 19 uncu maddesinin sekizinci fıkrasında yer alan hüküm uyarınca...",
+      "explanation": "Tebliğ, 6446 sayılı Elektrik Piyasası Kanunu m.19'un sekizinci fıkrasına gönderme yapar. Oysa 6446 sayılı Kanunun 19 uncu maddesi 25/11/2020 tarihli ve 7257 sayılı Kanunun 38 inci maddesiyle başlığı ile birlikte yeniden düzenlenmiş olup toplam altı fıkradan oluşur. Bugün metinde sekizinci fıkra bulunmaz.",
+      "checkNote": "6446 sayılı Kanun m.19 tam metnindeki numaralı fıkralar (1)-(6) sayılarak sekizinci fıkranın yer almadığı doğrulandı.",
+      "metrics": {
+        "citedParagraph": 8,
+        "actualParagraphCount": 6
+      }
+    },
+    {
+      "id": "spk6362-m128-no-ant",
+      "classId": "subdivision_antecedent",
+      "faultKind": "noAntecedent",
+      "faultKindLabel": "Öncülsüz göreli gönderme",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "spk6362_m128_no_antecedent",
+      "sourceType": "primary",
+      "sourceId": "6362:madde:128:",
+      "sourceTitle": "6362 sayılı Sermaye Piyasası Kanunu",
+      "sourceLocation": "Madde 128, birinci fıkra, (k) bendi",
+      "featured": true,
+      "headline": "Maddenin birinci fıkrasında 'yukarıdaki fıkralar' göndermesi",
+      "quote": "(1) Kurulun görev ve yetkileri şunlardır: ... k) ... Olağan genel kurul toplantısını kanuni süresi içinde üst üste iki hesap dönemi içinde yapmayan ve yönetim kurulu üyeleri kısmen veya tamamen Kurulca yukarıdaki fıkralar uyarınca atanmış halka açık ortaklıklarda genel kurulun yetkileri YTM tarafından kullanılabilir.",
+      "explanation": "Hüküm, 128 inci maddenin ilk fıkrası olan (1) numaralı fıkranın (k) bendinde yer alır ve (2) numaralı fıkra henüz başlamamıştır. Birinci fıkranın üzerinde gönderme yapılabilecek hiçbir fıkra bulunmadığından 'yukarıdaki fıkralar' ibaresi boşluğa düşer.",
+      "checkNote": "6362 sayılı Kanun m.128 tam metni kontrol edildi; (1) numaralı fıkranın üstünde başka fıkra yoktur. Gönderme aynı bendin önceki cümlelerine yöneliktir.",
+      "metrics": {
+        "paragraphIndex": 1
+      }
+    },
+    {
+      "id": "gumruk-seri14-no-ant",
+      "classId": "subdivision_antecedent",
+      "faultKind": "noAntecedent",
+      "faultKindLabel": "Öncülsüz göreli gönderme",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "gumruk_seri14_no_antecedent",
+      "sourceType": "secondary",
+      "sourceId": "yon:110016",
+      "sourceTitle": "Gümrük Genel Tebliği (Tarife) (Seri No: 14)",
+      "sourceLocation": "Kararın duyurulması ve yapılacak işlemler maddesi, birinci fıkra",
+      "featured": false,
+      "headline": "Doğrudan 'Yukarıdaki fıkra hükümlerine göre' diye başlayan birinci fıkra",
+      "quote": "Kararın duyurulması ve yapılacak işlemler (1) Yukarıdaki fıkra hükümlerine göre belirlenen Gümrük Tarife İstatistik Pozisyonu, BTB veri tabanına girilir ve karar hak sahibine mümkün olan en kısa zamanda ... bildirilir.",
+      "explanation": "Yeni bir maddenin birinci fıkrası, kendi maddesi içinde üstünde hiçbir fıkra bulunmadığı halde doğrudan 'Yukarıdaki fıkra' ifadesiyle açılır. İfade, bir önceki maddenin dördüncü fıkrasını kastetmektedir.",
+      "checkNote": "Önceki madde ve ilgili madde tam metinden okunarak bu hükmün yeni maddenin (1) numaralı fıkrası olduğu doğrulandı.",
+      "metrics": {
+        "paragraphIndex": 1
+      }
+    },
+    {
+      "id": "koy-bazli-yatirim-no-ant",
+      "classId": "subdivision_antecedent",
+      "faultKind": "noAntecedent",
+      "faultKindLabel": "Öncülsüz göreli gönderme",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "koy_bazli_yatirim_no_antecedent",
+      "sourceType": "secondary",
+      "sourceId": "yon:111698",
+      "sourceTitle": "Köy Bazlı Katılımcı Yatırım Programı Tarıma Dayalı Yatırımların Desteklenmesi Yönetmeliği",
+      "sourceLocation": "Genel değerlendirme kriterleri maddesi, birinci fıkra",
+      "featured": false,
+      "headline": "Birinci fıkrada önceki maddenin raporuna 'yukarıdaki fıkrada' denmesi",
+      "quote": "Genel değerlendirme kriterleri (1) Proje ön değerlendirme kriterlerinden toplam olarak altmış ve üzerinde proje puanı almış olan ve İl Proje Değerlendirme Birimi tarafından hazırlanılan yukarıdaki fıkrada açıklanan rapor kapsamında uygun ve yeterli görülen proje başvuruları...",
+      "explanation": "Genel değerlendirme kriterleri başlıklı maddenin birinci fıkrasında sözü edilen rapor, aynı maddenin üst fıkrasında değil bir önceki maddenin altıncı fıkrasında düzenlenmiştir.",
+      "checkNote": "İlgili maddenin (1) numaralı fıkrası ve önceki maddenin (6) numaralı fıkrası tam metinden karşılaştırıldı.",
+      "metrics": {
+        "paragraphIndex": 1
+      }
+    },
+    {
+      "id": "tvb-secim-no-ant",
+      "classId": "subdivision_antecedent",
+      "faultKind": "noAntecedent",
+      "faultKindLabel": "Öncülsüz göreli gönderme",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "tvb_secim_no_antecedent",
+      "sourceType": "secondary",
+      "sourceId": "yon:112031",
+      "sourceTitle": "Türk Veteriner Hekimleri Birliği Hizmetlerinin Yürütülmesine İlişkin Uygulama Yönetmeliği",
+      "sourceLocation": "Seçim maddesi, birinci fıkra, (b) bendi",
+      "featured": false,
+      "headline": "Birinci fıkranın (b) bendinde (a) bendine 'yukarıdaki fıkrada' diye atıf",
+      "quote": "Seçim (1) Birlik ve oda organlarının seçimleri gizli oyla yapılır ... b) Hakim, gerektiğinde ilgili kayıt ve belgeleri de getirip incelemek suretiyle varsa noksanları tamamlattırdıktan sonra seçime katılacakları belirleyen liste ile yukarıdaki fıkrada belirtilen diğer hususları onaylar.",
+      "explanation": "Hükmün yer aldığı (b) bendi maddenin birinci fıkrası içindedir. Üstte yer alan düzenleme ayrı bir fıkra değil, aynı fıkranın (a) bendidir.",
+      "checkNote": "Seçim maddesinin tam metni kontrol edilerek birinci fıkranın üstünde başka fıkra bulunmadığı doğrulandı.",
+      "metrics": {
+        "paragraphIndex": 1
+      }
+    },
+    {
+      "id": "dsi6200-m27-uc-kademe",
+      "classId": "number_count_mismatch",
+      "faultKind": "countListMismatch",
+      "faultKindLabel": "Sayım-liste uyuşmazlığı (baştan)",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "dsi6200_m27_count_mismatch",
+      "sourceType": "primary",
+      "sourceId": "6200:madde:27:",
+      "sourceTitle": "6200 sayılı Devlet Su İşleri Genel Müdürlüğünce Yürütülen Hizmetler Hakkında Kanun",
+      "sourceLocation": "Madde 27",
+      "featured": false,
+      "headline": "'Üç kademeye ayrılır' başlığı altında dört harfli bent (a-d)",
+      "quote": "Umum Müdürlükçe meydana getirilen sulama tesislerinin işletmeleri; kısmi, alıştırma ve tam olmak üzere üç kademeye ayrılır: a) ... 'Kısmi'; b) ... 'Alıştırma'; c) ... 'Tam'; İşletmedir. d) 24 üncü maddenin (a) fıkrası gereğince Cumhurbaşkanının onayı ile karar altına alınacak ödemenin başlangıç tarihi, tüm işletmenin de başlangıç tarihidir.",
+      "explanation": "Madde girişi işletmeleri açıkça üç kademeye ayırıp bunları (a), (b) ve (c) bentlerinde sayar. Ancak ödeme başlangıç tarihini düzenleyen bağımsız hüküm ayrı bir fıkra yapılmak yerine aynı harf dizisine (d) bendi olarak bağlanmıştır. Mülga veya iptal kaynaklı değil, metin kurgusundan doğan bir sayı-liste uyuşmazlığıdır (3 belirtilen, 4 bent).",
+      "checkNote": "6200 sayılı Kanun m.27 tam metni ve 1988 KHK-336 değişiklik şerhi incelendi; dört bent de yürürlüktedir.",
+      "metrics": {
+        "statedCount": 3,
+        "actualCount": 4,
+        "cause": "initial"
+      }
+    },
+    {
+      "id": "dts-2004-8-bir-2-yil",
+      "classId": "number_count_mismatch",
+      "faultKind": "figureWordMismatch",
+      "faultKindLabel": "Yazı-rakam çelişkisi (düzeltilmiş kayıt)",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "dts_2004_8_figure_word_mismatch",
+      "sourceType": "secondary",
+      "sourceId": "yon:116388",
+      "sourceTitle": "Dış Ticarette Standardizasyon Tebliği (Tebliğ No: 2004/8)",
+      "sourceLocation": "Madde 2 (RG 29/1/2004-25361) ve Düzeltme (RG 6/2/2004-25365)",
+      "featured": false,
+      "headline": "Resmi Gazete'de 'bir (2) yıl' olarak yayımlanıp sonradan düzeltilen süre",
+      "quote": "29/1/2004 tarihli ve 25361 sayılı Resmi Gazete'de aslına uygun olarak yayımlanan, 2004/8 sayılı Dış Ticarette Standardizasyon Tebliğinin 2 nci maddesinin sekizinci satırında '... ithalattan bir (2) yıl ...' şeklinde yer alan ibare ... '... ithalattan iki (2) yıl ...' olarak düzeltilmiştir.",
+      "explanation": "Tebliğin ilk yayımında yazıdaki 'bir' (1) ile parantez içindeki '(2)' rakamı doğrudan çelişmiş, bir hafta sonra Resmi Gazete'de resmi düzeltme yayımlanmıştır. Taranan 10.400 belgede yürürlükte kalan düzeltilmemiş başka bir yazı-rakam çelişkisine rastlanmamıştır.",
+      "checkNote": "Tam taramadaki diğer iki ham aday ('otuz (1) gün' ve 'yedi (80) iş günü') tam metin kontrolünde dipnot numarası çıktığı için elendi.",
+      "metrics": {
+        "wordValue": 1,
+        "figureValue": 2,
+        "corrected": true
+      }
+    },
+    {
+      "id": "dogalgaz4646-m3-cycle",
+      "classId": "definition_faults",
+      "faultKind": "circularDefinition",
+      "faultKindLabel": "Döngüsel tanım (2 adım)",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "dogalgaz4646_m3_def_cycle",
+      "sourceType": "primary",
+      "sourceId": "4646:madde:3:",
+      "sourceTitle": "4646 sayılı Doğal Gaz Piyasası Kanunu",
+      "sourceLocation": "Madde 3 (Tanımlar), 33 ve 34 üncü bentler",
+      "featured": true,
+      "headline": "'Ulusal iletim şebekesi' ile 'Ulusal iletim sistemi' birbirini tanımlıyor",
+      "quote": "33) Ulusal iletim şebekesi: Ulusal iletim sisteminin bir parçası olan yüksek basınçlı boru hatlarını, 34) Ulusal iletim sistemi: Doğal gazın ülke çapında iletimini sağlayan ulusal iletim şebekesi ile dağıtım, depolama, sıvılaştırma, sıvılaştırılmış gazın gazlaştırılması ve benzeri diğer iletim tesislerinden oluşan sistemi,",
+      "explanation": "33 üncü bent 'ulusal iletim şebekesi'ni 'ulusal iletim sistemi'nin bir parçası olarak tanımlar. Hemen altındaki 34 üncü bent ise 'ulusal iletim sistemi'ni 'ulusal iletim şebekesi' üzerinden kurar. İki ardışık tanım doğrudan iki adımlı bir döngü oluşturur.",
+      "checkNote": "4646 sayılı Kanun m.3 tam metninden 33 ve 34 üncü bentler birebir doğrulandı.",
+      "metrics": {
+        "cycleLength": 2,
+        "terms": [
+          "Ulusal iletim şebekesi",
+          "Ulusal iletim sistemi"
+        ]
+      }
+    },
+    {
+      "id": "tuik5429-m2-cycle",
+      "classId": "definition_faults",
+      "faultKind": "circularDefinition",
+      "faultKindLabel": "Döngüsel tanım (4 terimli ağ)",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "tuik5429_m2_def_cycle",
+      "sourceType": "primary",
+      "sourceId": "5429:madde:2:",
+      "sourceTitle": "5429 sayılı Türkiye İstatistik Kanunu",
+      "sourceLocation": "Madde 2 (Tanımlar), (h), (i), (j) ve (k) bentleri",
+      "featured": false,
+      "headline": "Dört temel istatistik terimi kapalı bir tanım halkası kuruyor",
+      "quote": "h) İstatistiki birim: Yapılan sayım veya örnekleme çalışmalarına konu olan ... i) Kitle: Sayım veya örneklemeye konu olan istatistiki birim veya alt birimlerin tamamını, j) Sayım: Kitle özelliklerini ortaya koymak üzere ilgili tüm istatistiki birimlerden veri derlenmesini, k) Örnekleme: Kitleyi oluşturan istatistiki birimler arasından kitleyi temsil etmek üzere belli sayıda birimin seçilmesi işlemini,",
+      "explanation": "İstatistiki birim, sayım ve örnekleme üzerinden tanımlanır. Kitle, sayım veya örneklemeye konu istatistiki birimlerin tamamıdır. Sayım ve örnekleme ise yeniden kitle ile istatistiki birime dayanır. Dört ardışık bent dışarıya açılmayan kapalı bir döngü kurar.",
+      "checkNote": "5429 sayılı Kanun m.2 (h)-(k) bentleri tam metinden okunup yönlü tanım kenarları Lean 4 ile doğrulandı.",
+      "metrics": {
+        "cycleLength": 3,
+        "terms": [
+          "İstatistiki birim",
+          "Sayım",
+          "Kitle",
+          "Örnekleme"
+        ]
+      }
+    },
+    {
+      "id": "petrol5015-m2-cycle",
+      "classId": "definition_faults",
+      "faultKind": "circularDefinition",
+      "faultKindLabel": "Döngüsel tanım (2 adım)",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "petrol5015_m2_def_cycle",
+      "sourceType": "primary",
+      "sourceId": "5015:madde:2:",
+      "sourceTitle": "5015 sayılı Petrol Piyasası Kanunu (ve 5307 sayılı LPG Piyasası Kanunu)",
+      "sourceLocation": "Madde 2 (Tanımlar), 10 ve 13 üncü bentler",
+      "featured": false,
+      "headline": "'Bayilik' fizibiliteyle, 'Fizibilite' bayilik sözleşmesiyle tanımlanıyor",
+      "quote": "10) Bayilik: Karşılıklı yükümlülüklerin ekinde fizibilite olan bir sözleşmeye bağlanarak akaryakıt dağıtım şirketleri tarafından gerçek ve tüzel kişilere akaryakıtın kullanıcılara ikmali yetkisi verilmesi işlemini, ... 13) Fizibilite: Kuruma verilmesi gerekli olmayan fakat bayilik sözleşmesi ekinde yer alan ve yapılacak yatırımların analizini içeren raporu,",
+      "explanation": "Bayilik tanımı 'ekinde fizibilite olan sözleşme' koşulunu koyar. Fizibilite tanımı ise 'bayilik sözleşmesi ekinde yer alan rapor' diyerek başlangıç terimine geri döner. Aynı iki adımlı döngü 5307 sayılı LPG Piyasası Kanununun 2 nci maddesinde de birebir tekrarlanır.",
+      "checkNote": "5015 sayılı Kanun m.2 ve 5307 sayılı Kanun m.2 tam metinlerinden birebir doğrulandı.",
+      "metrics": {
+        "cycleLength": 2,
+        "terms": [
+          "Bayilik",
+          "Fizibilite"
+        ]
+      }
+    },
+    {
+      "id": "transit4586-m3-cycle",
+      "classId": "definition_faults",
+      "faultKind": "circularDefinition",
+      "faultKindLabel": "Döngüsel tanım (2 adım)",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "transit4586_m3_def_cycle",
+      "sourceType": "primary",
+      "sourceId": "4586:madde:3:",
+      "sourceTitle": "4586 sayılı Petrolün Boru Hatları ile Transit Geçişine Dair Kanun",
+      "sourceLocation": "Madde 3 (Tanımlar), (f) ve (g) bentleri",
+      "featured": false,
+      "headline": "'Transit petrol boru hattı projesi' ile 'Yatırımcı' karşılıklı döngüde",
+      "quote": "f) Transit petrol boru hattı projesi (proje): Transit geçiş için gerekli olan ve yatırımcılar tarafından veya bunlar adına sahip olunan, kontrol edilen ve/veya işletilen boru hattı ... g) Yatırımcı: Bir transit petrol boru hattı projesi ile ilgili olarak milletlerarası andlaşma hariç diğer proje anlaşmalarına taraf olan gerçek ve tüzel kişiler...",
+      "explanation": "Proje tanımı sahiplik ve işletme yönünden yatırımcıya, yatırımcı tanımı ise proje anlaşmasının tarafı olarak yeniden projeye bağlanır.",
+      "checkNote": "4586 sayılı Kanun m.3 (f) ve (g) bentleri tam metinden doğrulandı.",
+      "metrics": {
+        "cycleLength": 2,
+        "terms": [
+          "Transit petrol boru hattı projesi",
+          "Yatırımcı"
+        ]
+      }
+    },
+    {
+      "id": "conflict-cocuk-ergin",
+      "classId": "definition_faults",
+      "faultKind": "conflictingDefinitions",
+      "faultKindLabel": "Ayrışan hukuki tanım",
+      "verificationMethod": "manual_scan",
+      "verificationLabel": "Mekanik tarama + elle okuma",
+      "sourceType": "primary",
+      "sourceId": "5395:madde:3:",
+      "targetId": "6458:madde:3:",
+      "sourceTitle": "5395 sayılı Çocuk Koruma Kanunu m.3 ve 6458 sayılı Yabancılar ve Uluslararası Koruma Kanunu m.3",
+      "sourceLocation": "5395 m.3/1-a ile 6458 m.3/1-e (ve 5237 TCK m.6/1-b)",
+      "featured": true,
+      "headline": "Erken ergin olan 17 yaşındaki kişi bir kanunda 'çocuk', diğerinde değil",
+      "quote": "5395 m.3/1-a: 'Daha erken yaşta ergin olsa bile, onsekiz yaşını doldurmamış kişiyi' | 6458 m.3/1-e: 'Henüz on sekiz yaşını doldurmamış ve ergin olmamış kişiyi'",
+      "explanation": "Evlenme veya mahkeme kararıyla on sekiz yaşından önce ergin olan bir kişi, Çocuk Koruma Kanununa göre çocuk sayılmaya devam eder. Buna karşılık Yabancılar ve Uluslararası Koruma Kanunu 'ergin olmamış' koşulunu eklediği için aynı kişiyi çocuk kapsamı dışında bırakır.",
+      "checkNote": "İki temel kanunun Tanımlar maddeleri ile TCK m.6/1-b tam metinlerinden karşılaştırıldı. Fark, iki kanunun ayrı kapsam tercihinden doğsa da aynı kişinin eşzamanlı iki statüye tabi olduğu durumlarda doğrudan ayrışma yaratır.",
+      "metrics": {
+        "term": "Çocuk",
+        "comparedLaws": [
+          "5395",
+          "6458",
+          "5237"
+        ]
+      }
+    },
+    {
+      "id": "conflict-gece-saat",
+      "classId": "definition_faults",
+      "faultKind": "conflictingDefinitions",
+      "faultKindLabel": "Ayrışan hukuki tanım",
+      "verificationMethod": "manual_scan",
+      "verificationLabel": "Mekanik tarama + elle okuma",
+      "sourceType": "primary",
+      "sourceId": "5237:madde:6:",
+      "targetId": "4857:madde:69:",
+      "sourceTitle": "5237 TCK m.6, 4857 İş Kanunu m.69, SHY-1 Pilot Lisans Yönetmeliği ve Türk Boğazları Yönetmeliği",
+      "sourceLocation": "Dört farklı mevzuatta 'gece' tanımı",
+      "featured": false,
+      "headline": "Türk mevzuatında 'gece' dört ayrı zaman sınırıyla başlıyor",
+      "quote": "5237 TCK m.6/1-e: 'güneşin batmasından bir saat sonra başlayan ve doğmasından bir saat evvele kadar' | 4857 İşK m.69/1: 'en geç saat 20.00'de başlayarak en erken saat 06.00'ya kadar' | SHY-1: 'günbatımı + 30 dk. ile gündoğumu - 30 dk. arası' | Türk Boğazları Yön.: 'güneşin batışından doğuşuna kadar'",
+      "explanation": "Aynı yaz akşamında güneş 20.15'te battığında Türk Boğazları Yönetmeliğine göre gece 20.15'te, havacılıkta 20.45'te, ceza hukukunda 21.15'te başlar. İş Kanununda ise çalışma hayatında gece en geç saat 20.00'de başlamıştır. Sektörel amaç farkına karşın dört mevzuat aynı terime birbirini kesen dört ayrı saat aralığı yükler.",
+      "checkNote": "5237 m.6, 4857 m.69, yon:106448 ve yon:116910 tam metinlerinden birebir alıntılandı.",
+      "metrics": {
+        "term": "Gece",
+        "comparedLaws": [
+          "5237",
+          "4857",
+          "SHY-1",
+          "Türk Boğazları"
+        ]
+      }
+    },
+    {
+      "id": "conflict-genc-yas",
+      "classId": "definition_faults",
+      "faultKind": "conflictingDefinitions",
+      "faultKindLabel": "Ayrışan hukuki tanım",
+      "verificationMethod": "manual_scan",
+      "verificationLabel": "Mekanik tarama + elle okuma",
+      "sourceType": "secondary",
+      "sourceId": "yon:103574",
+      "targetId": "yon:110192",
+      "sourceTitle": "ÇÖZGEM Yönetmeliği ve Tütün Mamulleri ile Alkollü İçkilerin Satışına İlişkin Yönetmelik",
+      "sourceLocation": "İki yürürlükteki yönetmeliğin Tanımlar maddeleri",
+      "featured": false,
+      "headline": "'Genç' bir yönetmelikte 18-23, diğerinde 15-24 yaş arası",
+      "quote": "Çok Disiplinli Çocuk ve Genç Ruh Sağlığı Merkezleri Yönetmeliği: 'g) Genç: 18-23 yaş arası kişiyi' | Tütün Mamulleri ve Alkollü İçkilerin Satışına ve Sunumuna İlişkin Yönetmelik: 'ç) Genç: Onbeş ile yirmidört yaş arası dönem içinde bulunan kişiyi'",
+      "explanation": "Sağlık alanındaki yönetmelik 15-17 yaş grubunu yalnızca çocuk sayıp genci 18 yaşından başlatır ve 23 yaşında bitirir. Tütün ve alkol satış yönetmeliği ise 15-24 yaş aralığını genç tanımına alır. İki tanım hem alt hem üst sınırda farklılaşır.",
+      "checkNote": "yon:103574 ve yon:110192 Tanımlar maddeleri tam metinden doğrulandı.",
+      "metrics": {
+        "term": "Genç",
+        "rangeA": "18-23",
+        "rangeB": "15-24"
+      }
+    },
+    {
+      "id": "conflict-tuketici",
+      "classId": "definition_faults",
+      "faultKind": "conflictingDefinitions",
+      "faultKindLabel": "Ayrışan hukuki tanım",
+      "verificationMethod": "manual_scan",
+      "verificationLabel": "Mekanik tarama + elle okuma",
+      "sourceType": "primary",
+      "sourceId": "6502:madde:3:",
+      "targetId": "6446:madde:3:",
+      "sourceTitle": "6502 sayılı Tüketicinin Korunması Hakkında Kanun m.3 ve 6446 sayılı Elektrik Piyasası Kanunu m.3",
+      "sourceLocation": "6502 m.3/1-k ile 6446 m.3/1-mm",
+      "featured": false,
+      "headline": "Ticari sanayi tesisi 6446'da 'tüketici', 6502'de tüketici değil",
+      "quote": "6502 m.3/1-k: 'Tüketici: Ticari veya mesleki olmayan amaçlarla hareket eden gerçek veya tüzel kişiyi' | 6446 m.3/1-mm: 'Tüketici: Elektriği kendi kullanımı için alan kişiyi'",
+      "explanation": "Tüketici Kanunu ticari veya mesleki amaçla hareket eden kişileri tüketici tanımının dışına çıkarır. Elektrik Piyasası Kanunu ise ticari fabrika ve şirketler dahil elektriği kendi kullanımı için alan herkesi tüketici sayar.",
+      "checkNote": "6502 m.3 ve 6446 m.3 tam metinlerinden birebir doğrulandı.",
+      "metrics": {
+        "term": "Tüketici",
+        "comparedLaws": [
+          "6502",
+          "6446"
+        ]
+      }
+    },
+    {
+      "id": "gaziantep-imar-2017",
+      "classId": "past_at_enactment",
+      "faultKind": "pastAtEnactment",
+      "faultKindLabel": "Yürürlük anında geçmiş tarih",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "gaziantep_imar_past_at_enactment",
+      "sourceType": "secondary",
+      "sourceId": "yon:105814",
+      "sourceTitle": "Gaziantep Büyükşehir Belediyesi İmar Yönetmeliği",
+      "sourceLocation": "Geçici Madde (Mevcut yapı ruhsatı başvuruları), Yayım 1 Kasım 2018",
+      "featured": true,
+      "headline": "1 Kasım 2018'de yürürlüğe giren yönetmelikte '1 Ekim 2017'ye kadar' şartı",
+      "quote": "Mevcut yapı ruhsatı başvuruları (1) 22/5/2014 tarihinden önce yapı ruhsatı almaya yönelik olarak işlemlere başlanılmış olan ve bu maddenin yürürlüğe girdiği tarihten önce veya sonra yapılan yapı ruhsatı başvuruları, 1/10/2017 tarihine kadar sonuçlandırılmak kaydıyla... Yürürlük (1) Bu Yönetmelik yayımı tarihinde yürürlüğe girer.",
+      "explanation": "Yönetmelik 1/11/2018 tarihinde yayımlanıp aynı gün yürürlüğe girmiştir. Buna rağmen geçici madde, yürürlük tarihinden sonra yapılacak başvuruların 1/10/2017 tarihine kadar sonuçlandırılması şartını koyar. Son tarih yönetmeliğin yayımından 396 gün önce dolmuştu; tarih 2017 tarihli genel Planlı Alanlar İmar Yönetmeliğinden güncellenmeden taşınmıştır.",
+      "checkNote": "yon:105814 geçici madde ve yürürlük maddesi tam metinden okundu; metinde bu fıkra için başka değişiklik şerhi yoktur.",
+      "metrics": {
+        "pubDate": "2018-11-01",
+        "deadlineDate": "2017-10-01",
+        "daysPast": 396
+      }
+    },
+    {
+      "id": "ivd-sinif-d-2024",
+      "classId": "past_at_enactment",
+      "faultKind": "pastAtEnactment",
+      "faultKindLabel": "Yürürlük anında geçmiş tarih",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "ivd_sinif_d_past_at_enactment",
+      "sourceType": "secondary",
+      "sourceId": "yon:329931",
+      "sourceTitle": "Belirli Sınıf D İn Vitro Tanı Amaçlı Tıbbi Cihazlara Yönelik Ortak Spesifikasyonlar Tebliği",
+      "sourceLocation": "Geçiş hükümleri ve Yürürlük maddeleri, Yayım 17 Ağustos 2024",
+      "featured": false,
+      "headline": "17 Ağustos 2024'te yayımlanan tebliğde 25 Temmuz 2024'te biten geçiş süresi",
+      "quote": "Geçiş hükümleri (1) ... 25/7/2022 tarihinden 25/7/2024 tarihine kadar ... uygun olduğu varsayılır. (2) 25/7/2022 tarihinden 25/7/2024 tarihine kadar ... imalatçıları ... usulüne uygun olarak gerekçelendirir. Yürürlük (1) Bu Tebliğin; a) Geçici 1 inci maddesi 25/7/2022 tarihinden geçerli olmak üzere yayımı tarihinde, b) Diğer hükümleri 25/7/2024 tarihinden geçerli olmak üzere yayımı tarihinde, yürürlüğe girer.",
+      "explanation": "Avrupa Birliği 2022/1107 sayılı Uygulama Tüzüğüne uyum amacıyla çıkarılan Tebliğ, Resmi Gazete'de 17/8/2024 tarihinde yayımlanmıştır. İki yıllık geçiş döneminin tamamı (25/7/2022-25/7/2024) Tebliğin yayımlandığı gün 23 gün önce sona ermiş durumdaydı.",
+      "checkNote": "yon:329931 tam metni okundu; Tebliğ geriye yürüyen yürürlük maddesiyle AB tüzüğündeki geçiş tarihlerini aynen korumuştur.",
+      "metrics": {
+        "pubDate": "2024-08-17",
+        "deadlineDate": "2024-07-25",
+        "daysPast": 23
+      }
+    },
+    {
+      "id": "spk-gd-iii623-2020",
+      "classId": "past_at_enactment",
+      "faultKind": "pastAtEnactment",
+      "faultKindLabel": "Değişiklik anında geçmiş tarih",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Kural taraması ve Lean 4 liste kontrolü",
+      "leanTheorem": "spk_gd_iii623_past_at_amendment",
+      "sourceType": "secondary",
+      "sourceId": "yon:107875",
+      "sourceTitle": "Sermaye Piyasasında Faaliyette Bulunacak Gayrimenkul Değerleme Kuruluşları Hakkında Tebliğ (III-62.3)",
+      "sourceLocation": "Geçici Madde 1, 1. fıkra (Değişik: RG 18 Temmuz 2020, sayı 31189)",
+      "featured": false,
+      "headline": "18 Temmuz 2020'de yeniden yazılan fıkrada '1 Ocak 2020'ye kadar uyum' emri",
+      "quote": "(Değişik:RG-18/7/2020-31189) (1) Bu Tebliğin yayımı tarihi itibarıyla Kurulca yetkilendirilmiş veya yetkilendirilmek üzere başvurmuş gayrimenkul değerleme kuruluşları, 4 üncü maddenin birinci fıkrasının (ç) ve (e) bentleri, 8 inci maddenin üçüncü fıkrası ile 11 inci maddenin birinci fıkrasında yer alan hükümlere 1/1/2021 tarihine kadar, 11 inci maddenin üçüncü fıkrasında yer alan hükümlere ise 1/1/2020 tarihine kadar uyum sağlamak zorundadırlar.",
+      "explanation": "Tebliğin ilk yayımı 31/8/2019 tarihli olsa da, 18/7/2020 tarihli Resmi Gazete değişikliği geçici maddenin birinci fıkrasını bütünüyle yeniden yazmıştır. Yeni metinde diğer bentler 1/1/2021 tarihine uzatılırken, 11/3 hükmü için 199 gün önce dolmuş olan 1/1/2020 tarihli uyum zorunluluğu geleceğe dönük emir kipiyle bırakılmıştır.",
+      "checkNote": "yon:107875 ilk yayım tarihi (2019-08-31) ve 18/7/2020 tarihli fıkra değişikliği tam metinden birlikte denetlendi.",
+      "metrics": {
+        "pubDate": "2020-07-18",
+        "origPubDate": "2019-08-31",
+        "deadlineDate": "2020-01-01",
+        "daysPast": 199
+      }
+    }
+  ]
+}

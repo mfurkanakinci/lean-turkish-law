@@ -1,0 +1,700 @@
+{
+  "seed": 20261209,
+  "scopeNote": "Ölçüm, yayımlanan birincil mevzuat grafındaki 30.363 yürürlükteki esasa ilişkin maddeden sabit tohumla (20261209) seçilen 35 koşulsuz madde (20 kanun/Anayasa, 15 KHK/CBK) ve 1.190 ham kusur/risk işareti taşıyan kenardan seçilen 15 örnek üzerinde tam metin okumasıyla yapılmıştır. İkincil mevzuat çıkarımı bu örnekleme dahil değildir.",
+  "populations": {
+    "kanunAndConstitutionActive": 27522,
+    "decreeActive": 2841,
+    "flaggedPrimaryEdges": 1190
+  },
+  "unconditionalSample": {
+    "totalArticles": 35,
+    "kanunArticles": 20,
+    "decreeArticles": 15,
+    "tp": 6,
+    "fp": 1,
+    "fn": 10,
+    "precision": 0.8571,
+    "recall": 0.375,
+    "f1": 0.5217,
+    "targetResolutionAccuracyOnTp": 1.0,
+    "zeroCitationArticles": 27,
+    "zeroCitationCleanArticles": 26,
+    "byStratum": {
+      "kanun": {
+        "articles": 20,
+        "tp": 3,
+        "fp": 1,
+        "fn": 2,
+        "zeroGoldArticles": 17,
+        "zeroCleanArticles": 16
+      },
+      "kararname": {
+        "articles": 15,
+        "tp": 3,
+        "fp": 0,
+        "fn": 8,
+        "zeroGoldArticles": 10,
+        "zeroCleanArticles": 10
+      }
+    },
+    "recallGapSummary": "10 kaçırılan atfın 6'sı çoklu KHK madde listesinde (cbk-25 m.1: ek 23, 24, 27, 28 ve geçici 28, 29), 3'ü uzun unvanlı veya satır kırılımlı kanun adlarında (6721 ek m.1 -> 5510; cbk-4 m.576 -> 5436), 1'i ise kararname içi geçici madde öz-atfında (cbk-47 geçici m.2 -> geçici m.1) oluştu.",
+    "items": [
+      {
+        "articleId": "3780:madde:64:",
+        "stratum": "kanun",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Yalnız madde numarasız kanun adları (TCK, Memurin Muhakematı) geçer; konsolidasyon şerhi maskelendi."
+      },
+      {
+        "articleId": "7082:madde:9:",
+        "stratum": "kanun",
+        "goldTargets": [
+          "5271:madde:133:"
+        ],
+        "extractedTargets": [
+          "5271:madde:133:"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "note": "5271 sayılı CMK m.133 atfı tam isabetle çıkarıldı."
+      },
+      {
+        "articleId": "7083:madde:9:",
+        "stratum": "kanun",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Yürürlük maddesi, atıf yok."
+      },
+      {
+        "articleId": "6343:madde:39:",
+        "stratum": "kanun",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Atıf yok."
+      },
+      {
+        "articleId": "4721:madde:712:",
+        "stratum": "kanun",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Atıf yok."
+      },
+      {
+        "articleId": "5018:madde:10:",
+        "stratum": "kanun",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "(Değişik ikinci fıkra: 24/7/2008-5793/31 md.) şerhi hatasız maskelendi."
+      },
+      {
+        "articleId": "5651:gecici:3:",
+        "stratum": "kanun",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "(Ek: 6/2/2014-6518/100 md.) şerhi hatasız maskelendi."
+      },
+      {
+        "articleId": "6701:madde:16:",
+        "stratum": "kanun",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Atıf yok."
+      },
+      {
+        "articleId": "3580:gecici:1:",
+        "stratum": "kanun",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Atıf yok."
+      },
+      {
+        "articleId": "6102:madde:215:",
+        "stratum": "kanun",
+        "goldTargets": [
+          "6102:madde:213:"
+        ],
+        "extractedTargets": [
+          "6102:madde:213:"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "note": "İç atıf (213 üncü madde) çıkarıldı; (Ek cümle: 6728/67 md.) şerhi maskelendi."
+      },
+      {
+        "articleId": "6102:madde:145:",
+        "stratum": "kanun",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Atıf yok."
+      },
+      {
+        "articleId": "6100:madde:388:",
+        "stratum": "kanun",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Atıf yok."
+      },
+      {
+        "articleId": "7089:madde:8:",
+        "stratum": "kanun",
+        "goldTargets": [],
+        "extractedTargets": [
+          "2709:madde:7089:"
+        ],
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "note": "Yürütme maddesi; sonuna yapışık iki sütunlu AYM/değişiklik tablosu başlık deseni dışında kalarak sahte 'Anayasa 7089' kenarı üretti (FP)."
+      },
+      {
+        "articleId": "4458:madde:95:",
+        "stratum": "kanun",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "(Değişik: 18/6/2009-5911/21 md.) şerhi hatasız maskelendi."
+      },
+      {
+        "articleId": "6222:madde:1:",
+        "stratum": "kanun",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Atıf yok."
+      },
+      {
+        "articleId": "7474:madde:1:",
+        "stratum": "kanun",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Atıf yok."
+      },
+      {
+        "articleId": "132:madde:9:a",
+        "stratum": "kanun",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "(Ek: 11/10/2011-KHK-662/40 md.) şerhi hatasız maskelendi."
+      },
+      {
+        "articleId": "7092:madde:4:",
+        "stratum": "kanun",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Kısmi AYM iptal şerhi hatasız maskelendi."
+      },
+      {
+        "articleId": "3152:madde:28:a",
+        "stratum": "kanun",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Ek/Değişik ve AYM iptal şerhleri hatasız maskelendi."
+      },
+      {
+        "articleId": "6721:ek:1:",
+        "stratum": "kanun",
+        "goldTargets": [
+          "5510:gecici:4:",
+          "5510:madde:4:",
+          "6721:madde:2:"
+        ],
+        "extractedTargets": [
+          "6721:madde:2:"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 2,
+        "note": "2 nci madde iç atfı yakalandı; 5. fıkradaki uzun unvanlı 5510 m.4 ve geçici m.4 atıfları satır kırılımı/pencere sınırı nedeniyle kaçırıldı (2 FN)."
+      },
+      {
+        "articleId": "cbk-1:madde:470:",
+        "stratum": "kararname",
+        "goldTargets": [
+          "khk-375:ek:24:"
+        ],
+        "extractedTargets": [
+          "khk-375:ek:24:"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "note": "375 sayılı KHK ek 24 üncü madde atfı yakalandı; CK değişiklik şerhleri maskelendi."
+      },
+      {
+        "articleId": "cbk-1:madde:469:",
+        "stratum": "kararname",
+        "goldTargets": [
+          "t5-657:ek:41:"
+        ],
+        "extractedTargets": [
+          "t5-657:ek:41:"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "note": "657 sayılı Kanun ek 41 inci madde atfı yakalandı; CK şerhleri maskelendi."
+      },
+      {
+        "articleId": "cbk-25:madde:1:",
+        "stratum": "kararname",
+        "goldTargets": [
+          "khk-375:ek:23:",
+          "khk-375:ek:24:",
+          "khk-375:ek:26:",
+          "khk-375:ek:27:",
+          "khk-375:ek:28:",
+          "khk-375:gecici:28:",
+          "khk-375:gecici:29:"
+        ],
+        "extractedTargets": [
+          "khk-375:ek:26:"
+        ],
+        "tp": 1,
+        "fp": 0,
+        "fn": 6,
+        "note": "Tekil 375 KHK ek 26 yakalandı; virgüllü çoklu KHK madde dizisi (ek 23, 24, 27, 28 ve geçici 28, 29) kaçırıldı (6 FN)."
+      },
+      {
+        "articleId": "cbk-47:gecici:2:",
+        "stratum": "kararname",
+        "goldTargets": [
+          "cbk-47:gecici:1:"
+        ],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "note": "İç atıf ('geçici 1 inci maddenin birinci fıkrası') kararname içi öz-çözümleyici eksikliğinden kaçırıldı (1 FN)."
+      },
+      {
+        "articleId": "cbk-1:madde:348:",
+        "stratum": "kararname",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Ek kenar başlığı şerhi maskelendi."
+      },
+      {
+        "articleId": "cbk-4:gecici:2:b40",
+        "stratum": "kararname",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Ek madde şerhi maskelendi."
+      },
+      {
+        "articleId": "cbk-1:madde:433:",
+        "stratum": "kararname",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Atıf yok."
+      },
+      {
+        "articleId": "cbk-4:madde:709:",
+        "stratum": "kararname",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Değişik fıkra şerhi maskelendi."
+      },
+      {
+        "articleId": "khk-576:madde:5:",
+        "stratum": "kararname",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Yürürlük maddesi, atıf yok."
+      },
+      {
+        "articleId": "cbk-136:madde:4:",
+        "stratum": "kararname",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Atıf yok."
+      },
+      {
+        "articleId": "cbk-4:madde:138:",
+        "stratum": "kararname",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Atıf yok."
+      },
+      {
+        "articleId": "khk-656:madde:16:",
+        "stratum": "kararname",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Mülga ve AYM iptal notlarından oluşan gövdesiz kayıt; atıf üretilmedi."
+      },
+      {
+        "articleId": "khk-375:ek:4:",
+        "stratum": "kararname",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Yalnız kanun düzeyi anma (4688 sayılı Kanun) var; dört değişiklik ve AYM iptal şerhi maskelendi."
+      },
+      {
+        "articleId": "cbk-4:madde:576:",
+        "stratum": "kararname",
+        "goldTargets": [
+          "5436:madde:15:"
+        ],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "note": "5436 sayılı Kanunun 15 inci maddesi atfı uzun kanun adı nedeniyle regex penceresinden kaçtı (1 FN)."
+      },
+      {
+        "articleId": "cbk-4:madde:734:",
+        "stratum": "kararname",
+        "goldTargets": [],
+        "extractedTargets": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "note": "Tanımlar maddesi, atıf yok."
+      }
+    ]
+  },
+  "flaggedEdgeSample": {
+    "totalEdges": 15,
+    "realBodyCitations": 9,
+    "realCitationRate": 0.6,
+    "targetResolvedCorrectly": 7,
+    "targetResolutionRateAmongReal": 0.7778,
+    "genuineStatutoryFaults": 4,
+    "genuineFaultPrecision": 0.2667,
+    "whyManualReviewMatters": "Ham kusur/risk listesinde ekli yürürlük tabloları (2), ücret cetvelindeki 'M 15,00 TL' gibi kodlar (2), gömülü madde başlıkları (1), teselsül şerhi (1), katalog maddelerinde kanun adı düşmesi (2) ve yürürlük/ilga maddeleri (3) yer alabiliyor. Bu nedenle yayımlanan doğrulanmış vakaların tamamı ham taramadan değil, tek tek tam metin okumasından geçirilir.",
+    "items": [
+      {
+        "sampleId": "F01",
+        "sourceId": "506:madde:143:",
+        "targetDisplay": "506:madde:4:",
+        "category": "BROKEN_MISSING_ARTICLE",
+        "isRealCitation": false,
+        "targetResolvedCorrectly": false,
+        "isGenuineLiveFault": false,
+        "reasonCode": "appended_table_escape",
+        "note": "Madde sonuna yapışık yürürlük tablosu başlık deseni dışında kalarak sahte atıf üretti."
+      },
+      {
+        "sampleId": "F02",
+        "sourceId": "6083:madde:12:",
+        "targetDisplay": "6083:madde:15:",
+        "category": "BROKEN_MISSING_ARTICLE",
+        "isRealCitation": false,
+        "targetResolvedCorrectly": false,
+        "isGenuineLiveFault": false,
+        "reasonCode": "tariff_currency_false_positive",
+        "note": "Tapu-Kadastro döner sermaye cetvelindeki 'M 15,00--TL' ücret kodu 'Madde 15' sanıldı."
+      },
+      {
+        "sampleId": "F03",
+        "sourceId": "5271:madde:286:",
+        "targetDisplay": "5271:madde:217:a",
+        "category": "BROKEN_MISSING_ARTICLE",
+        "isRealCitation": true,
+        "targetResolvedCorrectly": false,
+        "isGenuineLiveFault": false,
+        "reasonCode": "dropped_law_default_fallback",
+        "note": "CMK m.286 katalog bendindeki '(madde 217/A)' aslında 5237 TCK m.217/A'ya aittir; kanun adı birkaç bent geride kaldığı için CMK'ye düştü."
+      },
+      {
+        "sampleId": "F04",
+        "sourceId": "506:gecici:82:",
+        "targetDisplay": "506:ek:44:",
+        "category": "BROKEN_REPEALED_TARGET",
+        "isRealCitation": false,
+        "targetResolvedCorrectly": false,
+        "isGenuineLiveFault": false,
+        "reasonCode": "appended_table_escape",
+        "note": "Ekli yürürlük tablosu satırındaki 'Ek Madde 44' ibaresi gövde atfı sanıldı."
+      },
+      {
+        "sampleId": "F05",
+        "sourceId": "6083:madde:12:",
+        "targetDisplay": "6083:madde:81:",
+        "category": "BROKEN_MISSING_ARTICLE",
+        "isRealCitation": false,
+        "targetResolvedCorrectly": false,
+        "isGenuineLiveFault": false,
+        "reasonCode": "tariff_currency_false_positive",
+        "note": "Ücret cetvelindeki 'M 81,00--TL' ibaresi 'Madde 81' sanıldı."
+      },
+      {
+        "sampleId": "F06",
+        "sourceId": "4059:madde:10:",
+        "targetDisplay": "4059:gecici:2:",
+        "category": "BROKEN_REPEALED_TARGET",
+        "isRealCitation": true,
+        "targetResolvedCorrectly": true,
+        "isGenuineLiveFault": false,
+        "reasonCode": "effective_date_clause",
+        "note": "Yürürlük maddesinin kendi sonradan kaldırılmış geçici 2 nci maddesine tarihsel yürürlük tarihi vermesi; fiili uygulama kusuru değil."
+      },
+      {
+        "sampleId": "F07",
+        "sourceId": "6111:madde:215:",
+        "targetDisplay": "6111:madde:24:",
+        "category": "BROKEN_MISSING_ARTICLE",
+        "isRealCitation": true,
+        "targetResolvedCorrectly": true,
+        "isGenuineLiveFault": false,
+        "reasonCode": "amending_clause_excluded",
+        "note": "6111 sayılı torba kanunun yürürlük maddesi kendi değiştirici m.24'ünü anar; değiştirici madde arşiv kapsamı dışında olduğu için eksik göründü."
+      },
+      {
+        "sampleId": "F08",
+        "sourceId": "t5-657:gecici:52:",
+        "targetDisplay": "t5-657:ek-gecici:4:",
+        "category": "BROKEN_REPEALED_TARGET",
+        "isRealCitation": false,
+        "targetResolvedCorrectly": false,
+        "isGenuineLiveFault": false,
+        "reasonCode": "embedded_heading_escape",
+        "note": "Dosya bölünmediği için geçici m.52 içinde kalan 'Ek Geçici Madde 4 -' başlığı atıf sanıldı."
+      },
+      {
+        "sampleId": "F09",
+        "sourceId": "t5-4760:madde:18:",
+        "targetDisplay": "1318:madde:8:",
+        "category": "BROKEN_MISSING_ARTICLE",
+        "isRealCitation": true,
+        "targetResolvedCorrectly": true,
+        "isGenuineLiveFault": false,
+        "reasonCode": "repealing_clause",
+        "note": "ÖTV Kanunu m.18 yürürlükten kaldırılan hükümleri sayar; 1318 sayılı Kanunu kendisi ilga ettiği için bu bir yürürlükte atıf kusuru değildir."
+      },
+      {
+        "sampleId": "F10",
+        "sourceId": "2972:madde:10:",
+        "targetDisplay": "2820:madde:38:",
+        "category": "BROKEN_REPEALED_TARGET",
+        "isRealCitation": true,
+        "targetResolvedCorrectly": true,
+        "isGenuineLiveFault": true,
+        "reasonCode": "range_contains_repealed_article",
+        "note": "2820 sayılı Kanunun '37 ila 51 inci maddeleri' aralığında m.38 1995'te mülga olmuştur (aralık içi mülga madde)."
+      },
+      {
+        "sampleId": "F11",
+        "sourceId": "2935:madde:4:",
+        "targetDisplay": "2709:madde:91:",
+        "category": "BROKEN_REPEALED_TARGET",
+        "isRealCitation": true,
+        "targetResolvedCorrectly": true,
+        "isGenuineLiveFault": true,
+        "reasonCode": "genuine_active_repealed_target",
+        "note": "Doğrudan yürürlükteki kusur: 2935 OHAL Kanunu m.4, 2017'de mülga edilen Anayasa m.91'e atıf yapıyor."
+      },
+      {
+        "sampleId": "F12",
+        "sourceId": "4688:madde:16:",
+        "targetDisplay": "2821:madde:24:",
+        "category": "STALE_SUPERSEDED_LAW",
+        "isRealCitation": true,
+        "targetResolvedCorrectly": true,
+        "isGenuineLiveFault": true,
+        "reasonCode": "genuine_stale_superseded_law",
+        "note": "Doğrudan yürürlükteki kusur: 4688 m.16, 2012'de 6356 ile kaldırılan 2821 sayılı Kanun m.24'e atıf yapıyor."
+      },
+      {
+        "sampleId": "F13",
+        "sourceId": "5510:madde:106:",
+        "targetDisplay": "5510:madde:120:",
+        "category": "BROKEN_MISSING_ARTICLE",
+        "isRealCitation": true,
+        "targetResolvedCorrectly": false,
+        "isGenuineLiveFault": false,
+        "reasonCode": "dropped_law_in_repealing_clause",
+        "note": "5510 m.106 (yürürlükten kaldırılan hükümler) içinde 506 sayılı Kanun madde aralığı uzun listede kanun adını kaybedip 5510'a düştü."
+      },
+      {
+        "sampleId": "F14",
+        "sourceId": "5434:gecici:140:",
+        "targetDisplay": "5434:gecici:8:",
+        "category": "BROKEN_REPEALED_TARGET",
+        "isRealCitation": false,
+        "targetResolvedCorrectly": false,
+        "isGenuineLiveFault": false,
+        "reasonCode": "renumbering_note_escape",
+        "note": "'(8/7/1971 - 1425/7 md. İle gelen Geçici 8 inci madde hükmü olup teselsül ettirilmiştir.)' teselsül şerhi maskeleme deseninden kaçtı."
+      },
+      {
+        "sampleId": "F15",
+        "sourceId": "193:gecici:39:",
+        "targetDisplay": "193:madde:87:",
+        "category": "BROKEN_REPEALED_TARGET",
+        "isRealCitation": true,
+        "targetResolvedCorrectly": true,
+        "isGenuineLiveFault": true,
+        "reasonCode": "transitional_article_repealed_target",
+        "note": "1993 tarihli GVK Geçici m.39, 1998'de mülga edilen m.87'yi anar (gerçek mülga hedef, dönemi geçmiş geçiş hükmü)."
+      }
+    ]
+  },
+  "regressionSuite": {
+    "total": 12,
+    "passed": 12,
+    "allPassed": true,
+    "tests": [
+      {
+        "id": "R01",
+        "category": "maskeleme",
+        "title": "Dengeli parantezli Değişik şerhi maskelenir",
+        "passed": true,
+        "detail": "5793/31 değişik şerhi gövdeden çıkarıldı, hüküm cümlesi korundu."
+      },
+      {
+        "id": "R02",
+        "category": "maskeleme",
+        "title": "Ek ve AYM kısmi iptal şerhleri maskelenir",
+        "passed": true,
+        "detail": "Ek ve AYM iptal notları gövde metninden temizlendi."
+      },
+      {
+        "id": "R03",
+        "category": "tablo_maskeleme",
+        "title": "Madde sonuna yapışık değişiklik tablosu kesilir",
+        "passed": true,
+        "detail": "Ekli değişiklik tablosu tanındı ve gövdeden ayrıldı."
+      },
+      {
+        "id": "R04",
+        "category": "tablo_maskeleme",
+        "title": "Başlığı düşmüş 3 satırlı değişiklik tablosu kesilir",
+        "passed": true,
+        "detail": "Başlıksız ardışık tablo satırları gövde metninden ayrıldı."
+      },
+      {
+        "id": "R05",
+        "category": "maskeleme",
+        "title": "Gömülü mükerrer madde başlığı maskelenir",
+        "passed": true,
+        "detail": "Dosya içine gömülü mükerrer madde başlığı ayıklandı."
+      },
+      {
+        "id": "R06",
+        "category": "kararname_cikarim",
+        "title": "KHK ek madde atfı (375 sayılı KHK ek 31) tanınır",
+        "passed": true,
+        "detail": "375 sayılı KHK ek 31 inci madde türü ve numarasıyla doğru eşleşti."
+      },
+      {
+        "id": "R07",
+        "category": "kararname_cikarim",
+        "title": "CBK madde atfı (4 sayılı CBK m.52) tanınır",
+        "passed": true,
+        "detail": "4 sayılı CBK 52 nci madde doğru eşleşti."
+      },
+      {
+        "id": "R08",
+        "category": "eski_kod",
+        "title": "Parantez içi (K. M. 803) eski Medeni Kanun atfı tanınır",
+        "passed": true,
+        "detail": "743 sayılı Kanunu Medeni m.803 kısa gösterimi yakalandı."
+      },
+      {
+        "id": "R09",
+        "category": "mulga_ayrimi",
+        "title": "Açık 'mülga' ön ekli tarihsel atıf sessiz kusurdan ayrılır",
+        "passed": true,
+        "detail": "'mülga ...' ön eki explicit_mulga olarak tanındı."
+      },
+      {
+        "id": "R10",
+        "category": "kanun_adi_koprusu",
+        "title": "'5434 sayılı Kanunun bu Kanunla kaldırılan ...' ön bağlamı 5434'ü korur",
+        "passed": true,
+        "detail": "Dış kanun numarası (5434) 'bu Kanunla' ibaresine rağmen korundu."
+      },
+      {
+        "id": "R11",
+        "category": "fikra_cikarim",
+        "title": "Tür-duyarlı düzyazı fıkra çıkarımı (ek 3 / ikinci fıkra)",
+        "passed": true,
+        "detail": "Kanun 2547, ek madde 3 ve 2. fıkra eksiksiz ayrıştırıldı."
+      },
+      {
+        "id": "R12",
+        "category": "kimlik_ayrimi",
+        "title": "Gövde, ek ve geçici madde kimlikleri çakışmaz",
+        "passed": true,
+        "detail": "1219:madde:4:, 1219:ek:4: ve 1219:gecici:4: ayrı düğümler olarak tutulur."
+      }
+    ]
+  }
+}

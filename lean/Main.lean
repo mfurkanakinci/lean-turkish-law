@@ -19,6 +19,7 @@ open TrLaw.Codes.Gvk193
 open TrLaw.Codes.Tmk4721
 open TrLaw.ParagraphImpact
 open TrLaw.EnhancementsAudit
+open TrLaw.TextReader
 
 def parseIsoDate (s : String) : Option SimpleDate :=
   match s.splitOn "-" with
@@ -386,7 +387,26 @@ def printGoldenVectors : IO Unit := do
     let r := computeTck7_2Temporal baseD age false 2 false m62 f4 offD decD
     s!"    \{\"id\": \"{vid}\", \"baseDays\": {baseD}, \"age\": {age}, \"applyM62\": {m62}, \"eligibleM31F4\": {f4}, \"offenseDate\": \"{offD}\", \"decisionDate\": \"{decD}\", \"expectedOffenseVersion\": \"{tckVerStr r.offenseVersion}\", \"expectedDecisionVersion\": \"{tckVerStr r.decisionVersion}\", \"expectedAppliedVersion\": \"{tckVerStr r.appliedVersion}\", \"expectedOffenseDays\": {r.offenseFinalDays}, \"expectedDecisionDays\": {r.decisionFinalDays}, \"expectedAppliedDays\": {r.appliedFinalDays}, \"expectedHarsherBlocked\": {r.harsherBlockedByM7_2}, \"expectedRetroactiveMilder\": {r.retroactiveMilderApplied}}"
 
-  let totalCount := iyukCases.length + hmkCases.length + laborCases.length + tckCases.length + gvkCases.length + tempCases.length + etebCases.length + tmkCases.length + tckTempCases.length
+  -- 10. Takvim tarihi denetimi (imkansız ikincil mevzuat tarihleri + geçerli sınırlar)
+  let calDateCases : List (String × String) := [
+    ("cal-aromaterapotik-26-16-2021", "26/16/2021"),
+    ("cal-tahsilat-29-02-2007", "29.02.2007"),
+    ("cal-kit-ucret-31-6-2013", "31/6/2013"),
+    ("cal-ozel-saglik-33-8-2010", "33/8/2010"),
+    ("cal-tesk-31-11-1973", "31/11/1973"),
+    ("cal-haksiz-rekabet-28-0-2011", "28/0/2011"),
+    ("cal-2829-yon-01-0-1983", "01/0/1983"),
+    ("cal-valid-artik-29-02-2024", "29.02.2024"),
+    ("cal-valid-haziran-30-6-2013", "30/6/2013"),
+    ("cal-valid-agustos-31-8-2010", "31/8/2010")
+  ]
+  let calDateJson := calDateCases.map fun (vid, raw) =>
+    let ok := match isValidCalendarDateString raw with
+      | some b => b
+      | none   => false
+    s!"    \{\"id\": \"{vid}\", \"rawDate\": \"{raw}\", \"expectedValid\": {ok}}"
+
+  let totalCount := iyukCases.length + hmkCases.length + laborCases.length + tckCases.length + gvkCases.length + tempCases.length + etebCases.length + tmkCases.length + tckTempCases.length + calDateCases.length
   IO.println "{"
   IO.println "  \"source\": \"lake exe trlaw golden\","
   IO.println "  \"leanVersion\": \"4.36.0\","
@@ -417,6 +437,9 @@ def printGoldenVectors : IO Unit := do
   IO.println "  ],"
   IO.println "  \"tckTemporal\": ["
   IO.println (String.intercalate ",\n" tckTempJson)
+  IO.println "  ],"
+  IO.println "  \"calendarDates\": ["
+  IO.println (String.intercalate ",\n" calDateJson)
   IO.println "  ]"
   IO.println "}"
 

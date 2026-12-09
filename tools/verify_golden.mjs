@@ -201,6 +201,15 @@ for (const v of goldenVectors.tckTemporal || []) {
   checked += 1;
 }
 
+for (const v of goldenVectors.calendarDates || []) {
+  const ok = calc.isValidCalendarDateString(v.rawDate);
+  assert(
+    ok === v.expectedValid,
+    `Calendar date (${v.id}): expected ${v.expectedValid}, got ${ok}`,
+  );
+  checked += 1;
+}
+
 const nonTemporalExpected = goldenVectors.totalVectors - (goldenVectors.temporal?.length ?? 0);
 assert(checked === nonTemporalExpected, `Expected ${nonTemporalExpected} calculator vectors, checked ${checked}`);
 console.log(`OK: ${checked}/${nonTemporalExpected} Lean 4 golden calculator vectors match TypeScript 1:1 (plus ${goldenVectors.temporal?.length ?? 0} temporal vectors in Lean).`);

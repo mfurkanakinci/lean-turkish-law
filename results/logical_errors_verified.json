@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T21:44:27",
+  "generatedAt": "2026-12-09T21:17:31",
   "corpusStats": {
     "primaryInstruments": 949,
     "primaryArticles": 35025,
@@ -19,19 +19,23 @@
     "countListMismatch": 11,
     "circularDefinition": 192,
     "conflictingDefinitionTerms": 23,
-    "pastAtEnactment": 51
+    "pastAtEnactment": 51,
+    "impossibleCalendarDateRaw": 14,
+    "impossibleCalendarDatePrimaryEditorialExcluded": 1,
+    "impossibleCalendarDateRejectedNoise": 6
   },
   "summary": {
-    "totalVerified": 25,
-    "leanVerified": 21,
+    "totalVerified": 32,
+    "leanVerified": 28,
     "manualScanVerified": 4,
     "primaryCases": 14,
-    "secondaryCases": 11,
+    "secondaryCases": 18,
     "byClass": {
       "subdivision_antecedent": 12,
       "number_count_mismatch": 2,
       "definition_faults": 8,
-      "past_at_enactment": 3
+      "past_at_enactment": 3,
+      "impossible_calendar_date": 7
     },
     "byFaultKind": {
       "missingBent": 6,
@@ -42,7 +46,8 @@
       "countListMismatch": 1,
       "circularDefinition": 4,
       "conflictingDefinitions": 4,
-      "pastAtEnactment": 3
+      "pastAtEnactment": 3,
+      "impossibleCalendarDate": 7
     }
   },
   "classes": [
@@ -90,6 +95,16 @@
       ],
       "summary": "Mevzuatın veya ilgili değişikliğin Resmi Gazete'de yayımlandığı gün süresi çoktan dolmuş olan başvuru ve uyum tarihleri.",
       "honestNote": "Vergi yapılandırma tebliğlerindeki geriye dönük faiz hesabı ve örnek anlatımları tamamen elendi. Yalnızca yürürlüğe girdiği tarihten önce sona eren gerçek geçiş ve uyum hükümleri rapora alındı."
+    },
+    {
+      "id": "impossible_calendar_date",
+      "title": "Takvimde olmayan imkansız tarihler",
+      "shortLabel": "İmkansız tarih",
+      "faultKinds": [
+        "impossibleCalendarDate"
+      ],
+      "summary": "Resmi mevzuat metninde geçen, ancak Miladi takvimde hiç var olmayan gün ve ay bileşimleri (16. ay, 0. ay, artık olmayan yılda 29 Şubat, 30 günlük ayda 31. gün, Ağustosta 33. gün).",
+      "honestNote": "949 temel kanun ve kararnamenin yürürlükteki hüküm gövdelerinde sıfır imkansız tarih çıktı (yalnız 4072 sayılı Kanun m.1 değişiklik şerhinde 39/6/2001 dizgi hatası görülüp şerh olduğu için hariç tutuldu). 9.451 ikincil düzenlemedeki 13 ham adaydan 6'sı ondalık sayı, dipnot birleşmesi veya paragraf numarası çıktığı için elendi; 7 belgedeki 8 geçme Lean 4 çekirdeğindeki metin okuyucuyla birebir kanıtlandı."
     }
   ],
   "verifiedCases": [
@@ -719,6 +734,182 @@
         "origPubDate": "2019-08-31",
         "deadlineDate": "2020-01-01",
         "daysPast": 199
+      }
+    },
+    {
+      "id": "aromaterapotik-2026-26-16-2021",
+      "classId": "impossible_calendar_date",
+      "faultKind": "impossibleCalendarDate",
+      "faultKindLabel": "İmkansız ay (16. ay)",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Lean 4 metin okuyucu + takvim kanıtı",
+      "leanTheorem": "impossible_date_aromaterapotik_2026",
+      "sourceType": "secondary",
+      "sourceId": "yon:352836",
+      "sourceTitle": "Aromaterapötik Ürünler Hakkında Yönetmelik",
+      "sourceLocation": "(ı) bendi · Yayım 2 Temmuz 2026",
+      "featured": true,
+      "headline": "2026 tarihli yönetmelikte '26/16/2021 tarihli Resmi Gazete' atfı",
+      "quote": "ı) 26/16/2021 tarihli ve 31523 sayılı Resmi Gazete'de yayımlanan Ambalaj Atıklarının Kontrolü Yönetmeliği gereğince ambalajların üzerinde geri kazanılabilir ambalaj...",
+      "explanation": "2 Temmuz 2026 tarihinde yayımlanan yönetmelik, Ambalaj Atıklarının Kontrolü Yönetmeliğine atıf yaparken 26/06/2021 tarihini 26/16/2021 olarak yazmıştır. Miladi takvimde 16. ay bulunmaz; Lean 4 çekirdeği ibareyi doğrudan metinden okuyup geçersizliğini kanıtlar.",
+      "checkNote": "yon:352836 tam metni incelendi; 31523 sayılı Resmi Gazete 26 Haziran 2021 tarihlidir.",
+      "metrics": {
+        "rawDate": "26/16/2021",
+        "day": 26,
+        "month": 16,
+        "year": 2021,
+        "reason": "month_gt_12"
+      }
+    },
+    {
+      "id": "tahsilat-tebligi-2007-29-02-2007",
+      "classId": "impossible_calendar_date",
+      "faultKind": "impossibleCalendarDate",
+      "faultKindLabel": "Artık olmayan yılda 29 Şubat",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Lean 4 metin okuyucu + takvim kanıtı",
+      "leanTheorem": "impossible_date_tahsilat_tebligi_2007",
+      "sourceType": "secondary",
+      "sourceId": "yon:115143",
+      "sourceTitle": "Tahsilat Genel Tebliği Seri: A Sıra No: 1",
+      "sourceLocation": "Gecikme zammı süre örneği · Yayım 30 Haziran 2007",
+      "featured": true,
+      "headline": "Ana Tahsilat Tebliğindeki gecikme zammı örneğinde '29.02.2007' tarihi",
+      "quote": "- 31.01.2007-29.02.2007 tarihleri arasındaki 1 aylık süre için aylık esasa göre, - 01.03.2007-02.03.2007 tarihleri arasındaki 2 günlük süre için günlük esasa göre, gecikme zammı hesaplanacaktır.",
+      "explanation": "6183 sayılı Kanunun temel uygulama tebliğinde verilen gecikme zammı örneğinde ay sonu 29.02.2007 olarak yazılmıştır. 2007 artık yıl olmadığından Şubat ayı 28 gündür; 29.02.2007 takvimde hiç var olmamıştır.",
+      "checkNote": "yon:115143 tam metninden doğrulandı; isValidCalendarDate_rejects_nonleap_feb29 evrensel teoremi ve impossible_date_tahsilat_tebligi_2007 ile Lean 4 çekirdeğinde kanıtlandı.",
+      "metrics": {
+        "rawDate": "29.02.2007",
+        "day": 29,
+        "month": 2,
+        "year": 2007,
+        "reason": "nonleap_feb29"
+      }
+    },
+    {
+      "id": "kit-ucret-2015-31-6-2013",
+      "classId": "impossible_calendar_date",
+      "faultKind": "impossibleCalendarDate",
+      "faultKindLabel": "30 günlük ayda 31. gün",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Lean 4 metin okuyucu + takvim kanıtı",
+      "leanTheorem": "impossible_date_kit_ucret_tebligi_2015",
+      "sourceType": "secondary",
+      "sourceId": "yon:110397",
+      "sourceTitle": "KİT, Türkiye Kalkınma Bankası, İller Bankası ve PTT 2013-2015 Ücret Tebliği (2015/1)",
+      "sourceLocation": "İki ayrı ücret fıkrası · Yayım 10 Eylül 2015",
+      "featured": false,
+      "headline": "Kamu ücret tebliğinde iki ayrı fıkrada '31/6/2013' dönem sonu",
+      "quote": "a) 23/5/2013-31/6/2013 tarihleri arasında geçerli olmak üzere ... (2) Posta ve Telgraf Teşkilatı A.Ş. yönetim kurulu başkan ve üyelerine; 23/5/2013-31/6/2013 tarihleri arasında...",
+      "explanation": "Tebliğin iki ayrı ücret fıkrasında Haziran ayının son günü 31/6/2013 olarak yazılmıştır. Haziran 30 gün çektiği için bu tarih takvimde bulunmaz.",
+      "checkNote": "yon:110397 tam metninde aynı hatanın iki kez geçtiği doğrulandı ve Lean 4 çekirdeğinde kanıtlandı.",
+      "metrics": {
+        "rawDate": "31/6/2013",
+        "day": 31,
+        "month": 6,
+        "year": 2013,
+        "occurrences": 2,
+        "reason": "day_31_short_month"
+      }
+    },
+    {
+      "id": "ozel-saglik-2015-33-8-2010",
+      "classId": "impossible_calendar_date",
+      "faultKind": "impossibleCalendarDate",
+      "faultKindLabel": "Ağustosta 33. gün",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Lean 4 metin okuyucu + takvim kanıtı",
+      "leanTheorem": "impossible_date_ozel_saglik_yonetmelik_2015",
+      "sourceType": "secondary",
+      "sourceId": "yon:111352",
+      "sourceTitle": "Ayakta Teşhis ve Tedavi Yapılan Özel Sağlık Kuruluşları Hakkında Yönetmelik",
+      "sourceLocation": "Mevcut muayenehanelerin durumu (Değişik: RG 30/1/2015-29252)",
+      "featured": false,
+      "headline": "Aynı cümlede önce '33/8/2010', devamında '3/8/2010' geçen muayenehane şartı",
+      "quote": "(1) 33/8/2010 tarihinden önce açılmış olan muayenehaneler bina şartları ve fiziki standartları bakımından mevcut durumları ile faaliyetine devam ederler ve bu muayenehanelere Müdürlükçe 3/8/2010...",
+      "explanation": "Mevcut muayenehanelerin kazanılmış bina standartlarını belirleyen sınır tarihi cümlenin başında 33/8/2010 olarak yazılmıştır. Aynı cümlenin devamında ve başlık şerhinde doğru tarih olan 3/8/2010 yer alır; Ağustos 31 gün çeker.",
+      "checkNote": "yon:111352 tam metni incelendi ve 33/8/2010 ibaresinin takvim dışılığı Lean 4 çekirdeğinde kanıtlandı.",
+      "metrics": {
+        "rawDate": "33/8/2010",
+        "day": 33,
+        "month": 8,
+        "year": 2010,
+        "reason": "day_gt_31"
+      }
+    },
+    {
+      "id": "tesk-1998-31-11-1973",
+      "classId": "impossible_calendar_date",
+      "faultKind": "impossibleCalendarDate",
+      "faultKindLabel": "30 günlük ayda 31. gün",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Lean 4 metin okuyucu + takvim kanıtı",
+      "leanTheorem": "impossible_date_tesk_yonetmelik_1998",
+      "sourceType": "secondary",
+      "sourceId": "yon:113329",
+      "sourceTitle": "Türkiye Esnaf ve Sanatkarları Konfederasyonunun Çalışma Tarz ve Esasları Hakkında Yönetmelik",
+      "sourceLocation": "Yürürlükten Kaldırılan Mevzuat · Yayım 13 Eylül 1998",
+      "featured": false,
+      "headline": "Yürürlükten kaldırma maddesinde '31/11/1973 tarihli Resmi Gazete' atfı",
+      "quote": "Bu Yönetmelikle,31/11/1973 tarihli ve 14701 sayılı Resmi Gazete'de yayımlanan Türkiye Esnaf ve Küçük Sanatkarları Konfederasyonu'nun Çalışma Tarz ve Esaslarını Gösterir Yönetmelik yürürlükten kaldırılmıştır.",
+      "explanation": "Önceki yönetmeliği yürürlükten kaldıran hüküm 31 Kasım 1973 tarihini gösterir. Kasım ayı 30 gün çektiği için 31/11/1973 takvimde yoktur.",
+      "checkNote": "yon:113329 tam metninden doğrulandı ve Lean 4 çekirdeğinde kanıtlandı.",
+      "metrics": {
+        "rawDate": "31/11/1973",
+        "day": 31,
+        "month": 11,
+        "year": 1973,
+        "reason": "day_31_short_month"
+      }
+    },
+    {
+      "id": "haksiz-rekabet-2012-28-0-2011",
+      "classId": "impossible_calendar_date",
+      "faultKind": "impossibleCalendarDate",
+      "faultKindLabel": "Sıfırıncı ay (0. ay)",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Lean 4 metin okuyucu + takvim kanıtı",
+      "leanTheorem": "impossible_date_haksiz_rekabet_2012",
+      "sourceType": "secondary",
+      "sourceId": "yon:112622",
+      "sourceTitle": "İthalatta Haksız Rekabetin Önlenmesine İlişkin Tebliğ (Tebliğ No: 2012/11)",
+      "sourceLocation": "Gözden geçirme soruşturması atfı · Yayım 16 Mayıs 2012",
+      "featured": false,
+      "headline": "Önceki tebliğ atfında '28/0/2011 tarihli Resmi Gazete' yazımı",
+      "quote": "Söz konusu başvuru üzerine, 28/0/2011 tarihli ve 28008 sayılı Resmi Gazete'de yayımlanan İthalatta Haksız Rekabetin Önlenmesine İlişkin Tebliğ (Tebliğ No: 2011/15) ile açılan...",
+      "explanation": "2011/15 sayılı Tebliğin yayımlandığı 28008 sayılı Resmi Gazetenin tarihi metinde ay numarası 0 olacak biçimde 28/0/2011 olarak yer alır.",
+      "checkNote": "yon:112622 tam metni doğrulandı; ay=0 değeri isValidCalendarDate_rejects_invalid_month teoremi kapsamındadır.",
+      "metrics": {
+        "rawDate": "28/0/2011",
+        "day": 28,
+        "month": 0,
+        "year": 2011,
+        "reason": "month_zero"
+      }
+    },
+    {
+      "id": "sgk-2829-yon-1983-01-0-1983",
+      "classId": "impossible_calendar_date",
+      "faultKind": "impossibleCalendarDate",
+      "faultKindLabel": "Sıfırıncı ay (0. ay)",
+      "verificationMethod": "lean4",
+      "verificationLabel": "Lean 4 metin okuyucu + takvim kanıtı",
+      "leanTheorem": "impossible_date_2829_yonetmelik_1983",
+      "sourceType": "secondary",
+      "sourceId": "yon:113274",
+      "sourceTitle": "2829 Sayılı Hizmetlerin Birleştirilmesi Kanununun Uygulama Esaslarıyla İlgili Yönetmelik",
+      "sourceLocation": "Ortak aylık bağlama tarihi · Yayım 19 Aralık 1983",
+      "featured": false,
+      "headline": "Kanunun yürürlük başlangıcı metinde '01/0/1983' olarak geçiyor",
+      "quote": "Kanunun yürürlüğe girdiği 01/0/1983 tarihinden itibaren bağlanan müşterek aylıklarda 506 sayılı Kanunun geçici 20. maddesinde göre sandıklarca bağlanan aylık tutarının toplamı...",
+      "explanation": "2829 sayılı Kanunun yürürlük tarihini gösteren başlangıç ibaresi metinde ay hanesi sıfır (01/0/1983) olarak kalmıştır.",
+      "checkNote": "yon:113274 tam metninden doğrulandı ve Lean 4 çekirdeğinde kanıtlandı.",
+      "metrics": {
+        "rawDate": "01/0/1983",
+        "day": 1,
+        "month": 0,
+        "year": 1983,
+        "reason": "month_zero"
       }
     }
   ]

@@ -1441,3 +1441,19 @@ export function computeTmkInheritance(params: {
     disposablePortion,
   };
 }
+
+/**
+ * TrLaw.TextReader.isValidCalendarDateString ile birebir eşdeğer takvim tarihi denetimi.
+ * `GG.AA.YYYY` veya `GG/AA/YYYY` dizgisini ayrıştırıp Miladi takvimde geçerli olup olmadığını döndürür.
+ */
+export function isValidCalendarDateString(raw: string): boolean | null {
+  const parts = raw.split(/[./]/);
+  if (parts.length !== 3) return null;
+  if (!parts.every((p) => /^\d+$/.test(p))) return null;
+  const d = Number(parts[0]);
+  const m = Number(parts[1]);
+  const y = Number(parts[2]);
+  if (m < 1 || m > 12) return false;
+  if (d < 1 || d > daysInMonth(y, m)) return false;
+  return true;
+}

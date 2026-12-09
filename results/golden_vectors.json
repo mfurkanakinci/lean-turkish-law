@@ -1,7 +1,7 @@
 {
   "source": "lake exe trlaw golden",
   "leanVersion": "4.36.0",
-  "totalVectors": 100,
+  "totalVectors": 110,
   "iyuk": [
     {"id": "iyuk-idare-adli-tatil-2026", "startDate": "2026-06-15", "suit": "idareDanistay", "customDays": 60, "flow": "dogrudan", "elapsed": 0, "expectedFinalDate": "2026-09-07"},
     {"id": "iyuk-idare-pazar-cift-2025", "startDate": "2025-06-15", "suit": "idareDanistay", "customDays": 60, "flow": "dogrudan", "elapsed": 0, "expectedFinalDate": "2025-09-08"},
@@ -119,5 +119,17 @@
     {"id": "tck72-7593-kabul-rg-arasi", "baseDays": 8760, "age": 16, "applyM62": false, "eligibleM31F4": true, "offenseDate": "2026-08-10", "decisionDate": "2026-10-01", "expectedOffenseVersion": "v2005_5377", "expectedDecisionVersion": "v2026_7593", "expectedAppliedVersion": "v2005_5377", "expectedOffenseDays": 5475, "expectedDecisionDays": 8760, "expectedAppliedDays": 5475, "expectedHarsherBlocked": true, "expectedRetroactiveMilder": false},
     {"id": "tck72-7593-rg-gunu-16", "baseDays": 8760, "age": 16, "applyM62": false, "eligibleM31F4": true, "offenseDate": "2026-08-18", "decisionDate": "2026-10-01", "expectedOffenseVersion": "v2026_7593", "expectedDecisionVersion": "v2026_7593", "expectedAppliedVersion": "v2026_7593", "expectedOffenseDays": 8760, "expectedDecisionDays": 8760, "expectedAppliedDays": 8760, "expectedHarsherBlocked": false, "expectedRetroactiveMilder": false},
     {"id": "tck72-7593-rg-gunu-13-m62", "baseDays": 8760, "age": 13, "applyM62": true, "eligibleM31F4": true, "offenseDate": "2026-08-18", "decisionDate": "2026-11-01", "expectedOffenseVersion": "v2026_7593", "expectedDecisionVersion": "v2026_7593", "expectedAppliedVersion": "v2026_7593", "expectedOffenseDays": 4562, "expectedDecisionDays": 4562, "expectedAppliedDays": 4562, "expectedHarsherBlocked": false, "expectedRetroactiveMilder": false}
+  ],
+  "calendarDates": [
+    {"id": "cal-aromaterapotik-26-16-2021", "rawDate": "26/16/2021", "expectedValid": false},
+    {"id": "cal-tahsilat-29-02-2007", "rawDate": "29.02.2007", "expectedValid": false},
+    {"id": "cal-kit-ucret-31-6-2013", "rawDate": "31/6/2013", "expectedValid": false},
+    {"id": "cal-ozel-saglik-33-8-2010", "rawDate": "33/8/2010", "expectedValid": false},
+    {"id": "cal-tesk-31-11-1973", "rawDate": "31/11/1973", "expectedValid": false},
+    {"id": "cal-haksiz-rekabet-28-0-2011", "rawDate": "28/0/2011", "expectedValid": false},
+    {"id": "cal-2829-yon-01-0-1983", "rawDate": "01/0/1983", "expectedValid": false},
+    {"id": "cal-valid-artik-29-02-2024", "rawDate": "29.02.2024", "expectedValid": true},
+    {"id": "cal-valid-haziran-30-6-2013", "rawDate": "30/6/2013", "expectedValid": true},
+    {"id": "cal-valid-agustos-31-8-2010", "rawDate": "31/8/2010", "expectedValid": true}
   ]
 }

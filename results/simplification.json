@@ -1,0 +1,536 @@
+{
+  "citationChains": {
+    "activeArticlesWithCrossLaw": 2142,
+    "direct": {
+      "mean": 1.36,
+      "median": 1,
+      "p90": 2,
+      "p99": 5,
+      "max": 15
+    },
+    "twoHop": {
+      "mean": 1.91,
+      "median": 1,
+      "p90": 4,
+      "p99": 10,
+      "max": 19,
+      "shareOver5": 4.2,
+      "shareOver10": 0.9
+    },
+    "closure": {
+      "mean": 2.89,
+      "median": 1,
+      "p90": 5,
+      "p99": 31,
+      "max": 41,
+      "medianDepth": 0,
+      "p90Depth": 2,
+      "maxDepth": 11,
+      "shareOver10": 4.9,
+      "shareOver20": 3.4
+    },
+    "methodologyNote": "Yalnız doğrudan madde kimliği çözülen kanunlar arası atıflar izlenir; genel kanun anmaları ikinci adımda açılmadığı için sonuç alt sınırdır.",
+    "topArticles": [
+      {
+        "articleId": "6114:gecici:2:",
+        "lawKey": "6114",
+        "lawAbbr": "6114",
+        "lawName": "6114 sayılı Ölçme, Seçme ve Yerleştirme Merkezi Hizmetleri hakkında Kanun",
+        "articleLabel": "Geçici Madde 2",
+        "directLaws": 1,
+        "twoHopLaws": 11,
+        "closureLaws": 41,
+        "maxDepth": 11
+      },
+      {
+        "articleId": "khk-375:gecici:15:",
+        "lawKey": "khk-375",
+        "lawAbbr": "KHK-375",
+        "lawName": "375 sayılı Kanun Hükmünde Kararname",
+        "articleLabel": "Geçici Madde 15",
+        "directLaws": 11,
+        "twoHopLaws": 15,
+        "closureLaws": 41,
+        "maxDepth": 10
+      },
+      {
+        "articleId": "cbk-1:madde:69:",
+        "lawKey": "cbk-1",
+        "lawAbbr": "CBK-1",
+        "lawName": "1 sayılı Cumhurbaşkanlığı Teşkilatı Hakkında CBK",
+        "articleLabel": "Madde 69",
+        "directLaws": 2,
+        "twoHopLaws": 4,
+        "closureLaws": 39,
+        "maxDepth": 10
+      },
+      {
+        "articleId": "2828:ek:1:",
+        "lawKey": "2828",
+        "lawAbbr": "2828",
+        "lawName": "2828 sayılı Sosyal Hizmetler Kanunu",
+        "articleLabel": "Ek Madde 1",
+        "directLaws": 2,
+        "twoHopLaws": 4,
+        "closureLaws": 37,
+        "maxDepth": 9
+      },
+      {
+        "articleId": "7330:gecici:1:",
+        "lawKey": "7330",
+        "lawAbbr": "7330",
+        "lawName": "7330 sayılı Makine ve Kimya Endüstrisi Anonim Şirketi hakkında Kanun",
+        "articleLabel": "Geçici Madde 1",
+        "directLaws": 4,
+        "twoHopLaws": 10,
+        "closureLaws": 35,
+        "maxDepth": 9
+      },
+      {
+        "articleId": "6087:gecici:2:",
+        "lawKey": "6087",
+        "lawAbbr": "6087",
+        "lawName": "6087 sayılı Hakimler ve Savcılar Kurulu Kanunu",
+        "articleLabel": "Geçici Madde 2",
+        "directLaws": 3,
+        "twoHopLaws": 7,
+        "closureLaws": 33,
+        "maxDepth": 9
+      },
+      {
+        "articleId": "cbk-138:madde:4:",
+        "lawKey": "cbk-138",
+        "lawAbbr": "CBK-138",
+        "lawName": "138 sayılı Olağanüstü Hal Kapsamında bazı Tedbirlerin Alınması hakkında Cumhurbaşkanlığı...",
+        "articleLabel": "Madde 4",
+        "directLaws": 1,
+        "twoHopLaws": 5,
+        "closureLaws": 33,
+        "maxDepth": 8
+      },
+      {
+        "articleId": "4447:madde:49:",
+        "lawKey": "4447",
+        "lawAbbr": "İşsizlik Sig.",
+        "lawName": "4447 sayılı İşsizlik Sigortası Kanunu",
+        "articleLabel": "Madde 49",
+        "directLaws": 1,
+        "twoHopLaws": 9,
+        "closureLaws": 33,
+        "maxDepth": 8
+      },
+      {
+        "articleId": "4447:ek:6:",
+        "lawKey": "4447",
+        "lawAbbr": "İşsizlik Sig.",
+        "lawName": "4447 sayılı İşsizlik Sigortası Kanunu",
+        "articleLabel": "Ek Madde 6",
+        "directLaws": 2,
+        "twoHopLaws": 9,
+        "closureLaws": 33,
+        "maxDepth": 8
+      },
+      {
+        "articleId": "5510:gecici:103:",
+        "lawKey": "5510",
+        "lawAbbr": "SSGSSK",
+        "lawName": "5510 sayılı Sosyal Sigortalar ve Genel Sağlık Sigortası Kanunu",
+        "articleLabel": "Geçici Madde 103",
+        "directLaws": 1,
+        "twoHopLaws": 2,
+        "closureLaws": 32,
+        "maxDepth": 10
+      }
+    ]
+  },
+  "bulkRepair": {
+    "staleLawSummary": {
+      "totalMentions": 904,
+      "uniqueLaws": 29,
+      "top5Mentions": 546,
+      "top5Share": 60.4,
+      "top10Mentions": 743,
+      "top10Share": 82.2
+    },
+    "topStaleLaws": [
+      {
+        "lawKey": "4703",
+        "abbr": "4703 Ürün Güvenliği",
+        "desc": "4703 sayılı Ürünlere İlişkin Teknik Mevzuatın Hazırlanması Kanunu (2001)",
+        "replacedBy": "7223 sayılı Kanun (2020)",
+        "transitionCitation": "7223 sayılı Kanun m. 25/2",
+        "primaryCount": 4,
+        "secondaryCount": 187,
+        "secondaryDayanakCount": 139,
+        "totalCount": 191
+      },
+      {
+        "lawKey": "6762",
+        "abbr": "6762 Eski TTK",
+        "desc": "6762 sayılı Türk Ticaret Kanunu (1956)",
+        "replacedBy": "6102 sayılı TTK (2011/2012)",
+        "transitionCitation": "6103 sayılı Kanun m. 7/1",
+        "primaryCount": 59,
+        "secondaryCount": 68,
+        "secondaryDayanakCount": 3,
+        "totalCount": 127
+      },
+      {
+        "lawKey": "2499",
+        "abbr": "2499 Eski SPK",
+        "desc": "2499 sayılı Sermaye Piyasası Kanunu (1981)",
+        "replacedBy": "6362 sayılı SPK (2012)",
+        "transitionCitation": "6362 sayılı Kanun m. 139",
+        "primaryCount": 38,
+        "secondaryCount": 65,
+        "secondaryDayanakCount": 31,
+        "totalCount": 103
+      },
+      {
+        "lawKey": "4077",
+        "abbr": "4077 Eski TKHK",
+        "desc": "4077 sayılı Tüketicinin Korunması Hakkında Kanun (1995)",
+        "replacedBy": "6502 sayılı TKHK (2013/2014)",
+        "transitionCitation": "6502 sayılı Kanun m. 86/1",
+        "primaryCount": 14,
+        "secondaryCount": 54,
+        "secondaryDayanakCount": 13,
+        "totalCount": 68
+      },
+      {
+        "lawKey": "KHK-178",
+        "abbr": "KHK-178",
+        "desc": "178 sayılı Maliye Bakanlığının Teşkilat ve Görevleri Hakkında KHK",
+        "replacedBy": "1 sayılı CBK (2018)",
+        "transitionCitation": "",
+        "primaryCount": 0,
+        "secondaryCount": 57,
+        "secondaryDayanakCount": 16,
+        "totalCount": 57
+      },
+      {
+        "lawKey": "832",
+        "abbr": "832 Eski Sayıştay",
+        "desc": "832 sayılı Sayıştay Kanunu (1967)",
+        "replacedBy": "6085 sayılı Sayıştay Kanunu (2010)",
+        "transitionCitation": "6085 sayılı Kanun geçici m. 3/5",
+        "primaryCount": 22,
+        "secondaryCount": 35,
+        "secondaryDayanakCount": 8,
+        "totalCount": 57
+      },
+      {
+        "lawKey": "1086",
+        "abbr": "1086 HUMK",
+        "desc": "1086 sayılı Hukuk Usulü Muhakemeleri Kanunu (1927)",
+        "replacedBy": "6100 sayılı HMK (2011)",
+        "transitionCitation": "6100 sayılı HMK m. 447/2",
+        "primaryCount": 21,
+        "secondaryCount": 25,
+        "secondaryDayanakCount": 0,
+        "totalCount": 46
+      },
+      {
+        "lawKey": "765",
+        "abbr": "765 Eski TCK",
+        "desc": "765 sayılı Türk Ceza Kanunu (1926)",
+        "replacedBy": "5237 sayılı TCK (2004/2005)",
+        "transitionCitation": "5252 sayılı Kanun m. 3",
+        "primaryCount": 16,
+        "secondaryCount": 20,
+        "secondaryDayanakCount": 1,
+        "totalCount": 36
+      },
+      {
+        "lawKey": "818",
+        "abbr": "818 Eski BK",
+        "desc": "818 sayılı Borçlar Kanunu (1926)",
+        "replacedBy": "6098 sayılı TBK (2011/2012)",
+        "transitionCitation": "6101 sayılı Kanun m. 8/1",
+        "primaryCount": 10,
+        "secondaryCount": 22,
+        "secondaryDayanakCount": 1,
+        "totalCount": 32
+      },
+      {
+        "lawKey": "KHK-217",
+        "abbr": "KHK-217",
+        "desc": "217 sayılı Devlet Personel Başkanlığı Kuruluş ve Görevleri Hakkında KHK",
+        "replacedBy": "KHK-703 / 1 sayılı CBK (2018)",
+        "transitionCitation": "",
+        "primaryCount": 0,
+        "secondaryCount": 26,
+        "secondaryDayanakCount": 3,
+        "totalCount": 26
+      },
+      {
+        "lawKey": "KHK-190",
+        "abbr": "KHK-190",
+        "desc": "190 sayılı Genel Kadro ve Usulü Hakkında KHK",
+        "replacedBy": "2 sayılı CBK (2018)",
+        "transitionCitation": "",
+        "primaryCount": 0,
+        "secondaryCount": 25,
+        "secondaryDayanakCount": 1,
+        "totalCount": 25
+      },
+      {
+        "lawKey": "4817",
+        "abbr": "4817 Yabancı Çalışma",
+        "desc": "4817 sayılı Yabancıların Çalışma İzinleri Hakkında Kanun (2003)",
+        "replacedBy": "6735 sayılı Uluslararası İşgücü Kanunu (2016)",
+        "transitionCitation": "6735 sayılı Kanun m. 26/1",
+        "primaryCount": 4,
+        "secondaryCount": 13,
+        "secondaryDayanakCount": 2,
+        "totalCount": 17
+      }
+    ],
+    "repealedArticleSummary": {
+      "totalMentions": 1346,
+      "uniqueTargets": 679,
+      "top10Mentions": 229,
+      "top10Share": 17.0,
+      "top20Mentions": 311,
+      "top20Share": 23.1
+    },
+    "topRepealedArticles": [
+      {
+        "targetId": "5544:madde:21:",
+        "label": "5544 MYK Madde 21",
+        "lawName": "5544 sayılı Mesleki Yeterlilik Kurumu Kanunu",
+        "primaryCount": 0,
+        "secondaryCount": 92,
+        "secondaryDayanakCount": 92,
+        "totalCount": 92,
+        "categories": [
+          "BROKEN_REPEALED_TARGET"
+        ]
+      },
+      {
+        "targetId": "khk-663:madde:40:",
+        "label": "KHK-663 Madde 40",
+        "lawName": "663 sayılı Sağlık Alanında Bazı Düzenlemeler KHK",
+        "primaryCount": 0,
+        "secondaryCount": 27,
+        "secondaryDayanakCount": 27,
+        "totalCount": 27,
+        "categories": [
+          "BROKEN_REPEALED_TARGET"
+        ]
+      },
+      {
+        "targetId": "khk-635:madde:7:",
+        "label": "KHK-635 Madde 7",
+        "lawName": "635 sayılı Sanayi ve Teknoloji Alanında Düzenlemeler KHK",
+        "primaryCount": 0,
+        "secondaryCount": 22,
+        "secondaryDayanakCount": 21,
+        "totalCount": 22,
+        "categories": [
+          "BROKEN_REPEALED_TARGET"
+        ]
+      },
+      {
+        "targetId": "2690:madde:4:",
+        "label": "2690 TAEK Madde 4",
+        "lawName": "2690 sayılı Türkiye Atom Enerjisi Kurumu Kanunu",
+        "primaryCount": 0,
+        "secondaryCount": 17,
+        "secondaryDayanakCount": 16,
+        "totalCount": 17,
+        "categories": [
+          "BROKEN_REPEALED_TARGET"
+        ]
+      },
+      {
+        "targetId": "2942:madde:10:",
+        "label": "Kamulaştırma Madde 10",
+        "lawName": "2942 sayılı Kamulaştırma Kanunu",
+        "primaryCount": 14,
+        "secondaryCount": 2,
+        "secondaryDayanakCount": 0,
+        "totalCount": 16,
+        "categories": [
+          "AYM_CLIFF"
+        ]
+      },
+      {
+        "targetId": "3289:madde:10:",
+        "label": "3289 Gençlik Spor Madde 10",
+        "lawName": "3289 sayılı Gençlik ve Spor Hizmetleri Kanunu",
+        "primaryCount": 0,
+        "secondaryCount": 13,
+        "secondaryDayanakCount": 13,
+        "totalCount": 13,
+        "categories": [
+          "BROKEN_REPEALED_TARGET"
+        ]
+      },
+      {
+        "targetId": "khk-640:madde:7:",
+        "label": "KHK-640 Madde 7",
+        "lawName": "640 sayılı Gümrük ve Ticaret Alanında Düzenlemeler KHK",
+        "primaryCount": 0,
+        "secondaryCount": 12,
+        "secondaryDayanakCount": 12,
+        "totalCount": 12,
+        "categories": [
+          "BROKEN_REPEALED_TARGET"
+        ]
+      },
+      {
+        "targetId": "khk-663:madde:27:",
+        "label": "KHK-663 Madde 27",
+        "lawName": "663 sayılı Sağlık Alanında Bazı Düzenlemeler KHK",
+        "primaryCount": 0,
+        "secondaryCount": 10,
+        "secondaryDayanakCount": 10,
+        "totalCount": 10,
+        "categories": [
+          "BROKEN_REPEALED_TARGET"
+        ]
+      },
+      {
+        "targetId": "t5-657:madde:57:",
+        "label": "DMK Madde 57",
+        "lawName": "657 sayılı Devlet Memurları Kanunu",
+        "primaryCount": 0,
+        "secondaryCount": 10,
+        "secondaryDayanakCount": 0,
+        "totalCount": 10,
+        "categories": [
+          "BROKEN_REPEALED_TARGET"
+        ]
+      },
+      {
+        "targetId": "193:madde:64:",
+        "label": "GVK Madde 64",
+        "lawName": "193 sayılı Gelir Vergisi Kanunu",
+        "primaryCount": 4,
+        "secondaryCount": 6,
+        "secondaryDayanakCount": 0,
+        "totalCount": 10,
+        "categories": [
+          "BROKEN_REPEALED_TARGET"
+        ]
+      },
+      {
+        "targetId": "193:madde:32:",
+        "label": "GVK Madde 32",
+        "lawName": "193 sayılı Gelir Vergisi Kanunu",
+        "primaryCount": 3,
+        "secondaryCount": 7,
+        "secondaryDayanakCount": 0,
+        "totalCount": 10,
+        "categories": [
+          "BROKEN_REPEALED_TARGET"
+        ]
+      },
+      {
+        "targetId": "3146:madde:12:",
+        "label": "3146 ÇSGB Madde 12",
+        "lawName": "3146 sayılı Çalışma ve Sosyal Güvenlik Alanında Düzenlemeler Kanunu",
+        "primaryCount": 0,
+        "secondaryCount": 9,
+        "secondaryDayanakCount": 9,
+        "totalCount": 9,
+        "categories": [
+          "BROKEN_REPEALED_TARGET"
+        ]
+      }
+    ]
+  },
+  "expiredCandidates": {
+    "cutoffYear": 2022,
+    "totalActiveArticles": 303,
+    "byKind": [
+      {
+        "kind": "gecici",
+        "label": "Geçici madde",
+        "count": 230
+      },
+      {
+        "kind": "madde",
+        "label": "Asıl madde",
+        "count": 64
+      },
+      {
+        "kind": "ek-gecici",
+        "label": "Ek geçici madde",
+        "count": 6
+      },
+      {
+        "kind": "ek",
+        "label": "Ek madde",
+        "count": 3
+      }
+    ],
+    "byDecade": [
+      {
+        "decade": "1930-1979",
+        "count": 14
+      },
+      {
+        "decade": "1980-1989",
+        "count": 31
+      },
+      {
+        "decade": "1990-1999",
+        "count": 32
+      },
+      {
+        "decade": "2000-2009",
+        "count": 90
+      },
+      {
+        "decade": "2010-2019",
+        "count": 81
+      },
+      {
+        "decade": "2020-2022",
+        "count": 55
+      }
+    ],
+    "caveatNote": "Mülga veya değişiklik maddesi olmayan, metninde 'her yıl / devam eder' gibi açık uçlu kural geçmeyen ve tüm son tarihleri 2022 veya öncesinde kalan yürürlükteki maddelerdir. Kazanılmış hak, terkin veya yapılandırma taksit etkisi süren hükümler olabileceğinden sadeleştirme öncesinde hukukçu incelemesi gerekir.",
+    "verifiedSample": [
+      {
+        "articleId": "5436:gecici:5:",
+        "label": "5436 sayılı Kanun Geçici Madde 5",
+        "maxYear": 2010,
+        "excerpt": "Doğal Afet Sigortaları Kurumu iş ve işlemleri 31/12/2010 tarihine kadar 5018 sayılı Kanundan istisna tutulmuştur."
+      },
+      {
+        "articleId": "5607:gecici:3:",
+        "label": "5607 sayılı Kaçakçılıkla Mücadele Kanunu Geçici Madde 3",
+        "maxYear": 2012,
+        "excerpt": "Gümrük idaresinin 1/1/2012 tarihine kadar kaçak eşya depoları kurması veya kiralamasına ilişkin geçiş hükmü."
+      },
+      {
+        "articleId": "5307:gecici:5:",
+        "label": "5307 sayılı LPG Piyasası Kanunu Geçici Madde 5",
+        "maxYear": 2005,
+        "excerpt": "İhtisas gümrükleri için gerekli altyapı ve teçhizatın 1/7/2005 tarihine kadar Kurumca yaptırılıp devredilmesi."
+      },
+      {
+        "articleId": "3568:gecici:10:",
+        "label": "3568 sayılı SMMM Kanunu Geçici Madde 10",
+        "maxYear": 2008,
+        "excerpt": "31/12/2008 tarihine kadar oda ve Birlik organları için yapılacak seçimlerde uygulanacak geçici seçim esasları."
+      },
+      {
+        "articleId": "t5-4325:madde:6:",
+        "label": "4325 sayılı OHAL Bölgesi İstihdam Kanunu Madde 6",
+        "maxYear": 2002,
+        "excerpt": "31/12/2002 tarihine kadar uygulanmak üzere yeni işe başlayan mükelleflere tanınan geçici vergi istisnası."
+      }
+    ]
+  },
+  "impossibleDatesSummary": {
+    "primaryOperativeCount": 0,
+    "primaryEditorialNoteExcluded": 1,
+    "secondaryVerifiedCount": 7,
+    "secondaryOccurrenceCount": 8,
+    "rejectedFalsePositives": 6
+  }
+}

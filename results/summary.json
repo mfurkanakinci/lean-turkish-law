@@ -7,14 +7,14 @@
     "warningCount": 0,
     "lakeBuildTasks": 117,
     "axiomCleanTheorems": 59,
-    "goldenVectorsCount": 100,
+    "goldenVectorsCount": 110,
     "statuteAnchorsCount": 15,
     "moduleCount": 36,
     "coreModuleCount": 20,
     "shardCount": 16,
-    "theoremCount": 161,
+    "theoremCount": 171,
     "executableTheoremCount": 73,
-    "auditCheckCount": 88,
+    "auditCheckCount": 98,
     "exampleCount": 6
   },
   "combinedKpis": {

@@ -213,4 +213,126 @@ theorem text_reader_oov_returns_none :
     parseETebligatDelayDays "tebligat derhal yapılır." = none := by
   decide
 
+/-! ### 5. Takvim Tarihi Okuyucusu ve Imkansiz Tarih Kanitlari (DVNS-esinli) -/
+
+/-- `needle` listesinin `haystack` basinda onek olup olmadigini saf yapisal olarak denetler. -/
+def listHasPrefix : List Char → List Char → Bool
+  | _, [] => true
+  | [], _ :: _ => false
+  | h :: hs, n :: ns => if h == n then listHasPrefix hs ns else false
+
+/-- `needle` alt dizgisinin `haystack` icinde gecip gecmedigini saf cekirdek icinde denetler. -/
+def containsSubstrChars : List Char → List Char → Bool
+  | [], [] => true
+  | [], _ :: _ => false
+  | h :: hs, needle =>
+      if listHasPrefix (h :: hs) needle then true
+      else containsSubstrChars hs needle
+
+/-- Dizgi icinde birebir alt dizgi gecip gecmedigini dondurur. -/
+def containsSubstr (haystack needle : String) : Bool :=
+  containsSubstrChars haystack.toList needle.toList
+
+/-- Tarih dizgisini `.` veya `/` ayracindan boler (tam cekirdek indirgenebilir). -/
+def splitDateSepChars (cs : List Char) (cur : List Char) : List (List Char) :=
+  match cs with
+  | [] => [cur.reverse]
+  | c :: rest =>
+      if c == '.' || c == '/' then
+        cur.reverse :: splitDateSepChars rest []
+      else
+        splitDateSepChars rest (c :: cur)
+
+/-- `GG.AA.YYYY` veya `GG/AA/YYYY` bicimindeki tarih dizgisini `(gun, ay, yil)` uclusune cevirir. -/
+def parseNumericDate (s : String) : Option (Nat × Nat × Nat) :=
+  match splitDateSepChars s.toList [] with
+  | [ds, ms, ys] =>
+      match parseAsciiNat (String.ofList ds),
+            parseAsciiNat (String.ofList ms),
+            parseAsciiNat (String.ofList ys) with
+      | some d, some m, some y => some (d, m, y)
+      | _, _, _ => none
+  | _ => none
+
+/-- Miladi takvimde `(yil, ay, gun)` tarihinin gercekten var olup olmadigini denetler. -/
+def isValidCalendarDate (y m d : Nat) : Bool :=
+  1 ≤ m && m ≤ 12 && 1 ≤ d && d ≤ daysInMonth y m
+
+/-- Sayisal tarih dizgisini metinden okuyup takvim gecerliligini dondurur (`none` = tarih bicimi degil). -/
+def isValidCalendarDateString (s : String) : Option Bool :=
+  match parseNumericDate s with
+  | some (d, m, y) => some (isValidCalendarDate y m d)
+  | none => none
+
+/-- Evrensel kural: 0 veya 12'den buyuk ay numarasi hicbir yil ve gunde gecerli tarih olamaz. -/
+theorem isValidCalendarDate_rejects_invalid_month (y m d : Nat) (h : m = 0 ∨ m > 12) :
+    isValidCalendarDate y m d = false := by
+  unfold isValidCalendarDate
+  rcases h with rfl | hgt
+  · simp
+  · have hnot : ¬ (m ≤ 12) := Nat.not_le.mpr hgt
+    simp [hnot]
+
+/-- Evrensel kural: artik olmayan hicbir yilda 29 Subat gecerli tarih degildir. -/
+theorem isValidCalendarDate_rejects_nonleap_feb29 (y : Nat) (h : isLeapYear y = false) :
+    isValidCalendarDate y 2 29 = false := by
+  unfold isValidCalendarDate daysInMonth
+  simp [h]
+
+/-- Evrensel kural: 30 gun ceken aylarda (Nisan, Haziran, Eylul, Kasim) 31. gun hicbir yilda yoktur. -/
+theorem isValidCalendarDate_rejects_31_in_short_months (y m : Nat)
+    (h : m = 4 ∨ m = 6 ∨ m = 9 ∨ m = 11) :
+    isValidCalendarDate y m 31 = false := by
+  unfold isValidCalendarDate daysInMonth
+  rcases h with rfl | rfl | rfl | rfl <;> simp
+
+/-- Ikincil mevzuat bulgusu 1: Aromaterapotik Urunler Yonetmeligi (RG 2/7/2026) icindeki "26/16/2021" (16. ay). -/
+theorem impossible_date_aromaterapotik_2026 :
+    containsSubstr "ı) 26/16/2021 tarihli ve 31523 sayılı Resmî Gazete" "26/16/2021" = true ∧
+    parseNumericDate "26/16/2021" = some (26, 16, 2021) ∧
+    isValidCalendarDateString "26/16/2021" = some false := by
+  decide
+
+/-- Ikincil mevzuat bulgusu 2: Tahsilat Genel Tebligi Seri A Sira No 1 (RG 30/6/2007) icindeki "29.02.2007". -/
+theorem impossible_date_tahsilat_tebligi_2007 :
+    containsSubstr "31.01.2007-29.02.2007 tarihleri arasındaki 1 aylık süre" "29.02.2007" = true ∧
+    parseNumericDate "29.02.2007" = some (29, 2, 2007) ∧
+    isValidCalendarDateString "29.02.2007" = some false := by
+  decide
+
+/-- Ikincil mevzuat bulgusu 3: KIT ve PTT 2013-2015 Ucret Tebligi 2015/1 (RG 10/9/2015) icindeki "31/6/2013". -/
+theorem impossible_date_kit_ucret_tebligi_2015 :
+    containsSubstr "23/5/2013-31/6/2013 tarihleri arasında geçerli olmak üzere" "31/6/2013" = true ∧
+    parseNumericDate "31/6/2013" = some (31, 6, 2013) ∧
+    isValidCalendarDateString "31/6/2013" = some false := by
+  decide
+
+/-- Ikincil mevzuat bulgusu 4: Ayakta Teshis ve Tedavi Ozel Saglik Kuruluslari Yonetmeligi icindeki "33/8/2010". -/
+theorem impossible_date_ozel_saglik_yonetmelik_2015 :
+    containsSubstr "(1) 33/8/2010 tarihinden önce açılmış olan muayenehaneler" "33/8/2010" = true ∧
+    parseNumericDate "33/8/2010" = some (33, 8, 2010) ∧
+    isValidCalendarDateString "33/8/2010" = some false := by
+  decide
+
+/-- Ikincil mevzuat bulgusu 5: TESK Calisma Tarz ve Esaslari Yonetmeligi (RG 13/9/1998) icindeki "31/11/1973". -/
+theorem impossible_date_tesk_yonetmelik_1998 :
+    containsSubstr "Bu Yönetmelikle,31/11/1973 tarihli ve 14701 sayılı Resmi Gazete" "31/11/1973" = true ∧
+    parseNumericDate "31/11/1973" = some (31, 11, 1973) ∧
+    isValidCalendarDateString "31/11/1973" = some false := by
+  decide
+
+/-- Ikincil mevzuat bulgusu 6: Ithalatta Haksiz Rekabet Tebligi 2012/11 (RG 16/5/2012) icindeki "28/0/2011". -/
+theorem impossible_date_haksiz_rekabet_2012 :
+    containsSubstr "başvuru üzerine, 28/0/2011 tarihli ve 28008 sayılı Resmî Gazete" "28/0/2011" = true ∧
+    parseNumericDate "28/0/2011" = some (28, 0, 2011) ∧
+    isValidCalendarDateString "28/0/2011" = some false := by
+  decide
+
+/-- Ikincil mevzuat bulgusu 7: 2829 Sayili Kanun Uygulama Yonetmeligi (RG 19/12/1983) icindeki "01/0/1983". -/
+theorem impossible_date_2829_yonetmelik_1983 :
+    containsSubstr "Kanunun yürürlüğe girdiği 01/0/1983 tarihinden itibaren" "01/0/1983" = true ∧
+    parseNumericDate "01/0/1983" = some (1, 0, 1983) ∧
+    isValidCalendarDateString "01/0/1983" = some false := by
+  decide
+
 end TrLaw.TextReader

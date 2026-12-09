@@ -20,6 +20,7 @@ import {
   computeGvkTax,
   computeHmkMonthlyDeadline,
   computeSeveranceKurus,
+  computeTck7_2Temporal,
   computeTckChain,
   computeTmkInheritance,
   eTebligatServedDate,
@@ -93,6 +94,8 @@ const TOOLS = [
         isAiding: { type: 'boolean' },
         applyM62: { type: 'boolean' },
         applyM31F4: { type: 'boolean' },
+        offenseDateIso: { type: 'string', description: 'Opsiyonel suc tarihi (YYYY-MM-DD, TCK m.7/2 lehe kanun hesabi icin).' },
+        decisionDateIso: { type: 'string', description: 'Opsiyonel karar tarihi (YYYY-MM-DD, TCK m.7/2 icin).' },
         ceiling: { type: 'string', enum: ['aggravatedLife', 'life', 'years20Plus', 'yearsGt5Lt20', 'yearsLe5'] },
       },
     },
@@ -209,7 +212,7 @@ function executeTool(name, args = {}) {
     }
 
     case 'trlaw_tck': {
-      return computeTckChain({
+      const baseRes = computeTckChain({
         baseDays: Number(args.baseDays ?? 0),
         age: Number(args.age ?? 18),
         culpability12to14: args.culpability12to14 ?? 'present',
@@ -220,6 +223,21 @@ function executeTool(name, args = {}) {
         applyM31F4: Boolean(args.applyM31F4),
         ceiling: args.ceiling ?? 'yearsGt5Lt20',
       });
+      if (args.offenseDateIso) {
+        const temporal = computeTck7_2Temporal({
+          baseDays: Number(args.baseDays ?? 0),
+          age: Number(args.age ?? 18),
+          isAttempt: Boolean(args.isAttempt),
+          attemptQuarter: Number(args.attemptQuarter ?? 2),
+          isAiding: Boolean(args.isAiding),
+          applyM62: args.applyM62 !== undefined ? Boolean(args.applyM62) : true,
+          eligibleM31F4: Boolean(args.applyM31F4),
+          offenseDateIso: String(args.offenseDateIso),
+          decisionDateIso: String(args.decisionDateIso ?? '2026-12-09'),
+        });
+        return { ...baseRes, temporal };
+      }
+      return baseRes;
     }
 
     case 'trlaw_gvk': {

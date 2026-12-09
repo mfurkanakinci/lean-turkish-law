@@ -370,7 +370,23 @@ def printGoldenVectors : IO Unit := do
     let res := computeInheritance sp kin
     s!"    \{\"id\": \"{vid}\", \"hasSpouse\": {sp}, \"zumre\": \"{zName}\", \"heads\": {heads}, \"motherSide\": \"{sideStr mSide}\", \"fatherSide\": \"{sideStr fSide}\", \"expectedSpouseLegal\": \"{res.spouseLegal}\", \"expectedKinTotalLegal\": \"{res.kinGroupTotalLegal}\", \"expectedPerHeadLegal\": \"{res.perKinHeadLegal}\", \"expectedStateLegal\": \"{res.stateLegal}\", \"expectedSpouseReserved\": \"{res.spouseReserved}\", \"expectedKinTotalReserved\": \"{res.kinGroupTotalRes}\", \"expectedPerHeadReserved\": \"{res.perKinHeadReserved}\", \"expectedMotherLegal\": \"{res.motherSideLegal}\", \"expectedMotherReserved\": \"{res.motherSideReserved}\", \"expectedFatherLegal\": \"{res.fatherSideLegal}\", \"expectedFatherReserved\": \"{res.fatherSideReserved}\", \"expectedTotalReserved\": \"{res.totalReserved}\", \"expectedDisposable\": \"{res.disposablePortion}\"}"
 
-  let totalCount := iyukCases.length + hmkCases.length + laborCases.length + tckCases.length + gvkCases.length + tempCases.length + etebCases.length + tmkCases.length
+  -- 9. TCK m.7/2 zaman bakimindan uygulama (L1.5 — geriye yurumezlik ve lehe kanun)
+  let tckVerStr : Tck31Version → String
+    | .v2005_original => "v2005_original"
+    | .v2005_5377     => "v2005_5377"
+    | .v2026_7593     => "v2026_7593"
+  let tckTempCases : List (String × Nat × Nat × Bool × Bool × SimpleDate × SimpleDate) := [
+    ("tck72-2005-ultra-16", 24 * 365, 16, false, false, ⟨2005, 6, 15⟩, ⟨2006, 1, 10⟩),
+    ("tck72-2005-ultra-13", 20 * 365, 13, false, false, ⟨2005, 7, 7⟩, ⟨2005, 7, 8⟩),
+    ("tck72-7593-kabul-rg-arasi", 24 * 365, 16, false, true, ⟨2026, 8, 10⟩, ⟨2026, 10, 1⟩),
+    ("tck72-7593-rg-gunu-16", 24 * 365, 16, false, true, ⟨2026, 8, 18⟩, ⟨2026, 10, 1⟩),
+    ("tck72-7593-rg-gunu-13-m62", 24 * 365, 13, true, true, ⟨2026, 8, 18⟩, ⟨2026, 11, 1⟩)
+  ]
+  let tckTempJson := tckTempCases.map fun (vid, baseD, age, m62, f4, offD, decD) =>
+    let r := computeTck7_2Temporal baseD age false 2 false m62 f4 offD decD
+    s!"    \{\"id\": \"{vid}\", \"baseDays\": {baseD}, \"age\": {age}, \"applyM62\": {m62}, \"eligibleM31F4\": {f4}, \"offenseDate\": \"{offD}\", \"decisionDate\": \"{decD}\", \"expectedOffenseVersion\": \"{tckVerStr r.offenseVersion}\", \"expectedDecisionVersion\": \"{tckVerStr r.decisionVersion}\", \"expectedAppliedVersion\": \"{tckVerStr r.appliedVersion}\", \"expectedOffenseDays\": {r.offenseFinalDays}, \"expectedDecisionDays\": {r.decisionFinalDays}, \"expectedAppliedDays\": {r.appliedFinalDays}, \"expectedHarsherBlocked\": {r.harsherBlockedByM7_2}, \"expectedRetroactiveMilder\": {r.retroactiveMilderApplied}}"
+
+  let totalCount := iyukCases.length + hmkCases.length + laborCases.length + tckCases.length + gvkCases.length + tempCases.length + etebCases.length + tmkCases.length + tckTempCases.length
   IO.println "{"
   IO.println "  \"source\": \"lake exe trlaw golden\","
   IO.println "  \"leanVersion\": \"4.36.0\","
@@ -398,6 +414,9 @@ def printGoldenVectors : IO Unit := do
   IO.println "  ],"
   IO.println "  \"tmk\": ["
   IO.println (String.intercalate ",\n" tmkJson)
+  IO.println "  ],"
+  IO.println "  \"tckTemporal\": ["
+  IO.println (String.intercalate ",\n" tckTempJson)
   IO.println "  ]"
   IO.println "}"
 

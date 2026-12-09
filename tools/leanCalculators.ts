@@ -945,6 +945,124 @@ export function computeTckChain(params: {
   };
 }
 
+export type Tck31Version = 'v2005_original' | 'v2005_5377' | 'v2026_7593';
+
+export const LAW_5377_EFFECTIVE_ISO = '2005-07-08';
+export const LAW_7593_EFFECTIVE_ISO = '2026-08-18';
+
+export function tck31VersionLabelTr(ver: Tck31Version): string {
+  switch (ver) {
+    case 'v2005_original':
+      return '2005 ilk metni (1/6/2005 - 7/7/2005, 7/12 yıl tavan)';
+    case 'v2005_5377':
+      return '5377 sayılı Kanun dönemi (8/7/2005 - 17/8/2026, 9/15 yıl tavan)';
+    case 'v2026_7593':
+      return '7593 sayılı Kanun dönemi (RG 18/8/2026 sonrası, m.31/4 dahil)';
+  }
+}
+
+export function tck31VersionAt(dateIso: string): Tck31Version {
+  const ep = toEpochDay(fromIsoDate(dateIso));
+  const ep5377 = toEpochDay({ year: 2005, month: 7, day: 8 });
+  const ep7593 = toEpochDay({ year: 2026, month: 8, day: 18 });
+  if (ep < ep5377) return 'v2005_original';
+  if (ep < ep7593) return 'v2005_5377';
+  return 'v2026_7593';
+}
+
+export function computePenaltyDaysForVersion(
+  ver: Tck31Version,
+  params: {
+    baseDays: number;
+    age: number;
+    isAttempt: boolean;
+    attemptQuarter: number;
+    isAiding: boolean;
+    applyM62: boolean;
+    eligibleM31F4: boolean;
+  },
+): number {
+  const daysPerYear = 365;
+  const q = Math.min(3, Math.max(1, params.attemptQuarter));
+  const d1 = params.isAttempt ? Math.floor((params.baseDays * (4 - q)) / 4) : params.baseDays;
+  const d2 = params.isAiding ? Math.min(Math.floor(d1 / 2), 8 * daysPerYear) : d1;
+
+  let d3 = d2;
+  if (params.age < 12) {
+    d3 = 0;
+  } else if (ver === 'v2005_original') {
+    if (params.age < 15) d3 = Math.min(Math.floor(d2 / 2), 7 * daysPerYear);
+    else if (params.age < 18) d3 = Math.min(Math.floor((d2 * 2) / 3), 12 * daysPerYear);
+  } else if (ver === 'v2005_5377') {
+    if (params.age < 15) d3 = Math.min(Math.floor(d2 / 2), 9 * daysPerYear);
+    else if (params.age < 18) d3 = Math.min(Math.floor((d2 * 2) / 3), 15 * daysPerYear);
+  } else {
+    if (params.age < 15) {
+      d3 = params.eligibleM31F4
+        ? Math.min(Math.floor((d2 * 2) / 3), 15 * daysPerYear)
+        : Math.min(Math.floor(d2 / 2), 9 * daysPerYear);
+    } else if (params.age < 18) {
+      d3 = params.eligibleM31F4 ? d2 : Math.min(Math.floor((d2 * 2) / 3), 15 * daysPerYear);
+    }
+  }
+  return params.applyM62 ? Math.floor((d3 * 5) / 6) : d3;
+}
+
+export interface TckTemporalResult {
+  offenseVersion: Tck31Version;
+  decisionVersion: Tck31Version;
+  appliedVersion: Tck31Version;
+  offenseFinalDays: number;
+  decisionFinalDays: number;
+  appliedFinalDays: number;
+  harsherBlockedByM7_2: boolean;
+  retroactiveMilderApplied: boolean;
+}
+
+export function computeTck7_2Temporal(params: {
+  baseDays: number;
+  age: number;
+  isAttempt: boolean;
+  attemptQuarter: number;
+  isAiding: boolean;
+  applyM62: boolean;
+  eligibleM31F4: boolean;
+  offenseDateIso: string;
+  decisionDateIso: string;
+}): TckTemporalResult {
+  const offEp = toEpochDay(fromIsoDate(params.offenseDateIso));
+  const decEp = toEpochDay(fromIsoDate(params.decisionDateIso));
+  const effDecisionIso = decEp < offEp ? params.offenseDateIso : params.decisionDateIso;
+
+  const offenseVersion = tck31VersionAt(params.offenseDateIso);
+  const decisionVersion = tck31VersionAt(effDecisionIso);
+  const offenseFinalDays = computePenaltyDaysForVersion(offenseVersion, params);
+  const decisionFinalDays = computePenaltyDaysForVersion(decisionVersion, params);
+
+  if (decisionFinalDays < offenseFinalDays) {
+    return {
+      offenseVersion,
+      decisionVersion,
+      appliedVersion: decisionVersion,
+      offenseFinalDays,
+      decisionFinalDays,
+      appliedFinalDays: decisionFinalDays,
+      harsherBlockedByM7_2: false,
+      retroactiveMilderApplied: true,
+    };
+  }
+  return {
+    offenseVersion,
+    decisionVersion,
+    appliedVersion: offenseVersion,
+    offenseFinalDays,
+    decisionFinalDays,
+    appliedFinalDays: offenseFinalDays,
+    harsherBlockedByM7_2: offenseFinalDays < decisionFinalDays,
+    retroactiveMilderApplied: false,
+  };
+}
+
 export type SourceFikraImpactClass =
   | 'direct'
   | 'directAndGeneral'

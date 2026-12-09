@@ -1,5 +1,5 @@
 {
-  "totalAnchors": 14,
+  "totalAnchors": 15,
   "archiveVerified": true,
   "allPassed": true,
   "anchors": [
@@ -30,6 +30,16 @@
       "article": "Madde 31/4 (7593/2 md.)",
       "leanModule": "TrLaw.Codes.Tck5237",
       "ruleSummary": "8/8/2026 tarihli 7593/2 md. istisna rejimi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "tck5237-m7-f2-temporal",
+      "law": "5237",
+      "lawName": "5237 sayili Turk Ceza Kanunu",
+      "article": "Madde 7/2 (Zaman Bakimindan Uygulama)",
+      "leanModule": "TrLaw.Codes.Tck5237",
+      "ruleSummary": "TCK m.7/2 uyarinca aleyhe kanunun geriye yurumemesi ve lehe olan surumun uygulanmasi (5377 ve 7593 RG yururluk sinirlariyla)",
       "leanMatched": true,
       "statuteTextMatched": true
     },

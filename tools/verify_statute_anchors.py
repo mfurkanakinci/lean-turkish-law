@@ -47,6 +47,20 @@ ANCHORS: list[dict[str, Any]] = [
         "leanPatterns": [r"applyM31F4\s*:\s*Bool"],
     },
     {
+        "id": "tck5237-m7-f2-temporal",
+        "law": "5237",
+        "article": "Madde 7/2 (Zaman Bakimindan Uygulama)",
+        "articleFile": "madde-007.md",
+        "statutePhrases": ["failin lehine olan kanun uygulanır ve infaz olunur"],
+        "leanFile": "TrLaw/Codes/Tck5237.lean",
+        "leanPatterns": [
+            r"def\s+law5377EffectiveDate\s*:\s*SimpleDate\s*:=\s*⟨2005,\s*7,\s*8⟩",
+            r"def\s+law7593EffectiveDate\s*:\s*SimpleDate\s*:=\s*⟨2026,\s*8,\s*18⟩",
+            r"def\s+computeTck7_2Temporal",
+            r"theorem\s+tck7_2_blocks_7593_before_rg_date",
+        ],
+    },
+    {
         "id": "hmk6100-m92-f2-month-end",
         "law": "6100",
         "article": "Madde 92/2",

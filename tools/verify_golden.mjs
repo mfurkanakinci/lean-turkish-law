@@ -175,6 +175,32 @@ for (const v of goldenVectors.tmk || []) {
   checked += 1;
 }
 
+for (const v of goldenVectors.tckTemporal || []) {
+  const res = calc.computeTck7_2Temporal({
+    baseDays: v.baseDays,
+    age: v.age,
+    isAttempt: false,
+    attemptQuarter: 2,
+    isAiding: false,
+    applyM62: v.applyM62,
+    eligibleM31F4: v.eligibleM31F4,
+    offenseDateIso: v.offenseDate,
+    decisionDateIso: v.decisionDate,
+  });
+  assert(
+    res.offenseVersion === v.expectedOffenseVersion &&
+      res.decisionVersion === v.expectedDecisionVersion &&
+      res.appliedVersion === v.expectedAppliedVersion &&
+      res.offenseFinalDays === v.expectedOffenseDays &&
+      res.decisionFinalDays === v.expectedDecisionDays &&
+      res.appliedFinalDays === v.expectedAppliedDays &&
+      res.harsherBlockedByM7_2 === v.expectedHarsherBlocked &&
+      res.retroactiveMilderApplied === v.expectedRetroactiveMilder,
+    `TCK m.7/2 (${v.id}) mismatch`,
+  );
+  checked += 1;
+}
+
 const nonTemporalExpected = goldenVectors.totalVectors - (goldenVectors.temporal?.length ?? 0);
 assert(checked === nonTemporalExpected, `Expected ${nonTemporalExpected} calculator vectors, checked ${checked}`);
 console.log(`OK: ${checked}/${nonTemporalExpected} Lean 4 golden calculator vectors match TypeScript 1:1 (plus ${goldenVectors.temporal?.length ?? 0} temporal vectors in Lean).`);

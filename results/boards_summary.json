@@ -1,0 +1,552 @@
+{
+  "totalDecisions": 10740,
+  "totalPassages": 248069,
+  "separationNote": "Kurul ilke kararları ile bireysel kurul kararları, Resmi Gazete'de yayımlanan kanun ve yönetmeliklerle karıştırılmadan ayrı bir üçüncül/kurum katmanı olarak izlenir. Bireysel kararlarda karar tarihinde yürürlükte olan eski kanunlara yapılan anmalar hata sayılmaz (tempus regit actum).",
+  "kvkk": {
+    "totalDecisions": 382,
+    "principleCount": 19,
+    "enforcementCount": 363,
+    "totalPassages": 3474,
+    "dateRange": [
+      "2017-12-21",
+      "2026-06-10"
+    ],
+    "pre7499PrincipleCount": 10,
+    "post7499PrincipleCount": 9,
+    "top6698Articles": [
+      {
+        "articleId": "6698:madde:18:",
+        "article": 18,
+        "label": "6698 KVKK m.18",
+        "title": "Kabahatler ve idari para cezaları (7499 ile yargı yolu İdare Mahkemesine geçti)",
+        "decisionCount": 139
+      },
+      {
+        "articleId": "6698:madde:12:",
+        "article": 12,
+        "label": "6698 KVKK m.12",
+        "title": "Veri güvenliğine ilişkin yükümlülükler",
+        "decisionCount": 136
+      },
+      {
+        "articleId": "6698:madde:5:",
+        "article": 5,
+        "label": "6698 KVKK m.5",
+        "title": "Kişisel verilerin işlenme şartları",
+        "decisionCount": 78
+      },
+      {
+        "articleId": "6698:madde:15:",
+        "article": 15,
+        "label": "6698 KVKK m.15",
+        "title": "Kurulun şikayet üzerine veya resen inceleme yetkisi",
+        "decisionCount": 37
+      },
+      {
+        "articleId": "6698:madde:3:",
+        "article": 3,
+        "label": "6698 KVKK m.3",
+        "title": "Tanımlar",
+        "decisionCount": 35
+      },
+      {
+        "articleId": "6698:madde:4:",
+        "article": 4,
+        "label": "6698 KVKK m.4",
+        "title": "Genel ilkeler",
+        "decisionCount": 35
+      },
+      {
+        "articleId": "6698:madde:11:",
+        "article": 11,
+        "label": "6698 KVKK m.11",
+        "title": "İlgili kişinin hakları",
+        "decisionCount": 29
+      },
+      {
+        "articleId": "6698:madde:6:",
+        "article": 6,
+        "label": "6698 KVKK m.6",
+        "title": "Özel nitelikli kişisel verilerin işlenme şartları (7499 ile yeniden yazıldı)",
+        "decisionCount": 28
+      },
+      {
+        "articleId": "6698:madde:7:",
+        "article": 7,
+        "label": "6698 KVKK m.7",
+        "title": "Kişisel verilerin silinmesi, yok edilmesi veya anonim hale getirilmesi",
+        "decisionCount": 25
+      },
+      {
+        "articleId": "6698:madde:13:",
+        "article": 13,
+        "label": "6698 KVKK m.13",
+        "title": "Veri sorumlusuna başvuru",
+        "decisionCount": 22
+      },
+      {
+        "articleId": "6698:madde:10:",
+        "article": 10,
+        "label": "6698 KVKK m.10",
+        "title": "Veri sorumlusunun aydınlatma yükümlülüğü",
+        "decisionCount": 17
+      },
+      {
+        "articleId": "6698:madde:28:",
+        "article": 28,
+        "label": "6698 KVKK m.28",
+        "title": "İstisnalar",
+        "decisionCount": 14
+      }
+    ],
+    "topExternalLaws": [
+      {
+        "lawKey": "5411",
+        "label": "5411 Bankacılık K.",
+        "decisionCount": 19
+      },
+      {
+        "lawKey": "5237",
+        "label": "5237 TCK",
+        "decisionCount": 18
+      },
+      {
+        "lawKey": "6563",
+        "label": "6563 E-Ticaret K.",
+        "decisionCount": 17
+      },
+      {
+        "lawKey": "4857",
+        "label": "4857 İş K.",
+        "decisionCount": 12
+      },
+      {
+        "lawKey": "6098",
+        "label": "6098 TBK",
+        "decisionCount": 11
+      },
+      {
+        "lawKey": "1136",
+        "label": "1136 Avukatlık K.",
+        "decisionCount": 9
+      },
+      {
+        "lawKey": "3071",
+        "label": "3071 Dilekçe K.",
+        "decisionCount": 9
+      },
+      {
+        "lawKey": "6102",
+        "label": "6102 TTK",
+        "decisionCount": 8
+      },
+      {
+        "lawKey": "4721",
+        "label": "4721 TMK",
+        "decisionCount": 7
+      },
+      {
+        "lawKey": "6100",
+        "label": "6100 HMK",
+        "decisionCount": 7
+      }
+    ],
+    "principleDecisions": [
+      {
+        "ref": "2026/1095",
+        "date": "2026-05-20",
+        "title": "Kaza Mağdurlarının Kişisel Verilerinin İşlenmesine İlişkin İlke Kararı",
+        "url": "https://www.resmigazete.gov.tr/eskiler/2026/07/20260701-15.pdf",
+        "pre7499": false,
+        "touchesM6OrM9": false
+      },
+      {
+        "ref": "2026/921",
+        "date": "2026-04-29",
+        "title": "Mesai Takibi Amacıyla Biyometrik Veri İşlenmesi Hakkında İlke Kararı",
+        "url": "https://www.resmigazete.gov.tr/eskiler/2026/06/20260602-3.pdf",
+        "pre7499": false,
+        "touchesM6OrM9": false
+      },
+      {
+        "ref": "2026/348",
+        "date": "2026-02-18",
+        "title": "Toplu Yapılarda Apartman/Site Sakinlerine Ait Borç Bilgilerinin Ortak Yerlere Asılması Hakkında İlke Kararı",
+        "url": "https://www.resmigazete.gov.tr/eskiler/2026/03/20260331-7.pdf",
+        "pre7499": false,
+        "touchesM6OrM9": false
+      },
+      {
+        "ref": "2026/347",
+        "date": "2026-02-18",
+        "title": "Veri Sorumluları Tarafından Açık Rıza ve Aydınlatma Metinlerinin Ayrı Ayrı Düzenlenmesi Gerektiği Hakkında İlke Kararı",
+        "url": "https://www.resmigazete.gov.tr/eskiler/2026/03/20260324-3.pdf",
+        "pre7499": false,
+        "touchesM6OrM9": false
+      },
+      {
+        "ref": "2026/266",
+        "date": "2026-02-11",
+        "title": "Sadakat Kart Üyeliği Bulunan Bir Kişinin Cep Telefonu Numarasının veya Sadakat Kart Numarasının Üçüncü Bir Kişi Tarafından Alışveriş Esnasında Kullanılması Hakkında İlke Kararı",
+        "url": "https://www.resmigazete.gov.tr/eskiler/2026/02/20260228-5.pdf",
+        "pre7499": false,
+        "touchesM6OrM9": false
+      },
+      {
+        "ref": "2025/2393",
+        "date": "2025-12-25",
+        "title": "VERBİS İstisna Eşiklerinde Bilanço Usulü",
+        "url": "https://www.kvkk.gov.tr/Icerik/8577/kisisel-verileri-koruma-kurulunun-04-09-2025-tarihli-ve-2025-1572-sayili-kararinin-uygulama-esaslarina-iliskin-kamuoyu-duyurusu",
+        "pre7499": false,
+        "touchesM6OrM9": false
+      },
+      {
+        "ref": "2025/2120",
+        "date": "2025-11-06",
+        "title": "Turizm ve Otelcilik Sektöründe Kimlik Belgesi Fotokopisi Hakkında İlke Kararı",
+        "url": "https://www.resmigazete.gov.tr/eskiler/2025/12/20251209-6.htm",
+        "pre7499": false,
+        "touchesM6OrM9": false
+      },
+      {
+        "ref": "2025/1572",
+        "date": "2025-09-04",
+        "title": "Küçük ölçekli özel nitelikli veri işleyenler için VERBİS istisnası",
+        "url": "https://www.resmigazete.gov.tr/eskiler/2025/10/20251001-4.pdf",
+        "pre7499": false,
+        "touchesM6OrM9": false
+      },
+      {
+        "ref": "2025/1072",
+        "date": "2025-06-10",
+        "title": "SMS ile Doğrulama Kodu Gönderilmesi Suretiyle Kişisel Verilerin İşlenmesi Hakkında İlke Kararı",
+        "url": "https://kvkk.gov.tr/Icerik/8338/2025-1072",
+        "pre7499": false,
+        "touchesM6OrM9": false
+      },
+      {
+        "ref": "2023/2135",
+        "date": "2023-12-14",
+        "title": "Köy Kamu Tüzel Kişiliklerinin VERBİS İstisnası",
+        "url": "https://www.kvkk.gov.tr/Icerik/7791/2023-2135",
+        "pre7499": true,
+        "touchesM6OrM9": false
+      },
+      {
+        "ref": "2023/1154",
+        "date": "2023-07-06",
+        "title": "VERBİS İstisnasındaki Mali Bilanço Eşiğinin Güncellenmesi",
+        "url": "https://www.kvkk.gov.tr/Icerik/7647/2023-1154",
+        "pre7499": true,
+        "touchesM6OrM9": false
+      },
+      {
+        "ref": "2022/388",
+        "date": "2022-04-21",
+        "title": "Belediyelerin Ödeme ve Borç Sorgulama Hizmetleri Hakkında İlke Kararı",
+        "url": "https://www.kvkk.gov.tr/Icerik/7252/2022-388",
+        "pre7499": true,
+        "touchesM6OrM9": false
+      },
+      {
+        "ref": "2021/1304",
+        "date": "2021-12-23",
+        "title": "Araç kiralama sektöründeki kara liste uygulamaları hakkında İlke Kararı",
+        "url": "",
+        "pre7499": true,
+        "touchesM6OrM9": false
+      },
+      {
+        "ref": "2020/966",
+        "date": "2020-12-22",
+        "title": "Üçüncü Kişilere Ait Kişisel Verilerin Kanuna Aykırı Şekilde İletişim Kanallarına Gönderilmesi Hakkında İlke Kararı",
+        "url": "https://www.kvkk.gov.tr/Icerik/6858/2020-966",
+        "pre7499": true,
+        "touchesM6OrM9": false
+      },
+      {
+        "ref": "2019/308",
+        "date": "2019-10-18",
+        "title": "Hukuka Aykırı Veri Sorgulama Yazılımları Hakkında İlke Kararı",
+        "url": "https://www.kvkk.gov.tr/Icerik/6568/2019-308",
+        "pre7499": true,
+        "touchesM6OrM9": false
+      },
+      {
+        "ref": "2018/119",
+        "date": "2018-10-16",
+        "title": "Reklam Bildirimleri ve Aramalarının Önüne Geçilmesi Hakkında İlke Kararı",
+        "url": "https://www.kvkk.gov.tr/Icerik/5299/2018-119",
+        "pre7499": true,
+        "touchesM6OrM9": true
+      },
+      {
+        "ref": "2018/63",
+        "date": "2018-05-31",
+        "title": "Personelin Yetkisi ve Amacı Dışında Kişisel Verileri İşlemesi Hakkında İlke Kararı",
+        "url": "https://www.kvkk.gov.tr/Icerik/5248/2018-63",
+        "pre7499": true,
+        "touchesM6OrM9": false
+      },
+      {
+        "ref": "2017/62",
+        "date": "2017-12-21",
+        "title": "Banko, Gişe, Masa Gibi Hizmet Alanlarında Kişisel Verilerin Korunması Hakkında İlke Kararı",
+        "url": "https://www.kvkk.gov.tr/Icerik/4114/2017-62",
+        "pre7499": true,
+        "touchesM6OrM9": false
+      },
+      {
+        "ref": "2017/61",
+        "date": "2017-12-21",
+        "title": "Rehberlik Hizmeti Veren İnternet Sitelerinde/Uygulamalarda Kişisel Verilerin Korunması Hakkında İlke Kararı",
+        "url": "https://www.kvkk.gov.tr/Icerik/4113/2017-61",
+        "pre7499": true,
+        "touchesM6OrM9": true
+      }
+    ],
+    "temporalFinding": "7499 sayılı Kanunla (yürürlük 1/6/2024) 6698 sayılı Kanunun 6, 9 ve 18 inci maddeleri yeniden düzenlendi. 19 ilke kararının 10'u bu değişiklikten önce yayımlandı; 2017/61 sayılı ilke kararı ile 2018/10 sayılı özel nitelikli veri tedbirleri kararı m.6 atfı taşıdığı için 2024 sonrası metinle birlikte okunmalıdır. 2020/34 sayılı karardaki 6563 m.10 atfı ise maddenin 1/7/2022'de mülga edilmesinden önce yapıldığı için karar tarihi itibarıyla geçerlidir."
+  },
+  "rekabet": {
+    "totalDecisions": 10358,
+    "totalPassages": 244595,
+    "dateRange": [
+      "1997-11-20",
+      "2026-06-10"
+    ],
+    "byType": [
+      {
+        "label": "Birleşme ve Devralma",
+        "count": 4898
+      },
+      {
+        "label": "Rekabet İhlali",
+        "count": 3589
+      },
+      {
+        "label": "Menfi Tespit ve Muafiyet",
+        "count": 1134
+      },
+      {
+        "label": "Diğer",
+        "count": 519
+      },
+      {
+        "label": "Özelleştirme",
+        "count": 218
+      }
+    ],
+    "top4054Articles": [
+      {
+        "articleId": "4054:madde:7:",
+        "article": 7,
+        "label": "4054 RKHK m.7",
+        "title": "Birleşme veya devralma",
+        "decisionCount": 5679
+      },
+      {
+        "articleId": "4054:madde:4:",
+        "article": 4,
+        "label": "4054 RKHK m.4",
+        "title": "Rekabeti sınırlayıcı anlaşma, uyumlu eylem ve kararlar",
+        "decisionCount": 3177
+      },
+      {
+        "articleId": "4054:madde:41:",
+        "article": 41,
+        "label": "4054 RKHK m.41",
+        "title": "Önaraştırmanın sonuçlanması",
+        "decisionCount": 2476
+      },
+      {
+        "articleId": "4054:madde:6:",
+        "article": 6,
+        "label": "4054 RKHK m.6",
+        "title": "Hakim durumun kötüye kullanılması",
+        "decisionCount": 1849
+      },
+      {
+        "articleId": "4054:madde:40:",
+        "article": 40,
+        "label": "4054 RKHK m.40",
+        "title": "Önaraştırma",
+        "decisionCount": 1411
+      },
+      {
+        "articleId": "4054:madde:5:",
+        "article": 5,
+        "label": "4054 RKHK m.5",
+        "title": "Muafiyet",
+        "decisionCount": 1361
+      },
+      {
+        "articleId": "4054:madde:16:",
+        "article": 16,
+        "label": "4054 RKHK m.16",
+        "title": "İdari para cezası",
+        "decisionCount": 1236
+      },
+      {
+        "articleId": "4054:madde:9:",
+        "article": 9,
+        "label": "4054 RKHK m.9",
+        "title": "İhlale son verilmesi",
+        "decisionCount": 842
+      },
+      {
+        "articleId": "4054:madde:43:",
+        "article": 43,
+        "label": "4054 RKHK m.43",
+        "title": "Soruşturmaya başlanması, taahhüt ve uzlaşma (7246 ile eklendi)",
+        "decisionCount": 797
+      },
+      {
+        "articleId": "4054:madde:3:",
+        "article": 3,
+        "label": "4054 RKHK m.3",
+        "title": "Tanımlar",
+        "decisionCount": 672
+      },
+      {
+        "articleId": "4054:madde:8:",
+        "article": 8,
+        "label": "4054 RKHK m.8",
+        "title": "Menfi tespit",
+        "decisionCount": 554
+      },
+      {
+        "articleId": "4054:madde:15:",
+        "article": 15,
+        "label": "4054 RKHK m.15",
+        "title": "Yerinde inceleme",
+        "decisionCount": 393
+      }
+    ],
+    "topExternalLaws": [
+      {
+        "lawKey": "2577",
+        "label": "2577 İYUK",
+        "decisionCount": 248
+      },
+      {
+        "lawKey": "5326",
+        "label": "5326 Kabahatler K.",
+        "decisionCount": 136
+      },
+      {
+        "lawKey": "5809",
+        "label": "5809 EHK",
+        "decisionCount": 129
+      },
+      {
+        "lawKey": "5388",
+        "label": "5388 (4054 Değ. K.)",
+        "decisionCount": 125
+      },
+      {
+        "lawKey": "4734",
+        "label": "4734 KİK",
+        "decisionCount": 123
+      },
+      {
+        "lawKey": "5411",
+        "label": "5411 Bankacılık K.",
+        "decisionCount": 117
+      },
+      {
+        "lawKey": "6102",
+        "label": "6102 TTK",
+        "decisionCount": 114
+      },
+      {
+        "lawKey": "5237",
+        "label": "5237 TCK",
+        "decisionCount": 105
+      },
+      {
+        "lawKey": "5015",
+        "label": "5015 Petrol Piyasası K.",
+        "decisionCount": 98
+      },
+      {
+        "lawKey": "406",
+        "label": "406 Telgraf ve Telefon K.",
+        "decisionCount": 93
+      },
+      {
+        "lawKey": "4046",
+        "label": "4046 Özelleştirme K.",
+        "decisionCount": 89
+      },
+      {
+        "lawKey": "4646",
+        "label": "4646 Doğal Gaz K.",
+        "decisionCount": 77
+      }
+    ],
+    "kurulAuthoredImpossibleDatesCount": 10,
+    "temporalFinding": "10.358 Rekabet Kurulu kararında eski kanun anmaları (örneğin 24-32/758-319 sayılı karardaki mülga 556 sayılı KHK anması) incelendiğinde bunların karar tarihinde veya başvuru döneminde yürürlükte olan mevzuata ilişkin tarihsel anlatım olduğu görüldü; bu nedenle yanlış pozitif üretilmedi. Buna karşılık 10 ayrı Kurul kararında Kurumun kendi dosya evresi veya karar tarihi yazımında takvim dışı imkansız tarih saptandı (özel teşebbüs e-postalarındaki yazım hataları elendi)."
+  },
+  "verifiedImpossibleDates": [
+    {
+      "id": "kvkk-2019-387-31-09-2020",
+      "board": "KVKK",
+      "decisionRef": "2019/387",
+      "decisionDate": "2019-12-17",
+      "decisionKind": "Genel Kurul Kararı (VERBİS süre uzatımı)",
+      "rawDate": "31.09.2020",
+      "reason": "Eylül ayı 30 gün çeker; 31.09.2020 takvimde yoktur.",
+      "leanTheorem": "impossible_date_kvkk_2019_387",
+      "excerpt": "Sicile kayıt ve bildirim yükümlülüğünü yerine getirmeleri için belirlenen sürenin 31.09.2020 tarihine...",
+      "officialUrl": "https://www.kvkk.gov.tr/Icerik/6749/2019-387"
+    },
+    {
+      "id": "rekabet-26-13-381-150-31-04-2026",
+      "board": "Rekabet Kurumu",
+      "decisionRef": "26-13/381-150",
+      "decisionDate": "2026-04-09",
+      "decisionKind": "Birleşme ve Devralma",
+      "rawDate": "31.04.2026",
+      "reason": "Nisan ayı 30 gün çeker; ayrıca 9 Nisan 2026 tarihli kararda başvuru tarihi 22 gün ileri yazılmıştır.",
+      "leanTheorem": "impossible_date_rekabet_26_13_381_150",
+      "excerpt": "Kurum kayıtlarına 31.04.2026 tarih ve 82621 sayı ile giren ve eksiklikleri 07.04.2026 tarih...",
+      "officialUrl": "https://www.rekabet.gov.tr/"
+    },
+    {
+      "id": "rekabet-19-06-60-24-31-02-2018",
+      "board": "Rekabet Kurumu",
+      "decisionRef": "19-06/60-24",
+      "decisionDate": "2019-02-07",
+      "decisionKind": "Birleşme ve Devralma",
+      "rawDate": "31.02.2018",
+      "reason": "2018 yılında Şubat ayı 28 gün çeker; 31.02.2018 takvimde yoktur.",
+      "leanTheorem": "impossible_date_rekabet_19_06_60_24",
+      "excerpt": "...devralınmasına yönelik 31.02.2018 tarihli ve 18-17/302-151 sayılı kararında...",
+      "officialUrl": "https://www.rekabet.gov.tr/"
+    },
+    {
+      "id": "rekabet-22-54-823-336-31-11-2022",
+      "board": "Rekabet Kurumu",
+      "decisionRef": "22-54/823-336",
+      "decisionDate": "2022-12-08",
+      "decisionKind": "Birleşme ve Devralma",
+      "rawDate": "31.11.2022",
+      "reason": "Kasım ayı 30 gün çeker; 31.11.2022 takvimde yoktur.",
+      "leanTheorem": "impossible_date_rekabet_22_54_823_336",
+      "excerpt": "Kurum kayıtlarına 31.11.2022 tarih ve 33370 sayı ile intikal eden bildirim üzerine...",
+      "officialUrl": "https://www.rekabet.gov.tr/"
+    },
+    {
+      "id": "rekabet-19-21-309-134-29-02-2013",
+      "board": "Rekabet Kurumu",
+      "decisionRef": "19-21/309-134",
+      "decisionDate": "2019-06-13",
+      "decisionKind": "Menfi Tespit ve Muafiyet",
+      "rawDate": "29.02.2013",
+      "reason": "2013 artık yıl değildir; Şubat ayı 28 gün çeker.",
+      "leanTheorem": "impossible_date_rekabet_19_21_309_134",
+      "excerpt": "...menfi tespit verilmesine ilişkin 29.02.2013 tarih ve 13-32/32429-190 sayılı kararında...",
+      "officialUrl": "https://www.rekabet.gov.tr/"
+    }
+  ]
+}

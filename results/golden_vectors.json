@@ -1,7 +1,7 @@
 {
   "source": "lake exe trlaw golden",
   "leanVersion": "4.36.0",
-  "totalVectors": 110,
+  "totalVectors": 115,
   "iyuk": [
     {"id": "iyuk-idare-adli-tatil-2026", "startDate": "2026-06-15", "suit": "idareDanistay", "customDays": 60, "flow": "dogrudan", "elapsed": 0, "expectedFinalDate": "2026-09-07"},
     {"id": "iyuk-idare-pazar-cift-2025", "startDate": "2025-06-15", "suit": "idareDanistay", "customDays": 60, "flow": "dogrudan", "elapsed": 0, "expectedFinalDate": "2025-09-08"},
@@ -128,6 +128,11 @@
     {"id": "cal-tesk-31-11-1973", "rawDate": "31/11/1973", "expectedValid": false},
     {"id": "cal-haksiz-rekabet-28-0-2011", "rawDate": "28/0/2011", "expectedValid": false},
     {"id": "cal-2829-yon-01-0-1983", "rawDate": "01/0/1983", "expectedValid": false},
+    {"id": "cal-kvkk-2019-387-31-09-2020", "rawDate": "31.09.2020", "expectedValid": false},
+    {"id": "cal-rekabet-26-13-31-04-2026", "rawDate": "31.04.2026", "expectedValid": false},
+    {"id": "cal-rekabet-19-06-31-02-2018", "rawDate": "31.02.2018", "expectedValid": false},
+    {"id": "cal-rekabet-22-54-31-11-2022", "rawDate": "31.11.2022", "expectedValid": false},
+    {"id": "cal-rekabet-19-21-29-02-2013", "rawDate": "29.02.2013", "expectedValid": false},
     {"id": "cal-valid-artik-29-02-2024", "rawDate": "29.02.2024", "expectedValid": true},
     {"id": "cal-valid-haziran-30-6-2013", "rawDate": "30/6/2013", "expectedValid": true},
     {"id": "cal-valid-agustos-31-8-2010", "rawDate": "31/8/2010", "expectedValid": true}

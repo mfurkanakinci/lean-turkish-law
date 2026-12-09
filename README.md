@@ -13,7 +13,7 @@ Live interactive explorer: **[derleme.mfurkan.dev](https://derleme.mfurkan.dev)*
 In informal, interpretation-heavy domains like law, "formalizing legislation" can mean three very different things. This repository explicitly separates them:
 
 1. **Level 1 — Structural representation (broad coverage):** A deterministic citation graph extracted from **949 primary instruments** (Constitution, laws, KHKs, CBKs; **35,025 articles**) and **9,451 secondary regulations** (regulations, communiques, bylaws), totaling **37,986 checked citations** and **8,309 direct enabling-authority (`dayanak`) edges**. Used as a diagnostic lens for stale citations, repealed targets, Constitutional Court (AYM) deferred annulment cliffs, paragraph-level amendment impact, and structural drafting defects.
-2. **Level 1.5 & Level 2 — Temporal applicability and propositional translation of closed rules (narrow, bounded):** Seven executable Turkish statutory calculation engines written directly in Lean 4 with **73 theorem declarations** (universal invariants and boundary examples), **110 Lean-generated golden test vectors** verified 1:1 against TypeScript, and **15 statute-text anchors**:
+2. **Level 1.5 & Level 2 — Temporal applicability and propositional translation of closed rules (narrow, bounded):** Seven executable Turkish statutory calculation engines written directly in Lean 4 with **73 theorem declarations** (universal invariants and boundary examples), **115 Lean-generated golden test vectors** verified 1:1 against TypeScript, and **15 statute-text anchors**:
    - **2429** National Holidays and General Holidays Act (fixed holidays, 2020–2035 religious holidays, half-day eves from 13:00)
    - **2577 İYUK** Administrative Procedure deadlines (m. 7, 8, 10, 11, 61 judicial recess)
    - **6100 HMK** Civil Procedure deadlines (m. 90–94, m. 92/2 month-end clamping, m. 102–104 judicial recess) + **7201 m. 7/a** e-Tebligat (+5 days)
@@ -23,10 +23,11 @@ In informal, interpretation-heavy domains like law, "formalizing legislation" ca
    - **4721 TMK m. 495–506** intestate inheritance shares, separate mother/father parent sides in 2nd zumre, reserved shares (`saklı pay`), and disposable portion (exact rational arithmetic)
 3. **Level 3 — Semantic and judicial interpretation (explicitly out of scope):** Open-textured legal standards (just cause, good faith, proportionality, culpability discretion) are not formalized. Mathematical proof guarantees internal consistency of the encoded rules, never that the encoding captures judicial interpretation or supersedes statutory text.
 
-In addition to the 73 calculator theorems, **98 graph, text-reader, and audit verifications** compile with zero `sorry` and zero warnings (total **171** theorem declarations, **117** Lake build jobs), including:
-- `TrLaw.TextReader`: pure Lean 4 kernel text-to-value parser reading verbatim clauses of **7201 m. 7/a** (`"izleyen beşinci günün sonunda"` → `5`), **2577 İYUK m. 7/1** (`"altmış"` / `"otuz"` → `(60, 30)`), the historical corrected **2004/8 Communique** phrase `"bir (2)"`, and **7 verified impossible calendar dates** in active Turkish secondary legislation (`26/16/2021`, `29.02.2007`, `31/6/2013`, `33/8/2010`, `31/11/1973`, `28/0/2011`, `01/0/1983`) backed by universal calendar-validity theorems.
+In addition to the 73 calculator theorems, **103 graph, text-reader, and audit verifications** compile with zero `sorry` and zero warnings (total **176** theorem declarations, **117** Lake build jobs), including:
+- `TrLaw.TextReader`: pure Lean 4 kernel text-to-value parser reading verbatim clauses of **7201 m. 7/a** (`"izleyen beşinci günün sonunda"` → `5`), **2577 İYUK m. 7/1** (`"altmış"` / `"otuz"` → `(60, 30)`), the historical corrected **2004/8 Communique** phrase `"bir (2)"`, **7 verified impossible calendar dates** in active Turkish secondary legislation (`26/16/2021`, `29.02.2007`, `31/6/2013`, `33/8/2010`, `31/11/1973`, `28/0/2011`, `01/0/1983`), and **5 verified impossible calendar dates in administrative board decisions** (`KVKK 2019/387` `31.09.2020`, `Rekabet Kurulu 26-13/381-150` `31.04.2026`, `19-06/60-24` `31.02.2018`, `22-54/823-336` `31.11.2022`, `19-21/309-134` `29.02.2013`), all backed by universal calendar-validity theorems.
 - `TrLaw.ExactFaultLists`: exact sorted `(source, target)` equality theorems preventing silent regressions where fault totals stay constant while individual findings drift.
 - `results/simplification.json`: cross-law citation-chain depth across **2,142** active primary articles (up to **41** reachable laws and depth **11**), bulk-repair clusters (top 5 repealed laws account for **60.4%** and top 10 for **82.2%** of all 904 stale law mentions), and **303** time-bounded expired-window simplification candidates (2022 and earlier, subject to vested-rights review).
+- `results/boards_summary.json`: separate tertiary administrative-board layer covering **382 KVKK decisions** (including **19 principle decisions**, separated by the 2024 Law 7499 reform) and **10,358 Turkish Competition Authority (Rekabet Kurulu) decisions** (244,595 passages, 1997–2026).
 
 ---
 
@@ -53,7 +54,7 @@ lean/
     Secondary/Shard0..7.lean # Compiled secondary graph (9,451 docs, 23,118 edges)
 results/
   summary.json               # Aggregate corpus and audit counts
-  golden_vectors.json        # 110 golden vectors generated by `lake exe trlaw golden`
+  golden_vectors.json        # 115 golden vectors generated by `lake exe trlaw golden`
   statute_anchors.json       # 15 verified statute-to-Lean anchors
   extractor_eval.json        # Seeded (20261209) 50-item stratified extractor evaluation + 12 regression tests
   provenance_corrections.json # TR-V01..TR-V20 provenance, corrections log & rejected candidates
@@ -61,6 +62,7 @@ results/
   verified_cases_secondary.json # 20 manually verified secondary cases
   logical_errors_verified.json # 32 verified structural/logical fault records (incl. 7 impossible dates)
   simplification.json        # Citation-chain depth, bulk-repair clusters & expired-window candidates
+  boards_summary.json        # KVKK (382) & Competition Authority (10,358) tertiary board-decision stats
 tools/
   leanCalculators.ts         # Browser/Node TypeScript calculators verified against Lean golden vectors
   draftingChecker.ts         # Document-type-aware drafting checker (Yonetmelik m.13 & m.1/3)

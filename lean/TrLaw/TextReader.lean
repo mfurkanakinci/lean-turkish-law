@@ -335,4 +335,41 @@ theorem impossible_date_2829_yonetmelik_1983 :
     isValidCalendarDateString "01/0/1983" = some false := by
   decide
 
+/-! ### 6. Kurul Kararlarinda Imkansiz Takvim Tarihi Kanitlari (KVKK ve Rekabet Kurumu) -/
+
+/-- KVKK 2019/387 (17/12/2019, VERBIS kayit surelerinin uzatilmasi): Eylul 30 gundur ("31.09.2020"). -/
+theorem impossible_date_kvkk_2019_387 :
+    containsSubstr "belirlenen sürenin 31.09.2020 tarihine" "31.09.2020" = true ∧
+    parseNumericDate "31.09.2020" = some (31, 9, 2020) ∧
+    isValidCalendarDateString "31.09.2020" = some false := by
+  decide
+
+/-- Rekabet Kurulu 26-13/381-150 (09/04/2026): Nisan 30 gundur ("31.04.2026"). -/
+theorem impossible_date_rekabet_26_13_381_150 :
+    containsSubstr "Kurum kayıtlarına 31.04.2026 tarih ve 82621 sayı ile giren" "31.04.2026" = true ∧
+    parseNumericDate "31.04.2026" = some (31, 4, 2026) ∧
+    isValidCalendarDateString "31.04.2026" = some false := by
+  decide
+
+/-- Rekabet Kurulu 19-06/60-24 (07/02/2019): Subat 2018 28 gundur ("31.02.2018"). -/
+theorem impossible_date_rekabet_19_06_60_24 :
+    containsSubstr "31.02.2018 tarihli ve 18-17/302-151 sayılı kararında" "31.02.2018" = true ∧
+    parseNumericDate "31.02.2018" = some (31, 2, 2018) ∧
+    isValidCalendarDateString "31.02.2018" = some false := by
+  decide
+
+/-- Rekabet Kurulu 22-54/823-336 (08/12/2022): Kasim 30 gundur ("31.11.2022"). -/
+theorem impossible_date_rekabet_22_54_823_336 :
+    containsSubstr "Kurum kayıtlarına 31.11.2022 tarih ve 33370 sayı ile intikal eden" "31.11.2022" = true ∧
+    parseNumericDate "31.11.2022" = some (31, 11, 2022) ∧
+    isValidCalendarDateString "31.11.2022" = some false := by
+  decide
+
+/-- Rekabet Kurulu 19-21/309-134 (13/06/2019): 2013 artik yil degildir ("29.02.2013"). -/
+theorem impossible_date_rekabet_19_21_309_134 :
+    containsSubstr "menfi tespit verilmesine ilişkin 29.02.2013 tarih" "29.02.2013" = true ∧
+    parseNumericDate "29.02.2013" = some (29, 2, 2013) ∧
+    isValidCalendarDateString "29.02.2013" = some false := by
+  decide
+
 end TrLaw.TextReader

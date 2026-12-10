@@ -855,7 +855,136 @@ def printGoldenVectors : IO Unit := do
     let enArr := String.intercalate ", " (r.entries.map entryJson)
     s!"    \{\"id\": \"{vid}\", \"spouse\": \"{spStStr inp.tree.spouse}\", \"firstZumre\": [{chArr}], \"secondMother\": {parentJson inp.tree.secondMother}, \"secondFather\": {parentJson inp.tree.secondFather}, \"thirdMatGm\": {gpJson inp.tree.thirdMatGrandmother}, \"thirdMatGf\": {gpJson inp.tree.thirdMatGrandfather}, \"thirdPatGm\": {gpJson inp.tree.thirdPatGrandmother}, \"thirdPatGf\": {gpJson inp.tree.thirdPatGrandfather}, \"grossAssets\": {inp.grossAssets}, \"debtsAndExpenses\": {inp.debtsAndExpenses}, \"dispositions\": [{dpArr}], \"expectedOutcome\": \"{succKindStr r.shares.outcomeKind}\", \"expectedSpouseLegal\": \"{r.shares.spouseLegal}\", \"expectedSpouseReserved\": \"{r.shares.spouseReserved}\", \"expectedFirstLegal\": \"{r.shares.firstZumreTotalLegal}\", \"expectedFirstReserved\": \"{r.shares.firstZumreTotalRes}\", \"expectedMotherLegal\": \"{r.shares.secondMotherLegal}\", \"expectedMotherReserved\": \"{r.shares.secondMotherReserved}\", \"expectedFatherLegal\": \"{r.shares.secondFatherLegal}\", \"expectedFatherReserved\": \"{r.shares.secondFatherReserved}\", \"expectedThirdLegal\": \"{r.shares.thirdTotalLegal}\", \"expectedThirdMatGm\": \"{r.shares.thirdMatGmLegal}\", \"expectedThirdMatGf\": \"{r.shares.thirdMatGfLegal}\", \"expectedThirdPatGm\": \"{r.shares.thirdPatGmLegal}\", \"expectedThirdPatGf\": \"{r.shares.thirdPatGfLegal}\", \"expectedStateLegal\": \"{r.shares.stateLegal}\", \"expectedTotalReserved\": \"{r.shares.totalReserved}\", \"expectedDisposable\": \"{r.shares.disposablePortion}\", \"expectedBaseEstateStr\": \"{r.calculationBaseEstate}\", \"expectedReservedAmtStr\": \"{r.totalReservedAmount}\", \"expectedDisposableAmtStr\": \"{r.disposableAmount}\", \"expectedUnfundedWillExcess\": {r.unfundedWillExcess}, \"expectedPureReservedDeficit\": {r.pureReservedDeficit}, \"expectedDeficit\": {r.violationDeficit}, \"expectedTotalAbatedM519\": {r.totalAbatedM519}, \"expectedTotalAbated\": {r.totalAbated}, \"expectedTotalReduction\": {r.totalReduction}, \"expectedAbatedPrivWills\": {r.abatedFromPrivateWills}, \"expectedAbatedPrivGifts\": {r.abatedFromPrivateGifts}, \"expectedAbatedPubWills\": {r.abatedFromPublicWills}, \"expectedAbatedPubGifts\": {r.abatedFromPublicGifts}, \"expectedEntries\": [{enArr}]}"
 
-  let totalCount := iyukCases.length + hmkCases.length + laborCases.length + tckCases.length + gvkCases.length + tempCases.length + etebCases.length + tmkCases.length + tckTempCases.length + calDateCases.length + infazCases.length + ictimaCases.length + emeklilikCases.length + mirasTenkisCases.length
+  let dutyStr : TrLaw.Codes.IsKanunuM31Istisna.DutyKind → String
+    | .maneuverOrStatutory => "maneuverOrStatutory"
+    | .compulsoryMilitary  => "compulsoryMilitary"
+  let wageStr : TrLaw.Codes.IsKanunuM31Istisna.WaitingWageStatus → String
+    | .notApplicable        => "notApplicable"
+    | .unpaid               => "unpaid"
+    | .governedBySpecialLaw => "governedBySpecialLaw"
+  let regimeStr : TrLaw.Codes.IsKanunuM31Istisna.TerminationRegime → String
+    | .excludedCompulsoryMilitary => "excludedCompulsoryMilitary"
+    | .excludedTenureUnderOneYear => "excludedTenureUnderOneYear"
+    | .excludedFixedTermExpired   => "excludedFixedTermExpired"
+    | .deemedEmployerTermination  => "deemedEmployerTermination"
+  let appStr : TrLaw.Codes.IsKanunuM31Istisna.RehireApplicationState → String
+    | .notApplied             => "notApplied"
+    | .appliedLate            => "appliedLate"
+    | .appliedWithinTwoMonths => "appliedWithinTwoMonths"
+  let vacStr : TrLaw.Codes.IsKanunuM31Istisna.VacancyAndEmployerAction → String
+    | .noVacancyYet               => "noVacancyYet"
+    | .immediateVacancyHired      => "immediateVacancyHired"
+    | .immediateVacancyRefused    => "immediateVacancyRefused"
+    | .firstFutureVacancyHired    => "firstFutureVacancyHired"
+    | .firstFutureVacancyBypassed => "firstFutureVacancyBypassed"
+  let rehireStr : TrLaw.Codes.IsKanunuM31Istisna.RehireStatus → String
+    | .excludedArticleInapplicable => "excludedArticleInapplicable"
+    | .noApplication               => "noApplication"
+    | .lateApplicationBarred       => "lateApplicationBarred"
+    | .immediateRehireCompleted    => "immediateRehireCompleted"
+    | .waitingPriorityQueue        => "waitingPriorityQueue"
+    | .priorityRehireCompleted     => "priorityRehireCompleted"
+    | .breachCompensationDue       => "breachCompensationDue"
+  let optDateJson : Option SimpleDate → String
+    | none   => "null"
+    | some d => s!"\"{d}\""
+  let isM31Cases : List (String × TrLaw.Codes.IsKanunuM31Istisna.M31Input) := [
+    ("m31-feb-1y-59d", {
+      dutyKind := .maneuverOrStatutory, departureDate := ⟨2025, 2, 1⟩, tenureYears := 1,
+      isFixedTermContract := false, contractEndsWithinWaitWindow := false,
+      hasSpecialLawWageRule := false, statutoryGroundTerminationNotified := false,
+      rehireApplication := .notApplied, vacancyAction := .noVacancyYet, monthlyWageKurus := 4000000
+    }),
+    ("m31-jul-1y-62d", {
+      dutyKind := .maneuverOrStatutory, departureDate := ⟨2025, 7, 1⟩, tenureYears := 1,
+      isFixedTermContract := false, contractEndsWithinWaitWindow := false,
+      hasSpecialLawWageRule := false, statutoryGroundTerminationNotified := true,
+      rehireApplication := .notApplied, vacancyAction := .noVacancyYet, monthlyWageKurus := 4000000
+    }),
+    ("m31-feb-16y-89d-not-capped", {
+      dutyKind := .maneuverOrStatutory, departureDate := ⟨2025, 2, 1⟩, tenureYears := 16,
+      isFixedTermContract := false, contractEndsWithinWaitWindow := false,
+      hasSpecialLawWageRule := false, statutoryGroundTerminationNotified := false,
+      rehireApplication := .appliedWithinTwoMonths, vacancyAction := .immediateVacancyHired, monthlyWageKurus := 4500000
+    }),
+    ("m31-jul-16y-90d-capped", {
+      dutyKind := .maneuverOrStatutory, departureDate := ⟨2025, 7, 1⟩, tenureYears := 16,
+      isFixedTermContract := false, contractEndsWithinWaitWindow := false,
+      hasSpecialLawWageRule := false, statutoryGroundTerminationNotified := false,
+      rehireApplication := .appliedWithinTwoMonths, vacancyAction := .firstFutureVacancyHired, monthlyWageKurus := 4500000
+    }),
+    ("m31-feb-17y-90d-capped", {
+      dutyKind := .maneuverOrStatutory, departureDate := ⟨2025, 2, 1⟩, tenureYears := 17,
+      isFixedTermContract := false, contractEndsWithinWaitWindow := false,
+      hasSpecialLawWageRule := false, statutoryGroundTerminationNotified := true,
+      rehireApplication := .appliedWithinTwoMonths, vacancyAction := .immediateVacancyRefused, monthlyWageKurus := 5000000
+    }),
+    ("m31-special-law-saving-only-wage-flips", {
+      dutyKind := .maneuverOrStatutory, departureDate := ⟨2025, 2, 1⟩, tenureYears := 17,
+      isFixedTermContract := false, contractEndsWithinWaitWindow := false,
+      hasSpecialLawWageRule := true, statutoryGroundTerminationNotified := true,
+      rehireApplication := .appliedWithinTwoMonths, vacancyAction := .immediateVacancyRefused, monthlyWageKurus := 5000000
+    }),
+    ("m31-tenure-under-1y-excluded", {
+      dutyKind := .maneuverOrStatutory, departureDate := ⟨2025, 3, 10⟩, tenureYears := 0,
+      isFixedTermContract := false, contractEndsWithinWaitWindow := false,
+      hasSpecialLawWageRule := true, statutoryGroundTerminationNotified := true,
+      rehireApplication := .appliedWithinTwoMonths, vacancyAction := .immediateVacancyRefused, monthlyWageKurus := 3000000
+    }),
+    ("m31-fixed-term-not-expiring", {
+      dutyKind := .maneuverOrStatutory, departureDate := ⟨2025, 5, 1⟩, tenureYears := 4,
+      isFixedTermContract := true, contractEndsWithinWaitWindow := false,
+      hasSpecialLawWageRule := false, statutoryGroundTerminationNotified := true,
+      rehireApplication := .notApplied, vacancyAction := .noVacancyYet, monthlyWageKurus := 3500000
+    }),
+    ("m31-fixed-term-expiring-disables-all-including-f4", {
+      dutyKind := .maneuverOrStatutory, departureDate := ⟨2025, 5, 1⟩, tenureYears := 4,
+      isFixedTermContract := true, contractEndsWithinWaitWindow := true,
+      hasSpecialLawWageRule := true, statutoryGroundTerminationNotified := true,
+      rehireApplication := .appliedWithinTwoMonths, vacancyAction := .immediateVacancyRefused, monthlyWageKurus := 5000000
+    }),
+    ("m31-compulsory-no-vacancy-queue", {
+      dutyKind := .compulsoryMilitary, departureDate := ⟨2025, 4, 1⟩, tenureYears := 10,
+      isFixedTermContract := false, contractEndsWithinWaitWindow := false,
+      hasSpecialLawWageRule := false, statutoryGroundTerminationNotified := true,
+      rehireApplication := .appliedWithinTwoMonths, vacancyAction := .noVacancyYet, monthlyWageKurus := 4000000
+    }),
+    ("m31-compulsory-late-application-barred", {
+      dutyKind := .compulsoryMilitary, departureDate := ⟨2025, 4, 1⟩, tenureYears := 10,
+      isFixedTermContract := false, contractEndsWithinWaitWindow := false,
+      hasSpecialLawWageRule := false, statutoryGroundTerminationNotified := false,
+      rehireApplication := .appliedLate, vacancyAction := .immediateVacancyRefused, monthlyWageKurus := 4000000
+    }),
+    ("m31-compulsory-priority-bypassed-kurus", {
+      dutyKind := .compulsoryMilitary, departureDate := ⟨2025, 2, 1⟩, tenureYears := 10,
+      isFixedTermContract := false, contractEndsWithinWaitWindow := false,
+      hasSpecialLawWageRule := false, statutoryGroundTerminationNotified := false,
+      rehireApplication := .appliedWithinTwoMonths, vacancyAction := .firstFutureVacancyBypassed, monthlyWageKurus := 5000050
+    }),
+    ("m31-month-end-dec31-nonleap-59d", {
+      dutyKind := .maneuverOrStatutory, departureDate := ⟨2024, 12, 31⟩, tenureYears := 1,
+      isFixedTermContract := false, contractEndsWithinWaitWindow := false,
+      hasSpecialLawWageRule := false, statutoryGroundTerminationNotified := false,
+      rehireApplication := .notApplied, vacancyAction := .noVacancyYet, monthlyWageKurus := 4000000
+    }),
+    ("m31-month-end-dec31-leap-60d", {
+      dutyKind := .maneuverOrStatutory, departureDate := ⟨2023, 12, 31⟩, tenureYears := 1,
+      isFixedTermContract := false, contractEndsWithinWaitWindow := false,
+      hasSpecialLawWageRule := false, statutoryGroundTerminationNotified := false,
+      rehireApplication := .notApplied, vacancyAction := .noVacancyYet, monthlyWageKurus := 4000000
+    }),
+    ("m31-compulsory-fixed-term-flag-f4-active", {
+      dutyKind := .compulsoryMilitary, departureDate := ⟨2025, 5, 1⟩, tenureYears := 4,
+      isFixedTermContract := true, contractEndsWithinWaitWindow := true,
+      hasSpecialLawWageRule := false, statutoryGroundTerminationNotified := false,
+      rehireApplication := .appliedWithinTwoMonths, vacancyAction := .immediateVacancyRefused, monthlyWageKurus := 5000050
+    })
+  ]
+  let isM31Json := isM31Cases.map fun (vid, inp) =>
+    let r := TrLaw.Codes.IsKanunuM31Istisna.evalM31 inp
+    s!"    \{\"id\": \"{vid}\", \"dutyKind\": \"{dutyStr inp.dutyKind}\", \"departureDate\": \"{inp.departureDate}\", \"tenureYears\": {inp.tenureYears}, \"isFixedTermContract\": {inp.isFixedTermContract}, \"contractEndsWithinWaitWindow\": {inp.contractEndsWithinWaitWindow}, \"hasSpecialLawWageRule\": {inp.hasSpecialLawWageRule}, \"statutoryGroundTerminationNotified\": {inp.statutoryGroundTerminationNotified}, \"rehireApplication\": \"{appStr inp.rehireApplication}\", \"vacancyAction\": \"{vacStr inp.vacancyAction}\", \"monthlyWageKurus\": {inp.monthlyWageKurus}, \"expectedRegime\": \"{regimeStr r.regime}\", \"expectedBaseTwoMonthDays\": {r.baseTwoMonthDays}, \"expectedWaitingDays\": {r.waitingDays}, \"expectedDeemedTerminationDate\": {optDateJson r.deemedTerminationDate}, \"expectedWageStatus\": \"{wageStr r.wageDuringWaiting}\", \"expectedOtherStatutoryNoticeDeferred\": {r.otherStatutoryNoticeDeferred}, \"expectedRehireStatus\": \"{rehireStr r.rehireStatus}\", \"expectedRehireCompensationKurus\": {r.rehireBreachCompensationKurus}}"
+
+  let totalCount := iyukCases.length + hmkCases.length + laborCases.length + tckCases.length + gvkCases.length + tempCases.length + etebCases.length + tmkCases.length + tckTempCases.length + calDateCases.length + infazCases.length + ictimaCases.length + emeklilikCases.length + mirasTenkisCases.length + isM31Cases.length
   IO.println "{"
   IO.println "  \"source\": \"lake exe trlaw golden\","
   IO.println "  \"leanVersion\": \"4.36.0\","
@@ -901,6 +1030,9 @@ def printGoldenVectors : IO Unit := do
   IO.println "  ],"
   IO.println "  \"mirasTenkis4721\": ["
   IO.println (String.intercalate ",\n" mirasTenkisJson)
+  IO.println "  ],"
+  IO.println "  \"isKanunuM31\": ["
+  IO.println (String.intercalate ",\n" isM31Json)
   IO.println "  ]"
   IO.println "}"
 

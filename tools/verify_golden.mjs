@@ -398,6 +398,35 @@ for (const v of goldenVectors.mirasTenkis4721 || []) {
   checked += 1;
 }
 
+for (const v of goldenVectors.isKanunuM31 || []) {
+  const dep = calc.fromIsoDate(v.departureDate);
+  assert(Boolean(dep), `IsKanunuM31 (${v.id}) invalid departureDate`);
+  const res = calc.evalIsKanunuM31({
+    dutyKind: v.dutyKind,
+    departureDate: dep,
+    tenureYears: v.tenureYears,
+    isFixedTermContract: v.isFixedTermContract,
+    contractEndsWithinWaitWindow: v.contractEndsWithinWaitWindow,
+    hasSpecialLawWageRule: v.hasSpecialLawWageRule,
+    statutoryGroundTerminationNotified: v.statutoryGroundTerminationNotified,
+    rehireApplication: v.rehireApplication,
+    vacancyAction: v.vacancyAction,
+    monthlyWageKurus: v.monthlyWageKurus,
+  });
+  assert(
+    res.regime === v.expectedRegime &&
+      res.baseTwoMonthDays === v.expectedBaseTwoMonthDays &&
+      res.waitingDays === v.expectedWaitingDays &&
+      res.deemedTerminationDateIso === v.expectedDeemedTerminationDate &&
+      res.wageDuringWaiting === v.expectedWageStatus &&
+      res.otherStatutoryNoticeDeferred === v.expectedOtherStatutoryNoticeDeferred &&
+      res.rehireStatus === v.expectedRehireStatus &&
+      res.rehireBreachCompensationKurus === v.expectedRehireCompensationKurus,
+    `IsKanunuM31 (${v.id}) mismatch`,
+  );
+  checked += 1;
+}
+
 const nonTemporalExpected = goldenVectors.totalVectors - (goldenVectors.temporal?.length ?? 0);
 assert(checked === nonTemporalExpected, `Expected ${nonTemporalExpected} calculator vectors, checked ${checked}`);
 console.log(`OK: ${checked}/${nonTemporalExpected} Lean 4 golden calculator vectors match TypeScript 1:1 (plus ${goldenVectors.temporal?.length ?? 0} temporal vectors in Lean).`);

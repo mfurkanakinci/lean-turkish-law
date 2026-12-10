@@ -1,0 +1,1572 @@
+{
+  "schemaVersion": "2.2",
+  "corpus": {
+    "canonicalGitCommit": "956f161ac90a1b70547034ddc75bfd9ffdc0d621",
+    "activeSubstantiveLaws": 944,
+    "activeSubstantiveArticles": 29111,
+    "excludedAmendingTableNodes": 10,
+    "devLaws": 349,
+    "evalLaws": 595,
+    "totalMatches": 18951,
+    "scopeNoteTr": "Yalnız yürürlükteki 944 temel mevzuat (29.111 aktif maddi madde) kapsanır. 10 değişiklik tablosu düğümü dışlandı. İkincil mevzuat bu sürümde taranmadı.",
+    "scopeNoteEn": "Covers 944 active primary instruments (29,111 substantive articles). 10 amending-table nodes were excluded. Secondary legislation is not scanned in this release.",
+    "orthographyNoteTr": "Yayın metnindeki alıntılar site yazım kuralı gereği şapkalı harfleri (a, i, u) sadeleştirir. Karakter başlangıç ve bitiş konumları kanonik arşivdeki özgün metne karşılık gelir.",
+    "orthographyNoteEn": "Published quotes simplify Turkish circumflex characters (a/i/u) to match site typography; character offsets always index the unmodified canonical archive."
+  },
+  "evaluation": {
+    "sampleSeed": 20261211,
+    "evalPoolInstrumentCount": 595,
+    "sampledDistinctLaws": 123,
+    "sampledDistinctArticles": 170,
+    "overlapWithV1EvalSample": 28,
+    "freshOnlyItems": 147,
+    "freshOnlyTruePositives": 136,
+    "freshOnlyPrecisionPct": 92.5,
+    "auditedSubfunctionCount": 18,
+    "totalAuditedItems": 176,
+    "totalAuditedTruePositives": 164,
+    "unweightedSamplePrecisionPct": 93.2,
+    "occurrenceWeightedPrecisionAll18Pct": 92.4,
+    "samplingDesignNoteTr": "Her alt işlevde önce ayrı temel mevzuat seçilir ve ondan en çok bir eşleşme alınır (mevzuat tabakalı örnekleme). Ardından alt işlev kesinlikleri derlemdeki kullanım sayısıyla birleştirilir. Bu nedenle ağırlıklı oran, tüm eşleşmelerden düz rastgele seçilmiş tekil bir örneğin kesinliği değil, tabakalı sınıf ortalamalarının kullanım ağırlıklı bileşimidir. 176 kayıt 595 metinlik değerlendirme havuzundan fiilen 123 ayrı temel mevzuat ve 170 maddeden gelir. İlk sürüm örneklemiyle örtüşen 28 kayıt ve kör tarama maddesi (4054 m. 16) çıkarıldığında taze 147 kayıtta kesinlik 136/147 (%92.5) olarak ölçüldü. F4d sınıfında tüm 10 eşleşme (7 temel mevzuat) eksiksiz elle doğrulandı.",
+    "samplingDesignNoteEn": "Within each sub-function, at most one match per distinct instrument is drawn (instrument-stratified within class), and class accuracies are then combined by corpus occurrence counts rather than drawn as a flat random sample across all occurrences. The 176 audited items come from 123 distinct primary instruments (170 articles) inside the 595-instrument evaluation pool. Excluding the 28 items overlapping with v1 and the overlapping blind-scan article (Law 4054 Art. 16), precision on the 147 strictly fresh items is 136/147 (92.5%). All 10 hits of F4d (7 instruments) were verified by full census.",
+    "blindRecallAudit": {
+      "articleCount": 30,
+      "seed": 20261210,
+      "overlapArticleCount": 1,
+      "overlapArticles": [
+        "4054:madde:16:"
+      ],
+      "overlapLawCount": 9,
+      "v1MissedForms": [
+        "haricinde",
+        "keenlemyekündür",
+        "talep edilmeksizin",
+        "uygulanmayabilir"
+      ],
+      "v2RecoveredAllFour": true,
+      "v1FalsePositiveFixed": "4054 sayılı Kanun m. 16 Kurul izni olmaksızın gerçekleştirilmesi (F5d sınıfına taşındı)",
+      "limitationTr": "Değerlendirme havuzundan seçilen 30 maddelik kör tarama sık görülen kalıplardaki dört eksiği yakaladı ve ikinci sürümde kapatıldı. Bu 30 maddenin 1 tanesi (4054 m. 16) kesinlik örnekleminde (F5d) ve 9 temel mevzuat başka maddelerle örneklemde yer alır, taze kesinlik oranı (136/147) bu örtüşen kaydı dışarıda tutar. 30 maddede hiç geçmeyen nadir istisna kalıplarının duyarlılığı bu örneklemle ölçülmedi.",
+      "limitationEn": "A 30-article blind scan drawn from the evaluation pool caught four missing forms fixed in v2. 1 of those 30 articles (Law 4054 Art. 16) also appears in the precision sample (under F5d), and 9 parent instruments appear via other articles; the fresh precision figure (136/147) excludes that overlapping article. Recall for rare exception patterns unseen in those 30 articles remains unmeasured."
+    }
+  },
+  "families": [
+    {
+      "id": "F1_exclusion",
+      "titleTr": "Kapsam Dışı Bırakma",
+      "titleEn": "Scope Exclusion and Carve-Out",
+      "descTr": "Bir kanunun, maddenin, kişinin veya işlemin kuralın etki alanından çıkarılması.",
+      "descEn": "Removing a statute, article, person, or transaction from a rule's reach.",
+      "subfunctionCount": 2,
+      "totalOccurrences": 3422,
+      "maxDistinctLaws": 482,
+      "subfunctionIds": [
+        "F1b_subject_exclusion",
+        "F1a_norm_exclusion"
+      ]
+    },
+    {
+      "id": "F2_proviso",
+      "titleTr": "Şerh, Kayıt ve Sınırlama",
+      "titleEn": "Proviso, Qualification, and Scope Cap",
+      "descTr": "Önceki genel kuralı daraltan cümle başı şerhler, koşula bağlı kayıtlar ve cümle içi sınırlamalar.",
+      "descEn": "Sentence-initial provisos, conditional qualifications, and mid-sentence scope caps.",
+      "subfunctionCount": 4,
+      "totalOccurrences": 7285,
+      "maxDistinctLaws": 515,
+      "subfunctionIds": [
+        "F2a_sentence_proviso",
+        "F2b_conditional_proviso",
+        "F2c_restrictive_ancak",
+        "F2d_adversative_ancak"
+      ]
+    },
+    {
+      "id": "F3_saving",
+      "titleTr": "Saklı Tutma",
+      "titleEn": "Saving Clauses",
+      "descTr": "Yeni kuralın başka bir kanun hükmünü veya mevcut sübjektif hakkı ortadan kaldırmadığını bildiren kayıtlar.",
+      "descEn": "Clauses preserving another statutory regime or an existing subjective right.",
+      "subfunctionCount": 2,
+      "totalOccurrences": 1112,
+      "maxDistinctLaws": 225,
+      "subfunctionIds": [
+        "F3a_norm_saving",
+        "F3b_right_saving"
+      ]
+    },
+    {
+      "id": "F4_default",
+      "titleTr": "Yedek Kural ve Aksi Hal Dalı",
+      "titleEn": "Default Rules and Non-Compliance Branches",
+      "descTr": "Kanuni, sözleşmesel veya idari kurulca aksine düzenleme yapılmadıkça uygulanan yedek kurallar ile yaptırım dalları.",
+      "descEn": "Statutory, private, and administrative default rules contrasted with sanction branches.",
+      "subfunctionCount": 4,
+      "totalOccurrences": 623,
+      "maxDistinctLaws": 114,
+      "subfunctionIds": [
+        "F4c_sanction_else",
+        "F4a_statutory_default",
+        "F4b_private_default",
+        "F4d_admin_board_default"
+      ]
+    },
+    {
+      "id": "F5_override",
+      "titleTr": "Bertaraf, Muafiyet ve İzinsiz Yasak",
+      "titleEn": "Override, Waiver, and Unauthorized Prohibition",
+      "descTr": "Aynı '... olmaksızın / aranmaksızın' kalıbının norm üstünlüğü, usul muafiyeti, kusur koşulu ve işlem yasağı olarak dört ayrı işlevi.",
+      "descEn": "Four distinct functions of the '-maksızın' morphology across override, waiver, breach, and prohibition.",
+      "subfunctionCount": 4,
+      "totalOccurrences": 1179,
+      "maxDistinctLaws": 280,
+      "subfunctionIds": [
+        "F5b_condition_waiver",
+        "F5a_norm_override",
+        "F5c_no_excuse_trigger",
+        "F5d_unauthorized_prohibition"
+      ]
+    },
+    {
+      "id": "F6_fiction",
+      "titleTr": "Hukuki Kurgu ve Çürütülebilir Karine",
+      "titleEn": "Legal Fiction and Rebuttable Presumption",
+      "descTr": "Kesin hukuki varsayım (sayılır, hükmündedir) ile aksi ispatlanabilen karine arasındaki ayrım.",
+      "descEn": "The boundary between conclusive legal fictions and rebuttable presumptions.",
+      "subfunctionCount": 2,
+      "totalOccurrences": 2614,
+      "maxDistinctLaws": 446,
+      "subfunctionIds": [
+        "F6a_legal_fiction",
+        "F6b_rebuttable_presumption"
+      ]
+    },
+    {
+      "id": "F7_transplant",
+      "titleTr": "Kıyas ve Hüküm Aktarma",
+      "titleEn": "Analogy and Rule Transplantation",
+      "descTr": "Başka bir kanunun kurallarını niteliğine uygun düştüğü ölçüde kıyasen veya doğrudan yürürlüğe sokan kalıplar.",
+      "descEn": "Mutatis mutandis analogy and direct cross-statute incorporation.",
+      "subfunctionCount": 2,
+      "totalOccurrences": 1398,
+      "maxDistinctLaws": 382,
+      "subfunctionIds": [
+        "F7b_direct_borrowing",
+        "F7a_analogy"
+      ]
+    },
+    {
+      "id": "F8_primitives",
+      "titleTr": "Süre, Usul ve Sorumluluk Yapı Taşları",
+      "titleEn": "Time, Procedure, and Liability Primitives",
+      "descTr": "Hak düşürücü süre, zamanaşımı, resen işlem, müteselsilen sorumluluk ve bir defaya mahsus kayıtlar.",
+      "descEn": "Peremptory periods, limitations, ex officio powers, joint liability, and one-time rules.",
+      "subfunctionCount": 5,
+      "totalOccurrences": 1318,
+      "maxDistinctLaws": 133,
+      "subfunctionIds": [
+        "F8c_resen",
+        "F8e_bir_defaya",
+        "F8b_zamanasimi",
+        "F8d_muteselsilen",
+        "F8a_hak_dusurucu"
+      ]
+    }
+  ],
+  "subfunctions": [
+    {
+      "id": "F2a_sentence_proviso",
+      "family": "F2_proviso",
+      "labelTr": "Cümle başı şerh ve kayıt (Ancak, Şu kadar ki, Meğerki)",
+      "labelEn": "Sentence-initial exception proviso (Ancak, Şu kadar ki, Meğerki)",
+      "distinctLaws": 515,
+      "distinctArticles": 2690,
+      "occurrences": 3191,
+      "aymPartialHits": 127,
+      "aymPendingHits": 15,
+      "examples": [
+        {
+          "nodeId": "1053:madde:4:",
+          "lawNumber": "1053",
+          "lawName": "BELEDİYE TEŞKİLATI OLAN YERLEŞİM YERLERİNE İÇME, KULLANMA VE ENDÜSTRİ SUYU TEMİNİ HAKKINDA KANUN",
+          "label": "Madde 4",
+          "surface": "Ancak",
+          "snippet": "ağın tamamı ile 3 üncü maddeye göre yapılacak yardımları ilgili belediyeler Devlet Su İşleri Genel Müdürlüğüne borçlanırlar. Ancak çok maksatlı barajlar için Devlet Su İşleri Genel Müdürlüğünün yapacağı ödemelerde ilgili belediyelerin borçlanacakları mikt",
+          "start": 219,
+          "end": 224,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1072:madde:1:",
+          "lawNumber": "1072",
+          "lawName": "RULET, TİLT, LANGIRT VE BENZERİ OYUN ALET VE MAKİNALARI HAKKINDA KANUN",
+          "label": "Madde 1",
+          "surface": "Ancak",
+          "snippet": "hut imal etmek yasaktır. Bu kanunun uygulanmasında spor kulüpleri, gençlik teşekkülleri ve dernekler umuma açık yer sayılır. Ancak 7470 sayılı T. C. Turizm Bankası Kanununun 18 inci maddesi hükümleri saklıdır.",
+          "start": 570,
+          "end": 575,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": false,
+        "tp": 10,
+        "n": 10,
+        "precisionPct": 100.0,
+        "wilson95Low": 72.2,
+        "wilson95High": 100.0,
+        "fpNotesTr": [],
+        "fpNotesEn": []
+      }
+    },
+    {
+      "id": "F1b_subject_exclusion",
+      "family": "F1_exclusion",
+      "labelTr": "Kişi, işlem, vergi veya suç kapsam dışlaması (hariç, haricinde, müstesna)",
+      "labelEn": "Subject-matter, tax, or person carve-out (hariç / haricinde / müstesna)",
+      "distinctLaws": 482,
+      "distinctArticles": 1836,
+      "occurrences": 2549,
+      "aymPartialHits": 176,
+      "aymPendingHits": 8,
+      "examples": [
+        {
+          "nodeId": "1117:ek:1:",
+          "lawNumber": "1117",
+          "lawName": "KÜÇÜKLERİ MUZIR NEŞRİYATTAN KORUMA KANUNU",
+          "label": "Ek Madde 1",
+          "surface": "takvimler hariç",
+          "snippet": "reli mevkuteler ile sinema ve her türlü film afişleri, ilanlar, fotoğraflar, kabartma ve her türlü posterler, kartpostallar, takvimler hariç, 4 üncü maddede belirtilen şekilde sınırlamaya tabi tutulacak basılmış eserlerin sahiplerinden, a) Haklarında Kurulun herhan",
+          "start": 233,
+          "end": 248,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1136:madde:136:",
+          "lawNumber": "1136",
+          "lawName": "AVUKATLIK KANUNU",
+          "label": "Madde 136",
+          "surface": "gerektiren haller hariç",
+          "snippet": "en itibaren beş yıl içinde en az kınama cezasını gerektiren bir fiil işlerse meslekten çıkarılır. Meslekten çıkarma cezasını gerektiren haller hariç olmak üzere, ilk defa disiplin cezası verilmesini gerektiren bir fiil işleyen avukata, verilecek disiplin cezasından bir der",
+          "start": 750,
+          "end": 773,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": false,
+        "tp": 8,
+        "n": 10,
+        "precisionPct": 80.0,
+        "wilson95Low": 49.0,
+        "wilson95High": 94.3,
+        "fpNotesTr": [
+          "3238 sayılı Kanun m. 12 metnindeki 'vergi kanunları hariç' ifadesi kişi veya işlem değil, fonun kurulduğu kanun türünü dışlar (F1a sınıfı). 2133 sayılı Kanun m. 2 metnindeki 'bu sermayeler haricinde' ifadesi ise kapsam dışlaması değil 'ayrıca' anlamı taşır."
+        ],
+        "fpNotesEn": [
+          "Law 3238 Art. 12 ('vergi kanunları hariç') excludes a statute category (F1a), and Law 2133 Art. 2 ('bu sermayeler haricinde') means 'in addition to' rather than an exclusion."
+        ]
+      }
+    },
+    {
+      "id": "F2b_conditional_proviso",
+      "family": "F2_proviso",
+      "labelTr": "Koşula bağlı kayıt (... kaydıyla, şartıyla, koşuluyla)",
+      "labelEn": "Conditional qualification (... kaydıyla / şartıyla / koşuluyla)",
+      "distinctLaws": 451,
+      "distinctArticles": 2128,
+      "occurrences": 3044,
+      "aymPartialHits": 154,
+      "aymPendingHits": 18,
+      "examples": [
+        {
+          "nodeId": "1053:madde:10:",
+          "lawNumber": "1053",
+          "lawName": "BELEDİYE TEŞKİLATI OLAN YERLEŞİM YERLERİNE İÇME, KULLANMA VE ENDÜSTRİ SUYU TEMİNİ HAKKINDA KANUN",
+          "label": "Madde 10",
+          "surface": "yer almak şartıyla",
+          "snippet": "(Değişik birinci fıkra, 18/4/2007-5625/3 md.) Kamu Yatırım Programında yer almak şartıyla belediye teşkilatı olan yerleşim yerlerinin içme, kullanma ve endüstri suyunun temini hizmetleri ile Devlet Su İşleri Genel",
+          "start": 83,
+          "end": 101,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1136:gecici:24:",
+          "lawNumber": "1136",
+          "lawName": "AVUKATLIK KANUNU",
+          "label": "Geçici Madde 24",
+          "surface": "talep etmek koşuluyla",
+          "snippet": "343/15 md.) 59 uncu maddenin beşinci fıkrası, bu maddeyi ihdas eden Kanunun yayımlandığı tarihten itibaren on beş gün içinde talep etmek koşuluyla avukatların, avukatlık veya Türkiye Barolar Birliği ya da baroların organlarındaki görevlerinden doğan veya görev sırasında",
+          "start": 160,
+          "end": 181,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": false,
+        "noteTr": "Tekil sözcük veya yüksek frekanslı kalıp, değerlendirme havuzu örneklemine alınmadı.",
+        "noteEn": "Lexical primitive or high-frequency template, excluded from the 18-class evaluation-pool sample."
+      }
+    },
+    {
+      "id": "F6a_legal_fiction",
+      "family": "F6_fiction",
+      "labelTr": "Hukuki kurgu, statü sayma ve hükümsüzlük (... sayılır, hükmündedir, addolunur)",
+      "labelEn": "Legal fiction, status deeming, and statutory voidness",
+      "distinctLaws": 446,
+      "distinctArticles": 1968,
+      "occurrences": 2583,
+      "aymPartialHits": 175,
+      "aymPendingHits": 4,
+      "examples": [
+        {
+          "nodeId": "1072:madde:1:",
+          "lawNumber": "1072",
+          "lawName": "RULET, TİLT, LANGIRT VE BENZERİ OYUN ALET VE MAKİNALARI HAKKINDA KANUN",
+          "label": "Madde 1",
+          "surface": "açık yer sayılır",
+          "snippet": "ya yurda sokmak yahut imal etmek yasaktır. Bu kanunun uygulanmasında spor kulüpleri, gençlik teşekkülleri ve dernekler umuma açık yer sayılır. Ancak 7470 sayılı T. C. Turizm Bankası Kanununun 18 inci maddesi hükümleri saklıdır.",
+          "start": 552,
+          "end": 568,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1135:gecici:1:",
+          "lawNumber": "1135",
+          "lawName": "TÜRK VATANDAŞLARINA AİT OLUP YUGOSLAV FEDERATİF HALK CUMHURİYETİNCE MİLLİLEŞTİRİLMİŞ BULUNAN MAL, HAK VE MENFAATLERİN TASFİYESİ HAKKINDA KANUN",
+          "label": "Geçici Madde 1",
+          "surface": "gereğince yapılmış sayılır",
+          "snippet": "ve 6/874 sayılı Bakanlar Kurulu Kararı ile yürürlüğe giren yönetmelik gereğince yapmış olduğu muameleler, kararlar bu kanun gereğince yapılmış sayılır. Bu Komisyona evvelce ibraz edilmiş olan ve kanunun 4 üncü maddesinde yer alan belgeler bu kanuna göre ibraz edilmiş addolun",
+          "start": 363,
+          "end": 389,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": false,
+        "tp": 10,
+        "n": 10,
+        "precisionPct": 100.0,
+        "wilson95Low": 72.2,
+        "wilson95High": 100.0,
+        "fpNotesTr": [],
+        "fpNotesEn": []
+      }
+    },
+    {
+      "id": "F7b_direct_borrowing",
+      "family": "F7_transplant",
+      "labelTr": "Doğrudan hüküm aktarma (... hükümleri uygulanır)",
+      "labelEn": "Direct cross-statute rule incorporation",
+      "distinctLaws": 382,
+      "distinctArticles": 1136,
+      "occurrences": 1266,
+      "aymPartialHits": 60,
+      "aymPendingHits": 3,
+      "examples": [
+        {
+          "nodeId": "1117:ek:1:",
+          "lawNumber": "1117",
+          "lawName": "KÜÇÜKLERİ MUZIR NEŞRİYATTAN KORUMA KANUNU",
+          "label": "Ek Madde 1",
+          "surface": "Hakkında Kanun hükümleri uygulanır",
+          "snippet": "rmak zorundadırlar. Bu meblağları belirtilen süre içinde yatırmayanlar hakkında, 6183 sayılı Amme Alacaklarının Tahsil Usulü Hakkında Kanun hükümleri uygulanır.",
+          "start": 1095,
+          "end": 1129,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1136:madde:150:",
+          "lawNumber": "1136",
+          "lawName": "AVUKATLIK KANUNU",
+          "label": "Madde 150",
+          "surface": "tanıklıkla ilgili hükümleri uygulanır",
+          "snippet": "bir sebep olmaksızın tanıklık yahut bilirkişilikten veya yemin etmekten çekinen kimseler hakkında Ceza Muhakemesi Kanununun tanıklıkla ilgili hükümleri uygulanır. Bu fıkra hükmüne göre gerekli kararları vermeye Baronun bulunduğu il merkezindeki sulh ceza hakimi yetkilidir. Sulh ceza ha",
+          "start": 361,
+          "end": 398,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": false,
+        "noteTr": "Tekil sözcük veya yüksek frekanslı kalıp, değerlendirme havuzu örneklemine alınmadı.",
+        "noteEn": "Lexical primitive or high-frequency template, excluded from the 18-class evaluation-pool sample."
+      }
+    },
+    {
+      "id": "F1a_norm_exclusion",
+      "family": "F1_exclusion",
+      "labelTr": "Hüküm dışlaması (madde/fıkra/kanun hariç, uygulanmaz veya uygulanmayabilir)",
+      "labelEn": "Norm exclusion (article/paragraph/law excluded or inapplicable)",
+      "distinctLaws": 298,
+      "distinctArticles": 747,
+      "occurrences": 873,
+      "aymPartialHits": 35,
+      "aymPendingHits": 4,
+      "examples": [
+        {
+          "nodeId": "1005:madde:1:",
+          "lawNumber": "1005",
+          "lawName": "İSTİKLAL MADALYASI VERİLMİŞ BULUNANLARA VATANİ HİZMET TERTİBİNDEN ŞEREF AYLIĞI BAĞLANMASI HAKKINDA KANUN",
+          "label": "Madde 1",
+          "surface": "fıkra hükmü uygulanmaz",
+          "snippet": "/1 md.) Bu Kanundan önce, özel bir kanunla kendilerine vatani hizmet tertibinden aylık bağlanmış olanlar hakkında yukarıdaki fıkra hükmü uygulanmaz. Vatani hizmet tertibinden bağlanan aylıklar hiç bir suretle haczedilemez.",
+          "start": 963,
+          "end": 985,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1053:madde:10:",
+          "lawNumber": "1053",
+          "lawName": "BELEDİYE TEŞKİLATI OLAN YERLEŞİM YERLERİNE İÇME, KULLANMA VE ENDÜSTRİ SUYU TEMİNİ HAKKINDA KANUN",
+          "label": "Madde 10",
+          "surface": "maddeleri hükümleri uygulanmaz",
+          "snippet": "ye Devlet Su İşleri Genel Müdürlüğü yetkilidir. Bu takdirde kanunun 4 üncü madesinin 1 ve 3 üncü fıkraları ile 1, 3 ve 6 ncı maddeleri hükümleri uygulanmaz. 2 nci maddede belediyelerce yapılacağı tadat edilen işler için bu belediyelere Devlet Su İşleri Genel Müdürlüğü yıllık bütç",
+          "start": 535,
+          "end": 565,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": false,
+        "tp": 10,
+        "n": 10,
+        "precisionPct": 100.0,
+        "wilson95Low": 72.2,
+        "wilson95High": 100.0,
+        "fpNotesTr": [],
+        "fpNotesEn": []
+      }
+    },
+    {
+      "id": "F5b_condition_waiver",
+      "family": "F5_override",
+      "labelTr": "Önkoşul veya usul muafiyeti (işleme gerek kalmaksızın, aranmaksızın, edilmeksizin)",
+      "labelEn": "Procedural or prerequisite waiver (without further act / requirement)",
+      "distinctLaws": 280,
+      "distinctArticles": 687,
+      "occurrences": 931,
+      "aymPartialHits": 109,
+      "aymPendingHits": 7,
+      "examples": [
+        {
+          "nodeId": "1136:madde:43:",
+          "lawNumber": "1136",
+          "lawName": "AVUKATLIK KANUNU",
+          "label": "Madde 43",
+          "surface": "şartlar aranmaksızın",
+          "snippet": "Kat Mülkiyeti Kanununa göre anagayrimenkulün mesken olarak gösterilen bağımsız bölümlerinde kat maliklerinin izni ve benzeri şartlar aranmaksızın avukatlık büroları faaliyet gösterebilir. Bu konuda, yönetim planındaki aksine hükümler uygulanmaz. Bir avukatın birden faz",
+          "start": 378,
+          "end": 398,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1173:gecici:1:",
+          "lawNumber": "1173",
+          "lawName": "MİLLETLERARASI MÜNASEBETLERİN YÜRÜTÜLMESİ VE KOORDİNASYONU HAKKINDA KANUN",
+          "label": "Geçici Madde 1",
+          "surface": "işe başlama kaydı aranmaksızın",
+          "snippet": "diği tarihte geçici görev, hastalık, idari veya nizami mezuniyet gibi kanuni sebeplerle görevleri başında bulunmıyanlar için işe başlama kaydı aranmaksızın, kendilerinin istihdamlarına ve almakta oldukları aylıklarının verilmesine devam olunur. 2. İşbu kanunun yürürlüğe girmesind",
+          "start": 971,
+          "end": 1001,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": false,
+        "tp": 9,
+        "n": 10,
+        "precisionPct": 90.0,
+        "wilson95Low": 59.6,
+        "wilson95High": 98.2,
+        "fpNotesTr": [
+          "5253 sayılı Dernekler Kanunu m. 26 metnindeki 'izinler alınmaksızın alkollü içki kullandırılması' ifadesi önkoşul muafiyeti değil izinsiz işlem yasağıdır (F5d)."
+        ],
+        "fpNotesEn": [
+          "Law 5253 Art. 26 ('serving alcohol without obtaining permits') describes an unauthorized-act prohibition (F5d) rather than a waiver."
+        ]
+      }
+    },
+    {
+      "id": "F3a_norm_saving",
+      "family": "F3_saving",
+      "labelTr": "Norm saklı tutma (... hükümleri saklıdır / saklı kalmak kaydıyla)",
+      "labelEn": "Norm saving clause (... provisions remain reserved)",
+      "distinctLaws": 225,
+      "distinctArticles": 746,
+      "occurrences": 803,
+      "aymPartialHits": 25,
+      "aymPendingHits": 1,
+      "examples": [
+        {
+          "nodeId": "1072:madde:1:",
+          "lawNumber": "1072",
+          "lawName": "RULET, TİLT, LANGIRT VE BENZERİ OYUN ALET VE MAKİNALARI HAKKINDA KANUN",
+          "label": "Madde 1",
+          "surface": "maddesi hükümleri saklıdır",
+          "snippet": "ulüpleri, gençlik teşekkülleri ve dernekler umuma açık yer sayılır. Ancak 7470 sayılı T. C. Turizm Bankası Kanununun 18 inci maddesi hükümleri saklıdır.",
+          "start": 627,
+          "end": 653,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1136:madde:12:",
+          "lawNumber": "1136",
+          "lawName": "AVUKATLIK KANUNU",
+          "label": "Madde 12",
+          "surface": "Kanun hükümleri saklıdır",
+          "snippet": "n yayım müdürlüğü, Milletvekilleri hakkında, 3069 sayılı Türkiye Büyük Millet Meclisi Üyeliği ile Bağdaşmayan İşler Hakkında Kanun hükümleri saklıdır. (Değişik üçüncü fıkra, 2/5/2001 - 4667/9 md.) (e) bendinde gösterilenlerin, Hazinenin, belediye ve özel idarelerin, il ve b",
+          "start": 1442,
+          "end": 1466,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": false,
+        "tp": 10,
+        "n": 10,
+        "precisionPct": 100.0,
+        "wilson95Low": 72.2,
+        "wilson95High": 100.0,
+        "fpNotesTr": [],
+        "fpNotesEn": []
+      }
+    },
+    {
+      "id": "F2c_restrictive_ancak",
+      "family": "F2_proviso",
+      "labelTr": "Sınırlayıcı 'ancak' (cümle içi, virgülsüz 'yalnız/sadece' anlamı)",
+      "labelEn": "Restrictive mid-sentence 'ancak' ('only/solely' scope cap)",
+      "distinctLaws": 218,
+      "distinctArticles": 556,
+      "occurrences": 598,
+      "aymPartialHits": 29,
+      "aymPendingHits": 1,
+      "examples": [
+        {
+          "nodeId": "1136:madde:16:",
+          "lawNumber": "1136",
+          "lawName": "AVUKATLIK KANUNU",
+          "label": "Madde 16",
+          "surface": "ancak",
+          "snippet": "ız veya ücretsiz izin verilebilir. Şu kadar ki, ilgili mevzuatında memur kadrolarına geçiş hakkı tanınan sözleşmeli personel ancak memur kadrolarına geçiş hakkını kazandıktan sonra bu fıkrada yer alan hükümlerden yararlanabilir. Bu fıkrada belirtilen aylı",
+          "start": 1456,
+          "end": 1461,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1163:madde:2:",
+          "lawNumber": "1163",
+          "lawName": "KOOPERATİFLER KANUNU",
+          "label": "Madde 2",
+          "surface": "ancak",
+          "snippet": "tler başka bir resmi şekil aranmaksızın muteberdir. Sermaye miktarı sınırlandırılarak kooperatif kurulamaz. Kooperatif adını ancak bu kanuna göre kurulmuş teşekküller kullanabilir. (Ek, 6/10/1988-3476/1 md.) Kooperatifler ve üst kuruluşlarının unvanlarınd",
+          "start": 960,
+          "end": 965,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": false,
+        "tp": 6,
+        "n": 10,
+        "precisionPct": 60.0,
+        "wilson95Low": 31.3,
+        "wilson95High": 83.2,
+        "fpNotesTr": [
+          "3194 Geçici m. 25, 213 m. 353, 4853 Ek m. 2 ve 6458 m. 31 örneklerinde virgülsüz yazılmış 'ancak' sözcüğü sınırlayıcı 'yalnız' değil karşıtlık bağlacı 'fakat' anlamında kullanılmıştır."
+        ],
+        "fpNotesEn": [
+          "In Laws 3194 Prov. Art. 25, 213 Art. 353, 4853 Add. Art. 2, and 6458 Art. 31, unpunctuated mid-sentence 'ancak' acts as adversative 'but' rather than restrictive 'only'."
+        ]
+      }
+    },
+    {
+      "id": "F2d_adversative_ancak",
+      "family": "F2_proviso",
+      "labelTr": "Karşıtlık bağlacı 'ancak' (virgül sonrası veya satır içi 'fakat' anlamı)",
+      "labelEn": "Adversative 'ancak' (comma-preceded 'but/however' contrast)",
+      "distinctLaws": 146,
+      "distinctArticles": 433,
+      "occurrences": 452,
+      "aymPartialHits": 11,
+      "aymPendingHits": 0,
+      "examples": [
+        {
+          "nodeId": "1005:madde:1:",
+          "lawNumber": "1005",
+          "lawName": "İSTİKLAL MADALYASI VERİLMİŞ BULUNANLARA VATANİ HİZMET TERTİBİNDEN ŞEREF AYLIĞI BAĞLANMASI HAKKINDA KANUN",
+          "label": "Madde 1",
+          "surface": "ancak",
+          "snippet": "en 30 günlük net asgari ücret tutarında aylık bağlanır. Hak sahibinin ölümü halinde bu aylık, dul eşe %75 oranında bağlanır, ancak dul eşin tekrar evlenmesi halinde kesilir. (Ek fıkra, 28/8/1991 - 3761/1 md, Mülga: 5/3/1992 - 3784/1 md.) Bu Kanundan önce,",
+          "start": 733,
+          "end": 738,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1164:madde:2:",
+          "lawNumber": "1164",
+          "lawName": "ARSA ÜRETİMİ VE DEĞERLENDİRİLMESİ HAKKINDA KANUN",
+          "label": "Madde 2",
+          "surface": "ancak",
+          "snippet": "ı eliyle pazarlamaya ve satmaya, (Ek cümle, 3/7/2003-4916/33 md.) Genel Müdürlük mülkiyetinde olup, ihale suretiyle satılan, ancak yapılan satış işlemleri yargı kararları ile iptal edilerek kamu malına dönüştürülen, satışa konu arazi ve arsaların malikler",
+          "start": 636,
+          "end": 641,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": false,
+        "tp": 7,
+        "n": 10,
+        "precisionPct": 70.0,
+        "wilson95Low": 39.7,
+        "wilson95High": 89.2,
+        "fpNotesTr": [
+          "298 m. 60, 4915 m. 12 ve 5894 m. 18 örneklerinde özne veya yer tamlayıcısı virgülünden sonra gelen 'ancak' karşıtlık değil sınırlayıcı 'yalnız' anlamı taşır."
+        ],
+        "fpNotesEn": [
+          "In Laws 298 Art. 60, 4915 Art. 12, and 5894 Art. 18, comma-preceded 'ancak' still functions as restrictive 'only' after a subject or locative phrase."
+        ]
+      }
+    },
+    {
+      "id": "F3b_right_saving",
+      "family": "F3_saving",
+      "labelTr": "Sübjektif hak, yetki veya sorumluluk saklı tutma (rücu/dava/kazanılmış hak saklıdır)",
+      "labelEn": "Subjective right, authority, or liability saving clause",
+      "distinctLaws": 142,
+      "distinctArticles": 291,
+      "occurrences": 309,
+      "aymPartialHits": 12,
+      "aymPendingHits": 3,
+      "examples": [
+        {
+          "nodeId": "1136:gecici:13:",
+          "lawNumber": "1136",
+          "lawName": "AVUKATLIK KANUNU",
+          "label": "Geçici Madde 13",
+          "surface": "kazanılmış hakları saklıdır",
+          "snippet": "nce 3499 sayılı Kanunun (Muvakkat IV üncü) maddesi uyarınca beş avukat bulunmıyan yerlerde dava vekilliği yapmakta olanların kazanılmış hakları saklıdır. (Değişik ikinci fıkra, 2/5/2001 - 4667/96 md.) Dava vekillerinin, mesleklerini icra edebilmeleri için, o yerin bağlı olduğu",
+          "start": 326,
+          "end": 353,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1163:gecici:4:",
+          "lawNumber": "1163",
+          "lawName": "KOOPERATİFLER KANUNU",
+          "label": "Geçici Madde 4",
+          "surface": "hakları saklı kalmak kaydıyla",
+          "snippet": "bu Kanun ile verilen görevleri yürütmeye hazır hale getirilinceye kadar, hizmetine ihtiyaç duyulan personel, her türlü özlük hakları saklı kalmak kaydıyla Sanayi ve Ticaret Bakanlığınca, Bayındırlık ve İskan Bakanlığı emrinde bu maddenin yürürlük tarihinden itibaren bir yıl süre",
+          "start": 270,
+          "end": 299,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": false,
+        "tp": 10,
+        "n": 10,
+        "precisionPct": 100.0,
+        "wilson95Low": 72.2,
+        "wilson95High": 100.0,
+        "fpNotesTr": [],
+        "fpNotesEn": []
+      }
+    },
+    {
+      "id": "F8c_resen",
+      "family": "F8_primitives",
+      "labelTr": "Resen işlem veya inceleme",
+      "labelEn": "Ex officio action (resen)",
+      "distinctLaws": 133,
+      "distinctArticles": 300,
+      "occurrences": 383,
+      "aymPartialHits": 48,
+      "aymPendingHits": 3,
+      "examples": [
+        {
+          "nodeId": "1512:madde:141:",
+          "lawNumber": "1512",
+          "lawName": "NOTERLİK KANUNU",
+          "label": "Madde 141",
+          "surface": "resen",
+          "snippet": "un Bakanlığın bozması üzerine eski kararında ısrar niteliğinde bir karar vermesi halinde, Bakanlık gerekli disiplin kararını resen verir. Bu karar kesindir. Şu kadar ki, dördüncü fıkrada gösterilenler karara karşı Danıştaya başvurabilirler. 164 üncü madde",
+          "start": 818,
+          "end": 823,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1632:ek:15:",
+          "lawNumber": "1632",
+          "lawName": "ASKERİ CEZA KANUNU",
+          "label": "Ek Madde 15",
+          "surface": "resen",
+          "snippet": "ni ise görev yeri dikkate alınarak ilgisine göre Genelkurmay Başkanının veya ilgili Kuvvet Komutanının teklifi üzerine ya da resen Milli Savunma Bakanı tarafından verilir. Bir askeri birlik veya askeri kurumda geçici olarak görevlendirilen veya harekat ko",
+          "start": 979,
+          "end": 984,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": false,
+        "noteTr": "Tekil sözcük veya yüksek frekanslı kalıp, değerlendirme havuzu örneklemine alınmadı.",
+        "noteEn": "Lexical primitive or high-frequency template, excluded from the 18-class evaluation-pool sample."
+      }
+    },
+    {
+      "id": "F8e_bir_defaya",
+      "family": "F8_primitives",
+      "labelTr": "Bir defaya mahsus kural",
+      "labelEn": "One-time statutory provision (bir defaya mahsus)",
+      "distinctLaws": 115,
+      "distinctArticles": 172,
+      "occurrences": 198,
+      "aymPartialHits": 16,
+      "aymPendingHits": 3,
+      "examples": [
+        {
+          "nodeId": "1219:madde:15:",
+          "lawNumber": "1219",
+          "lawName": "Tababet ve Şuabatı San'atlarının Tarzı İcrasına Dair Kanun",
+          "label": "Madde 15",
+          "surface": "bir defaya mahsus olmak üzere",
+          "snippet": "ne ve divanı haysiyetlerle ali divanı haysiyet azasının hakkı huzur ve harcırahlarına tekabül etmek üzere odalar azalarından bir defaya mahsus olmak üzere bir duhuliye ve muayyen bir nispet dairesinde aidatı seneviye alınır.",
+          "start": 373,
+          "end": 402,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1309:madde:16:",
+          "lawNumber": "1309",
+          "lawName": "DEVLET OPERA VE BALESİ PERSONELİ HAKKINDA KANUN",
+          "label": "Madde 16",
+          "surface": "bir defaya mahsus olmak üzere",
+          "snippet": "rası ve almakta oldukları aylık ücretlerini müessese bütçesinden vermek suretiyle azami bir yıla kadar ve beş yıl içerisinde bir defaya mahsus olmak üzere yabancı memleketlere göndermeye Devlet Opera ve Balesi Genel Müdürlüğü ve müdürlükleri yetkilidir. Bu hususlar için ilgili t",
+          "start": 272,
+          "end": 301,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": false,
+        "noteTr": "Tekil sözcük veya yüksek frekanslı kalıp, değerlendirme havuzu örneklemine alınmadı.",
+        "noteEn": "Lexical primitive or high-frequency template, excluded from the 18-class evaluation-pool sample."
+      }
+    },
+    {
+      "id": "F4c_sanction_else",
+      "family": "F4_default",
+      "labelTr": "Yaptırım veya sonuç dalı (aksi halde, aksi takdirde, yedek kural değil)",
+      "labelEn": "Sanction or non-compliance branch (aksi halde / aksi takdirde, not a default rule)",
+      "distinctLaws": 114,
+      "distinctArticles": 305,
+      "occurrences": 325,
+      "aymPartialHits": 8,
+      "aymPendingHits": 2,
+      "examples": [
+        {
+          "nodeId": "1136:gecici:13:",
+          "lawNumber": "1136",
+          "lawName": "AVUKATLIK KANUNU",
+          "label": "Geçici Madde 13",
+          "surface": "aksi halde",
+          "snippet": "nderilen bu kararlar Türkiye Barolar Birliği Yönetim Kurulunca üçte iki çoğunlukla aynen kabul edildiği takdirde onaylanmış, aksi halde onaylanmamış sayılır, sonuç Türkiye Barolar Birliği tarafından Adalet Bakanlığına bildirilir. 8 inci maddenin altıncı ve yed",
+          "start": 1393,
+          "end": 1403,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1211:madde:21:",
+          "lawNumber": "1211",
+          "lawName": "Türkiye Cumhuriyet Merkez Bankası Kanunu",
+          "label": "Madde 21",
+          "surface": "aksi takdirde",
+          "snippet": "şı görüşülmesini istedikleri hususlar, Başkanın (Guvernör) da katılması halinde aynı toplantıda gündeme alınır ve görüşülür, aksi takdirde bir sonraki toplantı gündemine alınmasına karar verilebilir. Banka Meclisi, üyelerin en az üçte ikisinin katılmasiyle topla",
+          "start": 702,
+          "end": 715,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": false,
+        "tp": 10,
+        "n": 10,
+        "precisionPct": 100.0,
+        "wilson95Low": 72.2,
+        "wilson95High": 100.0,
+        "fpNotesTr": [],
+        "fpNotesEn": []
+      }
+    },
+    {
+      "id": "F8b_zamanasimi",
+      "family": "F8_primitives",
+      "labelTr": "Zamanaşımı",
+      "labelEn": "Statute of limitations (zamanaşımı)",
+      "distinctLaws": 112,
+      "distinctArticles": 329,
+      "occurrences": 530,
+      "aymPartialHits": 37,
+      "aymPendingHits": 0,
+      "examples": [
+        {
+          "nodeId": "1136:madde:159:",
+          "lawNumber": "1136",
+          "lawName": "AVUKATLIK KANUNU",
+          "label": "Madde 159",
+          "surface": "zamanaşımı",
+          "snippet": "n cezası verilemez. Disiplin cezasını gerektiren eylem aynı zamanda bir suç teşkil ediyor ve bu suç için kanun daha uzun bir zamanaşımı süresi koymuş bulunuyorsa, birinci ve ikinci fıkralardaki süreler yerine bu zamanaşımı süresi uygulanır. (Ek cümle,24/12/202",
+          "start": 426,
+          "end": 436,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1163:madde:17:",
+          "lawNumber": "1163",
+          "lawName": "KOOPERATİFLER KANUNU",
+          "label": "Madde 17",
+          "surface": "zamanaşımına",
+          "snippet": "an veya çıkarılan ortaklar ile mirasçılarının alacak ve hakları bunları istiyebilecekleri günden başlıyarak beş yıl geçmekle zamanaşımına uğrar. Çıkan veya çıkarılan ortağın sermaye veya mevduatından kısmen veya tamamen yoksun kalacağı hakkındaki şartlar hükümsü",
+          "start": 770,
+          "end": 782,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": false,
+        "noteTr": "Tekil sözcük veya yüksek frekanslı kalıp, değerlendirme havuzu örneklemine alınmadı.",
+        "noteEn": "Lexical primitive or high-frequency template, excluded from the 18-class evaluation-pool sample."
+      }
+    },
+    {
+      "id": "F5a_norm_override",
+      "family": "F5_override",
+      "labelTr": "Diğer kanun veya planları bertaraf (aykırı hükümler uygulanmaz / tabi olmaksızın)",
+      "labelEn": "Inter-norm supremacy / non-obstante override",
+      "distinctLaws": 77,
+      "distinctArticles": 99,
+      "occurrences": 109,
+      "aymPartialHits": 10,
+      "aymPendingHits": 0,
+      "examples": [
+        {
+          "nodeId": "1053:madde:9:",
+          "lawNumber": "1053",
+          "lawName": "BELEDİYE TEŞKİLATI OLAN YERLEŞİM YERLERİNE İÇME, KULLANMA VE ENDÜSTRİ SUYU TEMİNİ HAKKINDA KANUN",
+          "label": "Madde 9",
+          "surface": "bu Kanuna aykırı hükümleri uygulanmaz",
+          "snippet": "Bu kanunla ilgili hususlarda, 1580 sayılı Belediye Kanununun 71 ve 72 nci maddeleri ve öteki kanunların bu Kanuna aykırı hükümleri uygulanmaz.",
+          "start": 114,
+          "end": 152,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1163:madde:48:",
+          "lawNumber": "1163",
+          "lawName": "KOOPERATİFLER KANUNU",
+          "label": "Madde 48",
+          "surface": "Anasözleşmelerin bu fıkraya aykırı hükümleri uygulanmaz",
+          "snippet": "çık tasnif esasına göre yapılır. Kooperatiflerin organ seçimlerinde her ortak, en fazla bir ortağı temsilen oy kullanabilir. Anasözleşmelerin bu fıkraya aykırı hükümleri uygulanmaz.",
+          "start": 465,
+          "end": 520,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": false,
+        "tp": 10,
+        "n": 10,
+        "precisionPct": 100.0,
+        "wilson95Low": 72.2,
+        "wilson95High": 100.0,
+        "fpNotesTr": [],
+        "fpNotesEn": []
+      }
+    },
+    {
+      "id": "F8d_muteselsilen",
+      "family": "F8_primitives",
+      "labelTr": "Müteselsilen sorumluluk",
+      "labelEn": "Joint and several liability (müteselsilen)",
+      "distinctLaws": 61,
+      "distinctArticles": 148,
+      "occurrences": 166,
+      "aymPartialHits": 1,
+      "aymPendingHits": 2,
+      "examples": [
+        {
+          "nodeId": "1136:madde:171:",
+          "lawNumber": "1136",
+          "lawName": "AVUKATLIK KANUNU",
+          "label": "Madde 171",
+          "surface": "müteselsilen",
+          "snippet": "usurlarından ve meydana getirdikleri zarardan dolayı müvekkile karşı hem şahsen hem de diğer avukatla birlikte müştereken ve müteselsilen sorumludur. Şu kadar ki, bu hüküm, 12 nci maddede yazılı bir iş sebebiyle başka bir yerde çalışmak zorunluğunda olduğu için",
+          "start": 1035,
+          "end": 1047,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1319:madde:13:",
+          "lawNumber": "1319",
+          "lawName": "EMLAK VERGİSİ KANUNU",
+          "label": "Madde 13",
+          "surface": "müteselsilen",
+          "snippet": "Bir araziye paylı mülkiyet halinde malik olanlar, hisseleri oranında mükelleftirler. Elbirliği mülkiyette malikler vergiden müteselsilen sorumlu olurlar. Mülkiyeti ihtilaflı bulunan arazi için mutasarrıfı bulunmıyan kişiler tarafından ödenen Arazi Vergileri iht",
+          "start": 269,
+          "end": 281,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": false,
+        "noteTr": "Tekil sözcük veya yüksek frekanslı kalıp, değerlendirme havuzu örneklemine alınmadı.",
+        "noteEn": "Lexical primitive or high-frequency template, excluded from the 18-class evaluation-pool sample."
+      }
+    },
+    {
+      "id": "F5c_no_excuse_trigger",
+      "family": "F5_override",
+      "labelTr": "Haklı veya geçerli sebep yokluğu (muafiyet değil, ihlal/kusur koşulu)",
+      "labelEn": "Absence of just cause / valid excuse (breach trigger - not a waiver)",
+      "distinctLaws": 52,
+      "distinctArticles": 102,
+      "occurrences": 119,
+      "aymPartialHits": 25,
+      "aymPendingHits": 0,
+      "examples": [
+        {
+          "nodeId": "1136:madde:135:",
+          "lawNumber": "1136",
+          "lawName": "AVUKATLIK KANUNU",
+          "label": "Madde 135",
+          "surface": "Haklı sebep olmaksızın",
+          "snippet": "eya dosya saklama yükümlülüğünü ihlal etmek. m) Ücretsiz iş alınması halinde bu durumu baro yönetim kuruluna bildirmemek. n) Haklı sebep olmaksızın meslek kuruluşu tarafından verilen görevleri kabul etmemek. o) Mazeretsiz olarak duruşmaya katılmamak. p) Avukatla temsil ed",
+          "start": 2112,
+          "end": 2134,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1512:madde:126:",
+          "lawNumber": "1512",
+          "lawName": "NOTERLİK KANUNU",
+          "label": "Madde 126",
+          "surface": "Geçerli bir mazereti olmaksızın",
+          "snippet": "davranmak. h) Görevli olduğu meslek organlarınca kendilerine verilen görevleri yapmamak, özensiz yapmak veya savsaklamak. ı) Geçerli bir mazereti olmaksızın noter odası genel kurul toplantılarına veya seçimlerine ya da delege olduğu halde Türkiye Noterler Birliği Kongresine veya s",
+          "start": 1313,
+          "end": 1344,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": false,
+        "tp": 10,
+        "n": 10,
+        "precisionPct": 100.0,
+        "wilson95Low": 72.2,
+        "wilson95High": 100.0,
+        "fpNotesTr": [],
+        "fpNotesEn": []
+      }
+    },
+    {
+      "id": "F7a_analogy",
+      "family": "F7_transplant",
+      "labelTr": "Kıyas ve uygunluk yollaması (kıyasen uygulanır, niteliğine uygun düştüğü ölçüde)",
+      "labelEn": "Analogy / mutatis mutandis transplantation",
+      "distinctLaws": 44,
+      "distinctArticles": 119,
+      "occurrences": 132,
+      "aymPartialHits": 7,
+      "aymPendingHits": 3,
+      "examples": [
+        {
+          "nodeId": "1136:gecici:13:",
+          "lawNumber": "1136",
+          "lawName": "AVUKATLIK KANUNU",
+          "label": "Geçici Madde 13",
+          "surface": "kıyasen uygulanır",
+          "snippet": "e Barolar Birliği tarafından Adalet Bakanlığına bildirilir. 8 inci maddenin altıncı ve yedinci fıkraları hükümleri burada da kıyasen uygulanır. Listeye yazılma, bu Kanunun davavekillerine tanıdığı hak ve yetkilerden faydalanmak ve yükümlere tabi olmak bakımından, bar",
+          "start": 1563,
+          "end": 1580,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1512:gecici:15:",
+          "lawNumber": "1512",
+          "lawName": "NOTERLİK KANUNU",
+          "label": "Geçici Madde 15",
+          "surface": "kıyasen uygulanır",
+          "snippet": "a emekli, malullük veya dul ve yetim aylığı bağlanır. Bu kimselere ödenecek ikramiye hakkında, borçlanma ile ilgili hükümler kıyasen uygulanır. Geçici 16 ncı madde uyarınca borçlandıkları süre ile emekliliğe esas hizmetleri tutarı 15 yıl veya daha fazla olanlar da bu",
+          "start": 5839,
+          "end": 5856,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": false,
+        "tp": 10,
+        "n": 10,
+        "precisionPct": 100.0,
+        "wilson95Low": 72.2,
+        "wilson95High": 100.0,
+        "fpNotesTr": [],
+        "fpNotesEn": []
+      }
+    },
+    {
+      "id": "F4a_statutory_default",
+      "family": "F4_default",
+      "labelTr": "Kanuni yedek kural (kanunda/mevzuatta aksine hüküm bulunmadıkça)",
+      "labelEn": "Statutory default rule (unless otherwise provided by law)",
+      "distinctLaws": 41,
+      "distinctArticles": 79,
+      "occurrences": 81,
+      "aymPartialHits": 2,
+      "aymPendingHits": 1,
+      "examples": [
+        {
+          "nodeId": "1319:madde:12:",
+          "lawNumber": "1319",
+          "lawName": "EMLAK VERGİSİ KANUNU",
+          "label": "Madde 12",
+          "surface": "Aksine hüküm olmadıkça",
+          "snippet": "a dışında bulunan parsellenmemiş araziden hangilerinin bu kanuna göre arsa sayılacağı Cumhurbaşkanı kararı ile belli edilir. Aksine hüküm olmadıkça bu kanunun diğer maddelerinde yer alan arazi tabiri arsaları da kapsar.",
+          "start": 377,
+          "end": 399,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1512:madde:48:",
+          "lawNumber": "1512",
+          "lawName": "NOTERLİK KANUNU",
+          "label": "Madde 48",
+          "surface": "bu kanunda aksine hüküm bulunmadıkça",
+          "snippet": "MADDE 48 - İş mevzuatı hükümlerinin uygulanması Katip ve hizmetlilerle noter arasındaki hizmet akdinden doğan münasebetler, bu kanunda aksine hüküm bulunmadıkça iş mevzuatına tabidir.",
+          "start": 127,
+          "end": 163,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": false,
+        "tp": 9,
+        "n": 10,
+        "precisionPct": 90.0,
+        "wilson95Low": 59.6,
+        "wilson95High": 98.2,
+        "fpNotesTr": [
+          "6491 sayılı Kanun m. 21 metnindeki 'bu ilanda aksine hüküm bulunmadıkça' kaydı kanun değil Resmi Gazete ilanı düzeyinde yedek kural kurar."
+        ],
+        "fpNotesEn": [
+          "Law 6491 Art. 21 ('unless otherwise stated in this gazette notice') refers to an official notice rather than a statutory rule."
+        ]
+      }
+    },
+    {
+      "id": "F4b_private_default",
+      "family": "F4_default",
+      "labelTr": "Özel hukuk yedek kuralı (sözleşmede/taraflarca aksi kararlaştırılmadıkça)",
+      "labelEn": "Private/contractual default rule (unless agreed otherwise by parties)",
+      "distinctLaws": 25,
+      "distinctArticles": 175,
+      "occurrences": 207,
+      "aymPartialHits": 3,
+      "aymPendingHits": 0,
+      "examples": [
+        {
+          "nodeId": "1136:madde:173:",
+          "lawNumber": "1136",
+          "lawName": "AVUKATLIK KANUNU",
+          "label": "Madde 173",
+          "surface": "Sözleşmede aksine bir hüküm yoksa",
+          "snippet": "sine bir hüküm yoksa, kararlaştırılan avukatlık ücreti yalnızca avukatın üzerine almış olduğu işin karşılığı olup, mukabil dava, bağlantı ve iliş",
+          "start": 62,
+          "end": 95,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1163:madde:28:",
+          "lawNumber": "1163",
+          "lawName": "KOOPERATİFLER KANUNU",
+          "label": "Madde 28",
+          "surface": "aksine hüküm olmadıkça",
+          "snippet": "adıkça kooperatif, alacaklılarına karşı yalnız mamelekiyle sorumludur.",
+          "start": 58,
+          "end": 80,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": false,
+        "tp": 9,
+        "n": 10,
+        "precisionPct": 90.0,
+        "wilson95Low": 59.6,
+        "wilson95High": 98.2,
+        "fpNotesTr": [
+          "4734 sayılı Kanun m. 46 metnindeki 'İhale dokümanında aksi belirtilmedikçe' ifadesi özel hukuk sözleşmesinden çok kamu ihale şartnamesine dayanır."
+        ],
+        "fpNotesEn": [
+          "Law 4734 Art. 46 ('unless specified otherwise in the tender document') reflects a public procurement specification rather than a private contract."
+        ]
+      }
+    },
+    {
+      "id": "F8a_hak_dusurucu",
+      "family": "F8_primitives",
+      "labelTr": "Hak düşürücü süre",
+      "labelEn": "Peremptory forfeiture period (hak düşürücü süre)",
+      "distinctLaws": 23,
+      "distinctArticles": 36,
+      "occurrences": 41,
+      "aymPartialHits": 3,
+      "aymPendingHits": 0,
+      "examples": [
+        {
+          "nodeId": "3213:ek:19:",
+          "lawNumber": "3213",
+          "lawName": "MADEN KANUNU",
+          "label": "Ek Madde 19",
+          "surface": "hak düşürücü süreler",
+          "snippet": "ile mali yükümlülüklerin taksitlendirilmesine karar verilebilir. Bu takdirde mali yükümlülüklere ilişkin zamanaşımı durur ve hak düşürücü süreler erteleme süresince işlemez. Bu hükmün uygulanması için mücbir sebebin malum olması veya ilgililer tarafından ispat veya tevs",
+          "start": 361,
+          "end": 381,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "3234:madde:36:",
+          "lawNumber": "3234",
+          "lawName": "ORMAN GENEL MÜDÜRLÜĞÜNE İLİŞKİN BAZI DÜZENLEMELER HAKKINDA KANUN",
+          "label": "Madde 36",
+          "surface": "hak düşürücü sürenin",
+          "snippet": "rlara karşı, itiraz yoluna gidilip gidilmemesinin takdiri davayı takip eden Daire Amirine veya avukata aittir. Zamanaşımı ve hak düşürücü sürenin geçmesini önleyecek tedbirleri ilgililer almakla mükelleftir. Yukarıdaki fıkralar hükümlerine uygun bir karar alınmış olmadı",
+          "start": 2008,
+          "end": 2028,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": false,
+        "noteTr": "Tekil sözcük veya yüksek frekanslı kalıp, değerlendirme havuzu örneklemine alınmadı.",
+        "noteEn": "Lexical primitive or high-frequency template, excluded from the 18-class evaluation-pool sample."
+      }
+    },
+    {
+      "id": "F5d_unauthorized_prohibition",
+      "family": "F5_override",
+      "labelTr": "İzinsiz veya onaysız işlem yasağı (izni olmaksızın yapılamaz, muafiyet değil)",
+      "labelEn": "Unauthorized-action prohibition (cannot act without permission, not a waiver)",
+      "distinctLaws": 15,
+      "distinctArticles": 20,
+      "occurrences": 20,
+      "aymPartialHits": 1,
+      "aymPendingHits": 0,
+      "examples": [
+        {
+          "nodeId": "1739:madde:58:",
+          "lawNumber": "1739",
+          "lawName": "MİLLİ EĞİTİM TEMEL KANUNU",
+          "label": "Madde 58",
+          "surface": "Eğitim Bakanlığının izni olmaksızın",
+          "snippet": "58 - III - Okul açma yetkisi (Değişik, 16/6/1983 - 2842/16 md.) Türkiye'de ilköğretim okulu, lise veya dengi okullar, Milli Eğitim Bakanlığının izni olmaksızın açılamaz. Milli Eğitim Bakanlığı veya diğer bir bakanlık tarafından açılmış veya açılacak okullar (…)7 ile özel okulların de",
+          "start": 133,
+          "end": 168,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "3218:madde:9:",
+          "lawNumber": "3218",
+          "lawName": "SERBEST BÖLGELER KANUNU",
+          "label": "Madde 9",
+          "surface": "İşleticinin izni olmaksızın",
+          "snippet": "özel kuruluşlardan doğal gazı satın alarak bölge içinde dağıtım ve satışını yapmak, işleticinin yetki ve sorumluluğundadır. İşleticinin izni olmaksızın doğal gaz ihtiyacı başka bir yerden karşılanamaz ve bu amaçla münferiden tesis kurulamaz. Bu fıkranın uygulanmasına ilişkin",
+          "start": 596,
+          "end": 623,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": false,
+        "tp": 10,
+        "n": 10,
+        "precisionPct": 100.0,
+        "wilson95Low": 72.2,
+        "wilson95High": 100.0,
+        "fpNotesTr": [],
+        "fpNotesEn": []
+      }
+    },
+    {
+      "id": "F6b_rebuttable_presumption",
+      "family": "F6_fiction",
+      "labelTr": "Çürütülebilir karine (aksi ispat/sabit oluncaya kadar, karine teşkil eder)",
+      "labelEn": "Rebuttable legal presumption (until proved otherwise)",
+      "distinctLaws": 14,
+      "distinctArticles": 29,
+      "occurrences": 31,
+      "aymPartialHits": 0,
+      "aymPendingHits": 0,
+      "examples": [
+        {
+          "nodeId": "1512:madde:82:",
+          "lawNumber": "1512",
+          "lawName": "NOTERLİK KANUNU",
+          "label": "Madde 82",
+          "surface": "aksi sabit oluncaya kadar",
+          "snippet": "imza ve tarih, sahteliği sabit oluncaya kadar geçerlidir. İkinci ve üçüncü fıkra hükümleri dışında kalan noterlik işlemleri aksi sabit oluncaya kadar geçerlidir.",
+          "start": 589,
+          "end": 614,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "1593:ek:1:",
+          "lawNumber": "1593",
+          "lawName": "UMUMİ HIFZISSIHHA KANUNU",
+          "label": "Ek Madde 1",
+          "surface": "aksi sabit oluncaya kadar",
+          "snippet": "1627/2 md.) Bu kanunda yazılı suçları işleyenler hakkında 303 üncü maddede yazılı kimseler tarafından düzenlenen tutanaklar aksi sabit oluncaya kadar muteberdir.",
+          "start": 156,
+          "end": 181,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": false,
+        "tp": 9,
+        "n": 9,
+        "precisionPct": 100.0,
+        "wilson95Low": 70.1,
+        "wilson95High": 100.0,
+        "fpNotesTr": [],
+        "fpNotesEn": []
+      }
+    },
+    {
+      "id": "F4d_admin_board_default",
+      "family": "F4_default",
+      "labelTr": "İdari kurul/makam yedek kuralı (Kurul/Komisyon/Bakanlıkça aksi kararlaştırılmadıkça)",
+      "labelEn": "Administrative board/authority default rule (unless decided otherwise by board)",
+      "distinctLaws": 7,
+      "distinctArticles": 10,
+      "occurrences": 10,
+      "aymPartialHits": 0,
+      "aymPendingHits": 0,
+      "examples": [
+        {
+          "nodeId": "2547:madde:11:",
+          "lawNumber": "2547",
+          "lawName": "YÜKSEKÖĞRETİM KANUNU",
+          "label": "Madde 11",
+          "surface": "aksi kararlaştırılmadıkça",
+          "snippet": "ir. Bu birim ve komisyonların teşkil ve çalışma esasları Üniversitelerarası Kurulca belirlenir. Kurul, en az yılda iki defa, aksi kararlaştırılmadıkça başkanın bağlı olduğu üniversitenin bulunduğu şehirde toplanır ve kurul gündemi önceden Milli Eğitim Bakanlığına, Yükseköğre",
+          "start": 1423,
+          "end": 1448,
+          "aymPartial": false,
+          "aymPending": false
+        },
+        {
+          "nodeId": "4982:madde:26:",
+          "lawNumber": "4982",
+          "lawName": "BİLGİ EDİNME HAKKI KANUNU",
+          "label": "Madde 26",
+          "surface": "aksi kararlaştırılmadıkça",
+          "snippet": "ek üzere, elde ettikleri görüş, bilgi notu, teklif ve tavsiye niteliğindeki bilgi veya belgeler, kurum ve kuruluş tarafından aksi kararlaştırılmadıkça bilgi edinme hakkı kapsamındadır. Bilimsel, kültürel, istatistik, teknik, tıbbi, mali, hukuki ve benzeri uzmanlık alanlarınd",
+          "start": 224,
+          "end": 249,
+          "aymPartial": false,
+          "aymPending": false
+        }
+      ],
+      "eval": {
+        "audited": true,
+        "isCensus": true,
+        "tp": 7,
+        "n": 7,
+        "precisionPct": 100.0,
+        "wilson95Low": 64.6,
+        "wilson95High": 100.0,
+        "fpNotesTr": [],
+        "fpNotesEn": []
+      }
+    }
+  ],
+  "contrastCards": [
+    {
+      "id": "contrast-aksi",
+      "surfaceTr": "aksi / aksine",
+      "surfaceEn": "aksi / aksine (otherwise / contrary)",
+      "headlineTr": "Tek bir sözcük beş ayrı hukuki mekanizmayı taşıyor",
+      "headlineEn": "One root word carries five distinct legal mechanisms",
+      "summaryTr": "Yüzeyde aynı görünen 'aksi' sözcüğü kanuni yedek kural, sözleşmesel yedek kural, idari kurul kararı, çürütülebilir karine veya uyulmadığında devreye giren yaptırım dalı kurabiliyor.",
+      "summaryEn": "On the surface, 'aksi' looks identical across statutes, yet it establishes statutory defaults, private contract defaults, administrative board defaults, rebuttable presumptions, or non-compliance sanctions.",
+      "branches": [
+        {
+          "subId": "F4a_statutory_default",
+          "roleTr": "Kanuni yedek kural",
+          "roleEn": "Statutory default rule",
+          "distinctLaws": 41,
+          "occurrences": 81,
+          "citation": "4721 sayılı TMK m. 6",
+          "quote": "Kanunda aksine bir hüküm bulunmadıkça, taraflardan her biri, hakkını dayandırdığı olguların varlığını ispatla yükümlüdür."
+        },
+        {
+          "subId": "F4b_private_default",
+          "roleTr": "Özel hukuk yedek kuralı",
+          "roleEn": "Private / contractual default",
+          "distinctLaws": 25,
+          "occurrences": 207,
+          "citation": "1136 sayılı Avukatlık Kanunu m. 173",
+          "quote": "Sözleşmede aksine bir hüküm yoksa, kararlaştırılan avukatlık ücreti yalnızca avukatın üzerine almış olduğu işin karşılığı olup..."
+        },
+        {
+          "subId": "F4d_admin_board_default",
+          "roleTr": "İdari kurul yedek kuralı",
+          "roleEn": "Administrative board default",
+          "distinctLaws": 7,
+          "occurrences": 10,
+          "citation": "6698 sayılı KVKK m. 23",
+          "quote": "Aksi kararlaştırılmadıkça, Kurul toplantılarındaki görüşmeler gizlidir."
+        },
+        {
+          "subId": "F6b_rebuttable_presumption",
+          "roleTr": "Çürütülebilir karine",
+          "roleEn": "Rebuttable presumption",
+          "distinctLaws": 14,
+          "occurrences": 31,
+          "citation": "5846 sayılı FSEK m. 11",
+          "quote": "...o eserin sahibi olarak adını veya bunun yerine tanınmış müstear adını kullanan kimse, aksi sabit oluncaya kadar o eserin sahibi sayılır."
+        },
+        {
+          "subId": "F4c_sanction_else",
+          "roleTr": "Yaptırım veya sonuç dalı (yedek kural değil)",
+          "roleEn": "Sanction branch (not a default rule)",
+          "distinctLaws": 114,
+          "occurrences": 325,
+          "citation": "6331 sayılı İSGK m. 8",
+          "quote": "...iş sözleşmesine son verilemez ve bu kişiler hiçbir şekilde hak kaybına uğratılamaz. Aksi takdirde işveren hakkında bir yıllık sözleşme ücreti tutarından az olmamak üzere..."
+        }
+      ]
+    },
+    {
+      "id": "contrast-maksizin",
+      "surfaceTr": "olmaksızın / aranmaksızın / bakılmaksızın",
+      "surfaceEn": "olmaksızın / aranmaksızın / bakılmaksızın (without)",
+      "headlineTr": "Aynı ek hem muafiyet hem de ağır yasak kurabiliyor",
+      "headlineEn": "The same negative suffix creates both waivers and strict prohibitions",
+      "summaryTr": "Bir maddede önkoşulu veya başka bir kanunu kaldıran '-maksızın' yapısı, başka bir maddede izinsiz işlemi yasaklayan ceza normuna ya da haklı sebep yokluğu kusur şartına dönüşüyor.",
+      "summaryEn": "Where one article uses '-maksızın' to waive a procedural prerequisite or override another law, another uses it to criminalize unauthorized acts or trigger fault when no just cause exists.",
+      "branches": [
+        {
+          "subId": "F5a_norm_override",
+          "roleTr": "Diğer kanunu bertaraf",
+          "roleEn": "Inter-norm override",
+          "distinctLaws": 77,
+          "occurrences": 109,
+          "citation": "213 sayılı VUK mükerrer m. 257/6",
+          "quote": "...5018 sayılı Kamu Mali Yönetimi ve Kontrol Kanununa tabi olmaksızın, süresi 5 yılı geçmemek üzere..."
+        },
+        {
+          "subId": "F5b_condition_waiver",
+          "roleTr": "Usul veya önkoşul muafiyeti",
+          "roleEn": "Procedural waiver",
+          "distinctLaws": 280,
+          "occurrences": 931,
+          "citation": "3091 sayılı Kanun Ek m. 2",
+          "quote": "Bozulması ihtimali bulunan eşya, tebligat aranmaksızın, miktar tespiti ve bedel takdiri yapıldıktan sonra..."
+        },
+        {
+          "subId": "F5c_no_excuse_trigger",
+          "roleTr": "Haklı sebep yokluğu (kusur/ihlal koşulu)",
+          "roleEn": "Absence of just cause (breach trigger)",
+          "distinctLaws": 52,
+          "occurrences": 119,
+          "citation": "4721 sayılı TMK m. 620",
+          "quote": "Haklı bir sebep olmaksızın bilgi vermeyenler veya yanlış ya da eksik bilgi verenler..."
+        },
+        {
+          "subId": "F5d_unauthorized_prohibition",
+          "roleTr": "İzinsiz işlem yasağı (muafiyet değil)",
+          "roleEn": "Unauthorized-act prohibition (not a waiver)",
+          "distinctLaws": 15,
+          "occurrences": 20,
+          "citation": "1739 sayılı Milli Eğitim Temel Kanunu m. 58",
+          "quote": "Türkiye'de ilköğretim okulu, lise veya dengi okullar, Milli Eğitim Bakanlığının izni olmaksızın açılamaz."
+        }
+      ]
+    },
+    {
+      "id": "contrast-saklidir",
+      "surfaceTr": "saklıdır / saklı kalmak kaydıyla",
+      "surfaceEn": "saklıdır (remains reserved / without prejudice)",
+      "headlineTr": "Kural mı korunuyor, yoksa sübjektif hak mı?",
+      "headlineEn": "Is another statute preserved, or an individual right?",
+      "summaryTr": "İlk grupta kanun koyucu başka bir yasal rejimin önceliğini korur. İkinci grupta ise genel kural işlerken kişinin rücu, dava, tazminat veya kazanılmış hakkı ayakta tutulur.",
+      "summaryEn": "In the first layer, the legislature preserves an external statutory regime; in the second, it keeps a specific right, recourse, authority, or liability intact alongside the new rule.",
+      "branches": [
+        {
+          "subId": "F3a_norm_saving",
+          "roleTr": "Norm saklı tutma",
+          "roleEn": "Norm saving clause",
+          "distinctLaws": 225,
+          "occurrences": 803,
+          "citation": "6502 sayılı TKHK m. 50",
+          "quote": "Daha ağır şekil şartları öngören kanun hükümleri saklıdır."
+        },
+        {
+          "subId": "F3b_right_saving",
+          "roleTr": "Sübjektif hak, yetki veya sorumluluk saklı tutma",
+          "roleEn": "Subjective right or liability saving",
+          "distinctLaws": 142,
+          "occurrences": 309,
+          "citation": "5718 sayılı MÖHUK m. 24",
+          "quote": "Sözleşmenin kurulmasından sonraki hukuk seçimi, üçüncü kişilerin hakları saklı kalmak kaydıyla, geriye etkili olarak geçerlidir."
+        }
+      ]
+    },
+    {
+      "id": "contrast-ancak",
+      "surfaceTr": "Ancak / ancak",
+      "surfaceEn": "Ancak / ancak (However vs. Only vs. But)",
+      "headlineTr": "Noktalama tek başına 'yalnız' ile 'fakat' ayrımına yetmiyor",
+      "headlineEn": "Punctuation alone cannot fully separate 'only' from 'but'",
+      "summaryTr": "Cümle başı 'Ancak' incelenen 10 örnekte 10/10 kesinlikle önceki kurala istisna veya şerh açar. Cümle içi iki ayrı 10'ar maddelik örneklemde ise virgülsüz 'ancak' 6/10 sınırlayıcı ('yalnız', kalan 4'ü virgülsüz 'fakat'), virgüllü 'ancak' 7/10 karşıtlık ('fakat', kalan 3'ü virgül sonrası 'yalnız') olarak ölçüldü.",
+      "summaryEn": "Sentence-initial 'Ancak' opens an exception proviso in 10/10 audited items. Across two separate 10-item mid-sentence samples, unpunctuated 'ancak' achieved 6/10 precision for restrictive 'only' (4 were unpunctuated 'but'), while comma-preceded 'ancak' achieved 7/10 precision for adversative 'but' (3 were restrictive 'only'), showing punctuation alone cannot fully separate the two.",
+      "branches": [
+        {
+          "subId": "F2a_sentence_proviso",
+          "roleTr": "Cümle başı istisna veya şerh",
+          "roleEn": "Sentence-initial proviso",
+          "distinctLaws": 515,
+          "occurrences": 3191,
+          "citation": "1475 sayılı Kanun m. 14",
+          "quote": "...işlemiş kıdem tazminatlarından her iki işveren sorumludur. Ancak, işyerini devreden işverenlerin bu sorumlulukları..."
+        },
+        {
+          "subId": "F2c_restrictive_ancak",
+          "roleTr": "Cümle içi sınırlayıcı ('yalnız/sadece')",
+          "roleEn": "Mid-sentence restrictive ('only')",
+          "distinctLaws": 218,
+          "occurrences": 598,
+          "citation": "6100 sayılı HMK m. 68",
+          "quote": "Müdahale talebinin kabulü halinde müdahil, davayı ancak bulunduğu noktadan itibaren takip edebilir."
+        },
+        {
+          "subId": "F2d_adversative_ancak",
+          "roleTr": "Karşıtlık bağlacı ('fakat')",
+          "roleEn": "Adversative contrast ('but')",
+          "distinctLaws": 146,
+          "occurrences": 452,
+          "citation": "6356 sayılı Kanun m. 40/2",
+          "quote": "...teşmil kararı Resmi Gazete'de yayımlanır, ancak yürürlük tarihi Resmi Gazete'de yayım tarihinden önceki bir tarih olarak belirlenemez."
+        }
+      ]
+    },
+    {
+      "id": "contrast-sayilir",
+      "surfaceTr": "sayılır / hükmündedir / karine",
+      "surfaceEn": "sayılır / hükmündedir / karine (deemed vs. presumed)",
+      "headlineTr": "Kesin hukuki kurgu ile çürütülebilir karine ayrımı",
+      "headlineEn": "Conclusive legal fiction versus rebuttable presumption",
+      "summaryTr": "Kanun 'sayılır' dediğinde çoğu zaman aksi ispatlanamayan bir statü, süre veya hükümsüzlük kurgusu yaratır. 'Aksi sabit oluncaya kadar ... sayılır' veya 'karine teşkil eder' dediğinde ise ispat yükünü çevirir.",
+      "summaryEn": "Unqualified 'sayılır' usually creates a conclusive legal fiction (status, deemed termination, or voidness), whereas 'until proved otherwise' or 'karine' shifts the burden of proof.",
+      "branches": [
+        {
+          "subId": "F6a_legal_fiction",
+          "roleTr": "Kesin hukuki kurgu, statü veya hükümsüzlük",
+          "roleEn": "Legal fiction, status deeming, or voidness",
+          "distinctLaws": 446,
+          "occurrences": 2583,
+          "citation": "1211 sayılı TCMB Kanunu m. 66",
+          "quote": "Bankanın her türlü evrak, kayıt, defter ve senetleriyle bunlara dayanan hesap özetleri resmi belge sayılır."
+        },
+        {
+          "subId": "F6b_rebuttable_presumption",
+          "roleTr": "Çürütülebilir karine (ispat yükü kuralı)",
+          "roleEn": "Rebuttable presumption (burden of proof)",
+          "distinctLaws": 14,
+          "occurrences": 31,
+          "citation": "4054 sayılı RKHK m. 4",
+          "quote": "Bir anlaşmanın varlığının ispatlanamadığı durumlarda piyasadaki fiyat değişmelerinin veya arz ve talep dengesinin ya da teşebbüslerin faaliyet bölgelerinin, rekabetin engellendiği, bozulduğu veya kısıtlandığı piyasalardakine benzerlik göstermesi, teşebbüslerin uyumlu eylem içinde olduklarına karine teşkil eder."
+        }
+      ]
+    }
+  ],
+  "caseStudy": {
+    "lawNumber": "4857",
+    "article": "Madde 31",
+    "nodeId": "4857:madde:31:",
+    "leanModule": "TrLaw.Codes.IsKanunuM31Istisna",
+    "theoremCount": 6,
+    "operatorsCount": 5,
+    "titleTr": "4857 sayılı İş Kanunu m. 31, tek maddede beş işleç",
+    "titleEn": "Turkish Labor Law No. 4857 Art. 31, five operators in one article",
+    "summaryTr": "Muvazzaf askerlik dışındaki kanuni ödev nedeniyle işten ayrılma kuralı, 'dışında', 'sayılır', gerçek takvim 2 ayı üzerine 'Şu kadar ki' 90 gün tavanı, 'Ancak ... hükümleri saklıdır' (özel kanun saklı tutması) ve maddenin lafzına göre 'Ancak ... bu madde hükümleri uygulanmaz' (belirli süreli sözleşme bekleme içinde biterse tüm maddeyi dışlama) kalıplarını tek maddede üst üste bindirir. Lean 4 çekirdeğinde altı teoremle bu kural yapısının tüm olası girdilerdeki sonuçları ispatlandı.",
+    "summaryEn": "Article 31 layers five statutory operators in one provision: a scope carve-out ('dışında'), a legal fiction ('sayılır'), a 90-day cap ('Şu kadar ki') over calendar two months, a norm saving clause ('hükümleri saklıdır'), and, reading the text literally, an overriding exclusion ('bu madde hükümleri uygulanmaz') that disables the entire article when a fixed-term contract expires within the waiting window. Six Lean 4 theorems verify the model's exact behavior across all inputs."
+  }
+}

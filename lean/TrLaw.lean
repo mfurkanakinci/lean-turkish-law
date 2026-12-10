@@ -9,6 +9,7 @@ import TrLaw.Codes.Tatiller2429
 import TrLaw.ExecutablePilot
 import TrLaw.Codes.Hmk6100
 import TrLaw.Codes.IsKanunu4857
+import TrLaw.Codes.IsKanunuM31Istisna
 import TrLaw.Codes.Tck5237
 import TrLaw.Codes.Gvk193
 import TrLaw.Codes.Tmk4721

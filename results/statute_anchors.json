@@ -1,5 +1,5 @@
 {
-  "totalAnchors": 39,
+  "totalAnchors": 40,
   "archiveVerified": true,
   "allPassed": true,
   "anchors": [
@@ -390,6 +390,16 @@
       "article": "Madde 613",
       "leanModule": "TrLaw.Codes.MirasTenkis4721",
       "ruleSummary": "TMK m.613 altsoyun tamaminin reddinde payin 2. zumre yerine sag kalan ese gecmesi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "is4857-m31-exceptions",
+      "law": "4857",
+      "lawName": "4857 sayili Is Kanunu",
+      "article": "Madde 31",
+      "leanModule": "TrLaw.Codes.IsKanunuM31Istisna",
+      "ruleSummary": "4857 m.31 f.1-4 takvim 2 ayi + 90 gun tavani, ozel kanun sakli tutma, kanundan dogan bildirim ertelemesi, belirli sureli tam dislama ve f.4 oncelik/tazminat kurallari",
       "leanMatched": true,
       "statuteTextMatched": true
     }

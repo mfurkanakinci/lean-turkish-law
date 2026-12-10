@@ -406,7 +406,29 @@ ANCHORS: list[dict[str, Any]] = [{'id': 'tck5237-m31-f2-cap9',
   'statutePhrases': ['Altsoyun tamamının mirası reddetmesi hâlinde, bunların payı sağ kalan eşe '
                      'geçer'],
   'leanFile': 'TrLaw/Codes/MirasTenkis4721.lean',
-  'leanPatterns': ['theorem\\s+m613_all_descendants_renounce_goes_to_spouse']}]
+  'leanPatterns': ['theorem\\s+m613_all_descendants_renounce_goes_to_spouse']},
+ {'id': 'is4857-m31-exceptions',
+  'law': '4857',
+  'article': 'Madde 31',
+  'articleFile': 'madde-031.md',
+  'statutePhrases': ['Muvazzaf askerlik ödevi dışında',
+                     'iki ay sonra',
+                     'en az bir yıl çalışmış olması şarttır',
+                     'her fazla yıl için, ayrıca iki gün eklenir',
+                     'doksan günü geçemez',
+                     'özel kanunların bu husustaki hükümleri saklıdır',
+                     'Kanundan doğan başka bir sebebe dayanılarak',
+                     'bu madde hükümleri uygulanmaz',
+                     'iki ay içinde işe girmek istedikleri takdirde',
+                     'boş yer varsa derhal, yoksa boşalacak ilk işe başka isteklilere tercih',
+                     'üç aylık ücret tutarında tazminat öder'],
+  'leanFile': 'TrLaw/Codes/IsKanunuM31Istisna.lean',
+  'leanPatterns': ['def\\s+calendarTwoMonthDays',
+                   'def\\s+evalRehireF4',
+                   'def\\s+evalM31',
+                   'theorem\\s+m31_waiting_days_bounds_and_cap',
+                   'theorem\\s+m31_fixed_term_expiry_disables_entire_article',
+                   'theorem\\s+m31_rehire_priority_and_kurus_precision']}]
 
 def norm_ws(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().casefold()

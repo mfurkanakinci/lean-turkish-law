@@ -3615,3 +3615,230 @@ export function computeMirasTenkis4721(inp: TenkisInput4721): TenkisResult4721 {
     entries: [...e1, ...t2.entries, ...e3, ...t4.entries],
   };
 }
+
+// =============================================================================
+// 11. 4857 SAYILI İŞ KANUNU m. 31 ÇOK KATMANLI İSTİSNA VE İŞLEÇ MODELİ
+//     (TrLaw/Codes/IsKanunuM31Istisna.lean 1:1 aynası)
+// =============================================================================
+
+export type M31DutyKind = 'maneuverOrStatutory' | 'compulsoryMilitary';
+export type M31WaitingWageStatus = 'notApplicable' | 'unpaid' | 'governedBySpecialLaw';
+export type M31TerminationRegime =
+  | 'excludedCompulsoryMilitary'
+  | 'excludedTenureUnderOneYear'
+  | 'excludedFixedTermExpired'
+  | 'deemedEmployerTermination';
+export type M31RehireApplicationState = 'notApplied' | 'appliedLate' | 'appliedWithinTwoMonths';
+export type M31VacancyAction =
+  | 'noVacancyYet'
+  | 'immediateVacancyHired'
+  | 'immediateVacancyRefused'
+  | 'firstFutureVacancyHired'
+  | 'firstFutureVacancyBypassed';
+export type M31RehireStatus =
+  | 'excludedArticleInapplicable'
+  | 'noApplication'
+  | 'lateApplicationBarred'
+  | 'immediateRehireCompleted'
+  | 'waitingPriorityQueue'
+  | 'priorityRehireCompleted'
+  | 'breachCompensationDue';
+
+export interface M31Input {
+  dutyKind: M31DutyKind;
+  departureDate: SimpleDate;
+  tenureYears: number;
+  isFixedTermContract: boolean;
+  contractEndsWithinWaitWindow: boolean;
+  hasSpecialLawWageRule: boolean;
+  statutoryGroundTerminationNotified: boolean;
+  rehireApplication: M31RehireApplicationState;
+  vacancyAction: M31VacancyAction;
+  monthlyWageKurus: number;
+}
+
+export interface M31Result {
+  regime: M31TerminationRegime;
+  baseTwoMonthDays: number;
+  waitingDays: number;
+  deemedTerminationDate: SimpleDate | null;
+  deemedTerminationDateIso: string | null;
+  wageDuringWaiting: M31WaitingWageStatus;
+  otherStatutoryNoticeDeferred: boolean;
+  rehireStatus: M31RehireStatus;
+  rehireBreachCompensationKurus: number;
+}
+
+/**
+ * TR (`50.000,50`, `50.000`) ve EN (`50,000.50`, `50000.50`) ücret metinlerini tam kuruşa çevirir.
+ * Bozuk binlik gruplama (`1234.567`, `0,005`, `1.2.3,4`), ikiden fazla ondalık basamak (`50.000,505`),
+ * negatif/geçersiz metin veya güvenli tamsayı taşmasında `null` döndürür.
+ */
+export function parseTryToKurusStrict(raw: string): number | null {
+  const cleaned = raw.replace(/\s+/g, '').replace(/(?:TL|TRY|₺)/gi, '');
+  if (!cleaned || /[^0-9.,]/.test(cleaned)) return null;
+
+  const hasDot = cleaned.includes('.');
+  const hasComma = cleaned.includes(',');
+  let intPart = '';
+  let fracPart = '';
+
+  const isValidGroupedInt = (parts: string[]): boolean =>
+    parts.length >= 2 &&
+    parts[0].length >= 1 &&
+    parts[0].length <= 3 &&
+    parts.slice(1).every((p) => p.length === 3) &&
+    !(parts[0].startsWith('0') && parts[0].length > 1) &&
+    parts[0] !== '0';
+
+  if (hasDot && hasComma) {
+    const lastComma = cleaned.lastIndexOf(',');
+    const lastDot = cleaned.lastIndexOf('.');
+    if (lastComma > lastDot) {
+      // TR biçimi: 50.000,50 (ondalık virgül tek olmalı, noktalar geçerli 3'lü binlik olmalı)
+      const [intRaw, fracRaw, ...extra] = cleaned.split(',');
+      if (extra.length > 0 || !fracRaw || fracRaw.length > 2 || fracRaw.includes('.')) return null;
+      const dotParts = intRaw.split('.');
+      if (!isValidGroupedInt(dotParts)) return null;
+      intPart = dotParts.join('');
+      fracPart = fracRaw;
+    } else {
+      // EN biçimi: 50,000.50
+      const [intRaw, fracRaw, ...extra] = cleaned.split('.');
+      if (extra.length > 0 || !fracRaw || fracRaw.length > 2 || fracRaw.includes(',')) return null;
+      const commaParts = intRaw.split(',');
+      if (!isValidGroupedInt(commaParts)) return null;
+      intPart = commaParts.join('');
+      fracPart = fracRaw;
+    }
+  } else if (hasComma) {
+    const parts = cleaned.split(',');
+    if (parts.length === 2 && parts[0].length >= 1 && parts[1].length >= 1 && parts[1].length <= 2) {
+      intPart = parts[0];
+      fracPart = parts[1];
+    } else if (isValidGroupedInt(parts)) {
+      intPart = parts.join('');
+    } else {
+      return null;
+    }
+  } else if (hasDot) {
+    const parts = cleaned.split('.');
+    if (parts.length === 2 && parts[0].length >= 1 && parts[1].length >= 1 && parts[1].length <= 2) {
+      intPart = parts[0];
+      fracPart = parts[1];
+    } else if (isValidGroupedInt(parts)) {
+      intPart = parts.join('');
+    } else {
+      return null;
+    }
+  } else {
+    intPart = cleaned;
+  }
+
+  if (!/^\d+$/.test(intPart) || (fracPart && !/^\d{1,2}$/.test(fracPart))) return null;
+  const kurusBig = BigInt(intPart) * 100n + BigInt(fracPart.padEnd(2, '0'));
+  // 3 * kurus <= MAX_SAFE_INTEGER güvencesi
+  if (kurusBig > 3000000000000000n) return null;
+  return Number(kurusBig);
+}
+
+export function parseTryToKurus(raw: string): number {
+  return parseTryToKurusStrict(raw) ?? 0;
+}
+
+export function calendarTwoMonthDaysM31(departureDate: SimpleDate): number {
+  const twoMonthsLater = addMonthsClamped(departureDate, 2);
+  return toEpochDay(twoMonthsLater) - toEpochDay(departureDate);
+}
+
+export function computeM31WaitingDays(departureDate: SimpleDate, tenureYears: number): number {
+  const y = Math.max(0, Math.floor(tenureYears));
+  if (y < 1) return 0;
+  const baseDays = calendarTwoMonthDaysM31(departureDate);
+  return Math.min(90, baseDays + 2 * (y - 1));
+}
+
+function evalRehireF4Ts(
+  app: M31RehireApplicationState,
+  vac: M31VacancyAction,
+  wageKurus: number,
+): { status: M31RehireStatus; compKurus: number } {
+  if (app === 'notApplied') return { status: 'noApplication', compKurus: 0 };
+  if (app === 'appliedLate') return { status: 'lateApplicationBarred', compKurus: 0 };
+  switch (vac) {
+    case 'noVacancyYet':
+      return { status: 'waitingPriorityQueue', compKurus: 0 };
+    case 'immediateVacancyHired':
+      return { status: 'immediateRehireCompleted', compKurus: 0 };
+    case 'firstFutureVacancyHired':
+      return { status: 'priorityRehireCompleted', compKurus: 0 };
+    case 'immediateVacancyRefused':
+    case 'firstFutureVacancyBypassed':
+      return { status: 'breachCompensationDue', compKurus: 3 * wageKurus };
+  }
+}
+
+export function evalIsKanunuM31(inp: M31Input): M31Result {
+  const y = Math.max(0, Math.floor(inp.tenureYears));
+  const wageKurus = Math.max(0, Math.round(inp.monthlyWageKurus));
+  const baseDays = calendarTwoMonthDaysM31(inp.departureDate);
+  const rawWait = y < 1 ? 0 : Math.min(90, baseDays + 2 * (y - 1));
+
+  if (inp.dutyKind === 'compulsoryMilitary') {
+    const f4 = evalRehireF4Ts(inp.rehireApplication, inp.vacancyAction, wageKurus);
+    return {
+      regime: 'excludedCompulsoryMilitary',
+      baseTwoMonthDays: 0,
+      waitingDays: 0,
+      deemedTerminationDate: null,
+      deemedTerminationDateIso: null,
+      wageDuringWaiting: 'notApplicable',
+      otherStatutoryNoticeDeferred: false,
+      rehireStatus: f4.status,
+      rehireBreachCompensationKurus: f4.compKurus,
+    };
+  }
+
+  if (y < 1) {
+    const f4 = evalRehireF4Ts(inp.rehireApplication, inp.vacancyAction, wageKurus);
+    return {
+      regime: 'excludedTenureUnderOneYear',
+      baseTwoMonthDays: 0,
+      waitingDays: 0,
+      deemedTerminationDate: null,
+      deemedTerminationDateIso: null,
+      wageDuringWaiting: 'notApplicable',
+      otherStatutoryNoticeDeferred: false,
+      rehireStatus: f4.status,
+      rehireBreachCompensationKurus: f4.compKurus,
+    };
+  }
+
+  if (inp.isFixedTermContract && inp.contractEndsWithinWaitWindow) {
+    return {
+      regime: 'excludedFixedTermExpired',
+      baseTwoMonthDays: 0,
+      waitingDays: 0,
+      deemedTerminationDate: null,
+      deemedTerminationDateIso: null,
+      wageDuringWaiting: 'notApplicable',
+      otherStatutoryNoticeDeferred: false,
+      rehireStatus: 'excludedArticleInapplicable',
+      rehireBreachCompensationKurus: 0,
+    };
+  }
+
+  const termDate = addDays(inp.departureDate, rawWait);
+  const f4 = evalRehireF4Ts(inp.rehireApplication, inp.vacancyAction, wageKurus);
+  return {
+    regime: 'deemedEmployerTermination',
+    baseTwoMonthDays: baseDays,
+    waitingDays: rawWait,
+    deemedTerminationDate: termDate,
+    deemedTerminationDateIso: toIsoDate(termDate),
+    wageDuringWaiting: inp.hasSpecialLawWageRule ? 'governedBySpecialLaw' : 'unpaid',
+    otherStatutoryNoticeDeferred: inp.statutoryGroundTerminationNotified,
+    rehireStatus: f4.status,
+    rehireBreachCompensationKurus: f4.compKurus,
+  };
+}

@@ -6,6 +6,12 @@ Live interactive explorer: **[derleme.mfurkan.dev/?lang=en](https://derleme.mfur
 
 > **Disclaimer:** This repository is an independent academic research project. It is not an official source and does not provide legal advice. Authoritative Turkish legislation is published on [mevzuat.gov.tr](https://www.mevzuat.gov.tr/) and the Official Gazette (Resmi Gazete).
 
+| [Stale citations & board layers](https://derleme.mfurkan.dev/?lang=en#eskiyen-atiflar) | [Constitutional Court timeline](https://derleme.mfurkan.dev/?lang=en#iptal-takvimi) |
+| --- | --- |
+| [![Stale citations](assets/kapak-dayanak-en.jpg)](https://derleme.mfurkan.dev/?lang=en#eskiyen-atiflar) | [![Annulment timeline](assets/kapak-iptal-en.jpg)](https://derleme.mfurkan.dev/?lang=en#iptal-takvimi) |
+| [Amendment impact & depth](https://derleme.mfurkan.dev/?lang=en#madde-etkisi) | [Lean-proved calculators](https://derleme.mfurkan.dev/?lang=en#sure-ve-hesap) |
+| [![Amendment impact](assets/kapak-etki-en.jpg)](https://derleme.mfurkan.dev/?lang=en#madde-etkisi) | [![Procedural deadline calculators](assets/kapak-sure-en.jpg)](https://derleme.mfurkan.dev/?lang=en#sure-ve-hesap) |
+
 ---
 
 ## Scope and Three Levels of Formalization
@@ -110,5 +116,5 @@ node tools/trlaw-tool.mjs --mcp
 Bu depo, Türk mevzuatı üzerinde Lean 4 (v4.36.0) ile yürütülen iki ayrı katmanı açık biçimde paylaşır:
 
 - **Metin taraması ve atıf grafı (Düzey 1):** 949 temel mevzuat (35.025 madde) ile 9.451 ikincil düzenlemedeki 37.986 atıf incelendi. Birincil çıkarıcının başarımı sabit tohumlu (`seed=20261209`) 50 örneklik katmanlı taramayla (35 koşulsuz maddede %85,7 kesinlik ve %37,5 duyarlılık; 15 ham kusur kenarında 9 gerçek atıf ve 4 gerçek kusur) ve 12 sabit regresyon testiyle ayrı ölçüldü (`results/extractor_eval.json`).
-- **Çalıştırılabilir hesap çekirdekleri ve zaman bakımından uygulama (Düzey 1.5 ve 2):** İYUK, HMK, 7201 m. 7/a e-Tebligat, 2429 tatiller, 4857 İş / 1475 m. 14 kıdem, 5237 TCK (m. 7/2 aleyhe kanunun geriye yürümezliği ve lehe kanun dahil), 193 GVK m. 103 ve 4721 TMK miras kuralları 73 teorem bildirimi, 15 kanun çıpası ve 100 altın test vektörüyle sıfır açık kanıtla derlendi.
-- **Sınırlar ve şeffaflık:** Düzeltilen önceki hatalar (örneğin TCK m. 31'deki 7/12 → 9/15 güncellemesi ve TMK ikinci zümre ayrımı) ile tam metin okumasında hukuki kusur sayılmadığı için elenen adaylar `CORRECTIONS.md` dosyasında açıkça kayıtlıdır. Etkileşimli web arayüzü [derleme.mfurkan.dev](https://derleme.mfurkan.dev) adresindedir.
+- **Çalıştırılabilir hesap çekirdekleri ve zaman bakımından uygulama (Düzey 1.5 ve 2):** İYUK, HMK, 7201 m. 7/a e-Tebligat, 2429 tatiller, 4857 İş / 1475 m. 14 kıdem, 5237 TCK (m. 7/2 aleyhe kanunun geriye yürümezliği ve lehe kanun dahil), 193 GVK m. 103 ve 4721 TMK miras kuralları 73 teorem bildirimi, 15 kanun çıpası ve 115 altın test vektörüyle sıfır açık kanıtla derlendi.
+- **Sınırlar ve şeffaflık:** Düzeltilen önceki hatalar (örneğin TCK m. 31'deki 7/12 → 9/15 güncellemesi ve TMK ikinci zümre ayrımı) ile tam metin okumasında hukuki kusur sayılmadığı için elenen adaylar `CORRECTIONS.md` dosyasında açıkça kayıtlıdır. Etkileşimli web arayüzü [derleme.mfurkan.dev](https://derleme.mfurkan.dev) (Türkçe) ve [derleme.mfurkan.dev/?lang=en](https://derleme.mfurkan.dev/?lang=en) (İngilizce) adreslerindedir.

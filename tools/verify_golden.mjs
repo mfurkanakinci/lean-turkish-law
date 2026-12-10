@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Lean 4 ikilisinden (`lake exe trlaw golden`) uretilen 95 altin test vektorunu
+ * Lean 4 ikilisinden (`lake exe trlaw golden`) uretilen altin test vektorlerini
  * `tools/leanCalculators.ts` TypeScript cekirdegiyle birebir karsilastirir.
  *
  * Kullanim:
@@ -206,6 +206,76 @@ for (const v of goldenVectors.calendarDates || []) {
   assert(
     ok === v.expectedValid,
     `Calendar date (${v.id}): expected ${v.expectedValid}, got ${ok}`,
+  );
+  checked += 1;
+}
+
+for (const v of goldenVectors.infaz5275 || []) {
+  const res = calc.computeInfaz5275({
+    sentenceKind: v.sentenceKind,
+    sentenceDays: v.sentenceDays,
+    offense: v.offense,
+    offenseDateIso: v.offenseDate,
+    evaluationDateIso: v.evaluationDate,
+    isChildAtOffense: v.isChildAtOffense,
+    inOrganization: v.inOrganization,
+    recidivismKind: v.recidivismKind,
+    priorSentenceDays: v.priorSentenceDays,
+    victimIsChild: v.victimIsChild,
+    terrorDisqualified: v.terrorDisqualified,
+    commutedFromDeathPenalty: v.commutedFromDeathPenalty,
+    convictAge: v.convictAge,
+    isWomanWithChild0to6: v.isWomanWithChild0to6,
+    medicalInability: v.medicalInability,
+    daysCapUnder15: v.daysCapUnder15,
+    daysCap15To18: v.daysCap15To18,
+    gecici10Path: v.gecici10Path,
+  });
+  assert(
+    res.conditionalReleaseBarred === v.expectedBarred &&
+      res.isConvertedFine === v.expectedIsConvertedFine &&
+      res.childConvertedFineDisallowed === v.expectedChildFineDisallowed &&
+      res.conditionalReleaseCreditDays === v.expectedCrCreditDays &&
+      res.allInPrisonPhysicalDays === v.expectedAllInPrisonPhysicalDays &&
+      res.earnedInstitutionalCreditDays === v.expectedEarnedInstitutionalCreditDays &&
+      res.baseDsWindowDays === v.expectedBaseDsWindowDays &&
+      res.gecici10BonusDays === v.expectedGecici10BonusDays &&
+      res.minInstitutionalFloorDays === v.expectedMinFloorDays &&
+      res.effectiveRecidivism === v.expectedEffectiveRecidivism &&
+      res.appliedDsDays === v.expectedAppliedDsDays &&
+      res.netPrisonDays === v.expectedNetPrisonDays &&
+      res.law7550FloorApplied === v.expectedLaw7550Floor &&
+      res.gecici6Applied === v.expectedGecici6 &&
+      res.gecici10Applied === v.expectedGecici10,
+    `Infaz5275 (${v.id}): expected ${v.expectedNetPrisonDays}/${v.expectedAppliedDsDays}/${v.expectedBaseDsWindowDays}, got ${res.netPrisonDays}/${res.appliedDsDays}/${res.baseDsWindowDays}`,
+  );
+  checked += 1;
+}
+
+for (const v of goldenVectors.infazIctima || []) {
+  const res = calc.aggregateInfaz5275(
+    v.items.map((it) => ({
+      sentenceKind: it.sentenceKind,
+      sentenceDays: it.sentenceDays,
+      offense: it.offense,
+      offenseDateIso: it.offenseDate,
+      evaluationDateIso: it.evaluationDate,
+      isChildAtOffense: it.isChildAtOffense,
+      inOrganization: it.inOrganization,
+      recidivismKind: it.recidivismKind,
+      priorSentenceDays: it.priorSentenceDays,
+      victimIsChild: it.victimIsChild,
+      terrorDisqualified: it.terrorDisqualified,
+      commutedFromDeathPenalty: it.commutedFromDeathPenalty,
+    })),
+  );
+  assert(
+    res.outcomeKind === v.expectedKind &&
+      res.rawSumDays === v.expectedRawCrSumDays &&
+      res.ceilingDays === v.expectedCeilingDays &&
+      res.effectiveCrDays === v.expectedEffectiveCrDays &&
+      res.convertedFineDays === v.expectedConvertedFineDays,
+    `Infaz5275 ictima (${v.id}): expected ${v.expectedKind}/${v.expectedEffectiveCrDays}/${v.expectedConvertedFineDays}, got ${res.outcomeKind}/${res.effectiveCrDays}/${res.convertedFineDays}`,
   );
   checked += 1;
 }

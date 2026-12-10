@@ -17,6 +17,7 @@ open TrLaw.Codes.IsKanunu4857
 open TrLaw.Codes.Tck5237
 open TrLaw.Codes.Gvk193
 open TrLaw.Codes.Tmk4721
+open TrLaw.Codes.Infaz5275
 open TrLaw.ParagraphImpact
 open TrLaw.EnhancementsAudit
 open TrLaw.TextReader
@@ -411,7 +412,165 @@ def printGoldenVectors : IO Unit := do
       | none   => false
     s!"    \{\"id\": \"{vid}\", \"rawDate\": \"{raw}\", \"expectedValid\": {ok}}"
 
-  let totalCount := iyukCases.length + hmkCases.length + laborCases.length + tckCases.length + gvkCases.length + tempCases.length + etebCases.length + tmkCases.length + tckTempCases.length + calDateCases.length
+  -- 11. 5275 sayılı İnfaz Kanunu (m.99, m.105/A, m.106, m.107, m.108, Geçici m.6, 9/4, 10/6, 11)
+  let offStr : OffenseClass → String
+    | .general                       => "general"
+    | .familyInjuryM86               => "familyInjuryM86"
+    | .familyAggravatedInjuryM87     => "familyAggravatedInjuryM87"
+    | .injuryM87_2d                  => "injuryM87_2d"
+    | .tortureTorment                => "tortureTorment"
+    | .homicideSimple                => "homicideSimple"
+    | .homicideQualifiedDEF          => "homicideQualifiedDEF"
+    | .earthquakeNegligentHomicide   => "earthquakeNegligentHomicide"
+    | .earthquakeIntentionalHomicide => "earthquakeIntentionalHomicide"
+    | .sexualM102_1                  => "sexualM102_1"
+    | .sexualHarassmentM105          => "sexualHarassmentM105"
+    | .sexualAssaultAbuseM102_2_103  => "sexualAssaultAbuseM102_2_103"
+    | .sexualMinorM104_2_3           => "sexualMinorM104_2_3"
+    | .privacyM132_138               => "privacyM132_138"
+    | .drugTraffickingM188           => "drugTraffickingM188"
+    | .stateSecretsM326_339          => "stateSecretsM326_339"
+    | .stateSecurityCh456            => "stateSecurityCh456"
+    | .organizedCrimeM220            => "organizedCrimeM220"
+    | .terrorism3713                 => "terrorism3713"
+    | .mit2937                       => "mit2937"
+  let sentKindStr : SentenceKind → (String × Nat)
+    | .determinate d   => ("determinate", d)
+    | .convertedFine d => ("convertedFine", d)
+    | .life            => ("life", 0)
+    | .aggravatedLife  => ("aggravatedLife", 0)
+  let recidStr : RecidivismKind → (String × Nat)
+    | .none      => ("none", 0)
+    | .first p   => ("first", p)
+    | .second    => ("second", 0)
+  let gec10Str : Gecici10Path → String
+    | .none                => "none"
+    | .closedToOpen true   => "closedToOpen_within3Y"
+    | .closedToOpen false  => "closedToOpen_over3Y"
+    | .alreadyInOpen       => "alreadyInOpen"
+  let medStr : MedicalInabilityStatus → String
+    | .none              => "none"
+    | .hospitalBoardOnly => "hospitalBoardOnly"
+    | .atkApproved       => "atkApproved"
+
+  let infazCases : List (String × ExecutionInput) := [
+    ("infaz-genel-2023-07-31-6y-none", { sentence := .determinate (6 * 365), offense := .general, offenseDate := ⟨2023, 7, 31⟩, gecici10Path := .none }),
+    ("infaz-genel-2023-07-31-6y-closed", { sentence := .determinate (6 * 365), offense := .general, offenseDate := ⟨2023, 7, 31⟩, gecici10Path := .closedToOpen true }),
+    ("infaz-genel-2023-07-31-6y-open", { sentence := .determinate (6 * 365), offense := .general, offenseDate := ⟨2023, 7, 31⟩, gecici10Path := .alreadyInOpen }),
+    ("infaz-genel-2023-08-01-6y-closed", { sentence := .determinate (6 * 365), offense := .general, offenseDate := ⟨2023, 8, 1⟩, gecici10Path := .closedToOpen true }),
+    ("infaz-genel-2023-07-30-8y-closed", { sentence := .determinate (8 * 365), offense := .general, offenseDate := ⟨2023, 7, 30⟩, gecici10Path := .closedToOpen true }),
+    ("infaz-genel-2023-08-01-4y", { sentence := .determinate (4 * 365), offense := .general, offenseDate := ⟨2023, 8, 1⟩ }),
+    ("infaz-genel-2025-06-03-2y", { sentence := .determinate (2 * 365), offense := .general, offenseDate := ⟨2025, 6, 3⟩ }),
+    ("infaz-genel-2025-06-04-2y", { sentence := .determinate (2 * 365), offense := .general, offenseDate := ⟨2025, 6, 4⟩ }),
+    ("infaz-genel-2025-07-01-30g-min5", { sentence := .determinate 30, offense := .general, offenseDate := ⟨2025, 7, 1⟩ }),
+    ("infaz-gecici6-2020-03-30-6y-none", { sentence := .determinate (6 * 365), offense := .general, offenseDate := ⟨2020, 3, 30⟩, gecici10Path := .none }),
+    ("infaz-gecici6-10-14y-closed", { sentence := .determinate (14 * 365), offense := .general, offenseDate := ⟨2020, 3, 15⟩, gecici10Path := .closedToOpen true }),
+    ("infaz-gecici10-under10y-closed", { sentence := .determinate (10 * 365 - 1), offense := .general, offenseDate := ⟨2020, 3, 15⟩, gecici10Path := .closedToOpen true }),
+    ("infaz-gecici10-at10y-closed", { sentence := .determinate (10 * 365), offense := .general, offenseDate := ⟨2020, 3, 15⟩, gecici10Path := .closedToOpen true }),
+    ("infaz-m188-pre6545", { sentence := .determinate (12 * 365), offense := .drugTraffickingM188, offenseDate := ⟨2014, 6, 27⟩ }),
+    ("infaz-m188-post6545-gec10-closed", { sentence := .determinate (12 * 365), offense := .drugTraffickingM188, offenseDate := ⟨2023, 7, 1⟩, gecici10Path := .closedToOpen true }),
+    ("infaz-m188-post2025", { sentence := .determinate (12 * 365), offense := .drugTraffickingM188, offenseDate := ⟨2025, 7, 1⟩ }),
+    ("infaz-m81-gec10-dahil-closed", { sentence := .determinate (12 * 365), offense := .homicideSimple, offenseDate := ⟨2023, 7, 1⟩, gecici10Path := .closedToOpen true }),
+    ("infaz-m82def-gec10-haric-closed", { sentence := .determinate (12 * 365), offense := .homicideQualifiedDEF, offenseDate := ⟨2023, 7, 1⟩, gecici10Path := .closedToOpen true }),
+    ("infaz-deprem-taksir-gec10-haric", { sentence := .determinate (6 * 365), offense := .earthquakeNegligentHomicide, offenseDate := ⟨2023, 7, 1⟩, gecici10Path := .closedToOpen true }),
+    ("infaz-deprem-kasten-2-3", { sentence := .determinate (12 * 365), offense := .earthquakeIntentionalHomicide, offenseDate := ⟨2023, 7, 1⟩, gecici10Path := .closedToOpen true }),
+    ("infaz-m87-family-gecici6-haric", { sentence := .determinate (6 * 365), offense := .familyAggravatedInjuryM87, offenseDate := ⟨2020, 3, 15⟩ }),
+    ("infaz-recid1-m108-2-cap", { sentence := .determinate (12 * 365), offense := .general, offenseDate := ⟨2025, 7, 1⟩, recidivism := .first 30 }),
+    ("infaz-recid2-7550-nocap", { sentence := .determinate (12 * 365), offense := .general, offenseDate := ⟨2025, 7, 1⟩, recidivism := .second }),
+    ("infaz-2022-recid2-eval-pre7550-yasak", { sentence := .determinate (12 * 365), offense := .general, offenseDate := ⟨2022, 1, 1⟩, evaluationDate := ⟨2025, 6, 3⟩, recidivism := .second }),
+    ("infaz-2022-recid2-muebbet-eval-pre7550-yasak", { sentence := .life, offense := .general, offenseDate := ⟨2022, 1, 1⟩, evaluationDate := ⟨2025, 6, 3⟩, recidivism := .second }),
+    ("infaz-2022-recid2-agmuebbet-eval-pre7550-yasak", { sentence := .aggravatedLife, offense := .general, offenseDate := ⟨2022, 1, 1⟩, evaluationDate := ⟨2025, 6, 3⟩, recidivism := .second }),
+    ("infaz-2014-600g-eval2014-2-3-net35", { sentence := .determinate 600, offense := .general, offenseDate := ⟨2014, 6, 27⟩, evaluationDate := ⟨2014, 6, 27⟩ }),
+    ("infaz-2014-600g-eval2018-khk671-1-2", { sentence := .determinate 600, offense := .general, offenseDate := ⟨2014, 6, 27⟩, evaluationDate := ⟨2018, 6, 1⟩ }),
+    ("infaz-2014-600g-org-eval2014-3-4", { sentence := .determinate 600, offense := .general, offenseDate := ⟨2014, 6, 27⟩, evaluationDate := ⟨2014, 6, 27⟩, inOrganization := true }),
+    ("infaz-2015-iskence-9y-khk671-1-2", { sentence := .determinate (9 * 365), offense := .tortureTorment, offenseDate := ⟨2015, 5, 1⟩ }),
+    ("infaz-2015-m87-2d-9y-khk671-1-2", { sentence := .determinate (9 * 365), offense := .injuryM87_2d, offenseDate := ⟨2015, 5, 1⟩ }),
+    ("infaz-2015-aile-m86-6y-eval2018-haric", { sentence := .determinate (6 * 365), offense := .familyInjuryM86, offenseDate := ⟨2015, 5, 1⟩, evaluationDate := ⟨2018, 6, 1⟩ }),
+    ("infaz-2015-cocuk-orgut-6y-khk671-1-2", { sentence := .determinate (6 * 365), offense := .general, offenseDate := ⟨2015, 5, 1⟩, isChildAtOffense := true, inOrganization := true }),
+    ("infaz-2015-yetiskin-orgut-6y-eval2018-ds730", { sentence := .determinate (6 * 365), offense := .general, offenseDate := ⟨2015, 5, 1⟩, evaluationDate := ⟨2018, 6, 1⟩, inOrganization := true }),
+    ("infaz-2014-600g-eval2026-1-2", { sentence := .determinate 600, offense := .general, offenseDate := ⟨2014, 6, 27⟩, evaluationDate := ⟨2026, 12, 10⟩ }),
+    ("infaz-cocuk-tck58-5-norecid", { sentence := .determinate (12 * 365), offense := .drugTraffickingM188, offenseDate := ⟨2025, 7, 1⟩, isChildAtOffense := true, recidivism := .second }),
+    ("infaz-cocuk-7593-pre", { sentence := .determinate (12 * 365), offense := .homicideSimple, offenseDate := ⟨2026, 8, 17⟩, isChildAtOffense := true, daysCapUnder15 := 2 * 365 }),
+    ("infaz-cocuk-7593-post", { sentence := .determinate (12 * 365), offense := .homicideSimple, offenseDate := ⟨2026, 8, 18⟩, isChildAtOffense := true, daysCapUnder15 := 2 * 365 }),
+    ("infaz-cocuk-m104-7593-dahil", { sentence := .determinate (12 * 365), offense := .sexualMinorM104_2_3, offenseDate := ⟨2026, 8, 18⟩, isChildAtOffense := true, daysCapUnder15 := 2 * 365 }),
+    ("infaz-cocuk-kredi-korunumu", { sentence := .determinate (4 * 365), offense := .general, offenseDate := ⟨2024, 6, 1⟩, isChildAtOffense := true, daysCapUnder15 := 365 }),
+    ("infaz-gecici6-cocuk-1-3", { sentence := .determinate (6 * 365), offense := .general, offenseDate := ⟨2020, 3, 15⟩, isChildAtOffense := true, daysCapUnder15 := 365, daysCap15To18 := 365 }),
+    ("infaz-adli-para-cevirme-365", { sentence := .convertedFine 365, offense := .general, offenseDate := ⟨2023, 7, 1⟩ }),
+    ("infaz-adli-para-cevirme-cap3y", { sentence := .convertedFine 1500, offense := .general, offenseDate := ⟨2023, 7, 1⟩ }),
+    ("infaz-adli-para-cocuk-yasak", { sentence := .convertedFine 365, offense := .general, offenseDate := ⟨2023, 7, 1⟩, isChildAtOffense := true }),
+    ("infaz-cocuk-magdur-pre6545-muebbet-24y", { sentence := .life, offense := .homicideSimple, offenseDate := ⟨2014, 6, 27⟩, victimIsChild := true }),
+    ("infaz-cocuk-magdur-pre6545-agmuebbet-30y", { sentence := .aggravatedLife, offense := .homicideQualifiedDEF, offenseDate := ⟨2014, 6, 27⟩, victimIsChild := true }),
+    ("infaz-cocuk-magdur-post6545-agmuebbet-39y", { sentence := .aggravatedLife, offense := .homicideQualifiedDEF, offenseDate := ⟨2025, 7, 1⟩, victimIsChild := true }),
+    ("infaz-cocuk-magdur-post6545-muebbet-33y", { sentence := .life, offense := .homicideSimple, offenseDate := ⟨2014, 6, 28⟩, victimIsChild := true }),
+    ("infaz-kadin-0-6-gecici6", { sentence := .determinate (8 * 365), offense := .general, offenseDate := ⟨2020, 3, 15⟩, isWomanWithChild0to6 := true }),
+    ("infaz-50yas-atk-agir-hastalik-gecici6", { sentence := .determinate (12 * 365), offense := .general, offenseDate := ⟨2020, 3, 15⟩, convictAge := 50, medicalInability := .atkApproved }),
+    ("infaz-50yas-hastane-onaysiz-2024", { sentence := .determinate (12 * 365), offense := .general, offenseDate := ⟨2024, 1, 1⟩, convictAge := 50, medicalInability := .hospitalBoardOnly }),
+    ("infaz-65yas-hastane-yalniz-idame-gecici6", { sentence := .determinate (12 * 365), offense := .general, offenseDate := ⟨2020, 3, 15⟩, convictAge := 65, medicalInability := .hospitalBoardOnly }),
+    ("infaz-teror-agmuebbet-yasak", { sentence := .aggravatedLife, offense := .terrorism3713, offenseDate := ⟨2025, 7, 1⟩ }),
+    ("infaz-teror-sureli-m17-2-yasak", { sentence := .determinate (10 * 365), offense := .terrorism3713, offenseDate := ⟨2025, 7, 1⟩, terrorDisqualified := true }),
+    ("infaz-teror-olumden-donusen-yasak", { sentence := .life, offense := .terrorism3713, offenseDate := ⟨2025, 7, 1⟩, commutedFromDeathPenalty := true })
+  ]
+  let infazJson := infazCases.map fun (vid, inp) =>
+    let res := computeExecution inp
+    let (sk, sd) := sentKindStr inp.sentence
+    let (rk, rp) := recidStr inp.recidivism
+    let (effRk, _) := recidStr res.effectiveRecidivism
+    s!"    \{\"id\": \"{vid}\", \"sentenceKind\": \"{sk}\", \"sentenceDays\": {sd}, \"offense\": \"{offStr inp.offense}\", \"offenseDate\": \"{inp.offenseDate}\", \"evaluationDate\": \"{inp.evaluationDate}\", \"isChildAtOffense\": {inp.isChildAtOffense}, \"inOrganization\": {inp.inOrganization}, \"recidivismKind\": \"{rk}\", \"priorSentenceDays\": {rp}, \"victimIsChild\": {inp.victimIsChild}, \"terrorDisqualified\": {inp.terrorDisqualified}, \"commutedFromDeathPenalty\": {inp.commutedFromDeathPenalty}, \"convictAge\": {inp.convictAge}, \"isWomanWithChild0to6\": {inp.isWomanWithChild0to6}, \"medicalInability\": \"{medStr inp.medicalInability}\", \"daysCapUnder15\": {inp.daysCapUnder15}, \"daysCap15To18\": {inp.daysCap15To18}, \"gecici10Path\": \"{gec10Str inp.gecici10Path}\", \"expectedBarred\": {res.conditionalReleaseBarred}, \"expectedIsConvertedFine\": {res.isConvertedFine}, \"expectedChildFineDisallowed\": {res.childConvertedFineDisallowed}, \"expectedCrCreditDays\": {res.conditionalReleaseCreditDays}, \"expectedAllInPrisonPhysicalDays\": {res.allInPrisonPhysicalDays}, \"expectedEarnedInstitutionalCreditDays\": {res.earnedInstitutionalCreditDays}, \"expectedBaseDsWindowDays\": {res.baseDsWindowDays}, \"expectedGecici10BonusDays\": {res.gecici10BonusDays}, \"expectedMinFloorDays\": {res.minInstitutionalFloorDays}, \"expectedEffectiveRecidivism\": \"{effRk}\", \"expectedAppliedDsDays\": {res.appliedDsDays}, \"expectedNetPrisonDays\": {res.netPrisonDays}, \"expectedLaw7550Floor\": {res.law7550FloorApplied}, \"expectedGecici6\": {res.gecici6Applied}, \"expectedGecici10\": {res.gecici10Applied}}"
+
+  let ictimaCases : List (String × List AggregatedSentence) := [
+    ("ictima-iki-genel-28y-tavan", [
+      { sentence := .determinate (30 * 365), offense := .general, offenseDate := ⟨2025, 7, 1⟩ },
+      { sentence := .determinate (30 * 365), offense := .general, offenseDate := ⟨2025, 7, 1⟩ }
+    ]),
+    ("ictima-iki-orgut-32y-tavan", [
+      { sentence := .determinate (30 * 365), offense := .organizedCrimeM220, offenseDate := ⟨2025, 7, 1⟩, inOrganization := true },
+      { sentence := .determinate (30 * 365), offense := .organizedCrimeM220, offenseDate := ⟨2025, 7, 1⟩, inOrganization := true }
+    ]),
+    ("ictima-cocuk-orgut-28y-6008", [
+      { sentence := .determinate (30 * 365), offense := .organizedCrimeM220, offenseDate := ⟨2025, 7, 1⟩, isChildAtOffense := true, inOrganization := true },
+      { sentence := .determinate (30 * 365), offense := .organizedCrimeM220, offenseDate := ⟨2025, 7, 1⟩, isChildAtOffense := true, inOrganization := true }
+    ]),
+    ("ictima-40y-40y-org-cevirme-1g", [
+      { sentence := .determinate (40 * 365), offense := .general, offenseDate := ⟨2025, 7, 1⟩ },
+      { sentence := .determinate (40 * 365), offense := .general, offenseDate := ⟨2025, 7, 1⟩ },
+      { sentence := .convertedFine 1, offense := .organizedCrimeM220, offenseDate := ⟨2025, 7, 1⟩, inOrganization := true }
+    ]),
+    ("ictima-karma-m108-muebbet-unsupported", [
+      { sentence := .life, offense := .general, offenseDate := ⟨2025, 7, 1⟩, recidivism := .second },
+      { sentence := .determinate 365, offense := .general, offenseDate := ⟨2025, 7, 1⟩ }
+    ]),
+    ("ictima-pre6545-cocuk-magdur-muebbet-30y", [
+      { sentence := .life, offense := .homicideSimple, offenseDate := ⟨2014, 6, 27⟩, victimIsChild := true },
+      { sentence := .determinate 365, offense := .general, offenseDate := ⟨2025, 7, 1⟩ }
+    ]),
+    ("ictima-genel-ve-cevirme-para", [
+      { sentence := .determinate (4 * 365), offense := .general, offenseDate := ⟨2025, 7, 1⟩ },
+      { sentence := .convertedFine 365, offense := .general, offenseDate := ⟨2025, 7, 1⟩ }
+    ]),
+    ("ictima-cevirme-1500-arti-1-tekil-tavan", [
+      { sentence := .convertedFine 1500, offense := .general, offenseDate := ⟨2025, 7, 1⟩ },
+      { sentence := .convertedFine 1, offense := .general, offenseDate := ⟨2025, 7, 1⟩ }
+    ]),
+    ("ictima-iki-cevirme-para-5y-tavan", [
+      { sentence := .convertedFine 1000, offense := .general, offenseDate := ⟨2025, 7, 1⟩ },
+      { sentence := .convertedFine 1000, offense := .general, offenseDate := ⟨2025, 7, 1⟩ }
+    ])
+  ]
+  let ictimaItemJson (x : AggregatedSentence) : String :=
+    let (sk, sd) := sentKindStr x.sentence
+    let (rk, rp) := recidStr x.recidivism
+    s!"\{\"sentenceKind\": \"{sk}\", \"sentenceDays\": {sd}, \"offense\": \"{offStr x.offense}\", \"offenseDate\": \"{x.offenseDate}\", \"evaluationDate\": \"{x.evaluationDate}\", \"isChildAtOffense\": {x.isChildAtOffense}, \"inOrganization\": {x.inOrganization}, \"recidivismKind\": \"{rk}\", \"priorSentenceDays\": {rp}, \"victimIsChild\": {x.victimIsChild}, \"terrorDisqualified\": {x.terrorDisqualified}, \"commutedFromDeathPenalty\": {x.commutedFromDeathPenalty}}"
+  let ictimaJson := ictimaCases.map fun (vid, items) =>
+    let itemsArr := String.intercalate ", " (items.map ictimaItemJson)
+    match aggregateConditionalRelease items with
+    | .barred =>
+      s!"    \{\"id\": \"{vid}\", \"items\": [{itemsArr}], \"expectedKind\": \"barred\", \"expectedRawCrSumDays\": 0, \"expectedCeilingDays\": 0, \"expectedEffectiveCrDays\": 0, \"expectedConvertedFineDays\": 0}"
+    | .unsupportedMixedRegime =>
+      s!"    \{\"id\": \"{vid}\", \"items\": [{itemsArr}], \"expectedKind\": \"unsupportedMixedRegime\", \"expectedRawCrSumDays\": 0, \"expectedCeilingDays\": 0, \"expectedEffectiveCrDays\": 0, \"expectedConvertedFineDays\": 0}"
+    | .computed raw ceil eff fine =>
+      s!"    \{\"id\": \"{vid}\", \"items\": [{itemsArr}], \"expectedKind\": \"computed\", \"expectedRawCrSumDays\": {raw}, \"expectedCeilingDays\": {ceil}, \"expectedEffectiveCrDays\": {eff}, \"expectedConvertedFineDays\": {fine}}"
+
+  let totalCount := iyukCases.length + hmkCases.length + laborCases.length + tckCases.length + gvkCases.length + tempCases.length + etebCases.length + tmkCases.length + tckTempCases.length + calDateCases.length + infazCases.length + ictimaCases.length
   IO.println "{"
   IO.println "  \"source\": \"lake exe trlaw golden\","
   IO.println "  \"leanVersion\": \"4.36.0\","
@@ -445,6 +604,12 @@ def printGoldenVectors : IO Unit := do
   IO.println "  ],"
   IO.println "  \"calendarDates\": ["
   IO.println (String.intercalate ",\n" calDateJson)
+  IO.println "  ],"
+  IO.println "  \"infaz5275\": ["
+  IO.println (String.intercalate ",\n" infazJson)
+  IO.println "  ],"
+  IO.println "  \"infazIctima\": ["
+  IO.println (String.intercalate ",\n" ictimaJson)
   IO.println "  ]"
   IO.println "}"
 

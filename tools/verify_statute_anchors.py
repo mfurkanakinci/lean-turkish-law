@@ -186,6 +186,156 @@ ANCHORS: list[dict[str, Any]] = [
             r"theorem\s+iyuk2577_m7_text_matches_calculator",
         ],
     },
+    {
+        "id": "infaz5275-m106-f4-f7-f9",
+        "law": "5275",
+        "article": "Madde 106/4-7-9",
+        "articleFile": "madde-106.md",
+        "statutePhrases": [
+            "Çocuklar hakkında hükmedilen adlî para",
+            "Adlî para cezası yerine çektirilen hapis süresi üç yılı geçemez",
+            "bunun infazında koşullu salıverilme hükümleri uygulanmaz",
+        ],
+        "leanFile": "TrLaw/Codes/Infaz5275.lean",
+        "leanPatterns": [
+            r"\|\s*convertedFine\s*\(days\s*:\s*Nat\)",
+            r"theorem\s+converted_fine_full_sentence_no_cr_no_ds",
+            r"theorem\s+converted_fine_child_disallowed",
+        ],
+    },
+    {
+        "id": "infaz5275-m107-f2-f3",
+        "law": "5275",
+        "article": "Madde 107/2-3",
+        "articleFile": "madde-107.md",
+        "statutePhrases": [
+            "cezalarının yarısını infaz kurumunda çektikleri takdirde",
+            "örgütün faaliyeti çerçevesinde işlenen suçlar ile Terörle Mücadele Kanunu kapsamına giren suçlardan mahkûm olan çocuklar",
+            "Birden fazla süreli hapis cezasına mahkûmiyet hâlinde en fazla yirmisekiz",
+        ],
+        "leanFile": "TrLaw/Codes/Infaz5275.lean",
+        "leanPatterns": [
+            r"def\s+ratioHalf\s*:\s*Ratio\s*:=\s*⟨1,\s*2⟩",
+            r"theorem\s+ictima_general_respects_ceiling",
+            r"28\s*\*\s*daysPerYear",
+        ],
+    },
+    {
+        "id": "infaz5275-m107-f5-7593",
+        "law": "5275",
+        "article": "Madde 107/5 (7593/7)",
+        "articleFile": "madde-107.md",
+        "statutePhrases": [
+            "madde 81, 82 ve 83",
+            "madde 102 ve 103",
+            "madde 188",
+            "madde 220",
+            "onbeş yaşını dolduruncaya kadar infaz kurumunda geçirdiği bir gün, iki gün olarak dikkate alınır",
+        ],
+        "leanFile": "TrLaw/Codes/Infaz5275.lean",
+        "leanPatterns": [
+            r"def\s+dateLaw7593Effective\s*:\s*SimpleDate\s*:=\s*⟨2026,\s*8,\s*18⟩",
+            r"def\s+isExcludedFromLaw7593ChildCredit",
+            r"theorem\s+m104_2_3_not_excluded_from_7593_child_credit",
+            r"theorem\s+anomaly_2026_08_18_law7593_child_cliff",
+        ],
+    },
+    {
+        "id": "infaz5275-m105a-f1-7550",
+        "law": "5275",
+        "article": "Madde 105/A f.1 (7550/13)",
+        "articleFile": "madde-105-a.md",
+        "statutePhrases": [
+            "beş günden az olmamak üzere koşullu salıverilme tarihine kadar ceza infaz kurumunda geçirmesi gereken sürenin en az onda birini",
+        ],
+        "leanFile": "TrLaw/Codes/Infaz5275.lean",
+        "leanPatterns": [
+            r"def\s+dateLaw7550Effective\s*:\s*SimpleDate\s*:=\s*⟨2025,\s*6,\s*4⟩",
+            r"ceilDiv\s+allInPrisonPhys\s+10",
+            r"theorem\s+law7550_floor_holds",
+        ],
+    },
+    {
+        "id": "infaz5275-m108-f2-f3-7550",
+        "law": "5275",
+        "article": "Madde 108/2-3 (7550/14)",
+        "articleFile": "madde-108.md",
+        "statutePhrases": [
+            "tekerrüre esas alınan cezanın en ağırından fazla olamaz",
+            "süreli hapis cezaları bakımından koşullu salıverilme oranı dörtte üç olarak uygulanır",
+        ],
+        "leanFile": "TrLaw/Codes/Infaz5275.lean",
+        "leanPatterns": [
+            r"theorem\s+m108_2_caps_first_recidivism",
+            r"theorem\s+anomaly_m108_2_recidivism_cap_jump",
+            r"ratioThreeQuarters",
+        ],
+    },
+    {
+        "id": "infaz5275-m108-f8-child-victim",
+        "law": "5275",
+        "article": "Madde 108/8",
+        "articleFile": "madde-108.md",
+        "statutePhrases": [
+            "Çocuğa karşı işlenen bir suçtan dolayı ağırlaştırılmış müebbet hapis cezasına veya müebbet hapis cezasına mahkûmiyet hâlinde birinci fıkradaki koşullu salıverilme süreleri uygulanır",
+            "Ağırlaştırılmış müebbet hapis cezasının otuzdokuz yılının",
+            "Müebbet hapis cezasının otuzüç yılının",
+        ],
+        "leanFile": "TrLaw/Codes/Infaz5275.lean",
+        "leanPatterns": [
+            r"victimIsChild\s*:\s*Bool",
+            r"theorem\s+m108_8_child_victim_life_years",
+        ],
+    },
+    {
+        "id": "tmk3713-m17-cr-bars",
+        "law": "3713",
+        "article": "Madde 17/2-4",
+        "articleFile": "madde-017.md",
+        "statutePhrases": [
+            "firar veya ayaklanma suçundan mahkûm edilmiş bulunanlar ile disiplin cezası olarak üç defa hücre hapsi cezası almış olanlar",
+            "hükümlerinin kesinleşme tarihinden sonra bu Kanunun kapsamına giren bir suçu işlemeleri halinde, şartla salıverilmeden yararlanamazlar",
+            "müebbet ağır hapis cezasına dönüştürülen terör suçluları",
+        ],
+        "leanFile": "TrLaw/Codes/Infaz5275.lean",
+        "leanPatterns": [
+            r"terrorDisqualified\s*:\s*Bool",
+            r"commutedFromDeathPenalty\s*:\s*Bool",
+            r"theorem\s+terror_3713_bars_cr",
+        ],
+    },
+    {
+        "id": "infaz5275-gecici10-f6",
+        "law": "5275",
+        "article": "Gecici Madde 10/6",
+        "articleFile": "gecici-madde-010.md",
+        "statutePhrases": [
+            "31/7/2023 tarihi ve öncesinde işlenmiş suçlar",
+            "en az üç ay açık ceza infaz kurumunda kalmış olmak şartıyla",
+            "üç yıl erken yararlandırılır",
+        ],
+        "leanFile": "TrLaw/Codes/Infaz5275.lean",
+        "leanPatterns": [
+            r"def\s+dateGecici10Cutoff\s*:\s*SimpleDate\s*:=\s*⟨2023,\s*7,\s*31⟩",
+            r"def\s+isGecici10_6Eligible",
+            r"inductive\s+Gecici10Path",
+            r"theorem\s+anomaly_gecici6_vs_gecici10_scope_asymmetry",
+        ],
+    },
+    {
+        "id": "tck5237-m58-f5-child-recid",
+        "law": "5237",
+        "article": "Madde 58/5",
+        "articleFile": "madde-058.md",
+        "statutePhrases": [
+            "Fiili işlediği sırada onsekiz yaşını doldurmamış olan kişilerin işlediği suçlar dolayısıyla tekerrür hükümleri uygulanmaz",
+        ],
+        "leanFile": "TrLaw/Codes/Infaz5275.lean",
+        "leanPatterns": [
+            r"def\s+effectiveRecidivism",
+            r"theorem\s+child_never_recidivist",
+        ],
+    },
 ]
 
 

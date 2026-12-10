@@ -1,6 +1,6 @@
 # Reproduction and Independent Verification Guide
 
-This guide explains how to rebuild every Lean 4 theorem in `lean-turkish-law`, verify the 95 golden test vectors and 14 statute anchors, run the deterministic CLI/MCP tool, and independently audit any published finding against official Turkish legal sources.
+This guide explains how to rebuild every Lean 4 theorem in `lean-turkish-law`, verify the 179 golden test vectors and 24 statute anchors, run the deterministic CLI/MCP tool, and independently audit any published finding against official Turkish legal sources.
 
 ## 1. Prerequisites
 
@@ -16,7 +16,7 @@ lake build
 lake exe trlaw golden > ../results/golden_vectors.json
 ```
 
-The build must finish with **0 errors**, **0 warnings**, and **0 `sorry`** across all 117 Lake build jobs.
+The build must finish with **0 errors**, **0 warnings**, and **0 `sorry`** across all 120 Lake build jobs.
 
 ## 3. Verify Lean-to-TypeScript equivalence and statute anchors
 

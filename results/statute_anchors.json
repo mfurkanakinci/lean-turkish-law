@@ -1,5 +1,5 @@
 {
-  "totalAnchors": 15,
+  "totalAnchors": 24,
   "archiveVerified": true,
   "allPassed": true,
   "anchors": [
@@ -150,6 +150,96 @@
       "article": "Madde 7/1 (Metinden Degere)",
       "leanModule": "TrLaw.TextReader",
       "ruleSummary": "IYUK m.7/1 resmi ibaresinin Lean cekirdeginde dogrudan okunup (60, 30) gun hesabina baglanmasi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "infaz5275-m106-f4-f7-f9",
+      "law": "5275",
+      "lawName": "5275 sayili Ceza ve Guvenlik Tedbirlerinin Infazi Hakkinda Kanun",
+      "article": "Madde 106/4-7-9",
+      "leanModule": "TrLaw.Codes.Infaz5275",
+      "ruleSummary": "5275 m.106/4-7-9 cocukta para cezasinin hapse cevrilmemesi, 3/5 yil tavani ve kosullu saliverilme yasagi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "infaz5275-m107-f2-f3",
+      "law": "5275",
+      "lawName": "5275 sayili Ceza ve Guvenlik Tedbirlerinin Infazi Hakkinda Kanun",
+      "article": "Madde 107/2-3",
+      "leanModule": "TrLaw.Codes.Infaz5275",
+      "ruleSummary": "5275 m.107/2 genel 1/2 kosullu saliverilme orani ve m.107/3(e) sureli hapis ictima 28 yil tavani",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "infaz5275-m107-f5-7593",
+      "law": "5275",
+      "lawName": "5275 sayili Ceza ve Guvenlik Tedbirlerinin Infazi Hakkinda Kanun",
+      "article": "Madde 107/5 (7593/7)",
+      "leanModule": "TrLaw.Codes.Infaz5275",
+      "ruleSummary": "5275 m.107/5 (7593/7 md.) 15 yas alti 1 gun = 2 gun kurali ve 81-83, 102-103, 188, 220 haric tutma siniri (m.104/2-3 haric degil)",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "infaz5275-m105a-f1-7550",
+      "law": "5275",
+      "lawName": "5275 sayili Ceza ve Guvenlik Tedbirlerinin Infazi Hakkinda Kanun",
+      "article": "Madde 105/A f.1 (7550/13)",
+      "leanModule": "TrLaw.Codes.Infaz5275",
+      "ruleSummary": "5275 m.105/A f.1 (4/6/2025-7550/13 md.) denetimli serbestlik oncesi en az 5 gun ve KS suresinin onda biri kurum tabani",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "infaz5275-m108-f2-f3-7550",
+      "law": "5275",
+      "lawName": "5275 sayili Ceza ve Guvenlik Tedbirlerinin Infazi Hakkinda Kanun",
+      "article": "Madde 108/2-3 (7550/14)",
+      "leanModule": "TrLaw.Codes.Infaz5275",
+      "ruleSummary": "5275 m.108/2 birinci tekerrur en agir onceki ceza tavani ve m.108/3 (7550/14) ikinci tekerrur 3/4 orani",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "infaz5275-m108-f8-child-victim",
+      "law": "5275",
+      "lawName": "5275 sayili Ceza ve Guvenlik Tedbirlerinin Infazi Hakkinda Kanun",
+      "article": "Madde 108/8",
+      "leanModule": "TrLaw.Codes.Infaz5275",
+      "ruleSummary": "5275 m.108/8 cocuga karsi islenen suclarda agirlastirilmis muebbet 39 yil, muebbet 33 yil kosullu saliverilme suresi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "tmk3713-m17-cr-bars",
+      "law": "3713",
+      "lawName": "3713 sayili Terorle Mucadele Kanunu",
+      "article": "Madde 17/2-4",
+      "leanModule": "TrLaw.Codes.Infaz5275",
+      "ruleSummary": "3713 m.17/2-4 firar/ayaklanma/3 hucre hapsi, kesinlesme sonrasi tekrar teror sucu ve olum cezasindan donusturulen muebbette KS yasagi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "infaz5275-gecici10-f6",
+      "law": "5275",
+      "lawName": "5275 sayili Ceza ve Guvenlik Tedbirlerinin Infazi Hakkinda Kanun",
+      "article": "Gecici Madde 10/6",
+      "leanModule": "TrLaw.Codes.Infaz5275",
+      "ruleSummary": "5275 Gecici m.10/6 31/7/2023 esigi, iki ayri kurum yolu (kapalidan aciga vs zaten acikta) ve 3 yil erken DS kapsam listesi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "tck5237-m58-f5-child-recid",
+      "law": "5237",
+      "lawName": "5237 sayili Turk Ceza Kanunu",
+      "article": "Madde 58/5",
+      "leanModule": "TrLaw.Codes.Infaz5275",
+      "ruleSummary": "TCK m.58/5 uyarinca 18 yasindan kucuk faillerde tekerrur hukumlerinin uygulanmamasi",
       "leanMatched": true,
       "statuteTextMatched": true
     }

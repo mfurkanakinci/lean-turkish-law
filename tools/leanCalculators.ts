@@ -1457,3 +1457,913 @@ export function isValidCalendarDateString(raw: string): boolean | null {
   if (d < 1 || d > daysInMonth(y, m)) return false;
   return true;
 }
+
+// ============================================================================
+// 8. 5275 SAYILI CEZA VE GÜVENLİK TEDBİRLERİNİN İNFAZI HAKKINDA KANUN
+//    (TrLaw.Codes.Infaz5275 ile 1:1 birebir eşdeğer)
+// ============================================================================
+
+export type InfazSentenceKind = 'determinate' | 'convertedFine' | 'life' | 'aggravatedLife';
+
+export type InfazOffenseClass =
+  | 'general'
+  | 'familyInjuryM86'
+  | 'familyAggravatedInjuryM87'
+  | 'injuryM87_2d'
+  | 'tortureTorment'
+  | 'homicideSimple'
+  | 'homicideQualifiedDEF'
+  | 'earthquakeNegligentHomicide'
+  | 'earthquakeIntentionalHomicide'
+  | 'sexualM102_1'
+  | 'sexualHarassmentM105'
+  | 'sexualAssaultAbuseM102_2_103'
+  | 'sexualMinorM104_2_3'
+  | 'privacyM132_138'
+  | 'drugTraffickingM188'
+  | 'stateSecretsM326_339'
+  | 'stateSecurityCh456'
+  | 'organizedCrimeM220'
+  | 'terrorism3713'
+  | 'mit2937';
+
+export type InfazRecidivismKind = 'none' | 'first' | 'second';
+
+export type InfazGecici10Path =
+  | 'none'
+  | 'closedToOpen_within3Y'
+  | 'closedToOpen_over3Y'
+  | 'alreadyInOpen';
+
+export type InfazMedicalInabilityStatus = 'none' | 'hospitalBoardOnly' | 'atkApproved';
+
+export type InfazLawVersion = 'v2014_pre6545' | 'v2014_6545' | 'v2016_671' | 'v2020_7242' | 'v2025_7550';
+
+export interface InfazExecutionInput {
+  sentenceKind: InfazSentenceKind;
+  sentenceDays: number;
+  offense: InfazOffenseClass;
+  offenseDateIso: string;
+  evaluationDateIso?: string;
+  isChildAtOffense?: boolean;
+  inOrganization?: boolean;
+  recidivismKind?: InfazRecidivismKind;
+  priorSentenceDays?: number;
+  victimIsChild?: boolean;
+  terrorDisqualified?: boolean;
+  commutedFromDeathPenalty?: boolean;
+  convictAge?: number;
+  isWomanWithChild0to6?: boolean;
+  medicalInability?: InfazMedicalInabilityStatus;
+  daysCapUnder15?: number;
+  daysCap15To18?: number;
+  gecici10Path?: InfazGecici10Path;
+}
+
+export interface InfazExecutionResult {
+  conditionalReleaseBarred: boolean;
+  isConvertedFine: boolean;
+  childConvertedFineDisallowed: boolean;
+  conditionalReleaseCreditDays: number;
+  allInPrisonPhysicalDays: number;
+  earnedInstitutionalCreditDays: number;
+  baseDsWindowDays: number;
+  gecici10BonusDays: number;
+  minInstitutionalFloorDays: number;
+  appliedDsDays: number;
+  netPrisonDays: number;
+  effectiveRecidivism: InfazRecidivismKind;
+  law7550FloorApplied: boolean;
+  gecici6Applied: boolean;
+  gecici10Applied: boolean;
+  ratioKind: 'barred' | 'convertedFine' | 'fraction' | 'years';
+  ratioNum: number;
+  ratioDen: number;
+  ratioYears: number;
+  ratioCappedByM108_2: boolean;
+}
+
+const INFAZ_DAYS_PER_YEAR = 365;
+const INFAZ_DAYS_PER_MONTH = 30;
+const EPOCH_6545 = toEpochDay({ year: 2014, month: 6, day: 28 });
+const EPOCH_KHK671_CUTOFF = toEpochDay({ year: 2016, month: 7, day: 1 });
+const EPOCH_KHK671_EFF = toEpochDay({ year: 2016, month: 8, day: 17 });
+const EPOCH_GECICI6 = toEpochDay({ year: 2020, month: 3, day: 30 });
+const EPOCH_LAW7242 = toEpochDay({ year: 2020, month: 4, day: 15 });
+const EPOCH_LAW7456 = toEpochDay({ year: 2023, month: 7, day: 15 });
+const EPOCH_GECICI10 = toEpochDay({ year: 2023, month: 7, day: 31 });
+const EPOCH_LAW7550 = toEpochDay({ year: 2025, month: 6, day: 4 });
+const EPOCH_LAW7593 = toEpochDay({ year: 2026, month: 8, day: 18 });
+const DEFAULT_INFAZ_EVAL_ISO = '2026-12-10';
+
+interface InfazRatio {
+  num: number;
+  den: number;
+}
+
+const R_HALF: InfazRatio = { num: 1, den: 2 };
+const R_TWO_THIRDS: InfazRatio = { num: 2, den: 3 };
+const R_THREE_QUARTERS: InfazRatio = { num: 3, den: 4 };
+
+function maxInfazRatio(r1: InfazRatio, r2: InfazRatio): InfazRatio {
+  return r1.num * r2.den >= r2.num * r1.den ? r1 : r2;
+}
+
+function applyInfazRatio(days: number, r: InfazRatio): number {
+  if (r.den === 0) return days;
+  return Math.floor((days * r.num) / r.den);
+}
+
+function infazCeilDiv(n: number, d: number): number {
+  if (d === 0) return n;
+  return Math.floor((n + d - 1) / d);
+}
+
+export function isInfazGecici6_1Eligible(c: InfazOffenseClass): boolean {
+  return c === 'general' || c === 'earthquakeNegligentHomicide' || c === 'organizedCrimeM220' || c === 'mit2937';
+}
+
+export function isInfazGecici6_2Eligible(c: InfazOffenseClass): boolean {
+  return !(
+    c === 'homicideSimple' ||
+    c === 'homicideQualifiedDEF' ||
+    c === 'earthquakeIntentionalHomicide' ||
+    c === 'sexualM102_1' ||
+    c === 'sexualHarassmentM105' ||
+    c === 'sexualAssaultAbuseM102_2_103' ||
+    c === 'sexualMinorM104_2_3' ||
+    c === 'privacyM132_138' ||
+    c === 'stateSecretsM326_339' ||
+    c === 'stateSecurityCh456' ||
+    c === 'terrorism3713'
+  );
+}
+
+export function isInfazGecici10_6Eligible(c: InfazOffenseClass, inOrganization: boolean): boolean {
+  if (inOrganization) return false;
+  return !(
+    c === 'homicideQualifiedDEF' ||
+    c === 'earthquakeNegligentHomicide' ||
+    c === 'earthquakeIntentionalHomicide' ||
+    c === 'sexualM102_1' ||
+    c === 'sexualAssaultAbuseM102_2_103' ||
+    c === 'sexualMinorM104_2_3' ||
+    c === 'stateSecretsM326_339' ||
+    c === 'stateSecurityCh456' ||
+    c === 'organizedCrimeM220' ||
+    c === 'terrorism3713'
+  );
+}
+
+function isExcludedFromLaw7593ChildCredit(c: InfazOffenseClass): boolean {
+  return (
+    c === 'homicideSimple' ||
+    c === 'homicideQualifiedDEF' ||
+    c === 'earthquakeIntentionalHomicide' ||
+    c === 'sexualM102_1' ||
+    c === 'sexualAssaultAbuseM102_2_103' ||
+    c === 'drugTraffickingM188' ||
+    c === 'organizedCrimeM220'
+  );
+}
+
+export function isKhk671EligibleInfaz(c: InfazOffenseClass): boolean {
+  return (
+    c === 'general' ||
+    c === 'injuryM87_2d' ||
+    c === 'tortureTorment' ||
+    c === 'earthquakeNegligentHomicide' ||
+    c === 'organizedCrimeM220' ||
+    c === 'mit2937'
+  );
+}
+
+export function lawVersionAtEpochInfaz(e: number): InfazLawVersion {
+  if (e < EPOCH_6545) return 'v2014_pre6545';
+  if (e < EPOCH_KHK671_EFF) return 'v2014_6545';
+  if (e < EPOCH_LAW7242) return 'v2016_671';
+  if (e < EPOCH_LAW7550) return 'v2020_7242';
+  return 'v2025_7550';
+}
+
+export function applicableLawVersionsInfaz(offEpoch: number, evalEpoch: number): InfazLawVersion[] {
+  const hi = Math.max(offEpoch, evalEpoch);
+  const startV: InfazLawVersion =
+    offEpoch < EPOCH_6545
+      ? 'v2014_pre6545'
+      : offEpoch < EPOCH_LAW7242
+        ? 'v2014_6545'
+        : offEpoch < EPOCH_LAW7550
+          ? 'v2020_7242'
+          : 'v2025_7550';
+  const out: InfazLawVersion[] = [startV];
+  if (offEpoch < EPOCH_6545 && EPOCH_6545 <= hi) out.push('v2014_6545');
+  if (offEpoch <= EPOCH_KHK671_CUTOFF && EPOCH_KHK671_EFF <= hi) out.push('v2016_671');
+  if (offEpoch < EPOCH_LAW7242 && EPOCH_LAW7242 <= hi) out.push('v2020_7242');
+  if (offEpoch < EPOCH_LAW7550 && EPOCH_LAW7550 <= hi) out.push('v2025_7550');
+  return out;
+}
+
+function baseRatioUnderVersionInfaz(
+  ver: InfazLawVersion,
+  c: InfazOffenseClass,
+  isChild: boolean,
+  inOrg: boolean,
+): InfazRatio {
+  const isOrgScope = inOrg || c === 'organizedCrimeM220';
+  let r: InfazRatio;
+  if (ver === 'v2014_pre6545') {
+    r = c === 'terrorism3713' ? (isChild ? R_TWO_THIRDS : R_THREE_QUARTERS) : R_TWO_THIRDS;
+  } else if (ver === 'v2014_6545') {
+    if (
+      c === 'sexualAssaultAbuseM102_2_103' ||
+      c === 'sexualMinorM104_2_3' ||
+      c === 'drugTraffickingM188' ||
+      c === 'terrorism3713'
+    ) {
+      r = isChild ? R_TWO_THIRDS : R_THREE_QUARTERS;
+    } else {
+      r = R_TWO_THIRDS;
+    }
+  } else if (ver === 'v2016_671') {
+    if (isKhk671EligibleInfaz(c)) {
+      r = R_HALF;
+    } else if (
+      c === 'sexualAssaultAbuseM102_2_103' ||
+      c === 'sexualMinorM104_2_3' ||
+      c === 'drugTraffickingM188' ||
+      c === 'terrorism3713'
+    ) {
+      r = isChild ? R_TWO_THIRDS : R_THREE_QUARTERS;
+    } else {
+      r = R_TWO_THIRDS;
+    }
+  } else {
+    switch (c) {
+      case 'general':
+      case 'familyInjuryM86':
+      case 'familyAggravatedInjuryM87':
+      case 'earthquakeNegligentHomicide':
+        r = R_HALF;
+        break;
+      case 'injuryM87_2d':
+      case 'tortureTorment':
+      case 'homicideSimple':
+      case 'homicideQualifiedDEF':
+      case 'earthquakeIntentionalHomicide':
+      case 'sexualM102_1':
+      case 'sexualHarassmentM105':
+      case 'privacyM132_138':
+      case 'stateSecretsM326_339':
+      case 'mit2937':
+      case 'organizedCrimeM220':
+        r = R_TWO_THIRDS;
+        break;
+      case 'stateSecurityCh456':
+        r = inOrg ? R_TWO_THIRDS : R_HALF;
+        break;
+      case 'sexualAssaultAbuseM102_2_103':
+      case 'sexualMinorM104_2_3':
+      case 'drugTraffickingM188':
+      case 'terrorism3713':
+        r = isChild ? R_TWO_THIRDS : R_THREE_QUARTERS;
+        break;
+    }
+  }
+  if (!isOrgScope) return r;
+  if (ver === 'v2014_pre6545' || ver === 'v2014_6545' || ver === 'v2016_671') {
+    return isChild ? r : maxInfazRatio(r, R_THREE_QUARTERS);
+  }
+  return maxInfazRatio(r, R_TWO_THIRDS);
+}
+
+interface VersionCrResult {
+  crDays: number;
+  ratio: InfazRatio;
+  cappedByM108_2: boolean;
+}
+
+export function determinateCrUnderVersionInfaz(
+  ver: InfazLawVersion,
+  days: number,
+  c: InfazOffenseClass,
+  isChild: boolean,
+  inOrg: boolean,
+  recidKind: InfazRecidivismKind,
+  priorSentenceDays: number,
+): VersionCrResult | null {
+  const effRecid: InfazRecidivismKind = isChild ? 'none' : recidKind;
+  const baseR = baseRatioUnderVersionInfaz(ver, c, isChild, inOrg);
+  const baseCr = applyInfazRatio(days, baseR);
+  if (effRecid === 'none') {
+    return { crDays: baseCr, ratio: baseR, cappedByM108_2: false };
+  }
+  if (effRecid === 'first') {
+    const recidRatio =
+      ver === 'v2014_pre6545' || ver === 'v2014_6545' || ver === 'v2016_671' ? R_THREE_QUARTERS : R_TWO_THIRDS;
+    const r1 = maxInfazRatio(baseR, recidRatio);
+    const rawCr = applyInfazRatio(days, r1);
+    const capped = Math.min(rawCr, baseCr + Math.max(0, Math.floor(priorSentenceDays)));
+    return { crDays: capped, ratio: r1, cappedByM108_2: capped < rawCr };
+  }
+  if (ver !== 'v2025_7550') return null;
+  const r2 = maxInfazRatio(baseR, R_THREE_QUARTERS);
+  return { crDays: applyInfazRatio(days, r2), ratio: r2, cappedByM108_2: false };
+}
+
+function isInfazConditionalReleaseBarred(
+  sentenceKind: InfazSentenceKind,
+  offense: InfazOffenseClass,
+  inOrg: boolean,
+  terrorDisqualified: boolean,
+  commutedFromDeathPenalty: boolean,
+): boolean {
+  if (offense === 'terrorism3713' && terrorDisqualified) return true;
+  if (sentenceKind === 'aggravatedLife') {
+    if (offense === 'terrorism3713') return true;
+    if (offense === 'stateSecurityCh456') return inOrg;
+    return false;
+  }
+  if (sentenceKind === 'life') {
+    return offense === 'terrorism3713' && commutedFromDeathPenalty;
+  }
+  return false;
+}
+
+interface SingleCrMeta {
+  barred: boolean;
+  crDays: number;
+  ratioKind: 'barred' | 'convertedFine' | 'fraction' | 'years';
+  ratioNum: number;
+  ratioDen: number;
+  ratioYears: number;
+  ratioCappedByM108_2: boolean;
+}
+
+function singleInfazCr(
+  sentenceKind: InfazSentenceKind,
+  sentenceDays: number,
+  offense: InfazOffenseClass,
+  offEpoch: number,
+  evalEpoch: number,
+  isChild: boolean,
+  inOrg: boolean,
+  recidKind: InfazRecidivismKind,
+  priorSentenceDays: number,
+  victimIsChild: boolean,
+  terrorDisqualified: boolean,
+  commutedFromDeathPenalty: boolean,
+): SingleCrMeta {
+  if (isInfazConditionalReleaseBarred(sentenceKind, offense, inOrg, terrorDisqualified, commutedFromDeathPenalty)) {
+    return {
+      barred: true,
+      crDays: 0,
+      ratioKind: 'barred',
+      ratioNum: 0,
+      ratioDen: 0,
+      ratioYears: 0,
+      ratioCappedByM108_2: false,
+    };
+  }
+  const effRecid: InfazRecidivismKind = isChild ? 'none' : recidKind;
+  const orgAdult = !isChild && (inOrg || offense === 'organizedCrimeM220' || offense === 'terrorism3713');
+  const post6545 = offEpoch >= EPOCH_6545;
+
+  if (sentenceKind === 'convertedFine') {
+    const capped = isChild ? 0 : Math.min(sentenceDays, 3 * INFAZ_DAYS_PER_YEAR);
+    return {
+      barred: false,
+      crDays: capped,
+      ratioKind: 'convertedFine',
+      ratioNum: 1,
+      ratioDen: 1,
+      ratioYears: 0,
+      ratioCappedByM108_2: false,
+    };
+  }
+
+  const isM108_9Offense =
+    offense === 'sexualAssaultAbuseM102_2_103' ||
+    offense === 'sexualMinorM104_2_3' ||
+    offense === 'drugTraffickingM188';
+
+  if (sentenceKind === 'aggravatedLife') {
+    if (effRecid === 'second' && evalEpoch < EPOCH_LAW7550) {
+      return {
+        barred: true,
+        crDays: 0,
+        ratioKind: 'barred',
+        ratioNum: 0,
+        ratioDen: 0,
+        ratioYears: 0,
+        ratioCappedByM108_2: false,
+      };
+    }
+    const yrs =
+      victimIsChild && post6545
+        ? 39
+        : effRecid !== 'none'
+          ? 39
+          : post6545 && isM108_9Offense
+            ? isChild
+              ? 30
+              : 39
+            : orgAdult
+              ? 36
+              : 30;
+    return {
+      barred: false,
+      crDays: yrs * INFAZ_DAYS_PER_YEAR,
+      ratioKind: 'years',
+      ratioNum: 0,
+      ratioDen: 0,
+      ratioYears: yrs,
+      ratioCappedByM108_2: false,
+    };
+  }
+  if (sentenceKind === 'life') {
+    if (effRecid === 'second' && evalEpoch < EPOCH_LAW7550) {
+      return {
+        barred: true,
+        crDays: 0,
+        ratioKind: 'barred',
+        ratioNum: 0,
+        ratioDen: 0,
+        ratioYears: 0,
+        ratioCappedByM108_2: false,
+      };
+    }
+    const yrs =
+      victimIsChild && post6545
+        ? 33
+        : effRecid !== 'none'
+          ? 33
+          : post6545 && isM108_9Offense
+            ? isChild
+              ? 24
+              : 33
+            : orgAdult
+              ? 30
+              : 24;
+    return {
+      barred: false,
+      crDays: yrs * INFAZ_DAYS_PER_YEAR,
+      ratioKind: 'years',
+      ratioNum: 0,
+      ratioDen: 0,
+      ratioYears: yrs,
+      ratioCappedByM108_2: false,
+    };
+  }
+
+  const versions = applicableLawVersionsInfaz(offEpoch, evalEpoch);
+  let best: VersionCrResult | null = null;
+  for (const ver of versions) {
+    const cand = determinateCrUnderVersionInfaz(ver, sentenceDays, offense, isChild, inOrg, recidKind, priorSentenceDays);
+    if (cand !== null && (best === null || cand.crDays < best.crDays)) {
+      best = cand;
+    }
+  }
+  if (best === null) {
+    return {
+      barred: true,
+      crDays: 0,
+      ratioKind: 'barred',
+      ratioNum: 0,
+      ratioDen: 0,
+      ratioYears: 0,
+      ratioCappedByM108_2: false,
+    };
+  }
+  return {
+    barred: false,
+    crDays: best.crDays,
+    ratioKind: 'fraction',
+    ratioNum: best.ratio.num,
+    ratioDen: best.ratio.den,
+    ratioYears: 0,
+    ratioCappedByM108_2: best.cappedByM108_2,
+  };
+}
+
+function childCreditMultipliersInfaz(c: InfazOffenseClass, offEpoch: number, evalEpoch: number): [number, number] {
+  const gec6InForce = evalEpoch >= EPOCH_LAW7242;
+  const law7593InForce = evalEpoch >= EPOCH_LAW7593;
+  if (gec6InForce && offEpoch <= EPOCH_GECICI6) return [3, 2];
+  if (!law7593InForce || offEpoch < EPOCH_LAW7593) return [2, 1];
+  if (isExcludedFromLaw7593ChildCredit(c)) return [1, 1];
+  return [2, 1];
+}
+
+function institutionalCreditForPhysicalDaysInfaz(
+  physDays: number,
+  cap15: number,
+  cap18: number,
+  m15: number,
+  m18: number,
+): number {
+  const mult15 = Math.max(1, m15);
+  const mult18 = Math.max(1, m18);
+  const d15 = Math.min(physDays, cap15);
+  const rem1 = physDays - d15;
+  const d18 = Math.min(rem1, cap18);
+  const dAdult = rem1 - d18;
+  return d15 * mult15 + d18 * mult18 + dAdult;
+}
+
+function physicalDaysForCreditInfaz(
+  neededCredit: number,
+  cap15: number,
+  cap18: number,
+  m15: number,
+  m18: number,
+): number {
+  const mult15 = Math.max(1, m15);
+  const mult18 = Math.max(1, m18);
+  const maxCred15 = cap15 * mult15;
+  if (neededCredit <= maxCred15) {
+    return infazCeilDiv(neededCredit, mult15);
+  }
+  const rem1 = neededCredit - maxCred15;
+  const maxCred18 = cap18 * mult18;
+  if (rem1 <= maxCred18) {
+    return cap15 + infazCeilDiv(rem1, mult18);
+  }
+  return cap15 + cap18 + (rem1 - maxCred18);
+}
+
+function solveInstitutionalAndDsInfaz(
+  crCredit: number,
+  dsCap: number,
+  minFloor: number,
+  cap15: number,
+  cap18: number,
+  m15: number,
+  m18: number,
+): { netPrison: number; appliedDs: number } {
+  const allInPrisonPhys = physicalDaysForCreditInfaz(crCredit, cap15, cap18, m15, m18);
+  const neededInstCredit = crCredit - Math.min(crCredit, dsCap);
+  const rawPhys = physicalDaysForCreditInfaz(neededInstCredit, cap15, cap18, m15, m18);
+  const boundedFloor = Math.min(allInPrisonPhys, minFloor);
+  const netPrison = Math.min(allInPrisonPhys, Math.max(rawPhys, boundedFloor));
+  const earnedCredit = institutionalCreditForPhysicalDaysInfaz(netPrison, cap15, cap18, m15, m18);
+  const appliedDs = crCredit - Math.min(crCredit, earnedCredit);
+  return { netPrison, appliedDs };
+}
+
+export function computeInfaz5275(inp: InfazExecutionInput): InfazExecutionResult {
+  const isChild = Boolean(inp.isChildAtOffense);
+  const inOrg = Boolean(inp.inOrganization);
+  const recidKind: InfazRecidivismKind = inp.recidivismKind ?? 'none';
+  const priorDays = Math.max(0, Math.floor(inp.priorSentenceDays ?? 0));
+  const victimIsChild = Boolean(inp.victimIsChild);
+  const terrorDisqualified = Boolean(inp.terrorDisqualified);
+  const commutedFromDeathPenalty = Boolean(inp.commutedFromDeathPenalty);
+  const convictAge = Math.max(0, Math.floor(inp.convictAge ?? 30));
+  const isWomanWithChild0to6 = Boolean(inp.isWomanWithChild0to6);
+  const medicalInability: InfazMedicalInabilityStatus = inp.medicalInability ?? 'none';
+  const daysCapUnder15 = Math.max(0, Math.floor(inp.daysCapUnder15 ?? 0));
+  const daysCap15To18 = Math.max(0, Math.floor(inp.daysCap15To18 ?? 0));
+  const gecici10Path: InfazGecici10Path = inp.gecici10Path ?? 'none';
+  const sentenceDays = Math.max(0, Math.floor(inp.sentenceDays));
+  const offEpoch = toEpochDay(fromIsoDate(inp.offenseDateIso));
+  const evalEpoch = toEpochDay(fromIsoDate(inp.evaluationDateIso ?? DEFAULT_INFAZ_EVAL_ISO));
+  const effRecid: InfazRecidivismKind = isChild ? 'none' : recidKind;
+
+  if (inp.sentenceKind === 'convertedFine') {
+    if (isChild) {
+      return {
+        conditionalReleaseBarred: false,
+        isConvertedFine: true,
+        childConvertedFineDisallowed: true,
+        conditionalReleaseCreditDays: 0,
+        allInPrisonPhysicalDays: 0,
+        earnedInstitutionalCreditDays: 0,
+        baseDsWindowDays: 0,
+        gecici10BonusDays: 0,
+        minInstitutionalFloorDays: 0,
+        appliedDsDays: 0,
+        netPrisonDays: 0,
+        effectiveRecidivism: 'none',
+        law7550FloorApplied: false,
+        gecici6Applied: false,
+        gecici10Applied: false,
+        ratioKind: 'convertedFine',
+        ratioNum: 1,
+        ratioDen: 1,
+        ratioYears: 0,
+        ratioCappedByM108_2: false,
+      };
+    }
+    const capped = Math.min(sentenceDays, 3 * INFAZ_DAYS_PER_YEAR);
+    return {
+      conditionalReleaseBarred: false,
+      isConvertedFine: true,
+      childConvertedFineDisallowed: false,
+      conditionalReleaseCreditDays: capped,
+      allInPrisonPhysicalDays: capped,
+      earnedInstitutionalCreditDays: capped,
+      baseDsWindowDays: 0,
+      gecici10BonusDays: 0,
+      minInstitutionalFloorDays: capped,
+      appliedDsDays: 0,
+      netPrisonDays: capped,
+      effectiveRecidivism: effRecid,
+      law7550FloorApplied: false,
+      gecici6Applied: false,
+      gecici10Applied: false,
+      ratioKind: 'convertedFine',
+      ratioNum: 1,
+      ratioDen: 1,
+      ratioYears: 0,
+      ratioCappedByM108_2: false,
+    };
+  }
+
+  const single = singleInfazCr(
+    inp.sentenceKind,
+    sentenceDays,
+    inp.offense,
+    offEpoch,
+    evalEpoch,
+    isChild,
+    inOrg,
+    recidKind,
+    priorDays,
+    victimIsChild,
+    terrorDisqualified,
+    commutedFromDeathPenalty,
+  );
+  if (single.barred) {
+    return {
+      conditionalReleaseBarred: true,
+      isConvertedFine: false,
+      childConvertedFineDisallowed: false,
+      conditionalReleaseCreditDays: 0,
+      allInPrisonPhysicalDays: 0,
+      earnedInstitutionalCreditDays: 0,
+      baseDsWindowDays: 0,
+      gecici10BonusDays: 0,
+      minInstitutionalFloorDays: 0,
+      appliedDsDays: 0,
+      netPrisonDays: 0,
+      effectiveRecidivism: effRecid,
+      law7550FloorApplied: false,
+      gecici6Applied: false,
+      gecici10Applied: false,
+      ratioKind: 'barred',
+      ratioNum: 0,
+      ratioDen: 0,
+      ratioYears: 0,
+      ratioCappedByM108_2: false,
+    };
+  }
+
+  const crCredit = single.crDays;
+  const [m15, m18] = isChild ? childCreditMultipliersInfaz(inp.offense, offEpoch, evalEpoch) : [1, 1];
+  const allInPrisonPhys = physicalDaysForCreditInfaz(crCredit, daysCapUnder15, daysCap15To18, m15, m18);
+
+  const gec6InForce = evalEpoch >= EPOCH_LAW7242;
+  const khk671InForce = evalEpoch >= EPOCH_KHK671_EFF;
+  const gec10InForce = evalEpoch >= EPOCH_LAW7456;
+  const law7550InForce = evalEpoch >= EPOCH_LAW7550;
+
+  const preGec6 = gec6InForce && offEpoch <= EPOCH_GECICI6;
+  const preKhk671 = !gec6InForce && khk671InForce && offEpoch <= EPOCH_KHK671_CUTOFF;
+  const preGec10 = gec10InForce && offEpoch <= EPOCH_GECICI10;
+  const postLaw7550 = law7550InForce && offEpoch >= EPOCH_LAW7550;
+
+  const g6_1 = preGec6 && isInfazGecici6_1Eligible(inp.offense);
+  const g6_2 = preGec6 && isInfazGecici6_2Eligible(inp.offense);
+  const khk671Ds = preKhk671 && isKhk671EligibleInfaz(inp.offense);
+  const stdDs = g6_1
+    ? 3 * INFAZ_DAYS_PER_YEAR
+    : khk671Ds
+      ? 2 * INFAZ_DAYS_PER_YEAR
+      : 1 * INFAZ_DAYS_PER_YEAR;
+  const womanDs = !isWomanWithChild0to6 ? 0 : g6_2 ? 4 * INFAZ_DAYS_PER_YEAR : 2 * INFAZ_DAYS_PER_YEAR;
+  const age70Ds = convictAge >= 70 && g6_2 ? 4 * INFAZ_DAYS_PER_YEAR : 0;
+  let illnessDs = 0;
+  if (medicalInability === 'hospitalBoardOnly') {
+    illnessDs = convictAge >= 65 && g6_2 ? crCredit : 0;
+  } else if (medicalInability === 'atkApproved') {
+    illnessDs = convictAge >= 65 && g6_2 ? crCredit : 3 * INFAZ_DAYS_PER_YEAR;
+  }
+  const baseDs = Math.max(stdDs, womanDs, age70Ds, illnessDs);
+  const gec6Illness = medicalInability !== 'none' && convictAge >= 65;
+  const gec6Used =
+    (g6_1 && baseDs === 3 * INFAZ_DAYS_PER_YEAR) ||
+    (g6_2 && (isWomanWithChild0to6 || convictAge >= 70 || gec6Illness));
+
+  const gec10StatuteEligible = preGec10 && isInfazGecici10_6Eligible(inp.offense, inOrg);
+  const totalImposedDays = inp.sentenceKind === 'determinate' ? sentenceDays : 10 * INFAZ_DAYS_PER_YEAR;
+  let gec10Active = false;
+  let gec10MinStay = 0;
+  if (gec10StatuteEligible) {
+    if (gecici10Path === 'alreadyInOpen') {
+      gec10Active = true;
+      gec10MinStay = 3 * INFAZ_DAYS_PER_MONTH;
+    } else if (gecici10Path === 'closedToOpen_within3Y') {
+      const closedMin = totalImposedDays < 10 * INFAZ_DAYS_PER_YEAR ? 1 * INFAZ_DAYS_PER_MONTH : 3 * INFAZ_DAYS_PER_MONTH;
+      gec10Active = true;
+      gec10MinStay = closedMin + 3 * INFAZ_DAYS_PER_MONTH;
+    }
+  }
+  const gec10Bonus = gec10Active ? 3 * INFAZ_DAYS_PER_YEAR : 0;
+
+  const law7550Applies = postLaw7550 && baseDs > 0;
+  const law7550Min = law7550Applies ? Math.min(allInPrisonPhys, Math.max(5, infazCeilDiv(allInPrisonPhys, 10))) : 0;
+
+  const no10 = solveInstitutionalAndDsInfaz(crCredit, baseDs, law7550Min, daysCapUnder15, daysCap15To18, m15, m18);
+  const with10 = solveInstitutionalAndDsInfaz(
+    crCredit,
+    baseDs + gec10Bonus,
+    gec10MinStay,
+    daysCapUnder15,
+    daysCap15To18,
+    m15,
+    m18,
+  );
+
+  const usedGec10 = gec10Active && with10.netPrison < no10.netPrison;
+  const netPrison = usedGec10 ? with10.netPrison : no10.netPrison;
+  const appliedDs = usedGec10 ? with10.appliedDs : no10.appliedDs;
+  const usedFloor = usedGec10 ? Math.min(allInPrisonPhys, gec10MinStay) : law7550Min;
+  const earnedCred = institutionalCreditForPhysicalDaysInfaz(netPrison, daysCapUnder15, daysCap15To18, m15, m18);
+
+  return {
+    conditionalReleaseBarred: false,
+    isConvertedFine: false,
+    childConvertedFineDisallowed: false,
+    conditionalReleaseCreditDays: crCredit,
+    allInPrisonPhysicalDays: allInPrisonPhys,
+    earnedInstitutionalCreditDays: earnedCred,
+    baseDsWindowDays: baseDs,
+    gecici10BonusDays: usedGec10 ? gec10Bonus : 0,
+    minInstitutionalFloorDays: usedFloor,
+    appliedDsDays: appliedDs,
+    netPrisonDays: netPrison,
+    effectiveRecidivism: effRecid,
+    law7550FloorApplied: law7550Applies && !usedGec10,
+    gecici6Applied: gec6Used,
+    gecici10Applied: usedGec10,
+    ratioKind: single.ratioKind,
+    ratioNum: single.ratioNum,
+    ratioDen: single.ratioDen,
+    ratioYears: single.ratioYears,
+    ratioCappedByM108_2: single.ratioCappedByM108_2,
+  };
+}
+
+export interface InfazAggregatedItem {
+  sentenceKind: InfazSentenceKind;
+  sentenceDays: number;
+  offense: InfazOffenseClass;
+  offenseDateIso: string;
+  evaluationDateIso?: string;
+  isChildAtOffense?: boolean;
+  inOrganization?: boolean;
+  recidivismKind?: InfazRecidivismKind;
+  priorSentenceDays?: number;
+  victimIsChild?: boolean;
+  terrorDisqualified?: boolean;
+  commutedFromDeathPenalty?: boolean;
+}
+
+export type InfazIctimaOutcomeKind = 'barred' | 'unsupportedMixedRegime' | 'computed';
+
+export interface InfazIctimaResult {
+  outcomeKind: InfazIctimaOutcomeKind;
+  rawSumDays: number;
+  ceilingDays: number;
+  effectiveCrDays: number;
+  convertedFineDays: number;
+  cappedByCeiling: boolean;
+}
+
+function hasM108LifeRegimeInfaz(it: InfazAggregatedItem): boolean {
+  if (it.sentenceKind !== 'aggravatedLife' && it.sentenceKind !== 'life') return false;
+  const post6545 = toEpochDay(fromIsoDate(it.offenseDateIso)) >= EPOCH_6545;
+  if (it.victimIsChild && post6545) return true;
+  if (it.isChildAtOffense) return false;
+  const recid = it.recidivismKind ?? 'none';
+  return (
+    recid !== 'none' ||
+    (post6545 &&
+      (it.offense === 'sexualAssaultAbuseM102_2_103' ||
+        it.offense === 'sexualMinorM104_2_3' ||
+        it.offense === 'drugTraffickingM188'))
+  );
+}
+
+export function aggregateInfaz5275(items: InfazAggregatedItem[]): InfazIctimaResult {
+  let rawSum = 0;
+  let regularCount = 0;
+  let fineCappedSum = 0;
+  let fineCount = 0;
+  let aggCount = 0;
+  let lifeCount = 0;
+  let detCount = 0;
+  let hasOrgAdult = false;
+  let hasRecidAdult = false;
+  let anyM108Life = false;
+
+  for (const it of items) {
+    const isChild = Boolean(it.isChildAtOffense);
+    const inOrg = Boolean(it.inOrganization);
+    const recid = it.recidivismKind ?? 'none';
+    const days = Math.max(0, Math.floor(it.sentenceDays));
+
+    if (it.sentenceKind === 'convertedFine') {
+      if (!isChild) {
+        fineCappedSum += Math.min(days, 3 * INFAZ_DAYS_PER_YEAR);
+        fineCount += 1;
+      }
+      continue;
+    }
+
+    regularCount += 1;
+    if (hasM108LifeRegimeInfaz(it)) anyM108Life = true;
+
+    const res = singleInfazCr(
+      it.sentenceKind,
+      days,
+      it.offense,
+      toEpochDay(fromIsoDate(it.offenseDateIso)),
+      toEpochDay(fromIsoDate(it.evaluationDateIso ?? DEFAULT_INFAZ_EVAL_ISO)),
+      isChild,
+      inOrg,
+      recid,
+      it.priorSentenceDays ?? 0,
+      Boolean(it.victimIsChild),
+      Boolean(it.terrorDisqualified),
+      Boolean(it.commutedFromDeathPenalty),
+    );
+    if (res.barred) {
+      return {
+        outcomeKind: 'barred',
+        rawSumDays: 0,
+        ceilingDays: 0,
+        effectiveCrDays: 0,
+        convertedFineDays: 0,
+        cappedByCeiling: false,
+      };
+    }
+    rawSum += res.crDays;
+    if (it.sentenceKind === 'aggravatedLife') aggCount += 1;
+    else if (it.sentenceKind === 'life') lifeCount += 1;
+    else detCount += 1;
+    if (!isChild && (inOrg || it.offense === 'organizedCrimeM220' || it.offense === 'terrorism3713')) {
+      hasOrgAdult = true;
+    }
+    if (!isChild && recid !== 'none') {
+      hasRecidAdult = true;
+    }
+  }
+
+  const convertedFineDays =
+    fineCount <= 1
+      ? Math.min(fineCappedSum, 3 * INFAZ_DAYS_PER_YEAR)
+      : Math.min(fineCappedSum, 5 * INFAZ_DAYS_PER_YEAR);
+
+  if (regularCount <= 1) {
+    return {
+      outcomeKind: 'computed',
+      rawSumDays: rawSum,
+      ceilingDays: rawSum,
+      effectiveCrDays: rawSum,
+      convertedFineDays,
+      cappedByCeiling: false,
+    };
+  }
+
+  if (anyM108Life) {
+    return {
+      outcomeKind: 'unsupportedMixedRegime',
+      rawSumDays: 0,
+      ceilingDays: 0,
+      effectiveCrDays: 0,
+      convertedFineDays: 0,
+      cappedByCeiling: false,
+    };
+  }
+
+  let ceiling = 40 * INFAZ_DAYS_PER_YEAR;
+  if (aggCount >= 2 || (aggCount >= 1 && lifeCount >= 1) || (aggCount >= 1 && detCount >= 1)) {
+    ceiling = (hasOrgAdult ? 40 : 36) * INFAZ_DAYS_PER_YEAR;
+  } else if (lifeCount >= 2 || (lifeCount >= 1 && detCount >= 1)) {
+    ceiling = (hasOrgAdult ? 34 : 30) * INFAZ_DAYS_PER_YEAR;
+  } else if (detCount >= 2) {
+    ceiling = (hasOrgAdult || hasRecidAdult ? 32 : 28) * INFAZ_DAYS_PER_YEAR;
+  }
+
+  const effective = Math.min(rawSum, ceiling);
+  return {
+    outcomeKind: 'computed',
+    rawSumDays: rawSum,
+    ceilingDays: ceiling,
+    effectiveCrDays: effective,
+    convertedFineDays,
+    cappedByCeiling: rawSum > ceiling,
+  };
+}

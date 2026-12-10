@@ -570,7 +570,292 @@ def printGoldenVectors : IO Unit := do
     | .computed raw ceil eff fine =>
       s!"    \{\"id\": \"{vid}\", \"items\": [{itemsArr}], \"expectedKind\": \"computed\", \"expectedRawCrSumDays\": {raw}, \"expectedCeilingDays\": {ceil}, \"expectedEffectiveCrDays\": {eff}, \"expectedConvertedFineDays\": {fine}}"
 
-  let totalCount := iyukCases.length + hmkCases.length + laborCases.length + tckCases.length + gvkCases.length + tempCases.length + etebCases.length + tmkCases.length + tckTempCases.length + calDateCases.length + infazCases.length + ictimaCases.length
+  -- 12. 5510 Emeklilik ve EYT Matrisi (m.28, m.38/2, m.41, m.53/6, Geçici m.2, 6, 9, 95, 506 G.81, 1479 G.10, 2829 m.8)
+  let e5510GenderStr : TrLaw.Codes.Emeklilik5510.Gender → String
+    | .female => "female"
+    | .male   => "male"
+  let e5510StatusStr : TrLaw.Codes.Emeklilik5510.InsuranceStatus → String
+    | .s4a => "s4a"
+    | .s4b => "s4b"
+    | .s4c => "s4c"
+  let e5510PathStr : TrLaw.Codes.Emeklilik5510.RetirementPath → String
+    | .full             => "full"
+    | .partialAge       => "partialAge"
+    | .disability50to59 => "disability50to59"
+    | .disability40to49 => "disability40to49"
+  let e5510CohortStr : TrLaw.Codes.Emeklilik5510.EntryCohort → String
+    | .pre1999Sep8        => "pre1999Sep8"
+    | .mid1999To2008Apr30 => "mid1999To2008Apr30"
+    | .post2008May1       => "post2008May1"
+  let e5510RuleStr : TrLaw.Codes.Emeklilik5510.StatusRuleKind → String
+    | .law2829Last7Years    => "law2829Last7Years"
+    | .law5510TotalMajority => "law5510TotalMajority"
+  let e5510OutcomeStr : TrLaw.Codes.Emeklilik5510.RetirementOutcomeKind → String
+    | .computed                 => "computed"
+    | .needs2002ServiceData     => "needs2002ServiceData"
+    | .needs1999ServiceData     => "needs1999ServiceData"
+    | .needsTaxDeductionRight   => "needsTaxDeductionRight"
+    | .requires4cAtClaim        => "requires4cAtClaim"
+    | .contradictoryFulfillment => "contradictoryFulfillment"
+  let optNatJson : Option Nat → String
+    | none   => "null"
+    | some n => toString n
+  let optDateJson : Option SimpleDate → String
+    | none   => "null"
+    | some d => s!"\"{d}\""
+
+  let emeklilikCases : List (String × TrLaw.Codes.Emeklilik5510.RetirementInput) := [
+    ("emk-eyt-1999-09-08-erkek", { gender := .male, birthDate := ⟨1981, 1, 1⟩, firstInsuranceDate := ⟨1999, 9, 8⟩, last7y4a := 2520, total4a := 6000, lastStatus := .s4a }),
+    ("emk-eyt-1999-09-09-erkek", { gender := .male, birthDate := ⟨1981, 1, 1⟩, firstInsuranceDate := ⟨1999, 9, 9⟩, last7y4a := 2520, total4a := 6000, lastStatus := .s4a }),
+    ("emk-2829-1260-4a-guvenli", { gender := .male, birthDate := ⟨1975, 1, 1⟩, firstInsuranceDate := ⟨1998, 1, 1⟩, last7y4a := 1260, last7y4b := 1260, total4a := 4740, total4b := 1260, lastStatus := .s4a }),
+    ("emk-2829-1261-4b-tuzagi", { gender := .male, birthDate := ⟨1975, 1, 1⟩, firstInsuranceDate := ⟨1998, 1, 1⟩, last7y4a := 1259, last7y4b := 1261, total4a := 4739, total4b := 1261, lastStatus := .s4b }),
+    ("emk-2829-3lu-esitlik-4b", { gender := .male, birthDate := ⟨1975, 1, 1⟩, firstInsuranceDate := ⟨1998, 1, 1⟩, last7y4a := 1200, last7y4b := 1200, last7y4c := 120, total4a := 3500, total4b := 3500, total4c := 120, lastStatus := .s4c, secondLastStatus := .s4b }),
+    ("emk-506-81a-1980-kadin", { gender := .female, birthDate := ⟨1962, 5, 1⟩, firstInsuranceDate := ⟨1980, 5, 1⟩, last7y4a := 2520, total4a := 5100, lastStatus := .s4a }),
+    ("emk-506-81a-kismi-3600-50yas", { gender := .female, birthDate := ⟨1960, 1, 1⟩, firstInsuranceDate := ⟨1980, 1, 1⟩, path := .partialAge, last7y4a := 2520, total4a := 3600, lastStatus := .s4a, premiumFulfillmentDate := ⟨2010, 1, 1⟩, claimDate := ⟨2010, 1, 2⟩ }),
+    ("emk-506-81a-celiskili-tarih", { gender := .female, birthDate := ⟨1960, 1, 1⟩, firstInsuranceDate := ⟨1980, 1, 1⟩, path := .partialAge, last7y4a := 2520, total4a := 3600, lastStatus := .s4a, premiumFulfillmentDate := ⟨2022, 3, 3⟩, claimDate := ⟨2022, 3, 2⟩ }),
+    ("emk-506-81b-1998-11-23-vs-24", { gender := .male, birthDate := ⟨1978, 1, 1⟩, firstInsuranceDate := ⟨1998, 11, 23⟩, last7y4a := 2520, total4a := 5900, lastStatus := .s4a }),
+    ("emk-eyt-oncesi-talep-2023-03-02", { gender := .male, birthDate := ⟨1981, 1, 1⟩, firstInsuranceDate := ⟨1999, 9, 8⟩, last7y4a := 2520, total4a := 6000, lastStatus := .s4a, premiumFulfillmentDate := ⟨2023, 3, 2⟩, claimDate := ⟨2023, 3, 2⟩ }),
+    ("emk-eyt-oncesi-4b-hizmet-var", { gender := .female, birthDate := ⟨1965, 1, 1⟩, firstInsuranceDate := ⟨1984, 1, 1⟩, last7y4b := 2520, total4b := 7200, lastStatus := .s4b, premiumFulfillmentDate := ⟨2023, 3, 2⟩, claimDate := ⟨2023, 3, 2⟩, serviceDaysAt2002Ref := some 6510, serviceDaysAt1999Ref := some 5670 }),
+    ("emk-eyt-oncesi-4b-3yil-alti-58yas", { gender := .female, birthDate := ⟨1966, 1, 1⟩, firstInsuranceDate := ⟨1998, 1, 1⟩, last7y4b := 2520, total4b := 7200, lastStatus := .s4b, premiumFulfillmentDate := ⟨2022, 3, 2⟩, claimDate := ⟨2022, 3, 2⟩, serviceDaysAt2002Ref := some 1000 }),
+    ("emk-eyt-oncesi-5434-1999-38yas", { gender := .female, birthDate := ⟨1962, 1, 1⟩, firstInsuranceDate := ⟨1980, 1, 1⟩, firstEntryStatus := .s4c, last7y4c := 2520, total4c := 7200, lastStatus := .s4c, premiumFulfillmentDate := ⟨2001, 1, 1⟩, claimDate := ⟨2001, 1, 2⟩, serviceDaysAt2002Ref := some 7200, serviceDaysAt1999Ref := some 6600 }),
+    ("emk-eyt-oncesi-5434-1999-eksik", { gender := .female, birthDate := ⟨1962, 1, 1⟩, firstInsuranceDate := ⟨1980, 1, 1⟩, firstEntryStatus := .s4c, last7y4c := 2520, total4c := 7200, lastStatus := .s4c, premiumFulfillmentDate := ⟨2001, 1, 1⟩, claimDate := ⟨2001, 1, 2⟩, serviceDaysAt2002Ref := some 7200 }),
+    ("emk-eyt-oncesi-4b-hizmet-yok", { gender := .female, birthDate := ⟨1965, 1, 1⟩, firstInsuranceDate := ⟨1984, 1, 1⟩, last7y4b := 2520, total4b := 7200, lastStatus := .s4b, premiumFulfillmentDate := ⟨2023, 3, 2⟩, claimDate := ⟨2023, 3, 2⟩ }),
+    ("emk-eyt-3600-kismi-haric", { gender := .female, birthDate := ⟨1976, 1, 1⟩, firstInsuranceDate := ⟨1995, 1, 1⟩, path := .partialAge, last7y4a := 2520, total4a := 3600, lastStatus := .s4a, premiumFulfillmentDate := ⟨2020, 1, 1⟩ }),
+    ("emk-1479-g10-3-oct1999-52yas", { gender := .female, birthDate := ⟨1952, 1, 1⟩, firstInsuranceDate := ⟨1989, 1, 1⟩, path := .partialAge, last7y4b := 2520, total4b := 5400, lastStatus := .s4b, premiumFulfillmentDate := ⟨2004, 6, 1⟩, claimDate := ⟨2004, 6, 2⟩ }),
+    ("emk-askerlik-sgk-180g-eyt", { gender := .male, birthDate := ⟨1976, 1, 1⟩, firstInsuranceDate := ⟨2000, 3, 8⟩, preStartBorrowDays := 180, last7y4a := 2520, total4a := 6000, lastStatus := .s4a }),
+    ("emk-askerlik-sgk-150g-ay-farki", { gender := .male, birthDate := ⟨1976, 1, 1⟩, firstInsuranceDate := ⟨2000, 1, 2⟩, preStartBorrowDays := 150, last7y4a := 2520, total4a := 6000, lastStatus := .s4a }),
+    ("emk-gecici7-7-4c-borclanma-engeli", { gender := .male, birthDate := ⟨1985, 1, 1⟩, firstInsuranceDate := ⟨2008, 10, 15⟩, firstEntryStatus := .s4c, paidOn15th := true, preStartBorrowDays := 360, last7y4a := 2520, total4c := 9000, lastStatus := .s4c }),
+    ("emk-5434-2001-borclanma-eyt-yok", { gender := .male, birthDate := ⟨1975, 1, 1⟩, firstInsuranceDate := ⟨2001, 1, 22⟩, firstEntryStatus := .s4c, preStartBorrowDays := 540, last7y4c := 2520, total4c := 9000, lastStatus := .s4c, premiumFulfillmentDate := ⟨2026, 12, 10⟩, claimDate := ⟨2026, 12, 10⟩ }),
+    ("emk-5434-2008-10-14-borclanma-geri-cekmez", { gender := .male, birthDate := ⟨1980, 1, 1⟩, firstInsuranceDate := ⟨2008, 10, 14⟩, firstEntryStatus := .s4c, paidOn15th := true, preStartBorrowDays := 360, last7y4c := 2520, total4c := 9000, lastStatus := .s4c, premiumFulfillmentDate := ⟨2035, 1, 1⟩, claimDate := ⟨2045, 1, 1⟩ }),
+    ("emk-5434-2008-06-01-kismi-61yas", { gender := .male, birthDate := ⟨1975, 1, 1⟩, firstInsuranceDate := ⟨2008, 6, 1⟩, firstEntryStatus := .s4c, path := .partialAge, last7y4c := 2520, total4c := 5400, lastStatus := .s4c, premiumFulfillmentDate := ⟨2025, 1, 1⟩, claimDate := ⟨2036, 1, 1⟩ }),
+    ("emk-5434-2008-06-01-tam-2037-60yas", { gender := .male, birthDate := ⟨1977, 1, 1⟩, firstInsuranceDate := ⟨2008, 6, 1⟩, firstEntryStatus := .s4c, path := .full, last7y4c := 2520, total4c := 9000, lastStatus := .s4c, premiumFulfillmentDate := ⟨2037, 1, 1⟩, claimDate := ⟨2037, 1, 1⟩ }),
+    ("emk-18yas-oncesi-post1981", { gender := .female, birthDate := ⟨1985, 6, 1⟩, firstInsuranceDate := ⟨1999, 9, 1⟩, last7y4a := 2520, total4a := 6000, lastStatus := .s4a, premiumFulfillmentDate := ⟨2023, 5, 1⟩, claimDate := ⟨2023, 5, 1⟩ }),
+    ("emk-18yas-4a-kazai-rust-etkisiz", { gender := .male, birthDate := ⟨1980, 1, 1⟩, firstInsuranceDate := ⟨1997, 1, 1⟩, firstEntryStatus := .s4a, emancipatedMinorStart := true, last7y4a := 2520, total4a := 6000, lastStatus := .s4a }),
+    ("emk-2008-04-30-cakisma", { gender := .male, birthDate := ⟨1965, 1, 1⟩, firstInsuranceDate := ⟨2008, 4, 30⟩, path := .partialAge, last7y4a := 2520, total4a := 4600, lastStatus := .s4a, premiumFulfillmentDate := ⟨2033, 6, 1⟩, claimDate := ⟨2034, 1, 1⟩ }),
+    ("emk-2008-05-01-kismi-4600", { gender := .male, birthDate := ⟨1965, 1, 1⟩, firstInsuranceDate := ⟨2008, 5, 1⟩, path := .partialAge, last7y4a := 2520, total4a := 4600, lastStatus := .s4a, premiumFulfillmentDate := ⟨2033, 6, 1⟩, claimDate := ⟨2034, 1, 1⟩ }),
+    ("emk-celiskili-prim-tamamlama", { gender := .male, birthDate := ⟨1965, 1, 1⟩, firstInsuranceDate := ⟨2008, 5, 1⟩, path := .partialAge, last7y4a := 2520, total4a := 4600, lastStatus := .s4a, premiumFulfillmentDate := ⟨2033, 6, 1⟩, claimDate := ⟨2026, 12, 10⟩ }),
+    ("emk-gecici9-4b-kadin-kismi", { gender := .female, birthDate := ⟨1966, 1, 1⟩, firstInsuranceDate := ⟨2002, 1, 1⟩, path := .partialAge, last7y4b := 2520, total4b := 5400, lastStatus := .s4b }),
+    ("emk-gecici9-4c-kadin-kismi", { gender := .female, birthDate := ⟨1966, 1, 1⟩, firstInsuranceDate := ⟨2002, 1, 1⟩, path := .partialAge, last7y4c := 2520, total4c := 5400, lastStatus := .s4c }),
+    ("emk-m28-2035-vs-2036-sinir", { gender := .male, birthDate := ⟨1988, 1, 1⟩, firstInsuranceDate := ⟨2008, 5, 1⟩, total4a := 7200, lastStatus := .s4a, premiumFulfillmentDate := ⟨2036, 1, 1⟩, claimDate := ⟨2049, 1, 1⟩ }),
+    ("emk-m53-6-post2008oct1-cogunluk", { gender := .female, birthDate := ⟨1985, 1, 1⟩, firstInsuranceDate := ⟨2009, 1, 1⟩, last7y4b := 2000, last7y4a := 520, total4a := 5000, total4b := 2200, lastStatus := .s4b, premiumFulfillmentDate := ⟨2035, 1, 1⟩, claimDate := ⟨2045, 1, 1⟩ }),
+    ("emk-m28-8-agir-engelli-sgk360", { gender := .female, birthDate := ⟨1968, 1, 1⟩, firstInsuranceDate := ⟨2001, 1, 1⟩, last7y4a := 2520, total4a := 6640, lastStatus := .s4a, hasSeverelyDisabledChild := true, post2008CareDays := 1440, premiumFulfillmentDate := ⟨2025, 1, 1⟩, claimDate := ⟨2025, 1, 1⟩ }),
+    ("emk-m28-5-engel-4a-pre7538", { gender := .male, birthDate := ⟨1980, 1, 1⟩, firstInsuranceDate := ⟨2004, 1, 1⟩, path := .disability40to49, last7y4a := 2520, total4a := 4100, lastStatus := .s4a, premiumFulfillmentDate := ⟨2025, 1, 14⟩, claimDate := ⟨2025, 1, 14⟩ }),
+    ("emk-m28-5-engel-4a-pre7538-aug6", { gender := .male, birthDate := ⟨1976, 1, 1⟩, firstInsuranceDate := ⟨1994, 8, 6⟩, path := .disability40to49, last7y4a := 2520, total4a := 3760, lastStatus := .s4a, premiumFulfillmentDate := ⟨2025, 1, 14⟩, claimDate := ⟨2025, 1, 14⟩ }),
+    ("emk-m28-5-engel-4a-pre7538-vergi-yok", { gender := .male, birthDate := ⟨1976, 1, 1⟩, firstInsuranceDate := ⟨1994, 8, 6⟩, hasTaxDeductionRight := false, path := .disability40to49, last7y4a := 2520, total4a := 3760, lastStatus := .s4a, premiumFulfillmentDate := ⟨2025, 1, 14⟩, claimDate := ⟨2025, 1, 14⟩ }),
+    ("emk-m28-5-engel-celiski-oncelik", { gender := .male, birthDate := ⟨1976, 1, 1⟩, firstInsuranceDate := ⟨1994, 8, 6⟩, hasTaxDeductionRight := false, path := .disability40to49, last7y4a := 2520, total4a := 3760, lastStatus := .s4a, premiumFulfillmentDate := ⟨2025, 1, 15⟩, claimDate := ⟨2025, 1, 14⟩ }),
+    ("emk-m28-5-engel-4a-post7538", { gender := .male, birthDate := ⟨1980, 1, 1⟩, firstInsuranceDate := ⟨2004, 1, 1⟩, path := .disability40to49, last7y4a := 2520, total4a := 4100, lastStatus := .s4a, premiumFulfillmentDate := ⟨2025, 1, 15⟩, claimDate := ⟨2025, 1, 15⟩ }),
+    ("emk-gecici4-6-eski-4c-engel-40-49", { gender := .male, birthDate := ⟨1980, 1, 1⟩, firstInsuranceDate := ⟨2004, 1, 1⟩, firstEntryStatus := .s4c, path := .disability40to49, last7y4c := 2520, total4c := 4680, lastStatus := .s4c, premiumFulfillmentDate := ⟨2026, 1, 14⟩, claimDate := ⟨2026, 1, 14⟩ }),
+    ("emk-gecici4-6-eski-4c-gorev-oncesi-5400", { gender := .male, birthDate := ⟨1980, 1, 1⟩, firstInsuranceDate := ⟨2004, 1, 1⟩, firstEntryStatus := .s4c, disabilityBeforeWork := true, path := .disability40to49, last7y4c := 2520, total4c := 5400, lastStatus := .s4c, premiumFulfillmentDate := ⟨2026, 1, 14⟩, claimDate := ⟨2026, 1, 14⟩ }),
+    ("emk-gecici4-6-talep-4a-statu-sarti", { gender := .male, birthDate := ⟨1980, 1, 1⟩, firstInsuranceDate := ⟨2004, 1, 1⟩, firstEntryStatus := .s4c, disabilityBeforeWork := true, path := .disability40to49, last7y4c := 2160, last7y4a := 360, total4c := 5040, total4a := 360, lastStatus := .s4a, premiumFulfillmentDate := ⟨2026, 1, 14⟩, claimDate := ⟨2026, 1, 14⟩ }),
+    ("emk-4a-ilk-sonra-4c-4680-gun", { gender := .male, birthDate := ⟨1980, 1, 1⟩, firstInsuranceDate := ⟨2004, 1, 1⟩, firstEntryStatus := .s4a, hasPre2008Law5434Status := false, path := .disability40to49, last7y4c := 2520, total4a := 360, total4c := 4320, lastStatus := .s4c, premiumFulfillmentDate := ⟨2026, 1, 1⟩, claimDate := ⟨2026, 1, 1⟩ }),
+    ("emk-gecici4-6-eski-4c-engel-50-59", { gender := .female, birthDate := ⟨1980, 1, 1⟩, firstInsuranceDate := ⟨2004, 1, 1⟩, firstEntryStatus := .s4c, path := .disability50to59, last7y4c := 2520, total4c := 5760, lastStatus := .s4c, premiumFulfillmentDate := ⟨2026, 1, 14⟩, claimDate := ⟨2026, 1, 14⟩ }),
+    ("emk-m28-5-engel-50-59-2010", { gender := .male, birthDate := ⟨1985, 1, 1⟩, firstInsuranceDate := ⟨2010, 1, 1⟩, path := .disability50to59, total4a := 3950, lastStatus := .s4a })
+  ]
+  let emeklilikJson := emeklilikCases.map fun (vid, inp) =>
+    let r := TrLaw.Codes.Emeklilik5510.computeRetirement inp
+    s!"    \{\"id\": \"{vid}\", \"gender\": \"{e5510GenderStr inp.gender}\", \"birthDate\": \"{inp.birthDate}\", \"firstInsuranceDate\": \"{inp.firstInsuranceDate}\", \"firstEntryStatus\": \"{e5510StatusStr inp.firstEntryStatus}\", \"paidOn15th\": {inp.paidOn15th}, \"emancipatedMinorStart\": {inp.emancipatedMinorStart}, \"hasPre2008Law5434Status\": {inp.hasPre2008Law5434Status}, \"disabilityBeforeWork\": {inp.disabilityBeforeWork}, \"hasTaxDeductionRight\": {inp.hasTaxDeductionRight}, \"preStartBorrowDays\": {inp.preStartBorrowDays}, \"path\": \"{e5510PathStr inp.path}\", \"last7y4a\": {inp.last7y4a}, \"last7y4b\": {inp.last7y4b}, \"last7y4c\": {inp.last7y4c}, \"total4a\": {inp.total4a}, \"total4b\": {inp.total4b}, \"total4c\": {inp.total4c}, \"lastStatus\": \"{e5510StatusStr inp.lastStatus}\", \"secondLastStatus\": \"{e5510StatusStr inp.secondLastStatus}\", \"premiumFulfillmentDate\": \"{inp.premiumFulfillmentDate}\", \"claimDate\": \"{inp.claimDate}\", \"serviceDaysAt2002Ref\": {optNatJson inp.serviceDaysAt2002Ref}, \"serviceDaysAt1999Ref\": {optNatJson inp.serviceDaysAt1999Ref}, \"hasSeverelyDisabledChild\": {inp.hasSeverelyDisabledChild}, \"post2008CareDays\": {inp.post2008CareDays}, \"expectedOutcomeKind\": \"{e5510OutcomeStr r.outcomeKind}\", \"expectedEffectiveStart\": \"{r.effectiveStartDate}\", \"expectedPeriodStart\": \"{r.insurancePeriodStartDate}\", \"expectedCohort\": \"{e5510CohortStr r.cohort}\", \"expectedStatusRule\": \"{e5510RuleStr r.statusRule}\", \"expectedStatus\": \"{e5510StatusStr r.determinedStatus}\", \"expectedEytApplies\": {r.eytApplies}, \"expectedApril30Overlap\": {r.april30TextOverlapFlag}, \"expectedGecici7_7Blocked\": {r.gecici7_7BlockedBorrow}, \"expectedLaw5434BorrowNoBackshift\": {r.law5434BorrowNoBackshift}, \"expectedPre7538Applied\": {r.pre7538TaxRegimeApplied}, \"expectedRequiredPremium\": {r.requiredPremiumDays}, \"expectedRequiredYears\": {r.requiredInsuranceYears}, \"expectedStatutoryAge\": {optNatJson r.statutoryAgeYears}, \"expectedCareBonusDays\": {r.careChildBonusDays}, \"expectedEffectiveTotalDays\": {r.effectiveTotalPremiumDays}, \"expectedEligibleNow\": {r.eligibleNow}, \"expectedEarliestAgeDate\": {optDateJson r.earliestAgeDate}, \"expectedEarliestPeriodDate\": {optDateJson r.earliestPeriodDate}}"
+
+  -- 13. 4721 TMK Kök Bazlı Miras, Red, Halefiyet ve Tenkis (m.495-579, 611-613)
+  let heirStStr : TrLaw.Codes.MirasTenkis4721.HeirStatus → String
+    | .alive            => "alive"
+    | .predeceased      => "predeceased"
+    | .renounced        => "renounced"
+    | .disinherited     => "disinherited"
+    | .unworthy         => "unworthy"
+    | .waivedForValue   => "waivedForValue"
+    | .waivedGratuitous => "waivedGratuitous"
+  let spStStr : TrLaw.Codes.MirasTenkis4721.SpouseStatus → String
+    | .none         => "none"
+    | .alive        => "alive"
+    | .renounced    => "renounced"
+    | .disinherited => "disinherited"
+    | .unworthy     => "unworthy"
+    | .waived       => "waived"
+  let gpJson : TrLaw.Codes.MirasTenkis4721.GrandparentRoot → String
+    | .alive           => "{\"kind\": \"alive\", \"count\": 1, \"cousinsCount\": 0}"
+    | .childrenAlive n => s!"\{\"kind\": \"childrenAlive\", \"count\": {n}, \"cousinsCount\": 0}"
+    | .cousinsOnly n   => s!"\{\"kind\": \"cousinsOnly\", \"count\": {n}, \"cousinsCount\": 0}"
+    | .renounced ch cz => s!"\{\"kind\": \"renounced\", \"count\": {ch}, \"cousinsCount\": {cz}}"
+    | .empty           => "{\"kind\": \"empty\", \"count\": 0, \"cousinsCount\": 0}"
+  let dispKindStr : TrLaw.Codes.MirasTenkis4721.DispositionKind → String
+    | .willPrivate => "willPrivate"
+    | .giftPrivate => "giftPrivate"
+    | .willPublic  => "willPublic"
+    | .giftPublic  => "giftPublic"
+  let succKindStr : TrLaw.Codes.MirasTenkis4721.SuccessionOutcomeKind → String
+    | .normalFirstZumre          => "normalFirstZumre"
+    | .normalSecondZumre         => "normalSecondZumre"
+    | .normalThirdZumre          => "normalThirdZumre"
+    | .spouseOnly                => "spouseOnly"
+    | .spouseTakesAllM613        => "spouseTakesAllM613"
+    | .insolvencyLiquidationM612 => "insolvencyLiquidationM612"
+    | .stateM501                 => "stateM501"
+  let childJson (c : TrLaw.Codes.MirasTenkis4721.ChildRoot) : String :=
+    s!"\{\"status\": \"{heirStStr c.status}\", \"isAdopted\": {c.isAdopted}, \"activeDescendantCount\": {c.activeDescendantCount}, \"allDescendantsRenounced\": {c.allDescendantsRenounced}, \"contractPreservesDescendants\": {c.contractPreservesDescendants}}"
+  let parentJson (p : TrLaw.Codes.MirasTenkis4721.ParentRoot) : String :=
+    s!"\{\"status\": \"{heirStStr p.status}\", \"activeSiblingCount\": {p.activeSiblingCount}, \"allSiblingsRenounced\": {p.allSiblingsRenounced}, \"contractPreservesDescendants\": {p.contractPreservesDescendants}}"
+  let dispJson (d : TrLaw.Codes.MirasTenkis4721.DispositionItem) : String :=
+    s!"\{\"id\": {d.id}, \"kind\": \"{dispKindStr d.kind}\", \"amount\": {d.amount}, \"dateKey\": {d.dateKey}}"
+  let entryJson (e : TrLaw.Codes.MirasTenkis4721.AbatementEntry) : String :=
+    s!"\{\"id\": {e.id}, \"kind\": \"{dispKindStr e.kind}\", \"original\": {e.original}, \"dateKey\": {e.dateKey}, \"abatedM519\": {e.abatedM519}, \"abatedM560\": {e.abatedM560}, \"abated\": {e.abated}, \"remaining\": {e.remaining}}"
+
+  let mirasTenkisCases : List (String × TrLaw.Codes.MirasTenkis4721.TenkisInput) := [
+    ("mt-m613-altsoy-tam-red-torunlu", {
+      tree := { spouse := .alive, firstZumre := [{ status := .renounced, activeDescendantCount := 1 }], secondMother := { status := .alive } },
+      grossAssets := 800000, debtsAndExpenses := 0
+    }),
+    ("mt-m613-once-olen-ve-reddeden", {
+      tree := { spouse := .alive, firstZumre := [{ status := .predeceased }, { status := .renounced }], secondMother := { status := .alive } },
+      grossAssets := 800000, debtsAndExpenses := 0
+    }),
+    ("mt-m613-ivazli-feragat-ve-reddeden", {
+      tree := { spouse := .alive, firstZumre := [{ status := .waivedForValue }, { status := .renounced }], secondMother := { status := .alive } },
+      grossAssets := 800000, debtsAndExpenses := 0
+    }),
+    ("mt-m528-ivazli-feragat-2zumre", {
+      tree := { spouse := .alive, firstZumre := [{ status := .waivedForValue, activeDescendantCount := 2 }], secondMother := { status := .alive } },
+      grossAssets := 800000, debtsAndExpenses := 0
+    }),
+    ("mt-m528-ivazli-feragat-sozlesme-sakli", {
+      tree := { spouse := .none, firstZumre := [{ status := .waivedForValue, activeDescendantCount := 1, contractPreservesDescendants := true }], secondMother := { status := .alive } },
+      grossAssets := 800000, debtsAndExpenses := 0
+    }),
+    ("mt-m528-ivazsiz-feragat-altsoy", {
+      tree := { spouse := .alive, firstZumre := [{ status := .waivedGratuitous, activeDescendantCount := 2 }], secondMother := { status := .alive } },
+      grossAssets := 800000, debtsAndExpenses := 0
+    }),
+    ("mt-m511-iskat-ve-evlatlik", {
+      tree := { spouse := .alive, firstZumre := [{ status := .disinherited, activeDescendantCount := 2 }, { status := .alive, isAdopted := true }] },
+      grossAssets := 800000, debtsAndExpenses := 0
+    }),
+    ("mt-m579-yoksunluk-halefiyet", {
+      tree := { spouse := .none, firstZumre := [{ status := .unworthy, activeDescendantCount := 1 }, { status := .alive }] },
+      grossAssets := 1000000, debtsAndExpenses := 200000
+    }),
+    ("mt-m612-es-ve-cocuk-red-torunlu", {
+      tree := { spouse := .renounced, firstZumre := [{ status := .renounced, activeDescendantCount := 1 }], secondMother := { status := .alive } },
+      grossAssets := 400000, debtsAndExpenses := 100000
+    }),
+    ("mt-m612-2zumre-ebeveyn-red-kardesli", {
+      tree := { spouse := .none, secondMother := { status := .renounced, activeSiblingCount := 1 }, secondFather := { status := .renounced, activeSiblingCount := 1 } },
+      grossAssets := 400000, debtsAndExpenses := 100000
+    }),
+    ("mt-m612-3zumre-buyukanne-red", {
+      tree := { spouse := .none, thirdMatGrandmother := .renounced },
+      grossAssets := 400000, debtsAndExpenses := 0
+    }),
+    ("mt-m499-3-es-ve-yalniz-kuzen", {
+      tree := { spouse := .alive, thirdMatGrandmother := .cousinsOnly 3 },
+      grossAssets := 800000, debtsAndExpenses := 0
+    }),
+    ("mt-m497-essiz-yalniz-kuzen", {
+      tree := { spouse := .none, thirdMatGrandmother := .cousinsOnly 2, thirdPatGrandfather := .alive },
+      grossAssets := 800000, debtsAndExpenses := 0
+    }),
+    ("mt-m499-3-es-ve-amca", {
+      tree := { spouse := .alive, thirdPatGrandmother := .childrenAlive 1 },
+      grossAssets := 1600000, debtsAndExpenses := 0
+    }),
+    ("mt-m570-dort-kademe-tenkis", {
+      tree := { spouse := .alive, firstZumre := [{ status := .alive }, { status := .alive }] },
+      grossAssets := 500000, debtsAndExpenses := 0,
+      dispositions := [
+        { id := 1, kind := .willPrivate, amount := 100000, dateKey := 0 },
+        { id := 2, kind := .willPrivate, amount := 100000, dateKey := 0 },
+        { id := 3, kind := .giftPrivate, amount := 100000, dateKey := 20240110 },
+        { id := 4, kind := .giftPrivate, amount := 150000, dateKey := 20250615 },
+        { id := 5, kind := .willPublic,  amount := 100000, dateKey := 0 },
+        { id := 6, kind := .giftPublic,  amount := 50000,  dateKey := 20250801 }
+      ]
+    }),
+    ("mt-m570-kamu-kademesine-gecis", {
+      tree := { spouse := .alive, firstZumre := [{ status := .alive }, { status := .alive }] },
+      grossAssets := 500000, debtsAndExpenses := 0,
+      dispositions := [
+        { id := 1, kind := .willPrivate, amount := 200000, dateKey := 0 },
+        { id := 2, kind := .giftPrivate, amount := 250000, dateKey := 20250615 },
+        { id := 3, kind := .willPublic,  amount := 280000, dateKey := 0 },
+        { id := 4, kind := .giftPublic,  amount := 50000,  dateKey := 20250801 }
+      ]
+    }),
+    ("mt-m505-sakli-pay-yok-vasiyet-fazlasi", {
+      tree := { spouse := .none, secondMother := { status := .predeceased, activeSiblingCount := 1 } },
+      grossAssets := 100, debtsAndExpenses := 0,
+      dispositions := [{ id := 1, kind := .willPrivate, amount := 150, dateKey := 0 }]
+    }),
+    ("mt-m507-borc-fazlasi-bagis-mahsubu", {
+      tree := { spouse := .none, firstZumre := [{ status := .alive }] },
+      grossAssets := 100, debtsAndExpenses := 150,
+      dispositions := [{ id := 1, kind := .giftPrivate, amount := 100, dateKey := 20260101 }]
+    }),
+    ("mt-m563-buyuk-tutar-bigint-kesinlik", {
+      tree := { spouse := .none, firstZumre := [{ status := .alive }] },
+      grossAssets := 200000002, debtsAndExpenses := 0,
+      dispositions := [
+        { id := 1, kind := .willPrivate, amount := 100000000, dateKey := 0 },
+        { id := 2, kind := .willPrivate, amount := 100000001, dateKey := 0 }
+      ]
+    }),
+    ("mt-m570-ayni-tarih-orantili", {
+      tree := { spouse := .alive, secondMother := { status := .alive }, secondFather := { status := .predeceased, activeSiblingCount := 2 } },
+      grossAssets := 900000, debtsAndExpenses := 100000,
+      dispositions := [
+        { id := 1, kind := .giftPrivate, amount := 300000, dateKey := 20250501 },
+        { id := 2, kind := .giftPrivate, amount := 500000, dateKey := 20250501 }
+      ]
+    }),
+    ("mt-m612-es-red-ve-kuzenler", {
+      tree := { spouse := .renounced, thirdMatGrandmother := .cousinsOnly 2 },
+      grossAssets := 400000, debtsAndExpenses := 0
+    }),
+    ("mt-m611-3zumre-kismi-red-dayi", {
+      tree := { spouse := .none, thirdMatGrandmother := .renounced 1 0, thirdPatGrandmother := .alive },
+      grossAssets := 800000, debtsAndExpenses := 0
+    }),
+    ("mt-m611-3zumre-kismi-red-kuzen", {
+      tree := { spouse := .none, thirdMatGrandmother := .renounced 0 1, thirdPatGrandmother := .alive },
+      grossAssets := 800000, debtsAndExpenses := 0
+    }),
+    ("mt-m519-vs-m560-saf-sakli-pay-acigi", {
+      tree := { spouse := .none, firstZumre := [{ status := .alive }] },
+      grossAssets := 100, debtsAndExpenses := 0,
+      dispositions := [{ id := 1, kind := .willPrivate, amount := 200, dateKey := 0 }]
+    }),
+    ("mt-m519-vs-m560-vasiyet-bagis-ayrimi", {
+      tree := { spouse := .none, firstZumre := [{ status := .alive }] },
+      grossAssets := 100, debtsAndExpenses := 0,
+      dispositions := [
+        { id := 1, kind := .giftPrivate, amount := 400, dateKey := 20250601 },
+        { id := 2, kind := .willPublic,  amount := 300, dateKey := 0 }
+      ]
+    }),
+    ("mt-m528-3-ebeveyn-sozlesme-sakli", {
+      tree := {
+        spouse := .none,
+        secondMother := { status := .waivedForValue, activeSiblingCount := 1, contractPreservesDescendants := true },
+        secondFather := { status := .waivedForValue, activeSiblingCount := 1, contractPreservesDescendants := true }
+      },
+      grossAssets := 800000, debtsAndExpenses := 0
+    }),
+    ("mt-max-safe-integer-bigint-overflow", {
+      tree := { spouse := .none, firstZumre := [{ status := .alive }] },
+      grossAssets := 9007199254740991, debtsAndExpenses := 9007199254740991,
+      dispositions := [{ id := 1, kind := .giftPrivate, amount := 4, dateKey := 20260101 }]
+    }),
+    ("mt-max-safe-integer-base-9007199254740995", {
+      tree := { spouse := .none, firstZumre := [{ status := .alive }] },
+      grossAssets := 9007199254740991, debtsAndExpenses := 0,
+      dispositions := [{ id := 1, kind := .giftPrivate, amount := 4, dateKey := 20260101 }]
+    })
+  ]
+  let mirasTenkisJson := mirasTenkisCases.map fun (vid, inp) =>
+    let r := TrLaw.Codes.MirasTenkis4721.computeTenkis inp
+    let chArr := String.intercalate ", " (inp.tree.firstZumre.map childJson)
+    let dpArr := String.intercalate ", " (inp.dispositions.map dispJson)
+    let enArr := String.intercalate ", " (r.entries.map entryJson)
+    s!"    \{\"id\": \"{vid}\", \"spouse\": \"{spStStr inp.tree.spouse}\", \"firstZumre\": [{chArr}], \"secondMother\": {parentJson inp.tree.secondMother}, \"secondFather\": {parentJson inp.tree.secondFather}, \"thirdMatGm\": {gpJson inp.tree.thirdMatGrandmother}, \"thirdMatGf\": {gpJson inp.tree.thirdMatGrandfather}, \"thirdPatGm\": {gpJson inp.tree.thirdPatGrandmother}, \"thirdPatGf\": {gpJson inp.tree.thirdPatGrandfather}, \"grossAssets\": {inp.grossAssets}, \"debtsAndExpenses\": {inp.debtsAndExpenses}, \"dispositions\": [{dpArr}], \"expectedOutcome\": \"{succKindStr r.shares.outcomeKind}\", \"expectedSpouseLegal\": \"{r.shares.spouseLegal}\", \"expectedSpouseReserved\": \"{r.shares.spouseReserved}\", \"expectedFirstLegal\": \"{r.shares.firstZumreTotalLegal}\", \"expectedFirstReserved\": \"{r.shares.firstZumreTotalRes}\", \"expectedMotherLegal\": \"{r.shares.secondMotherLegal}\", \"expectedMotherReserved\": \"{r.shares.secondMotherReserved}\", \"expectedFatherLegal\": \"{r.shares.secondFatherLegal}\", \"expectedFatherReserved\": \"{r.shares.secondFatherReserved}\", \"expectedThirdLegal\": \"{r.shares.thirdTotalLegal}\", \"expectedThirdMatGm\": \"{r.shares.thirdMatGmLegal}\", \"expectedThirdMatGf\": \"{r.shares.thirdMatGfLegal}\", \"expectedThirdPatGm\": \"{r.shares.thirdPatGmLegal}\", \"expectedThirdPatGf\": \"{r.shares.thirdPatGfLegal}\", \"expectedStateLegal\": \"{r.shares.stateLegal}\", \"expectedTotalReserved\": \"{r.shares.totalReserved}\", \"expectedDisposable\": \"{r.shares.disposablePortion}\", \"expectedBaseEstateStr\": \"{r.calculationBaseEstate}\", \"expectedReservedAmtStr\": \"{r.totalReservedAmount}\", \"expectedDisposableAmtStr\": \"{r.disposableAmount}\", \"expectedUnfundedWillExcess\": {r.unfundedWillExcess}, \"expectedPureReservedDeficit\": {r.pureReservedDeficit}, \"expectedDeficit\": {r.violationDeficit}, \"expectedTotalAbatedM519\": {r.totalAbatedM519}, \"expectedTotalAbated\": {r.totalAbated}, \"expectedTotalReduction\": {r.totalReduction}, \"expectedAbatedPrivWills\": {r.abatedFromPrivateWills}, \"expectedAbatedPrivGifts\": {r.abatedFromPrivateGifts}, \"expectedAbatedPubWills\": {r.abatedFromPublicWills}, \"expectedAbatedPubGifts\": {r.abatedFromPublicGifts}, \"expectedEntries\": [{enArr}]}"
+
+  let totalCount := iyukCases.length + hmkCases.length + laborCases.length + tckCases.length + gvkCases.length + tempCases.length + etebCases.length + tmkCases.length + tckTempCases.length + calDateCases.length + infazCases.length + ictimaCases.length + emeklilikCases.length + mirasTenkisCases.length
   IO.println "{"
   IO.println "  \"source\": \"lake exe trlaw golden\","
   IO.println "  \"leanVersion\": \"4.36.0\","
@@ -610,6 +895,12 @@ def printGoldenVectors : IO Unit := do
   IO.println "  ],"
   IO.println "  \"infazIctima\": ["
   IO.println (String.intercalate ",\n" ictimaJson)
+  IO.println "  ],"
+  IO.println "  \"emeklilik5510\": ["
+  IO.println (String.intercalate ",\n" emeklilikJson)
+  IO.println "  ],"
+  IO.println "  \"mirasTenkis4721\": ["
+  IO.println (String.intercalate ",\n" mirasTenkisJson)
   IO.println "  ]"
   IO.println "}"
 

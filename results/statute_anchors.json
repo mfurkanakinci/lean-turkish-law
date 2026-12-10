@@ -1,5 +1,5 @@
 {
-  "totalAnchors": 24,
+  "totalAnchors": 39,
   "archiveVerified": true,
   "allPassed": true,
   "anchors": [
@@ -240,6 +240,156 @@
       "article": "Madde 58/5",
       "leanModule": "TrLaw.Codes.Infaz5275",
       "ruleSummary": "TCK m.58/5 uyarinca 18 yasindan kucuk faillerde tekerrur hukumlerinin uygulanmamasi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "emeklilik5510-m28-step-ages",
+      "law": "5510",
+      "lawName": "5510 sayili Sosyal Sigortalar ve Genel Saglik Sigortasi Kanunu",
+      "article": "Madde 28/2-3-8",
+      "leanModule": "TrLaw.Codes.Emeklilik5510",
+      "ruleSummary": "5510 m.28 7200/9000 gun, 2036-2048 65 yas kademesi, +3 yas kismi tavan ve agir engelli cocuk 1/4 ilavesi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "emeklilik5510-m53-total-majority",
+      "law": "5510",
+      "lawName": "5510 sayili Sosyal Sigortalar ve Genel Saglik Sigortasi Kanunu",
+      "article": "Madde 53/6",
+      "leanModule": "TrLaw.Codes.Emeklilik5510",
+      "ruleSummary": "5510 m.53/6 tum hizmet cogunlugu ve 2829 m.8 son 7 yil (1261 gun + 3lu esitlik) statu belirleme kurali",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "emeklilik5510-gecici4-6-4c-disability",
+      "law": "5510",
+      "lawName": "5510 sayili Sosyal Sigortalar ve Genel Saglik Sigortasi Kanunu",
+      "article": "Gecici Madde 4/6",
+      "leanModule": "TrLaw.Codes.Emeklilik5510",
+      "ruleSummary": "5510 Gecici m.4/6 Ekim 2008 oncesi 5434 istirakcisi 4/c engellilik 5760 ve 6480 gun kosulu",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "emeklilik5510-gecici7-7-post2008-4c-borrow",
+      "law": "5510",
+      "lawName": "5510 sayili Sosyal Sigortalar ve Genel Saglik Sigortasi Kanunu",
+      "article": "Gecici Madde 7/7",
+      "leanModule": "TrLaw.Codes.Emeklilik5510",
+      "ruleSummary": "5510 Gecici m.7/7 Ekim 2008 sonrasi ilk 4/c tescilinde borclanmanin baslangici geriye cekmemesi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "emeklilik1479-gecici10-3-oct1999",
+      "law": "1479",
+      "lawName": "1479 sayili Esnaf ve Sanatkarlar ve Diger Bagimsiz Calisanlar Sosyal Sigortalar Kurumu Kanunu",
+      "article": "Gecici Madde 10/3",
+      "leanModule": "TrLaw.Codes.Emeklilik5510",
+      "ruleSummary": "1479 Gecici m.10/3 Bag-Kur 5400 gun kismi yas kademesinde 01.10.1999 referans tarihi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "emeklilik5510-gecici9-1999-2008",
+      "law": "5510",
+      "lawName": "5510 sayili Sosyal Sigortalar ve Genel Saglik Sigortasi Kanunu",
+      "article": "Gecici Madde 9/1-3",
+      "leanModule": "TrLaw.Codes.Emeklilik5510",
+      "ruleSummary": "5510 Gecici m.9 1999-2008 4/a 7000-4500 gun, 30.04.2008 cakismasi ve 4/b-4/c 61 yas asimetrisi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "emeklilik5510-gecici95-eyt",
+      "law": "5510",
+      "lawName": "5510 sayili Sosyal Sigortalar ve Genel Saglik Sigortasi Kanunu",
+      "article": "Gecici Madde 95 (7438/1 EYT)",
+      "leanModule": "TrLaw.Codes.Emeklilik5510",
+      "ruleSummary": "5510 Gecici m.95 (7438/1) EYT yas muafiyeti ve 3600/5400 gun kismi emekliligin kapsam disi kalmasi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "emeklilik506-gecici81-table",
+      "law": "506",
+      "lawName": "506 sayili Sosyal Sigortalar Kanunu",
+      "article": "Gecici Madde 81 (A/B/C)",
+      "leanModule": "TrLaw.Codes.Emeklilik5510",
+      "ruleSummary": "506 Gecici m.81 (A/B/C) 5000-5975 prim kademesi ve 3600 gun kismi emeklilik yas basamaklari",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "tmk4721-m497-m499-cousins",
+      "law": "4721",
+      "lawName": "4721 sayili Turk Medeni Kanunu",
+      "article": "Madde 497/5 ve 499/3",
+      "leanModule": "TrLaw.Codes.MirasTenkis4721",
+      "ruleSummary": "TMK m.497/5 ve m.499/3 3. zumrede es varken amca/hala/dayi/teyze disindaki kuzenlerin dislanmasi ve diger tarafa gecis",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "tmk4721-m511-disinheritance",
+      "law": "4721",
+      "lawName": "4721 sayili Turk Medeni Kanunu",
+      "article": "Madde 511",
+      "leanModule": "TrLaw.Codes.MirasTenkis4721",
+      "ruleSummary": "TMK m.511 mirasciliktan cikarilanin altsoyunun hem yasal hem sakli payi alabilmesi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "tmk4721-m528-waiver",
+      "law": "4721",
+      "lawName": "4721 sayili Turk Medeni Kanunu",
+      "article": "Madde 528/3",
+      "leanModule": "TrLaw.Codes.MirasTenkis4721",
+      "ruleSummary": "TMK m.528/3 ivazli feragatin altsoyu da kesmesi, ivazsiz feragat ve redde halefiyetin surmesi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "tmk4721-m570-tenkis-order",
+      "law": "4721",
+      "lawName": "4721 sayili Turk Medeni Kanunu",
+      "article": "Madde 570",
+      "leanModule": "TrLaw.Codes.MirasTenkis4721",
+      "ruleSummary": "TMK m.570 dort kademeli tenkis sirasi (ozel vasiyet -> en yeni ozel bagis -> kamu vasiyet -> kamu bagis)",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "tmk4721-m507-estate-debts",
+      "law": "4721",
+      "lawName": "4721 sayili Turk Medeni Kanunu",
+      "article": "Madde 507",
+      "leanModule": "TrLaw.Codes.MirasTenkis4721",
+      "ruleSummary": "TMK m.505/2, m.507 ve m.508 tasarruf edilebilir kisimda borc indirimi ile sakli pay yoksa sifir tenkis kurali",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "tmk4721-m612-insolvency",
+      "law": "4721",
+      "lawName": "4721 sayili Turk Medeni Kanunu",
+      "article": "Madde 612",
+      "leanModule": "TrLaw.Codes.MirasTenkis4721",
+      "ruleSummary": "TMK m.612 en yakin yasal mirascilarin tamaminin reddinde iflas tasfiyesi",
+      "leanMatched": true,
+      "statuteTextMatched": true
+    },
+    {
+      "id": "tmk4721-m613-renunciation-spouse",
+      "law": "4721",
+      "lawName": "4721 sayili Turk Medeni Kanunu",
+      "article": "Madde 613",
+      "leanModule": "TrLaw.Codes.MirasTenkis4721",
+      "ruleSummary": "TMK m.613 altsoyun tamaminin reddinde payin 2. zumre yerine sag kalan ese gecmesi",
       "leanMatched": true,
       "statuteTextMatched": true
     }

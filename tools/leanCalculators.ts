@@ -2367,3 +2367,1251 @@ export function aggregateInfaz5275(items: InfazAggregatedItem[]): InfazIctimaRes
     cappedByCeiling: rawSum > ceiling,
   };
 }
+
+// =============================================================================
+// 11. 5510 Emeklilik ve EYT Matrisi (TrLaw.Codes.Emeklilik5510 1:1 TS aynası)
+// =============================================================================
+
+export type EmeklilikGender = 'female' | 'male';
+export type EmeklilikStatus = 's4a' | 's4b' | 's4c';
+export type EmeklilikPath = 'full' | 'partialAge' | 'disability50to59' | 'disability40to49';
+export type EmeklilikCohort = 'pre1999Sep8' | 'mid1999To2008Apr30' | 'post2008May1';
+export type EmeklilikStatusRule = 'law2829Last7Years' | 'law5510TotalMajority';
+export type EmeklilikOutcomeKind =
+  | 'computed'
+  | 'needs2002ServiceData'
+  | 'needs1999ServiceData'
+  | 'needsTaxDeductionRight'
+  | 'requires4cAtClaim'
+  | 'contradictoryFulfillment';
+
+export interface Emeklilik5510Input {
+  gender: EmeklilikGender;
+  birthDateIso: string;
+  firstInsuranceDateIso: string;
+  firstEntryStatus?: EmeklilikStatus;
+  paidOn15th?: boolean;
+  emancipatedMinorStart?: boolean;
+  hasPre2008Law5434Status?: boolean;
+  disabilityBeforeWork?: boolean;
+  hasTaxDeductionRight?: boolean;
+  preStartBorrowDays?: number;
+  path?: EmeklilikPath;
+  last7y4a?: number;
+  last7y4b?: number;
+  last7y4c?: number;
+  total4a?: number;
+  total4b?: number;
+  total4c?: number;
+  lastStatus?: EmeklilikStatus;
+  secondLastStatus?: EmeklilikStatus;
+  premiumFulfillmentDateIso?: string;
+  claimDateIso?: string;
+  serviceDaysAt2002Ref?: number | null;
+  serviceDaysAt1999Ref?: number | null;
+  hasSeverelyDisabledChild?: boolean;
+  post2008CareDays?: number;
+}
+
+export interface Emeklilik5510Result {
+  outcomeKind: EmeklilikOutcomeKind;
+  effectiveStartIso: string;
+  insurancePeriodStartIso: string;
+  cohort: EmeklilikCohort;
+  statusRule: EmeklilikStatusRule;
+  determinedStatus: EmeklilikStatus;
+  eytApplies: boolean;
+  april30TextOverlapFlag: boolean;
+  gecici7_7BlockedBorrow: boolean;
+  law5434BorrowNoBackshift: boolean;
+  pre7538TaxRegimeApplied: boolean;
+  requiredPremiumDays: number;
+  requiredInsuranceYears: number;
+  statutoryAgeYears: number | null;
+  preEytAgeYears: number | null;
+  careChildBonusDays: number;
+  careChildAgeReductionDays: number;
+  effectiveTotalPremiumDays: number;
+  premiumSatisfied: boolean;
+  insurancePeriodSatisfied: boolean;
+  ageSatisfied: boolean;
+  eligibleNow: boolean;
+  earliestAgeDateIso: string | null;
+  earliestPeriodDateIso: string | null;
+}
+
+const DEFAULT_EMEKLILIK_CLAIM_ISO = '2026-12-10';
+
+function dateKeySimple(d: SimpleDate): number {
+  return d.year * 10000 + d.month * 100 + d.day;
+}
+
+function dateLeSimple(a: SimpleDate, b: SimpleDate): boolean {
+  return dateKeySimple(a) <= dateKeySimple(b);
+}
+
+function dateLtSimple(a: SimpleDate, b: SimpleDate): boolean {
+  return dateKeySimple(a) < dateKeySimple(b);
+}
+
+function dateMaxSimple(a: SimpleDate, b: SimpleDate): SimpleDate {
+  return dateLeSimple(a, b) ? b : a;
+}
+
+function subSgkYmdSimple(dt: SimpleDate, sgkDays: number): SimpleDate {
+  const days = Math.max(0, Math.floor(sgkDays));
+  if (days === 0) return { year: dt.year, month: dt.month, day: dt.day };
+  const subY = Math.floor(days / 360);
+  const remAfterY = days % 360;
+  const subM = Math.floor(remAfterY / 30);
+  const subD = remAfterY % 30;
+  const dayAfterD = dt.day > subD ? dt.day - subD : dt.day + 30 - subD;
+  const borrowM = dt.day > subD ? 0 : 1;
+  const totalSubM = subM + borrowM;
+  const totalCurMonths = dt.year * 12 + (dt.month - 1);
+  const totalSubMonths = subY * 12 + totalSubM;
+  if (totalCurMonths <= totalSubMonths) {
+    return { year: 1, month: 1, day: 1 };
+  }
+  const newTotalMonths = totalCurMonths - totalSubMonths;
+  const ny = Math.floor(newTotalMonths / 12);
+  const nm = (newTotalMonths % 12) + 1;
+  const md = daysInMonth(ny, nm);
+  return { year: ny, month: nm, day: Math.min(dayAfterD, md) };
+}
+
+function addYearsClampedSimple(d: SimpleDate, yrs: number): SimpleDate {
+  const ny = d.year + yrs;
+  const md = daysInMonth(ny, d.month);
+  return { year: ny, month: d.month, day: Math.min(d.day, md) };
+}
+
+function pickMajorityStatus5510(
+  d4a: number,
+  d4b: number,
+  d4c: number,
+  lastStatus: EmeklilikStatus,
+  secondLastStatus: EmeklilikStatus,
+): EmeklilikStatus {
+  const mx = Math.max(d4a, d4b, d4c);
+  const aIsMax = d4a === mx;
+  const bIsMax = d4b === mx;
+  const cIsMax = d4c === mx;
+  const isMax = (st: EmeklilikStatus) => (st === 's4a' ? aIsMax : st === 's4b' ? bIsMax : cIsMax);
+  const maxCount = (aIsMax ? 1 : 0) + (bIsMax ? 1 : 0) + (cIsMax ? 1 : 0);
+  if (maxCount === 1) {
+    return aIsMax ? 's4a' : bIsMax ? 's4b' : 's4c';
+  }
+  if (isMax(lastStatus)) return lastStatus;
+  if (isMax(secondLastStatus)) return secondLastStatus;
+  if (aIsMax) return 's4a';
+  if (bIsMax) return 's4b';
+  return 's4c';
+}
+
+function is506Gecici81ATs(gender: EmeklilikGender, effStart: SimpleDate): boolean {
+  const k = dateKeySimple(effStart);
+  return gender === 'female' ? k <= 19810908 : k <= 19760908;
+}
+
+function table506Gecici81ABTs(gender: EmeklilikGender, effStart: SimpleDate): [number | null, number] {
+  const k = dateKeySimple(effStart);
+  if (gender === 'female') {
+    if (k <= 19810908) return [null, 5000];
+    if (k <= 19840523) return [40, 5000];
+    if (k <= 19850523) return [41, 5000];
+    if (k <= 19860523) return [42, 5075];
+    if (k <= 19870523) return [43, 5150];
+    if (k <= 19880523) return [44, 5225];
+    if (k <= 19890523) return [45, 5300];
+    if (k <= 19900523) return [46, 5375];
+    if (k <= 19910523) return [47, 5450];
+    if (k <= 19920523) return [48, 5525];
+    if (k <= 19930523) return [49, 5600];
+    if (k <= 19940523) return [50, 5675];
+    if (k <= 19950523) return [51, 5750];
+    if (k <= 19960523) return [52, 5825];
+    if (k <= 19970523) return [53, 5900];
+    if (k <= 19980523) return [54, 5975];
+    if (k <= 19990523) return [55, 5975];
+    return [56, 5975];
+  }
+  if (k <= 19760908) return [null, 5000];
+  if (k <= 19790523) return [44, 5000];
+  if (k <= 19801123) return [45, 5000];
+  if (k <= 19820523) return [46, 5075];
+  if (k <= 19831123) return [47, 5150];
+  if (k <= 19850523) return [48, 5225];
+  if (k <= 19861123) return [49, 5300];
+  if (k <= 19880523) return [50, 5375];
+  if (k <= 19891123) return [51, 5450];
+  if (k <= 19910523) return [52, 5525];
+  if (k <= 19921123) return [53, 5600];
+  if (k <= 19940523) return [54, 5675];
+  if (k <= 19951123) return [55, 5750];
+  if (k <= 19970523) return [56, 5825];
+  if (k <= 19981123) return [57, 5900];
+  return [58, 5975];
+}
+
+function age506Gecici81CTs(gender: EmeklilikGender, milestone: SimpleDate): number {
+  const k = dateKeySimple(milestone);
+  if (gender === 'female') {
+    if (k <= 20020523) return 50;
+    if (k <= 20050523) return 52;
+    if (k <= 20080523) return 54;
+    if (k <= 20110523) return 56;
+    return 58;
+  }
+  if (k <= 20020523) return 55;
+  if (k <= 20050523) return 56;
+  if (k <= 20080523) return 57;
+  if (k <= 20110523) return 58;
+  if (k <= 20140523) return 59;
+  return 60;
+}
+
+function agePreEyt4b4cFullTs(
+  status: EmeklilikStatus,
+  gender: EmeklilikGender,
+  serviceDaysAt2002Ref: number,
+  serviceDaysAt1999Ref: number | null,
+): number | null {
+  const target = gender === 'female' ? 7200 : 9000;
+  if (serviceDaysAt1999Ref !== null) {
+    const d1999 = Math.max(0, Math.floor(serviceDaysAt1999Ref));
+    if (d1999 >= target) return null;
+    if (status === 's4b' && target - d1999 <= 720) return null;
+    if (status === 's4c' && target - d1999 < 720) return gender === 'female' ? 38 : 43;
+  }
+  const d = Math.max(0, Math.floor(serviceDaysAt2002Ref));
+  const rem = Math.max(0, target - d);
+  if (gender === 'female') {
+    if (rem <= 720) return 40;
+    if (rem <= 1080) return 41;
+    if (rem <= 1440) return 42;
+    if (rem <= 1800) return 43;
+    if (rem <= 2160) return 44;
+    if (rem <= 2520) return 45;
+    if (rem <= 2880) return 46;
+    if (rem <= 3240) return 47;
+    if (rem <= 3600) return 48;
+    if (rem <= 3960) return 49;
+    if (rem <= 4320) return 50;
+    if (rem <= 4680) return 51;
+    if (rem <= 5040) return 52;
+    if (rem <= 5400) return 53;
+    if (rem <= 5760) return 54;
+    if (rem <= 6120) return 55;
+    return 58;
+  }
+  if (rem <= 720) return 44;
+  if (rem <= 1260) return 45;
+  if (rem <= 1800) return 46;
+  if (rem <= 2340) return 47;
+  if (rem <= 2880) return 48;
+  if (rem <= 3420) return 49;
+  if (rem <= 3960) return 50;
+  if (rem <= 4500) return 51;
+  if (rem <= 5040) return 52;
+  if (rem <= 5580) return 53;
+  if (rem <= 6120) return 54;
+  if (rem <= 6660) return 55;
+  if (rem <= 7200) return 56;
+  if (rem <= 7740) return 57;
+  if (rem <= 7920) return 58;
+  return 60;
+}
+
+function age1479Gecici10PartialTs(gender: EmeklilikGender, milestone: SimpleDate): number {
+  const k = dateKeySimple(milestone);
+  if (gender === 'female') {
+    if (k <= 20011001) return 50;
+    if (k <= 20031001) return 51;
+    if (k <= 20051001) return 52;
+    if (k <= 20071001) return 53;
+    if (k <= 20091001) return 54;
+    return 56;
+  }
+  if (k <= 20011001) return 55;
+  if (k <= 20031001) return 56;
+  if (k <= 20051001) return 56;
+  if (k <= 20071001) return 57;
+  if (k <= 20091001) return 57;
+  return 58;
+}
+
+function age5510M28StepTs(gender: EmeklilikGender, fulfill: SimpleDate): number {
+  const y = fulfill.year;
+  if (gender === 'female') {
+    if (y <= 2035) return 58;
+    if (y <= 2037) return 59;
+    if (y <= 2039) return 60;
+    if (y <= 2041) return 61;
+    if (y <= 2043) return 62;
+    if (y <= 2045) return 63;
+    if (y <= 2047) return 64;
+    return 65;
+  }
+  if (y <= 2035) return 60;
+  if (y <= 2037) return 61;
+  if (y <= 2039) return 62;
+  if (y <= 2041) return 63;
+  if (y <= 2043) return 64;
+  return 65;
+}
+
+function partial4aPremium5510Gecici6Ts(startYear: number): number {
+  if (startYear <= 2008) return 4600;
+  return Math.min(5400, 4600 + 100 * (startYear - 2008));
+}
+
+function disability4aPremiumPost7538Ts(is50to59: boolean, startYear: number): number {
+  if (is50to59) {
+    return startYear <= 2008 ? 3700 : Math.min(4320, 3700 + 100 * (startYear - 2008));
+  }
+  return startYear <= 2008 ? 4100 : Math.min(4680, 4100 + 100 * (startYear - 2008));
+}
+
+function disability4aPre7538ThirdDegreeTs(effStart: SimpleDate): [number, number] {
+  const k = dateKeySimple(effStart);
+  if (k <= 19910806) return [15, 3600];
+  if (k <= 19940806) return [16, 3760];
+  if (k <= 19970806) return [17, 3920];
+  if (k <= 20000806) return [18, 4080];
+  if (k <= 20030806) return [19, 4240];
+  return [20, 4400];
+}
+
+function parseCivilIsoDate(iso: string): SimpleDate {
+  const [ys, ms, ds] = iso.split('-');
+  const year = Math.max(1, Number(ys) || 2026);
+  const month = Math.min(12, Math.max(1, Number(ms) || 1));
+  const maxD = daysInMonth(year, month);
+  const day = Math.min(maxD, Math.max(1, Number(ds) || 1));
+  return { year, month, day };
+}
+
+export function computeEmeklilik5510(inp: Emeklilik5510Input): Emeklilik5510Result {
+  const birth = parseCivilIsoDate(inp.birthDateIso);
+  const firstIns = parseCivilIsoDate(inp.firstInsuranceDateIso);
+  const firstEntryStatus: EmeklilikStatus = inp.firstEntryStatus ?? 's4a';
+  const paidOn15th = Boolean(inp.paidOn15th);
+  const emancipatedMinorStart = Boolean(inp.emancipatedMinorStart);
+  const hasPre2008Law5434Status = Boolean(inp.hasPre2008Law5434Status);
+  const disabilityBeforeWork = Boolean(inp.disabilityBeforeWork);
+  const hasTaxDeductionRight = inp.hasTaxDeductionRight !== false;
+  const borrow = Math.max(0, Math.floor(inp.preStartBorrowDays ?? 0));
+  const path: EmeklilikPath = inp.path ?? 'full';
+  const last7y4a = Math.max(0, Math.floor(inp.last7y4a ?? 0));
+  const last7y4b = Math.max(0, Math.floor(inp.last7y4b ?? 0));
+  const last7y4c = Math.max(0, Math.floor(inp.last7y4c ?? 0));
+  const total4a = Math.max(0, Math.floor(inp.total4a ?? 0));
+  const total4b = Math.max(0, Math.floor(inp.total4b ?? 0));
+  const total4c = Math.max(0, Math.floor(inp.total4c ?? 0));
+  const lastStatus: EmeklilikStatus = inp.lastStatus ?? 's4a';
+  const secondLastStatus: EmeklilikStatus = inp.secondLastStatus ?? 's4b';
+  const claimIso = inp.claimDateIso ?? DEFAULT_EMEKLILIK_CLAIM_ISO;
+  const fulfillDate = parseCivilIsoDate(inp.premiumFulfillmentDateIso ?? claimIso);
+  const claimDate = parseCivilIsoDate(claimIso);
+  const serviceDaysAt2002Ref =
+    inp.serviceDaysAt2002Ref === null || inp.serviceDaysAt2002Ref === undefined
+      ? null
+      : Math.max(0, Math.floor(inp.serviceDaysAt2002Ref));
+  const serviceDaysAt1999Ref =
+    inp.serviceDaysAt1999Ref === null || inp.serviceDaysAt1999Ref === undefined
+      ? null
+      : Math.max(0, Math.floor(inp.serviceDaysAt1999Ref));
+  const hasCareChild = Boolean(inp.hasSeverelyDisabledChild);
+  const post2008CareDays = Math.max(0, Math.floor(inp.post2008CareDays ?? 0));
+
+  const date1981Apr1: SimpleDate = { year: 1981, month: 4, day: 1 };
+  const date1999Sep8: SimpleDate = { year: 1999, month: 9, day: 8 };
+  const date2008Apr30: SimpleDate = { year: 2008, month: 4, day: 30 };
+  const date2008Oct1: SimpleDate = { year: 2008, month: 10, day: 1 };
+  const date2008Oct15: SimpleDate = { year: 2008, month: 10, day: 15 };
+  const dateEytEff: SimpleDate = { year: 2023, month: 3, day: 3 };
+  const dateLaw7538Eff: SimpleDate = { year: 2025, month: 1, day: 15 };
+
+  const octCutoff = firstEntryStatus === 's4c' && paidOn15th ? date2008Oct15 : date2008Oct1;
+  const law5434BorrowNoBackshift =
+    firstEntryStatus === 's4c' && dateLtSimple(firstIns, octCutoff) && borrow > 0;
+  const gec77Blocked = firstEntryStatus === 's4c' && dateLeSimple(octCutoff, firstIns) && borrow > 0;
+  const effStart =
+    firstEntryStatus === 's4c' && borrow > 0 ? firstIns : subSgkYmdSimple(firstIns, borrow);
+
+  const periodStart =
+    (emancipatedMinorStart && firstEntryStatus !== 's4a') ||
+    (firstEntryStatus === 's4a' && dateLtSimple(effStart, date1981Apr1))
+      ? effStart
+      : dateMaxSimple(effStart, addYearsClampedSimple(birth, 18));
+
+  const cohort: EmeklilikCohort = dateLeSimple(effStart, date1999Sep8)
+    ? 'pre1999Sep8'
+    : dateLeSimple(effStart, date2008Apr30)
+      ? 'mid1999To2008Apr30'
+      : 'post2008May1';
+
+  const april30Overlap = dateKeySimple(effStart) === dateKeySimple(date2008Apr30);
+  const statusRule: EmeklilikStatusRule = dateLtSimple(effStart, octCutoff)
+    ? 'law2829Last7Years'
+    : 'law5510TotalMajority';
+
+  const status =
+    statusRule === 'law2829Last7Years'
+      ? pickMajorityStatus5510(last7y4a, last7y4b, last7y4c, lastStatus, secondLastStatus)
+      : pickMajorityStatus5510(total4a, total4b, total4c, lastStatus, secondLastStatus);
+
+  const rawTotalDays = total4a + total4b + total4c;
+  const qualifyingCareDays = Math.min(post2008CareDays, rawTotalDays);
+  const careBonus = inp.gender === 'female' && hasCareChild ? Math.floor(qualifyingCareDays / 4) : 0;
+  const effTotalDays = rawTotalDays + careBonus;
+  const eytInForce = dateLeSimple(dateEytEff, claimDate);
+  const law7538InForce = dateLeSimple(dateLaw7538Eff, claimDate);
+  const isOld5434Participant =
+    (firstEntryStatus === 's4c' && dateLtSimple(effStart, octCutoff)) || hasPre2008Law5434Status;
+
+  let outcomeBase: EmeklilikOutcomeKind = 'computed';
+  let reqPrem = 0;
+  let reqYears = 0;
+  let statAge: number | null = null;
+  let preEytAge: number | null = null;
+  let eytApplies = false;
+  let pre7538Applied = false;
+
+  if (path === 'disability50to59') {
+    if (status === 's4c' && isOld5434Participant) {
+      reqPrem = disabilityBeforeWork ? 5400 : 5760;
+      reqYears = 0;
+      if (lastStatus !== 's4c') outcomeBase = 'requires4cAtClaim';
+    } else if (status === 's4a' && dateLtSimple(effStart, octCutoff) && !law7538InForce) {
+      const [yOld, pOld] = disability4aPre7538ThirdDegreeTs(effStart);
+      reqPrem = pOld;
+      reqYears = yOld;
+      pre7538Applied = true;
+      if (!hasTaxDeductionRight) outcomeBase = 'needsTaxDeductionRight';
+    } else {
+      reqPrem = status === 's4a' ? disability4aPremiumPost7538Ts(true, effStart.year) : 4320;
+      reqYears = 16;
+    }
+  } else if (path === 'disability40to49') {
+    if (status === 's4c' && isOld5434Participant) {
+      reqPrem = disabilityBeforeWork ? 5400 : 6480;
+      reqYears = 0;
+      if (lastStatus !== 's4c') outcomeBase = 'requires4cAtClaim';
+    } else if (status === 's4a' && dateLtSimple(effStart, octCutoff) && !law7538InForce) {
+      const [yOld, pOld] = disability4aPre7538ThirdDegreeTs(effStart);
+      reqPrem = pOld;
+      reqYears = yOld;
+      pre7538Applied = true;
+      if (!hasTaxDeductionRight) outcomeBase = 'needsTaxDeductionRight';
+    } else {
+      reqPrem = status === 's4a' ? disability4aPremiumPost7538Ts(false, effStart.year) : 4680;
+      reqYears = 18;
+    }
+  } else if (path === 'full') {
+    if (cohort === 'pre1999Sep8') {
+      if (status === 's4a') {
+        const [preA, pr] = table506Gecici81ABTs(inp.gender, effStart);
+        reqPrem = pr;
+        reqYears = inp.gender === 'female' ? 20 : 25;
+        preEytAge = preA;
+        if (eytInForce) {
+          statAge = null;
+          eytApplies = preA !== null;
+        } else {
+          statAge = preA;
+        }
+      } else {
+        reqPrem = inp.gender === 'female' ? 7200 : 9000;
+        if (eytInForce) {
+          statAge = null;
+          preEytAge = null;
+          eytApplies = true;
+        } else if (serviceDaysAt2002Ref !== null) {
+          const target = inp.gender === 'female' ? 7200 : 9000;
+          const needs1999 =
+            serviceDaysAt1999Ref === null &&
+            (status === 's4b' ? serviceDaysAt2002Ref >= target - 720 : serviceDaysAt2002Ref > target - 720);
+          if (needs1999) {
+            outcomeBase = 'needs1999ServiceData';
+          } else {
+            const exactAge = agePreEyt4b4cFullTs(status, inp.gender, serviceDaysAt2002Ref, serviceDaysAt1999Ref);
+            statAge = exactAge;
+            preEytAge = exactAge;
+          }
+        } else if (serviceDaysAt1999Ref !== null) {
+          const target = inp.gender === 'female' ? 7200 : 9000;
+          if (serviceDaysAt1999Ref >= target || (status === 's4b' && target - serviceDaysAt1999Ref <= 720)) {
+            statAge = null;
+            preEytAge = null;
+          } else if (status === 's4c' && target - serviceDaysAt1999Ref < 720) {
+            const a = inp.gender === 'female' ? 38 : 43;
+            statAge = a;
+            preEytAge = a;
+          } else {
+            outcomeBase = 'needs2002ServiceData';
+          }
+        } else {
+          outcomeBase = 'needs2002ServiceData';
+        }
+      }
+    } else if (cohort === 'mid1999To2008Apr30') {
+      const baseAge = inp.gender === 'female' ? 58 : 60;
+      reqPrem = status === 's4a' ? 7000 : 9000;
+      statAge = baseAge;
+      preEytAge = baseAge;
+    } else {
+      if (status === 's4c' && isOld5434Participant) {
+        const baseAge = inp.gender === 'female' ? 58 : 60;
+        reqPrem = 9000;
+        statAge = baseAge;
+        preEytAge = baseAge;
+      } else {
+        reqPrem = status === 's4a' ? 7200 : 9000;
+        const stepAge = age5510M28StepTs(inp.gender, fulfillDate);
+        statAge = stepAge;
+        preEytAge = stepAge;
+      }
+    }
+  } else {
+    // partialAge
+    if (cohort === 'pre1999Sep8') {
+      if (status === 's4a') {
+        if (is506Gecici81ATs(inp.gender, effStart)) {
+          const preservedAge = inp.gender === 'female' ? 50 : 55;
+          reqPrem = 3600;
+          reqYears = 15;
+          statAge = preservedAge;
+          preEytAge = preservedAge;
+        } else {
+          const age50or55Date = addYearsClampedSimple(birth, inp.gender === 'female' ? 50 : 55);
+          const period15Date = addYearsClampedSimple(periodStart, 15);
+          const milestone = dateMaxSimple(fulfillDate, dateMaxSimple(age50or55Date, period15Date));
+          const rAge = age506Gecici81CTs(inp.gender, milestone);
+          reqPrem = 3600;
+          reqYears = 15;
+          statAge = rAge;
+          preEytAge = rAge;
+        }
+      } else if (status === 's4b') {
+        const age50or55Date = addYearsClampedSimple(birth, inp.gender === 'female' ? 50 : 55);
+        const milestone = dateMaxSimple(fulfillDate, age50or55Date);
+        const rAge = age1479Gecici10PartialTs(inp.gender, milestone);
+        reqPrem = 5400;
+        statAge = rAge;
+        preEytAge = rAge;
+      } else {
+        reqPrem = 5400;
+        statAge = 61;
+        preEytAge = 61;
+      }
+    } else if (cohort === 'mid1999To2008Apr30') {
+      if (status === 's4a') {
+        const rAge = inp.gender === 'female' ? 58 : 60;
+        reqPrem = 4500;
+        reqYears = 25;
+        statAge = rAge;
+        preEytAge = rAge;
+      } else if (status === 's4b') {
+        const rAge = inp.gender === 'female' ? 60 : 62;
+        reqPrem = 5400;
+        statAge = rAge;
+        preEytAge = rAge;
+      } else {
+        reqPrem = 5400;
+        statAge = 61;
+        preEytAge = 61;
+      }
+    } else {
+      if (status === 's4c' && isOld5434Participant) {
+        reqPrem = 5400;
+        statAge = 61;
+        preEytAge = 61;
+      } else {
+        reqPrem = status === 's4a' ? partial4aPremium5510Gecici6Ts(effStart.year) : 5400;
+        const rAge = Math.min(65, age5510M28StepTs(inp.gender, fulfillDate) + 3);
+        statAge = rAge;
+        preEytAge = rAge;
+      }
+    }
+  }
+
+  const fulfillContradiction =
+    effTotalDays >= reqPrem && dateLtSimple(claimDate, fulfillDate);
+  const finalOutcome: EmeklilikOutcomeKind = fulfillContradiction ? 'contradictoryFulfillment' : outcomeBase;
+
+  const earliestAgeDate =
+    statAge === null ? null : subSgkYmdSimple(addYearsClampedSimple(birth, statAge), careBonus);
+  const earliestPeriodDate = reqYears === 0 ? null : addYearsClampedSimple(periodStart, reqYears);
+
+  const premOk = effTotalDays >= reqPrem && dateLeSimple(fulfillDate, claimDate);
+  const periodOk = earliestPeriodDate === null ? true : dateLeSimple(earliestPeriodDate, claimDate);
+  const ageOk = earliestAgeDate === null ? true : dateLeSimple(earliestAgeDate, claimDate);
+
+  return {
+    outcomeKind: finalOutcome,
+    effectiveStartIso: toIsoDate(effStart),
+    insurancePeriodStartIso: toIsoDate(periodStart),
+    cohort,
+    statusRule,
+    determinedStatus: status,
+    eytApplies,
+    april30TextOverlapFlag: april30Overlap,
+    gecici7_7BlockedBorrow: gec77Blocked,
+    law5434BorrowNoBackshift,
+    pre7538TaxRegimeApplied: pre7538Applied,
+    requiredPremiumDays: reqPrem,
+    requiredInsuranceYears: reqYears,
+    statutoryAgeYears: statAge,
+    preEytAgeYears: preEytAge,
+    careChildBonusDays: careBonus,
+    careChildAgeReductionDays: statAge !== null ? careBonus : 0,
+    effectiveTotalPremiumDays: effTotalDays,
+    premiumSatisfied: premOk,
+    insurancePeriodSatisfied: periodOk,
+    ageSatisfied: ageOk,
+    eligibleNow: finalOutcome === 'computed' && premOk && periodOk && ageOk,
+    earliestAgeDateIso: earliestAgeDate ? toIsoDate(earliestAgeDate) : null,
+    earliestPeriodDateIso: earliestPeriodDate ? toIsoDate(earliestPeriodDate) : null,
+  };
+}
+
+// =============================================================================
+// 12. 4721 TMK Miras, Red, Halefiyet ve Tenkis (TrLaw.Codes.MirasTenkis4721)
+// =============================================================================
+
+export type HeirStatus4721 =
+  | 'alive'
+  | 'predeceased'
+  | 'renounced'
+  | 'disinherited'
+  | 'unworthy'
+  | 'waivedForValue'
+  | 'waivedGratuitous';
+
+export type SpouseStatus4721 = 'none' | 'alive' | 'renounced' | 'disinherited' | 'unworthy' | 'waived';
+
+export interface ChildRoot4721 {
+  status: HeirStatus4721;
+  isAdopted?: boolean;
+  activeDescendantCount?: number;
+  allDescendantsRenounced?: boolean;
+  contractPreservesDescendants?: boolean;
+}
+
+export interface ParentRoot4721 {
+  status: HeirStatus4721;
+  activeSiblingCount?: number;
+  allSiblingsRenounced?: boolean;
+  contractPreservesDescendants?: boolean;
+}
+
+export interface GrandparentRoot4721 {
+  kind: 'alive' | 'childrenAlive' | 'cousinsOnly' | 'renounced' | 'empty';
+  count?: number;
+  cousinsCount?: number;
+}
+
+export interface SuccessionTreeInput4721 {
+  spouse: SpouseStatus4721;
+  firstZumre: ChildRoot4721[];
+  secondMother: ParentRoot4721;
+  secondFather: ParentRoot4721;
+  thirdMatGm: GrandparentRoot4721;
+  thirdMatGf: GrandparentRoot4721;
+  thirdPatGm: GrandparentRoot4721;
+  thirdPatGf: GrandparentRoot4721;
+}
+
+export type SuccessionOutcomeKind4721 =
+  | 'normalFirstZumre'
+  | 'normalSecondZumre'
+  | 'normalThirdZumre'
+  | 'spouseOnly'
+  | 'spouseTakesAllM613'
+  | 'insolvencyLiquidationM612'
+  | 'stateM501';
+
+export interface SuccessionSharesResult4721 {
+  outcomeKind: SuccessionOutcomeKind4721;
+  spouseLegal: Frac;
+  spouseReserved: Frac;
+  firstZumreTotalLegal: Frac;
+  firstZumreTotalRes: Frac;
+  activeChildBranches: number;
+  secondMotherLegal: Frac;
+  secondMotherReserved: Frac;
+  secondFatherLegal: Frac;
+  secondFatherReserved: Frac;
+  thirdTotalLegal: Frac;
+  thirdMatGmLegal: Frac;
+  thirdMatGfLegal: Frac;
+  thirdPatGmLegal: Frac;
+  thirdPatGfLegal: Frac;
+  stateLegal: Frac;
+  totalReserved: Frac;
+  disposablePortion: Frac;
+}
+
+export type DispositionKind4721 = 'willPrivate' | 'giftPrivate' | 'willPublic' | 'giftPublic';
+
+export interface DispositionItem4721 {
+  id: number;
+  kind: DispositionKind4721;
+  amount: number | bigint | string;
+  dateKey: number;
+}
+
+export interface AbatementEntry4721 {
+  id: number;
+  kind: DispositionKind4721;
+  original: number;
+  originalBig: bigint;
+  dateKey: number;
+  abatedM519: number;
+  abatedM519Big: bigint;
+  abatedM560: number;
+  abatedM560Big: bigint;
+  abated: number;
+  abatedBig: bigint;
+  remaining: number;
+  remainingBig: bigint;
+}
+
+export interface TenkisInput4721 {
+  tree: SuccessionTreeInput4721;
+  grossAssets: number | bigint | string;
+  debtsAndExpenses: number | bigint | string;
+  dispositions: DispositionItem4721[];
+}
+
+export interface TenkisResult4721 {
+  shares: SuccessionSharesResult4721;
+  netEstate: number;
+  netEstateBig: bigint;
+  subjectInterVivosAdded: number;
+  subjectInterVivosAddedBig: bigint;
+  calculationBaseEstate: number;
+  calculationBaseEstateBig: bigint;
+  totalReservedAmount: number;
+  totalReservedAmountBig: bigint;
+  disposableAmount: number;
+  disposableAmountBig: bigint;
+  totalDispositions: number;
+  totalDispositionsBig: bigint;
+  unfundedWillExcess: number;
+  unfundedWillExcessBig: bigint;
+  pureReservedDeficit: number;
+  pureReservedDeficitBig: bigint;
+  violationDeficit: number;
+  violationDeficitBig: bigint;
+  totalAbatedM519: number;
+  totalAbatedM519Big: bigint;
+  totalAbated: number;
+  totalAbatedBig: bigint;
+  totalReduction: number;
+  totalReductionBig: bigint;
+  abatedFromPrivateWills: number;
+  abatedFromPrivateWillsBig: bigint;
+  abatedFromPrivateGifts: number;
+  abatedFromPrivateGiftsBig: bigint;
+  abatedFromPublicWills: number;
+  abatedFromPublicWillsBig: bigint;
+  abatedFromPublicGifts: number;
+  abatedFromPublicGiftsBig: bigint;
+  entries: AbatementEntry4721[];
+}
+
+function gcd4721(a: number, b: number): number {
+  let x = Math.abs(a);
+  let y = Math.abs(b);
+  while (y !== 0) {
+    const t = x % y;
+    x = y;
+    y = t;
+  }
+  return x || 1;
+}
+
+function fracNorm(f: Frac): Frac {
+  if (f.den === 0 || f.num === 0) return { num: 0, den: 1 };
+  const g = gcd4721(f.num, f.den);
+  return { num: f.num / g, den: f.den / g };
+}
+
+function fracAdd(a: Frac, b: Frac): Frac {
+  return fracNorm({ num: a.num * b.den + b.num * a.den, den: a.den * b.den });
+}
+
+function fracMul(a: Frac, b: Frac): Frac {
+  return fracNorm({ num: a.num * b.num, den: a.den * b.den });
+}
+
+function fracSub(a: Frac, b: Frac): Frac {
+  if (a.num * b.den >= b.num * a.den) {
+    return fracNorm({ num: a.num * b.den - b.num * a.den, den: a.den * b.den });
+  }
+  return { num: 0, den: 1 };
+}
+
+function heirAllowsRep4721(s: HeirStatus4721): boolean {
+  return s !== 'alive' && s !== 'waivedForValue';
+}
+
+function childAllowsRep4721(c: ChildRoot4721): boolean {
+  return heirAllowsRep4721(c.status) || (c.status === 'waivedForValue' && Boolean(c.contractPreservesDescendants));
+}
+
+function childNearestAccepted4721(c: ChildRoot4721): boolean {
+  return c.status === 'alive' || (c.status !== 'renounced' && childAllowsRep4721(c) && (c.activeDescendantCount ?? 0) > 0);
+}
+
+function childNearestRenounced4721(c: ChildRoot4721): boolean {
+  return (
+    c.status === 'renounced' ||
+    (c.status !== 'alive' &&
+      childAllowsRep4721(c) &&
+      (c.activeDescendantCount ?? 0) === 0 &&
+      Boolean(c.allDescendantsRenounced))
+  );
+}
+
+function childIsActive4721(c: ChildRoot4721): boolean {
+  return c.status === 'alive' || (childAllowsRep4721(c) && (c.activeDescendantCount ?? 0) > 0);
+}
+
+function parentAllowsRep4721(p: ParentRoot4721): boolean {
+  return heirAllowsRep4721(p.status) || (p.status === 'waivedForValue' && Boolean(p.contractPreservesDescendants));
+}
+
+function parentNearestAccepted4721(p: ParentRoot4721): boolean {
+  return p.status === 'alive' || (p.status !== 'renounced' && parentAllowsRep4721(p) && (p.activeSiblingCount ?? 0) > 0);
+}
+
+function parentNearestRenounced4721(p: ParentRoot4721): boolean {
+  return (
+    p.status === 'renounced' ||
+    (p.status !== 'alive' &&
+      parentAllowsRep4721(p) &&
+      (p.activeSiblingCount ?? 0) === 0 &&
+      Boolean(p.allSiblingsRenounced))
+  );
+}
+
+function parentIsActive4721(p: ParentRoot4721): boolean {
+  return p.status === 'alive' || (parentAllowsRep4721(p) && (p.activeSiblingCount ?? 0) > 0);
+}
+
+function gpNearestAccepted4721(spouseCalledAtOpening: boolean, g: GrandparentRoot4721): boolean {
+  if (g.kind === 'alive') return true;
+  if (g.kind === 'childrenAlive') return (g.count ?? 0) > 0;
+  if (g.kind === 'cousinsOnly') return !spouseCalledAtOpening && (g.count ?? 0) > 0;
+  return false;
+}
+
+function gpIsActive4721(spouseTakes: boolean, g: GrandparentRoot4721): boolean {
+  if (g.kind === 'alive') return true;
+  if (g.kind === 'childrenAlive') return (g.count ?? 0) > 0;
+  if (g.kind === 'cousinsOnly') return !spouseTakes && (g.count ?? 0) > 0;
+  if (g.kind === 'renounced') return (g.count ?? 0) > 0 || (!spouseTakes && (g.cousinsCount ?? 0) > 0);
+  return false;
+}
+
+export function computeSuccessionTree4721(inp: SuccessionTreeInput4721): SuccessionSharesResult4721 {
+  const Z: Frac = { num: 0, den: 1 };
+  const ONE: Frac = { num: 1, den: 1 };
+  const spouseTakes = inp.spouse === 'alive';
+  const anyFirstAccepted = inp.firstZumre.some(childNearestAccepted4721);
+  const anyFirstRenounced = inp.firstZumre.some(childNearestRenounced4721);
+  const allFirstNearestRenounced = !anyFirstAccepted && anyFirstRenounced;
+  const activeChildren = inp.firstZumre.filter(childIsActive4721);
+
+  const emptyBase = (kind: SuccessionOutcomeKind4721): SuccessionSharesResult4721 => ({
+    outcomeKind: kind,
+    spouseLegal: Z,
+    spouseReserved: Z,
+    firstZumreTotalLegal: Z,
+    firstZumreTotalRes: Z,
+    activeChildBranches: 0,
+    secondMotherLegal: Z,
+    secondMotherReserved: Z,
+    secondFatherLegal: Z,
+    secondFatherReserved: Z,
+    thirdTotalLegal: Z,
+    thirdMatGmLegal: Z,
+    thirdMatGfLegal: Z,
+    thirdPatGmLegal: Z,
+    thirdPatGfLegal: Z,
+    stateLegal: Z,
+    totalReserved: Z,
+    disposablePortion: ONE,
+  });
+
+  if (allFirstNearestRenounced && !spouseTakes) {
+    return emptyBase('insolvencyLiquidationM612');
+  }
+  if (allFirstNearestRenounced && spouseTakes) {
+    const spR: Frac = { num: 3, den: 4 };
+    return {
+      ...emptyBase('spouseTakesAllM613'),
+      spouseLegal: ONE,
+      spouseReserved: spR,
+      totalReserved: spR,
+      disposablePortion: fracSub(ONE, spR),
+    };
+  }
+  if (anyFirstAccepted) {
+    const spL: Frac = spouseTakes ? { num: 1, den: 4 } : Z;
+    const z1L: Frac = spouseTakes ? { num: 3, den: 4 } : ONE;
+    const z1R = fracMul(z1L, { num: 1, den: 2 });
+    const totR = fracAdd(spL, z1R);
+    return {
+      ...emptyBase('normalFirstZumre'),
+      spouseLegal: spL,
+      spouseReserved: spL,
+      firstZumreTotalLegal: z1L,
+      firstZumreTotalRes: z1R,
+      activeChildBranches: activeChildren.length,
+      totalReserved: totR,
+      disposablePortion: fracSub(ONE, totR),
+    };
+  }
+
+  const allSecondNearestRenounced =
+    !parentNearestAccepted4721(inp.secondMother) &&
+    !parentNearestAccepted4721(inp.secondFather) &&
+    (parentNearestRenounced4721(inp.secondMother) || parentNearestRenounced4721(inp.secondFather));
+  if (allSecondNearestRenounced && !spouseTakes) {
+    return emptyBase('insolvencyLiquidationM612');
+  }
+
+  const mAct = parentIsActive4721(inp.secondMother);
+  const fAct = parentIsActive4721(inp.secondFather);
+  if (mAct || fAct) {
+    const spL: Frac = spouseTakes ? { num: 1, den: 2 } : Z;
+    const z2L: Frac = spouseTakes ? { num: 1, den: 2 } : ONE;
+    const mL = mAct && fAct ? fracMul(z2L, { num: 1, den: 2 }) : mAct ? z2L : Z;
+    const fL = mAct && fAct ? fracMul(z2L, { num: 1, den: 2 }) : fAct ? z2L : Z;
+    const mR = inp.secondMother.status === 'alive' ? fracMul(mL, { num: 1, den: 4 }) : Z;
+    const fR = inp.secondFather.status === 'alive' ? fracMul(fL, { num: 1, den: 4 }) : Z;
+    const totR = fracAdd(spL, fracAdd(mR, fR));
+    return {
+      ...emptyBase('normalSecondZumre'),
+      spouseLegal: spL,
+      spouseReserved: spL,
+      secondMotherLegal: mL,
+      secondMotherReserved: mR,
+      secondFatherLegal: fL,
+      secondFatherReserved: fR,
+      totalReserved: totR,
+      disposablePortion: fracSub(ONE, totR),
+    };
+  }
+
+  const spouseCalledAtOpening = inp.spouse === 'alive' || inp.spouse === 'renounced';
+  const z3NearestAccepted =
+    gpNearestAccepted4721(spouseCalledAtOpening, inp.thirdMatGm) ||
+    gpNearestAccepted4721(spouseCalledAtOpening, inp.thirdMatGf) ||
+    gpNearestAccepted4721(spouseCalledAtOpening, inp.thirdPatGm) ||
+    gpNearestAccepted4721(spouseCalledAtOpening, inp.thirdPatGf);
+  const z3AnyRenounced =
+    inp.thirdMatGm.kind === 'renounced' ||
+    inp.thirdMatGf.kind === 'renounced' ||
+    inp.thirdPatGm.kind === 'renounced' ||
+    inp.thirdPatGf.kind === 'renounced';
+  if (!z3NearestAccepted && !spouseTakes && (z3AnyRenounced || inp.spouse === 'renounced')) {
+    return emptyBase('insolvencyLiquidationM612');
+  }
+
+  const a1 = gpIsActive4721(spouseTakes, inp.thirdMatGm);
+  const a2 = gpIsActive4721(spouseTakes, inp.thirdMatGf);
+  const b1 = gpIsActive4721(spouseTakes, inp.thirdPatGm);
+  const b2 = gpIsActive4721(spouseTakes, inp.thirdPatGf);
+  if (a1 || a2 || b1 || b2) {
+    const spL: Frac = spouseTakes ? { num: 3, den: 4 } : Z;
+    const spR: Frac = spouseTakes ? fracMul(spL, { num: 3, den: 4 }) : Z;
+    const z3L: Frac = spouseTakes ? { num: 1, den: 4 } : ONE;
+    const matAct = a1 || a2;
+    const patAct = b1 || b2;
+    const matShare = matAct && patAct ? fracMul(z3L, { num: 1, den: 2 }) : matAct ? z3L : Z;
+    const patShare = matAct && patAct ? fracMul(z3L, { num: 1, den: 2 }) : patAct ? z3L : Z;
+    const r1 = a1 && a2 ? fracMul(matShare, { num: 1, den: 2 }) : a1 ? matShare : Z;
+    const r2 = a1 && a2 ? fracMul(matShare, { num: 1, den: 2 }) : a2 ? matShare : Z;
+    const r3 = b1 && b2 ? fracMul(patShare, { num: 1, den: 2 }) : b1 ? patShare : Z;
+    const r4 = b1 && b2 ? fracMul(patShare, { num: 1, den: 2 }) : b2 ? patShare : Z;
+    return {
+      ...emptyBase('normalThirdZumre'),
+      spouseLegal: spL,
+      spouseReserved: spR,
+      thirdTotalLegal: z3L,
+      thirdMatGmLegal: r1,
+      thirdMatGfLegal: r2,
+      thirdPatGmLegal: r3,
+      thirdPatGfLegal: r4,
+      totalReserved: spR,
+      disposablePortion: fracSub(ONE, spR),
+    };
+  }
+  if (spouseTakes) {
+    const spR: Frac = { num: 3, den: 4 };
+    return {
+      ...emptyBase('spouseOnly'),
+      spouseLegal: ONE,
+      spouseReserved: spR,
+      totalReserved: spR,
+      disposablePortion: fracSub(ONE, spR),
+    };
+  }
+  return {
+    ...emptyBase('stateM501'),
+    stateLegal: ONE,
+  };
+}
+
+function toNatBigInt(v: number | bigint | string): bigint {
+  if (typeof v === 'bigint') return v > 0n ? v : 0n;
+  if (typeof v === 'string') {
+    const cleaned = v.replace(/[\s._,]/g, '').trim();
+    if (!/^\d+$/.test(cleaned)) return 0n;
+    return BigInt(cleaned);
+  }
+  if (!Number.isFinite(v) || v <= 0) return 0n;
+  return BigInt(Math.floor(v));
+}
+
+interface BigDispositionItem {
+  id: number;
+  kind: DispositionKind4721;
+  amountBig: bigint;
+  dateKey: number;
+}
+
+function abateGroupProportionalBigTs(
+  items: BigDispositionItem[],
+  deficitBig: bigint,
+): { entries: AbatementEntry4721[]; cutBig: bigint; remBig: bigint } {
+  const totBig = items.reduce((acc, x) => acc + x.amountBig, 0n);
+  const actualBig = deficitBig < totBig ? deficitBig : totBig;
+  const entries: AbatementEntry4721[] = [];
+  let accRem = 0n;
+  for (const x of items) {
+    const amtBig = x.amountBig;
+    if (totBig === 0n || actualBig === 0n) {
+      entries.push({
+        id: x.id,
+        kind: x.kind,
+        original: Number(amtBig),
+        originalBig: amtBig,
+        dateKey: x.dateKey,
+        abatedM519: 0,
+        abatedM519Big: 0n,
+        abatedM560: 0,
+        abatedM560Big: 0n,
+        abated: 0,
+        abatedBig: 0n,
+        remaining: Number(amtBig),
+        remainingBig: amtBig,
+      });
+    } else if (actualBig >= totBig) {
+      entries.push({
+        id: x.id,
+        kind: x.kind,
+        original: Number(amtBig),
+        originalBig: amtBig,
+        dateKey: x.dateKey,
+        abatedM519: 0,
+        abatedM519Big: 0n,
+        abatedM560: Number(amtBig),
+        abatedM560Big: amtBig,
+        abated: Number(amtBig),
+        abatedBig: amtBig,
+        remaining: 0,
+        remainingBig: 0n,
+      });
+    } else {
+      const num = amtBig * actualBig + accRem;
+      const q = num / totBig;
+      accRem = num % totBig;
+      const cutBig = q < amtBig ? q : amtBig;
+      const remBig = amtBig - cutBig;
+      entries.push({
+        id: x.id,
+        kind: x.kind,
+        original: Number(amtBig),
+        originalBig: amtBig,
+        dateKey: x.dateKey,
+        abatedM519: 0,
+        abatedM519Big: 0n,
+        abatedM560: Number(cutBig),
+        abatedM560Big: cutBig,
+        abated: Number(cutBig),
+        abatedBig: cutBig,
+        remaining: Number(remBig),
+        remainingBig: remBig,
+      });
+    }
+  }
+  return { entries, cutBig: actualBig, remBig: deficitBig - actualBig };
+}
+
+function abateGiftsNewestFirstBigTs(
+  items: BigDispositionItem[],
+  deficitBig: bigint,
+): { entries: AbatementEntry4721[]; cutBig: bigint; remBig: bigint } {
+  const sorted = [...items].sort((a, b) => (b.dateKey !== a.dateKey ? b.dateKey - a.dateKey : a.id - b.id));
+  const blocks: BigDispositionItem[][] = [];
+  for (const it of sorted) {
+    const last = blocks[blocks.length - 1];
+    if (last && last[0].dateKey === it.dateKey) {
+      last.push(it);
+    } else {
+      blocks.push([it]);
+    }
+  }
+  let remBig = deficitBig;
+  let totalCutBig = 0n;
+  const entries: AbatementEntry4721[] = [];
+  for (const blk of blocks) {
+    const r = abateGroupProportionalBigTs(blk, remBig);
+    entries.push(...r.entries);
+    totalCutBig += r.cutBig;
+    remBig = r.remBig;
+  }
+  return { entries, cutBig: totalCutBig, remBig };
+}
+
+function mergeWillEntriesBigTs(
+  w519List: AbatementEntry4721[],
+  w560List: AbatementEntry4721[],
+): AbatementEntry4721[] {
+  const out: AbatementEntry4721[] = [];
+  const len = Math.min(w519List.length, w560List.length);
+  for (let i = 0; i < len; i += 1) {
+    const a = w519List[i];
+    const b = w560List[i];
+    const m519Big = a.abatedBig;
+    const m560Big = b.abatedBig;
+    const totBig = m519Big + m560Big;
+    const remBig = a.originalBig > totBig ? a.originalBig - totBig : 0n;
+    out.push({
+      id: a.id,
+      kind: a.kind,
+      original: Number(a.originalBig),
+      originalBig: a.originalBig,
+      dateKey: a.dateKey,
+      abatedM519: Number(m519Big),
+      abatedM519Big: m519Big,
+      abatedM560: Number(m560Big),
+      abatedM560Big: m560Big,
+      abated: Number(totBig),
+      abatedBig: totBig,
+      remaining: Number(remBig),
+      remainingBig: remBig,
+    });
+  }
+  return out;
+}
+
+export function computeMirasTenkis4721(inp: TenkisInput4721): TenkisResult4721 {
+  const shares = computeSuccessionTree4721(inp.tree);
+  const grossBig = toNatBigInt(inp.grossAssets);
+  const debtsBig = toNatBigInt(inp.debtsAndExpenses);
+  const netEstateBig = grossBig > debtsBig ? grossBig - debtsBig : 0n;
+
+  const toBigItem = (d: DispositionItem4721): BigDispositionItem => ({
+    id: d.id,
+    kind: d.kind,
+    amountBig: toNatBigInt(d.amount),
+    dateKey: d.dateKey,
+  });
+
+  const privWills = inp.dispositions.filter((d) => d.kind === 'willPrivate').map(toBigItem);
+  const privGifts = inp.dispositions.filter((d) => d.kind === 'giftPrivate').map(toBigItem);
+  const pubWills = inp.dispositions.filter((d) => d.kind === 'willPublic').map(toBigItem);
+  const pubGifts = inp.dispositions.filter((d) => d.kind === 'giftPublic').map(toBigItem);
+
+  const sumBig = (arr: BigDispositionItem[]) => arr.reduce((a, x) => a + x.amountBig, 0n);
+  const interVivosBig = sumBig(privGifts) + sumBig(pubGifts);
+  const willsBig = sumBig(privWills) + sumBig(pubWills);
+  const grossPlusGifts = grossBig + interVivosBig;
+  const baseEstateBig = grossPlusGifts > debtsBig ? grossPlusGifts - debtsBig : 0n;
+  const resFrac = fracNorm(shares.totalReserved);
+  const totalReservedBig =
+    resFrac.den === 0 || resFrac.num === 0
+      ? 0n
+      : (baseEstateBig * BigInt(resFrac.num) + BigInt(resFrac.den - 1)) / BigInt(resFrac.den);
+  const disposableBig = baseEstateBig > totalReservedBig ? baseEstateBig - totalReservedBig : 0n;
+  const totalDispBig = willsBig + interVivosBig;
+
+  // 1. Aşama (TMK m. 519): Tereke mevcudunu aşan vasiyetler önce yalnız vasiyetlerden orantılı düşülür
+  const unfundedWillBig = willsBig > netEstateBig ? willsBig - netEstateBig : 0n;
+  const allWills = [...privWills, ...pubWills];
+  const m519Res = abateGroupProportionalBigTs(allWills, unfundedWillBig);
+  const m519PrivEntries = m519Res.entries.slice(0, privWills.length);
+  const m519PubEntries = m519Res.entries.slice(privWills.length);
+  const remPrivWills: BigDispositionItem[] = m519PrivEntries.map((e) => ({
+    id: e.id,
+    kind: e.kind,
+    amountBig: e.remainingBig,
+    dateKey: e.dateKey,
+  }));
+  const remPubWills: BigDispositionItem[] = m519PubEntries.map((e) => ({
+    id: e.id,
+    kind: e.kind,
+    amountBig: e.remainingBig,
+    dateKey: e.dateKey,
+  }));
+
+  // 2. Aşama (TMK m. 560 & m. 570): Saf saklı pay açığı (<= totalReservedBig; borç açığı ve m. 519 hariç)
+  const netEstateForHeirsBig = netEstateBig > willsBig ? netEstateBig - willsBig : 0n;
+  const pureReservedDeficitBig =
+    totalReservedBig > netEstateForHeirsBig ? totalReservedBig - netEstateForHeirsBig : 0n;
+
+  const t1 = abateGroupProportionalBigTs(remPrivWills, pureReservedDeficitBig);
+  const t2 = abateGiftsNewestFirstBigTs(privGifts, t1.remBig);
+  const t3 = abateGroupProportionalBigTs(remPubWills, t2.remBig);
+  const t4 = abateGiftsNewestFirstBigTs(pubGifts, t3.remBig);
+
+  const e1 = mergeWillEntriesBigTs(m519PrivEntries, t1.entries);
+  const e3 = mergeWillEntriesBigTs(m519PubEntries, t3.entries);
+  const totM560Big = t1.cutBig + t2.cutBig + t3.cutBig + t4.cutBig;
+  const totalReductionBig = m519Res.cutBig + totM560Big;
+
+  return {
+    shares,
+    netEstate: Number(netEstateBig),
+    netEstateBig,
+    subjectInterVivosAdded: Number(interVivosBig),
+    subjectInterVivosAddedBig: interVivosBig,
+    calculationBaseEstate: Number(baseEstateBig),
+    calculationBaseEstateBig: baseEstateBig,
+    totalReservedAmount: Number(totalReservedBig),
+    totalReservedAmountBig: totalReservedBig,
+    disposableAmount: Number(disposableBig),
+    disposableAmountBig: disposableBig,
+    totalDispositions: Number(totalDispBig),
+    totalDispositionsBig: totalDispBig,
+    unfundedWillExcess: Number(unfundedWillBig),
+    unfundedWillExcessBig: unfundedWillBig,
+    pureReservedDeficit: Number(pureReservedDeficitBig),
+    pureReservedDeficitBig,
+    violationDeficit: Number(pureReservedDeficitBig),
+    violationDeficitBig: pureReservedDeficitBig,
+    totalAbatedM519: Number(m519Res.cutBig),
+    totalAbatedM519Big: m519Res.cutBig,
+    totalAbated: Number(totM560Big),
+    totalAbatedBig: totM560Big,
+    totalReduction: Number(totalReductionBig),
+    totalReductionBig,
+    abatedFromPrivateWills: Number(t1.cutBig),
+    abatedFromPrivateWillsBig: t1.cutBig,
+    abatedFromPrivateGifts: Number(t2.cutBig),
+    abatedFromPrivateGiftsBig: t2.cutBig,
+    abatedFromPublicWills: Number(t3.cutBig),
+    abatedFromPublicWillsBig: t3.cutBig,
+    abatedFromPublicGifts: Number(t4.cutBig),
+    abatedFromPublicGiftsBig: t4.cutBig,
+    entries: [...e1, ...t2.entries, ...e3, ...t4.entries],
+  };
+}

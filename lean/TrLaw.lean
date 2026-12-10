@@ -13,6 +13,8 @@ import TrLaw.Codes.Tck5237
 import TrLaw.Codes.Gvk193
 import TrLaw.Codes.Tmk4721
 import TrLaw.Codes.Infaz5275
+import TrLaw.Codes.Emeklilik5510
+import TrLaw.Codes.MirasTenkis4721
 import TrLaw.LogicalErrors
 import TrLaw.ParagraphImpact
 import TrLaw.EnhancementsAudit

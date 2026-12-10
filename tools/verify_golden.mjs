@@ -280,6 +280,124 @@ for (const v of goldenVectors.infazIctima || []) {
   checked += 1;
 }
 
+for (const v of goldenVectors.emeklilik5510 || []) {
+  const res = calc.computeEmeklilik5510({
+    gender: v.gender,
+    birthDateIso: v.birthDate,
+    firstInsuranceDateIso: v.firstInsuranceDate,
+    firstEntryStatus: v.firstEntryStatus,
+    hasPre2008Law5434Status: v.hasPre2008Law5434Status,
+    paidOn15th: v.paidOn15th,
+    emancipatedMinorStart: v.emancipatedMinorStart,
+    preStartBorrowDays: v.preStartBorrowDays,
+    path: v.path,
+    disabilityBeforeWork: v.disabilityBeforeWork,
+    hasTaxDeductionRight: v.hasTaxDeductionRight,
+    last7y4a: v.last7y4a,
+    last7y4b: v.last7y4b,
+    last7y4c: v.last7y4c,
+    total4a: v.total4a,
+    total4b: v.total4b,
+    total4c: v.total4c,
+    lastStatus: v.lastStatus,
+    secondLastStatus: v.secondLastStatus,
+    premiumFulfillmentDateIso: v.premiumFulfillmentDate,
+    claimDateIso: v.claimDate,
+    serviceDaysAt2002Ref: v.serviceDaysAt2002Ref,
+    serviceDaysAt1999Ref: v.serviceDaysAt1999Ref,
+    hasSeverelyDisabledChild: v.hasSeverelyDisabledChild,
+    post2008CareDays: v.post2008CareDays,
+  });
+  assert(
+    res.outcomeKind === v.expectedOutcomeKind &&
+      res.effectiveStartIso === v.expectedEffectiveStart &&
+      res.insurancePeriodStartIso === v.expectedPeriodStart &&
+      res.cohort === v.expectedCohort &&
+      res.statusRule === v.expectedStatusRule &&
+      res.determinedStatus === v.expectedStatus &&
+      res.eytApplies === v.expectedEytApplies &&
+      res.april30TextOverlapFlag === v.expectedApril30Overlap &&
+      res.gecici7_7BlockedBorrow === v.expectedGecici7_7Blocked &&
+      res.law5434BorrowNoBackshift === v.expectedLaw5434BorrowNoBackshift &&
+      res.pre7538TaxRegimeApplied === v.expectedPre7538Applied &&
+      res.requiredPremiumDays === v.expectedRequiredPremium &&
+      res.requiredInsuranceYears === v.expectedRequiredYears &&
+      res.statutoryAgeYears === v.expectedStatutoryAge &&
+      res.careChildBonusDays === v.expectedCareBonusDays &&
+      res.effectiveTotalPremiumDays === v.expectedEffectiveTotalDays &&
+      res.eligibleNow === v.expectedEligibleNow &&
+      res.earliestAgeDateIso === v.expectedEarliestAgeDate &&
+      res.earliestPeriodDateIso === v.expectedEarliestPeriodDate,
+    `Emeklilik5510 (${v.id}) mismatch`,
+  );
+  checked += 1;
+}
+
+for (const v of goldenVectors.mirasTenkis4721 || []) {
+  const res = calc.computeMirasTenkis4721({
+    tree: {
+      spouse: v.spouse,
+      firstZumre: v.firstZumre,
+      secondMother: v.secondMother,
+      secondFather: v.secondFather,
+      thirdMatGm: v.thirdMatGm,
+      thirdMatGf: v.thirdMatGf,
+      thirdPatGm: v.thirdPatGm,
+      thirdPatGf: v.thirdPatGf,
+    },
+    grossAssets: v.grossAssets,
+    debtsAndExpenses: v.debtsAndExpenses,
+    dispositions: v.dispositions,
+  });
+  const entriesMatch =
+    res.entries.length === v.expectedEntries.length &&
+    res.entries.every(
+      (e, idx) =>
+        e.id === v.expectedEntries[idx].id &&
+        e.kind === v.expectedEntries[idx].kind &&
+        e.original === v.expectedEntries[idx].original &&
+        e.abatedM519 === v.expectedEntries[idx].abatedM519 &&
+        e.abatedM560 === v.expectedEntries[idx].abatedM560 &&
+        e.abated === v.expectedEntries[idx].abated &&
+        e.remaining === v.expectedEntries[idx].remaining,
+    );
+  assert(
+    res.shares.outcomeKind === v.expectedOutcome &&
+      calc.fracToString(res.shares.spouseLegal) === v.expectedSpouseLegal &&
+      calc.fracToString(res.shares.spouseReserved) === v.expectedSpouseReserved &&
+      calc.fracToString(res.shares.firstZumreTotalLegal) === v.expectedFirstLegal &&
+      calc.fracToString(res.shares.firstZumreTotalRes) === v.expectedFirstReserved &&
+      calc.fracToString(res.shares.secondMotherLegal) === v.expectedMotherLegal &&
+      calc.fracToString(res.shares.secondMotherReserved) === v.expectedMotherReserved &&
+      calc.fracToString(res.shares.secondFatherLegal) === v.expectedFatherLegal &&
+      calc.fracToString(res.shares.secondFatherReserved) === v.expectedFatherReserved &&
+      calc.fracToString(res.shares.thirdTotalLegal) === v.expectedThirdLegal &&
+      calc.fracToString(res.shares.thirdMatGmLegal) === v.expectedThirdMatGm &&
+      calc.fracToString(res.shares.thirdMatGfLegal) === v.expectedThirdMatGf &&
+      calc.fracToString(res.shares.thirdPatGmLegal) === v.expectedThirdPatGm &&
+      calc.fracToString(res.shares.thirdPatGfLegal) === v.expectedThirdPatGf &&
+      calc.fracToString(res.shares.stateLegal) === v.expectedStateLegal &&
+      calc.fracToString(res.shares.totalReserved) === v.expectedTotalReserved &&
+      calc.fracToString(res.shares.disposablePortion) === v.expectedDisposable &&
+      res.calculationBaseEstateBig.toString() === v.expectedBaseEstateStr &&
+      res.totalReservedAmountBig.toString() === v.expectedReservedAmtStr &&
+      res.disposableAmountBig.toString() === v.expectedDisposableAmtStr &&
+      res.unfundedWillExcess === v.expectedUnfundedWillExcess &&
+      res.pureReservedDeficit === v.expectedPureReservedDeficit &&
+      res.violationDeficit === v.expectedDeficit &&
+      res.totalAbatedM519 === v.expectedTotalAbatedM519 &&
+      res.totalAbated === v.expectedTotalAbated &&
+      res.totalReduction === v.expectedTotalReduction &&
+      res.abatedFromPrivateWills === v.expectedAbatedPrivWills &&
+      res.abatedFromPrivateGifts === v.expectedAbatedPrivGifts &&
+      res.abatedFromPublicWills === v.expectedAbatedPubWills &&
+      res.abatedFromPublicGifts === v.expectedAbatedPubGifts &&
+      entriesMatch,
+    `MirasTenkis4721 (${v.id}) mismatch`,
+  );
+  checked += 1;
+}
+
 const nonTemporalExpected = goldenVectors.totalVectors - (goldenVectors.temporal?.length ?? 0);
 assert(checked === nonTemporalExpected, `Expected ${nonTemporalExpected} calculator vectors, checked ${checked}`);
 console.log(`OK: ${checked}/${nonTemporalExpected} Lean 4 golden calculator vectors match TypeScript 1:1 (plus ${goldenVectors.temporal?.length ?? 0} temporal vectors in Lean).`);

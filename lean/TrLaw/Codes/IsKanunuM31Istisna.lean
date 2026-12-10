@@ -1,10 +1,10 @@
 /-
   TrLaw/Codes/IsKanunuM31Istisna.lean
   4857 sayılı İş Kanunu Madde 31 (Askerlik ve kanundan doğan çalışma) üzerinde
-  çok katmanlı Türk mevzuatı istisna ve hukuki işleçlerinin biçimsel modeli.
+  çok katmanlı Türk mevzuatı istisna ve kural kalıplarının biçimsel modeli.
 
   Kaynak metin: Kanonik arşiv `4857-is-kanunu/articles/madde-031.md` (commit 956f161a).
-  Bu tek maddede beş farklı hukuki işleç birlikte çalışır:
+  Bu tek maddede beş farklı kural kalıbı birlikte çalışır:
     1. Kapsam dışlaması ("Muvazzaf askerlik ödevi dışında", f. 1, f. 4'ü dışlamaz)
     2. Hukuki kurgu ("işinden ayrıldığı günden başlayarak iki ay sonra işverence feshedilmiş sayılır", f. 1)
     3. Önkoşul + tavan şerhi ("en az bir yıl çalışmış olması şarttır ... her fazla yıl için, ayrıca iki gün eklenir. Şu kadar ki bu sürenin tamamı doksan günü geçemez", f. 2)

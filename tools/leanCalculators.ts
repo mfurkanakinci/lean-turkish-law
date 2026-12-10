@@ -3617,7 +3617,7 @@ export function computeMirasTenkis4721(inp: TenkisInput4721): TenkisResult4721 {
 }
 
 // =============================================================================
-// 11. 4857 SAYILI İŞ KANUNU m. 31 ÇOK KATMANLI İSTİSNA VE İŞLEÇ MODELİ
+// 11. 4857 SAYILI İŞ KANUNU m. 31 ÇOK KATMANLI İSTİSNA VE KURAL KALIBI MODELİ
 //     (TrLaw/Codes/IsKanunuM31Istisna.lean 1:1 aynası)
 // =============================================================================
 

@@ -10,6 +10,7 @@ Kullanim:
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -842,13 +843,37 @@ def main() -> int:
             if missing_ph:
                 failures.append(f"Kanun metni uyusmazligi: {anc['id']}: {missing_ph}")
 
+    anchors_json_path = REPO_ROOT / "results" / "statute_anchors.json"
+    hist_verified = 0
+    hist_total = 0
+    if anchors_json_path.exists():
+        stored = json.loads(anchors_json_path.read_text(encoding="utf-8"))
+        hfp = stored.get("historicalFirstPrint")
+        if not isinstance(hfp, dict) or hfp.get("archiveVerified") is not True:
+            failures.append("results/statute_anchors.json historicalFirstPrint.archiveVerified true olmali")
+        else:
+            items = hfp.get("items", [])
+            hist_total = len(items)
+            hist_verified = int(hfp.get("verifiedCount", 0))
+            if hist_total < 15 or hist_verified != hist_total:
+                failures.append(f"historicalFirstPrint sayisi uyumsuz: {hist_verified}/{hist_total}")
+            if hfp.get("earliestRgDate") != "1921-04-04":
+                failures.append(f"historicalFirstPrint.earliestRgDate 1921-04-04 olmali: {hfp.get('earliestRgDate')}")
+            for it in items:
+                sha = it.get("archiveFileSha256") or ""
+                if it.get("firstPrintMatched") is not True or not re.fullmatch(r"[0-9a-f]{64}", sha):
+                    failures.append(f"historicalFirstPrint gecersiz kayit: {it.get('id')}")
+
     if failures:
         for f in failures:
             print(f"HATA: {f}", file=sys.stderr)
         return 1
 
     mode = "archive_sha256" if laws_dir is not None else "lean_only_ci"
-    print(f"OK: {len(ANCHORS)}/{len(ANCHORS)} kanun ve yonetmelik metni kontrolu gecti (mode={mode}).")
+    print(
+        f"OK: {len(ANCHORS)}/{len(ANCHORS)} kanun ve yonetmelik metni kontrolu gecti "
+        f"(mode={mode}; 1921-2011 ilk baski SHA-256={hist_verified}/{hist_total})."
+    )
     return 0
 
 

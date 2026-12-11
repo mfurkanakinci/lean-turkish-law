@@ -51,6 +51,24 @@
     "constitutionalShowcaseCount": 8,
     "goldenReasoningVectorsCount": 40
   },
+  "historicalCoverage": {
+    "firstPrintVerifiedCount": 15,
+    "firstPrintTotalEntries": 15,
+    "earliestVerifiedRgDate": "1921-04-04",
+    "latestVerifiedRgDate": "2011-02-04",
+    "unchangedSinceFirstPrintCount": 7,
+    "amendedOrAddedSinceFirstPrintCount": 6,
+    "repealedSourceVerifiedCount": 1,
+    "dayanakPublishedBeforeRepeal": 797,
+    "dayanakDateUnknown": 16,
+    "dayanakPostRepealPublication": 1,
+    "bodyDateUnknown": 62,
+    "aymAnnulledNodesWithDate": 172,
+    "aymAnnulledNodesTotal": 176,
+    "repealedNodesWithDate": 3285,
+    "repealedNodesTotal": 3323,
+    "datedBrokenPrimaryCount": 558
+  },
   "faultSplit": {
     "kernelProvedSpotlightFaults": 8,
     "kernelProvedSpotlightSource": "TrLaw.ExactFaultLists.exact_repealed_list_spotlight_all",

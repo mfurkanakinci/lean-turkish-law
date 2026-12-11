@@ -22,3 +22,6 @@ import TrLaw.EnhancementsAudit
 import TrLaw.TextReader
 import TrLaw.ExactFaultLists
 import TrLaw.ScopeManifest
+import TrLaw.Reasoning.Verdict
+import TrLaw.Reasoning.Kvkk5651Readings
+import TrLaw.Reasoning.NormHierarchyTemporal

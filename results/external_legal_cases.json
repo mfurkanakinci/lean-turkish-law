@@ -374,6 +374,111 @@
         "waitingDays": 59,
         "deemedTerminationDate": "2025-04-01"
       }
+    },
+    {
+      "id": "EXT-RSN-01",
+      "engine": "reasoning",
+      "authority": "5651 sayili Kanun m. 5/3 (1-2 yil trafik bilgisi) + 213 sayili VUK m. 253 (ilgili yili izleyen takvim yilindan baslayarak 5 yil) + 6698 m. 7",
+      "legalProposition": "Ayni musteri kaydinda 24 aylik yer saglayici trafik bilgisi suresi doldugunda trafik alani imha edilip ilgili kisiye ve ucuncu kisilere bildirilirken, 2022 tarihli fatura VUK m. 253 geregi 31.12.2027'ye kadar izole arsivde saklanir ve basvuruya sure icinde gerekceli ret verilirse karma kayit uyumludur.",
+      "input": {
+        "kind": "kvkk_profile",
+        "payload": {
+          "reading": "1111",
+          "scenario": "S3",
+          "profile": "p4"
+        }
+      },
+      "expected": {
+        "status": "sat",
+        "violations": []
+      }
+    },
+    {
+      "id": "EXT-RSN-02",
+      "engine": "reasoning",
+      "authority": "6698 sayili KVKK m. 3/1-b + Kisisel Verilerin Silinmesi, Yok Edilmesi veya Anonim Hale Getirilmesi Hakkinda Yonetmelik m. 10 (RG 28.10.2017/30224)",
+      "legalProposition": "Baska verilerle (ornegin ayri bir esleme anahtari ve tablosuyla) eslestirilerek ilgili kisiyle yeniden iliskilendirilebilen kayit anonim hale getirilmis sayilmaz; aktif iliskilendirme tanigi varsa anonimlestirme iddiasi ihlal sonucunu dogurur.",
+      "input": {
+        "kind": "kvkk_profile",
+        "payload": {
+          "reading": "1111",
+          "scenario": "S2",
+          "profile": "p3"
+        }
+      },
+      "expected": {
+        "status": "viol",
+        "violations": [
+          "kvkk_m3_1_b_reidentifiable"
+        ]
+      }
+    },
+    {
+      "id": "EXT-RSN-03",
+      "engine": "reasoning",
+      "authority": "6698 sayili KVKK m. 6/3 (7499/33 md.) ve m. 6/4 (Kurul tarafindan belirlenen yeterli onlemlerin alinmasi sarti)",
+      "legalProposition": "Ozel nitelikli kisisel veride m. 6/3-f hukuki yukumluluk veya hak tesisi sarti saglansa bile m. 6/4 geregi Kurul tarafindan belirlenen yeterli onlemlerin alindigi bilinmiyorsa uyumluluk kesinlestirilemez; karar belirsiz (missingFact) kalir.",
+      "input": {
+        "kind": "kvkk_ground",
+        "payload": {
+          "scenario": "m6_3_f_with_m6_4_unknown"
+        }
+      },
+      "expected": {
+        "status": "undet",
+        "uncertain": [
+          "missingFact:kvkk_m6_4_board_measures_unknown"
+        ]
+      }
+    },
+    {
+      "id": "EXT-RSN-04",
+      "engine": "reasoning",
+      "authority": "1475 sayili Is Kanunu m. 14 + 4857 sayili Is Kanunu m. 24, m. 25/II ve m. 120 (Yargitay 9. HD yerlesik hakli neden takdiri)",
+      "legalProposition": "Isverenin 4857 m. 25/II hakli fesih iddiasi ile iscinin hakli neden bulunmadigi iddiasi kidem tazminati sinirini kestiginde, cekirdek kural kesin hak kazanimi ya da ret uretmez; acik doku (hakliNeden4857) belirsizligi dondurur.",
+      "input": {
+        "kind": "severance_dispute",
+        "payload": {
+          "tenureDays": 500,
+          "claimA": "employerJustCauseM25_II",
+          "claimB": "employerWithoutJustCause",
+          "missingFact": null
+        }
+      },
+      "expected": {
+        "outcome": "undetermined:openTexture:hakliNeden4857"
+      }
+    },
+    {
+      "id": "EXT-RSN-05",
+      "engine": "reasoning",
+      "authority": "5237 sayili TCK m. 7/4 (Gecici veya sureli kanunlarin yururlukte bulunduklari sure icinde islenmis suclara uygulanmaya devam etmesi)",
+      "legalProposition": "Gecici veya sureli kanun yururlukte iken islenen suclarda sonradan daha hafif ceza getiren bir duzenleme gelse bile TCK m. 7/4 geregi gecici/sureli kanun uygulanmaya devam eder.",
+      "input": {
+        "kind": "criminal_temporal",
+        "payload": {
+          "case": "m7_4_temporary_law"
+        }
+      },
+      "expected": {
+        "outcome": "priorTemporaryLawRetainedM7_4"
+      }
+    },
+    {
+      "id": "EXT-RSN-06",
+      "engine": "reasoning",
+      "authority": "2709 sayili Anayasa m. 104/17 dorduncu ve besinci cumle (Kanunda acikca duzenlenen konuda CBK cikarilamamasi vs. farkli hukum halinde kanunun uygulanmasi)",
+      "legalProposition": "Kanunda acikca duzenlenen bir konuda cikarilan CBK dorduncu cumle uyarinca Anayasa Mahkemesi denetim sebebidir; kanun ile CBK'da farkli hukumler bulunmasi halinde ise besinci cumle uyarinca uygulayici dogrudan kanun hukumlerini uygular.",
+      "input": {
+        "kind": "cbk_m104_17",
+        "payload": {
+          "compare": "c4_vs_c5"
+        }
+      },
+      "expected": {
+        "c4": "constitutionalReview:m104_17_c4_explicitly_regulated_by_statute",
+        "c5": "applyKanunOverConflictingCbkM104_17"
+      }
     }
   ]
 }

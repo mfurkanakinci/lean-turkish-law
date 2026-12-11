@@ -6,11 +6,10 @@ against the compiled `TrLaw` library. Every negative control MUST:
   1. Exit with a non-zero status code when checked by `lake env lean`.
   2. Fail strictly due to Lean 4 kernel/proof rejection (e.g. `tactic 'decide' proved that`,
      `unsolved goals`, `omega could not prove`, `type mismatch`), NEVER due to a missing
-     import, syntax error, or unknown identifier.
+     import, syntax error, unknown identifier, or `failed to synthesize`.
 
-Usage:
-  python3 tools/run_negative_controls.py          # run and write results/negative_controls.json
-  python3 tools/run_negative_controls.py --check  # run and verify without rewriting (CI mode)
+In `--check` mode, also verifies that the discovered file ID set matches the committed
+`negative_controls.json` ID set 1:1 (catching accidental file deletions or drift).
 """
 
 from __future__ import annotations
@@ -47,6 +46,8 @@ FORBIDDEN_ERROR_PATTERNS = [
     re.compile(r"bad import", re.I),
     re.compile(r"file not found", re.I),
     re.compile(r"no such file", re.I),
+    re.compile(r"failed to synthesize", re.I),
+    re.compile(r"marked as private", re.I),
 ]
 
 KERNEL_REJECTION_PATTERNS = [
@@ -55,7 +56,6 @@ KERNEL_REJECTION_PATTERNS = [
     re.compile(r"unsolved goals", re.I),
     re.compile(r"omega could not prove", re.I),
     re.compile(r"type mismatch", re.I),
-    re.compile(r"failed to synthesize", re.I),
 ]
 
 
@@ -68,7 +68,7 @@ def extract_metadata(src: str) -> tuple[str, str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--check", action="store_true", help="Run verification without rewriting JSON artifact.")
+    parser.add_argument("--check", action="store_true", help="Verify against committed JSON without rewriting.")
     args = parser.parse_args()
 
     files = sorted(NC_DIR.glob("NC*.lean"))
@@ -98,10 +98,9 @@ def main() -> int:
         )
         combined = (proc.stdout + "\n" + proc.stderr).strip()
         first_err_line = next(
-            (ln.strip() for ln in combined.splitlines() if "error:" in ln.lower()),
+            (ln.strip() for ln in combined.splitlines() if "error" in ln.lower()),
             combined.splitlines()[0].strip() if combined else "",
         )
-        # Strip any absolute path prefix before `NegativeControls/`
         first_err_line = re.sub(r"^.*?(NegativeControls/)", r"\1", first_err_line)
 
         bad_err = next((p.pattern for p in FORBIDDEN_ERROR_PATTERNS if p.search(combined)), None)
@@ -141,9 +140,23 @@ def main() -> int:
             print(f"  - {f}", file=sys.stderr)
         return 1
 
-    if not args.check:
+    out_path = OUT_DIR / "negative_controls.json"
+    if args.check:
+        if not out_path.exists():
+            print(f"ERROR: Missing committed artifact {out_path}", file=sys.stderr)
+            return 1
+        committed = json.loads(out_path.read_text(encoding="utf-8"))
+        committed_ids = [c["id"] for c in committed.get("cases", [])]
+        current_ids = [c["id"] for c in results]
+        if committed_ids != current_ids or committed.get("totalNegativeControls") != len(results):
+            print(
+                f"DRIFT: Negative control ID set mismatch: committed={committed_ids} vs current={current_ids}",
+                file=sys.stderr,
+            )
+            return 1
+    else:
         OUT_DIR.mkdir(parents=True, exist_ok=True)
-        (OUT_DIR / "negative_controls.json").write_text(
+        out_path.write_text(
             json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Tum TrLaw Lean 4 teoremleri icin tam `#print axioms`, sifir `sorry`/`native_decide`
-ve 3 katmanli (evrensel kural degismezi / somut sinir kontrolu / graf-denetim) sayim betigi.
+"""Full `#print axioms`, zero `sorry`/`native_decide`/custom-axiom audit, and 3-layer
+classification (executable / reasoning / graph_and_audit) for all public TrLaw Lean 4 theorems.
 
-Cikti: `out/axiom_audit.json` (ic yol icermez).
+Supports `--check` mode for CI drift verification against committed `axiom_audit.json`
+(comparing all fields except `auditedDate`).
 """
 
 from __future__ import annotations
@@ -17,9 +18,15 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+SCRIPT_DIR = Path(__file__).resolve().parent
+if (SCRIPT_DIR / "lean").exists():
+    REPO_ROOT = SCRIPT_DIR
+    OUT_DIR = REPO_ROOT / "out"
+else:
+    REPO_ROOT = SCRIPT_DIR.parent
+    OUT_DIR = REPO_ROOT / "results"
+
 LEAN_DIR = REPO_ROOT / "lean"
-OUT_DIR = REPO_ROOT / "results"
 
 ALLOWED_AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
 FORBIDDEN_TOKENS = [
@@ -30,6 +37,24 @@ FORBIDDEN_TOKENS = [
 ]
 
 EXECUTABLE_PREFIXES = ("TrLaw.Codes.", "TrLaw.ExecutablePilot")
+REASONING_PREFIXES = ("TrLaw.Reasoning.",)
+
+INFINITE_PARAM_TYPES = (
+    "Nat", "Int", "String", "SimpleDate", "List", "Option", "Verdict",
+    "FieldSpec", "SystemFacts", "AymAnnulmentEvent", "TypedAymEvent",
+    "SeveranceDisputeInput", "TckSentencingInput", "KvkkGeneralGroundInput",
+    "KvkkSpecialGroundInput", "CriminalChangeInput", "NormEvalInput",
+    "SimpleNorm", "CbkAssessmentInput", "Ay90_5Input", "M152Posture",
+    "StatutoryGraph", "ArticleId", "ExecutionInput", "RetirementInput",
+    "TaxTariff", "WageTaxInput", "EstateInput",
+)
+
+FINITE_ONLY_TYPES = (
+    "StatusTag", "Bool", "TriBool", "ProfileId", "ScenarioId",
+    "KvkkRetentionReading", "RecordFieldKind", "ObligorRole", "DeletionMethod",
+    "NormTier", "LegalBranch", "ProceduralStage", "DeonticModality",
+    "InfazLawVersion", "Tck31OffenseCategory", "SuitKind", "HmkDeadlineKind",
+)
 
 
 def strip_lean_comments(src: str) -> str:
@@ -77,6 +102,21 @@ def strip_lean_comments(src: str) -> str:
     return "".join(out)
 
 
+def classify_proof_kind(sig_part: str, proof_part: str, layer: str) -> str:
+    has_binder = bool(re.search(r"[\(\{\[]\s*[A-Za-z_][A-Za-z0-9_'\s]*\s*:", sig_part)) or ("∀" in sig_part)
+    is_closed_decide = bool(re.match(r"^\s*(?:by\s+)?(?:decide|rfl)\s*$", proof_part))
+    if not has_binder and is_closed_decide:
+        return "concrete_decide"
+    if not has_binder:
+        return "concrete_decide"
+    if layer == "reasoning":
+        has_infinite = any(re.search(rf"\b{t}\b", sig_part) for t in INFINITE_PARAM_TYPES)
+        has_finite = any(re.search(rf"\b{t}\b", sig_part) for t in FINITE_ONLY_TYPES)
+        if has_finite and not has_infinite:
+            return "finite_exhaustive"
+    return "universal_invariant"
+
+
 def parse_module_decls(lean_path: Path, module_name: str) -> dict[str, Any]:
     raw = lean_path.read_text(encoding="utf-8")
     code = strip_lean_comments(raw)
@@ -86,11 +126,18 @@ def parse_module_decls(lean_path: Path, module_name: str) -> dict[str, Any]:
         if pat.search(code):
             forbidden_hits.append(label)
 
-    # Track namespace stack cleanly
     ns_stack: list[str] = []
     lines = code.splitlines()
     public_theorems: list[dict[str, Any]] = []
     example_count = 0
+
+    decl_head_re = re.compile(
+        r"^\s*(?:@\[[^\]]*\]\s*)*(?:(private|protected)\s+)?theorem\s+([A-Za-z0-9_.']+)\b"
+    )
+    next_top_re = re.compile(
+        r"^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|partial)\s+)*"
+        r"(?:theorem|def|structure|inductive|example|namespace|end|section|abbrev|instance|open)\b"
+    )
 
     i = 0
     while i < len(lines):
@@ -106,36 +153,45 @@ def parse_module_decls(lean_path: Path, module_name: str) -> dict[str, Any]:
             i += 1
             continue
 
-        if re.match(r"^\s*example\b", ln):
+        if re.match(r"^\s*(?:@\[[^\]]*\]\s*)*example\b", ln):
             example_count += 1
             i += 1
             continue
 
-        m_thm = re.match(r"^\s*(private\s+)?theorem\s+([A-Za-z0-9_']+)\b", ln)
+        m_thm = decl_head_re.match(ln)
         if m_thm:
-            is_priv = bool(m_thm.group(1))
+            vis = m_thm.group(1) or ""
+            is_priv = vis == "private"
             name = m_thm.group(2)
-            # Capture proof body until next top-level decl
             j = i + 1
             body_lines = [ln]
-            while j < len(lines) and not re.match(
-                r"^(?:(?:private|protected|noncomputable|partial)\s+)?(?:theorem|def|inductive|structure|abbrev|instance|example|namespace|end|set_option)\b",
-                lines[j],
-            ):
+            while j < len(lines):
+                if next_top_re.match(lines[j]):
+                    break
                 body_lines.append(lines[j])
                 j += 1
             body = "\n".join(body_lines)
-            is_decide_or_rfl = bool(re.search(r":=\s*(?:by\s*\n?\s*(?:decide|rfl)\b|rfl\b)", body))
+            if ":=" in body:
+                sig_part, proof_part = body.split(":=", 1)
+            else:
+                sig_part, proof_part = body, ""
+
             if not is_priv:
                 fqn = ".".join(ns_stack + [name]) if ns_stack else name
-                is_exec = module_name.startswith(EXECUTABLE_PREFIXES)
+                if module_name.startswith(EXECUTABLE_PREFIXES):
+                    layer = "executable"
+                elif module_name.startswith(REASONING_PREFIXES):
+                    layer = "reasoning"
+                else:
+                    layer = "graph_and_audit"
+                proof_kind = classify_proof_kind(sig_part, proof_part, layer)
                 public_theorems.append(
                     {
-                        "module": module_name,
-                        "name": name,
                         "fqn": fqn,
-                        "layer": "executable" if is_exec else "graph_and_audit",
-                        "proofKind": "concrete_decide" if is_decide_or_rfl else "universal_invariant",
+                        "shortName": name,
+                        "module": module_name,
+                        "layer": layer,
+                        "proofKind": proof_kind,
                     }
                 )
             i = j
@@ -169,21 +225,22 @@ def main() -> int:
             forbidden_all.append(f"{mod_name}: {info['forbiddenHits']}")
         all_theorems.extend(info["theorems"])
         total_examples += info["exampleCount"]
-        per_module.append(
-            {
-                "module": mod_name,
-                "theoremCount": len(info["theorems"]),
-                "universalCount": sum(1 for t in info["theorems"] if t["proofKind"] == "universal_invariant"),
-                "decideCount": sum(1 for t in info["theorems"] if t["proofKind"] == "concrete_decide"),
-                "exampleCount": info["exampleCount"],
-            }
-        )
+        if info["theorems"] or info["exampleCount"]:
+            per_module.append(
+                {
+                    "module": mod_name,
+                    "theoremCount": len(info["theorems"]),
+                    "universalCount": sum(1 for t in info["theorems"] if t["proofKind"] == "universal_invariant"),
+                    "finiteExhaustiveCount": sum(1 for t in info["theorems"] if t["proofKind"] == "finite_exhaustive"),
+                    "concreteDecideCount": sum(1 for t in info["theorems"] if t["proofKind"] == "concrete_decide"),
+                    "exampleCount": info["exampleCount"],
+                }
+            )
 
     if forbidden_all:
         print(f"HATA: Yasakli ifade bulundu: {forbidden_all}", file=sys.stderr)
         return 1
 
-    # Run `#print axioms` on EVERY single public theorem inside Lean 4.36.0
     check_lines = ["import TrLaw", ""]
     for t in all_theorems:
         check_lines.append(f"#print axioms {t['fqn']}")
@@ -215,7 +272,6 @@ def main() -> int:
         print(proc.stderr[-2000:], file=sys.stderr)
         return 1
 
-    # Parse `#print axioms` output (handles multiline wrapping for long theorem names)
     axiom_map: dict[str, list[str]] = {}
     for m in re.finditer(
         r"'([^']+)'\s+(?:(does not depend on any axioms)|depends on axioms:\s*\[([^\]]*)\])",
@@ -251,18 +307,18 @@ def main() -> int:
         print(f"HATA: Eksik teorem={len(missing_from_output)}, yasakli aksiyom={bad_axioms[:10]}", file=sys.stderr)
         return 1
 
-    exec_univ = sum(
-        1 for t in all_theorems if t["layer"] == "executable" and t["proofKind"] == "universal_invariant"
-    )
-    exec_dec = sum(
-        1 for t in all_theorems if t["layer"] == "executable" and t["proofKind"] == "concrete_decide"
-    )
-    audit_univ = sum(
-        1 for t in all_theorems if t["layer"] == "graph_and_audit" and t["proofKind"] == "universal_invariant"
-    )
-    audit_dec = sum(
-        1 for t in all_theorems if t["layer"] == "graph_and_audit" and t["proofKind"] == "concrete_decide"
-    )
+    exec_univ = sum(1 for t in all_theorems if t["layer"] == "executable" and t["proofKind"] == "universal_invariant")
+    exec_dec = sum(1 for t in all_theorems if t["layer"] == "executable" and t["proofKind"] == "concrete_decide")
+    rsn_univ = sum(1 for t in all_theorems if t["layer"] == "reasoning" and t["proofKind"] == "universal_invariant")
+    rsn_fin = sum(1 for t in all_theorems if t["layer"] == "reasoning" and t["proofKind"] == "finite_exhaustive")
+    rsn_dec = sum(1 for t in all_theorems if t["layer"] == "reasoning" and t["proofKind"] == "concrete_decide")
+    audit_univ = sum(1 for t in all_theorems if t["layer"] == "graph_and_audit" and t["proofKind"] == "universal_invariant")
+    audit_dec = sum(1 for t in all_theorems if t["layer"] == "graph_and_audit" and t["proofKind"] == "concrete_decide")
+
+    exec_tot = exec_univ + exec_dec
+    rsn_tot = rsn_univ + rsn_fin + rsn_dec
+    audit_tot = audit_univ + audit_dec
+    assert exec_tot + rsn_tot + audit_tot == len(all_theorems), "Layer totals mismatch!"
 
     payload = {
         "auditedDate": date.today().isoformat(),
@@ -278,27 +334,43 @@ def main() -> int:
         "threeLayerBreakdown": {
             "executableUniversalInvariants": exec_univ,
             "executableConcreteDecideChecks": exec_dec,
-            "executableTotal": exec_univ + exec_dec,
+            "executableTotal": exec_tot,
+            "reasoningUniversalInvariants": rsn_univ,
+            "reasoningFiniteExhaustive": rsn_fin,
+            "reasoningConcreteDecideChecks": rsn_dec,
+            "reasoningTotal": rsn_tot,
             "graphAuditUniversalInvariants": audit_univ,
             "graphAuditConcreteDecideChecks": audit_dec,
-            "graphAuditTotal": audit_univ + audit_dec,
+            "graphAuditTotal": audit_tot,
             "compileTimeExamples": total_examples,
             "fullCorpusRuntimeLinterNote": "TrLaw.FullCorpus (35,025 nodes) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems.",
         },
         "modules": per_module,
     }
 
-    if not check_only:
+    out_path = OUT_DIR / "axiom_audit.json"
+    if check_only:
+        if not out_path.exists():
+            print(f"HATA: Kayitli {out_path} bulunamadi.", file=sys.stderr)
+            return 1
+        committed = json.loads(out_path.read_text(encoding="utf-8"))
+        c_cmp = {k: v for k, v in committed.items() if k != "auditedDate"}
+        p_cmp = {k: v for k, v in payload.items() if k != "auditedDate"}
+        if c_cmp != p_cmp:
+            print("DRIFT: axiom_audit.json guncel Lean teoremleriyle uyusmuyor (audit_axioms.py yeniden calistirin).", file=sys.stderr)
+            return 1
+    else:
         OUT_DIR.mkdir(parents=True, exist_ok=True)
-        (OUT_DIR / "axiom_audit.json").write_text(
+        out_path.write_text(
             json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
 
     print(
         f"✓ Tam aksiyom denetimi gecti: {len(all_theorems)}/{len(all_theorems)} acik teorem temiz "
-        f"(0-aksiyom={zero_axiom_count}, calistirilabilir={exec_univ} evrensel + {exec_dec} decide, "
-        f"graf/denetim={audit_univ} evrensel + {audit_dec} decide, derleme-zamani example={total_examples})"
+        f"(0-aksiyom={zero_axiom_count}, calistirilabilir={exec_tot}, muhakeme={rsn_tot} "
+        f"[{rsn_univ} evrensel + {rsn_fin} sonlu + {rsn_dec} decide], graf/denetim={audit_tot}, "
+        f"derleme-zamani example={total_examples})"
     )
     return 0
 

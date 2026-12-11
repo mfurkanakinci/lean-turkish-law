@@ -468,6 +468,22 @@ for (const v of goldenVectors.tckOffenseGuard || []) {
   checked += 1;
 }
 
+const reasoningSeen = new Set();
+for (const v of goldenVectors.reasoning || []) {
+  assert(!reasoningSeen.has(v.id), `Duplicate reasoning vector id: ${v.id}`);
+  reasoningSeen.add(v.id);
+  const res = calc.evaluateReasoningGoldenVectorTs(v.kind, v.input);
+  assert(
+    JSON.stringify(res) === JSON.stringify(v.expected),
+    `Reasoning (${v.id}/${v.kind}) mismatch: expected ${JSON.stringify(v.expected)}, got ${JSON.stringify(res)}`,
+  );
+  checked += 1;
+}
+assert(
+  reasoningSeen.size === 40,
+  `Expected 40 unique reasoning vectors, got ${reasoningSeen.size}`,
+);
+
 const nonTemporalExpected = goldenVectors.totalVectors - (goldenVectors.temporal?.length ?? 0);
-assert(checked === nonTemporalExpected, `Expected ${nonTemporalExpected} calculator vectors, checked ${checked}`);
-console.log(`OK: ${checked}/${nonTemporalExpected} Lean 4 golden calculator vectors match TypeScript 1:1 (plus ${goldenVectors.temporal?.length ?? 0} temporal vectors in Lean).`);
+assert(checked === nonTemporalExpected, `Expected ${nonTemporalExpected} calculator+reasoning vectors, checked ${checked}`);
+console.log(`OK: ${checked}/${nonTemporalExpected} Lean 4 golden calculator+reasoning vectors match TypeScript 1:1 (including ${reasoningSeen.size} Route C reasoning vectors; plus ${goldenVectors.temporal?.length ?? 0} temporal vectors in Lean).`);

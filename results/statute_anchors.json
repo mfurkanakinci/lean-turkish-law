@@ -1,11 +1,16 @@
 {
   "verifiedDate": "2026-12-11",
-  "totalAnchors": 42,
+  "totalAnchors": 68,
+  "primaryStatuteAnchors": 67,
+  "secondaryRegulationAnchors": 1,
   "archiveVerified": true,
+  "archiveVerifiedPrimaryCount": 67,
+  "verificationMode": "archive_sha256",
   "allPassed": true,
   "anchors": [
     {
       "id": "tck5237-m31-f2-cap9",
+      "sourceType": "primary_statute",
       "law": "5237",
       "lawName": "5237 sayili Turk Ceza Kanunu",
       "article": "Madde 31/2",
@@ -18,6 +23,7 @@
     },
     {
       "id": "tck5237-m31-f3-cap15",
+      "sourceType": "primary_statute",
       "law": "5237",
       "lawName": "5237 sayili Turk Ceza Kanunu",
       "article": "Madde 31/3",
@@ -30,6 +36,7 @@
     },
     {
       "id": "tck5237-m31-f4-7593",
+      "sourceType": "primary_statute",
       "law": "5237",
       "lawName": "5237 sayili Turk Ceza Kanunu",
       "article": "Madde 31/4 (7593/2 md.)",
@@ -42,6 +49,7 @@
     },
     {
       "id": "tck5237-m7-f2-temporal",
+      "sourceType": "primary_statute",
       "law": "5237",
       "lawName": "5237 sayili Turk Ceza Kanunu",
       "article": "Madde 7/2 (Zaman Bakimindan Uygulama)",
@@ -54,6 +62,7 @@
     },
     {
       "id": "hmk6100-m92-f2-month-end",
+      "sourceType": "primary_statute",
       "law": "6100",
       "lawName": "6100 sayili Hukuk Muhakemeleri Kanunu",
       "article": "Madde 92/2",
@@ -66,6 +75,7 @@
     },
     {
       "id": "hmk6100-m93-holiday-roll",
+      "sourceType": "primary_statute",
       "law": "6100",
       "lawName": "6100 sayili Hukuk Muhakemeleri Kanunu",
       "article": "Madde 93/1",
@@ -78,6 +88,7 @@
     },
     {
       "id": "tebligat7201-m7a-five-days",
+      "sourceType": "primary_statute",
       "law": "7201",
       "lawName": "7201 sayili Tebligat Kanunu",
       "article": "Madde 7/a f.4",
@@ -90,6 +101,7 @@
     },
     {
       "id": "iyuk2577-m7-60-30",
+      "sourceType": "primary_statute",
       "law": "2577",
       "lawName": "2577 sayili Idari Yargilama Usulu Kanunu",
       "article": "Madde 7/1",
@@ -102,6 +114,7 @@
     },
     {
       "id": "tatil2429-m2-arefe",
+      "sourceType": "primary_statute",
       "law": "2429",
       "lawName": "2429 sayili Ulusal Bayram ve Genel Tatiller Kanunu",
       "article": "Madde 2",
@@ -114,6 +127,7 @@
     },
     {
       "id": "isk4857-m53-age-floor",
+      "sourceType": "primary_statute",
       "law": "4857",
       "lawName": "4857 sayili Is Kanunu",
       "article": "Madde 53/5",
@@ -126,6 +140,7 @@
     },
     {
       "id": "gvk193-m103-rates-and-2026",
+      "sourceType": "primary_statute",
       "law": "193",
       "lawName": "193 sayili Gelir Vergisi Kanunu",
       "article": "Madde 103",
@@ -138,6 +153,7 @@
     },
     {
       "id": "tmk4721-m499-spouse",
+      "sourceType": "primary_statute",
       "law": "4721",
       "lawName": "4721 sayili Turk Medeni Kanunu",
       "article": "Madde 499",
@@ -150,6 +166,7 @@
     },
     {
       "id": "tmk4721-m506-reserved",
+      "sourceType": "primary_statute",
       "law": "4721",
       "lawName": "4721 sayili Turk Medeni Kanunu",
       "article": "Madde 506",
@@ -162,6 +179,7 @@
     },
     {
       "id": "textreader-7201-m7a-verbatim",
+      "sourceType": "primary_statute",
       "law": "7201",
       "lawName": "7201 sayili Tebligat Kanunu",
       "article": "Madde 7/a (Metinden Degere)",
@@ -174,6 +192,7 @@
     },
     {
       "id": "textreader-iyuk2577-m7-verbatim",
+      "sourceType": "primary_statute",
       "law": "2577",
       "lawName": "2577 sayili IYUK",
       "article": "Madde 7/1 (Metinden Degere)",
@@ -186,6 +205,7 @@
     },
     {
       "id": "infaz5275-m106-f4-f7-f9",
+      "sourceType": "primary_statute",
       "law": "5275",
       "lawName": "5275 sayili Ceza ve Guvenlik Tedbirlerinin Infazi Hakkinda Kanun",
       "article": "Madde 106/4-7-9",
@@ -198,6 +218,7 @@
     },
     {
       "id": "infaz5275-m107-f2-f3",
+      "sourceType": "primary_statute",
       "law": "5275",
       "lawName": "5275 sayili Ceza ve Guvenlik Tedbirlerinin Infazi Hakkinda Kanun",
       "article": "Madde 107/2-3",
@@ -210,6 +231,7 @@
     },
     {
       "id": "infaz5275-m107-f5-7593",
+      "sourceType": "primary_statute",
       "law": "5275",
       "lawName": "5275 sayili Ceza ve Guvenlik Tedbirlerinin Infazi Hakkinda Kanun",
       "article": "Madde 107/5 (7593/7)",
@@ -222,6 +244,7 @@
     },
     {
       "id": "infaz5275-m105a-f1-7550",
+      "sourceType": "primary_statute",
       "law": "5275",
       "lawName": "5275 sayili Ceza ve Guvenlik Tedbirlerinin Infazi Hakkinda Kanun",
       "article": "Madde 105/A f.1 (7550/13)",
@@ -234,6 +257,7 @@
     },
     {
       "id": "infaz5275-m108-f2-f3-7550",
+      "sourceType": "primary_statute",
       "law": "5275",
       "lawName": "5275 sayili Ceza ve Guvenlik Tedbirlerinin Infazi Hakkinda Kanun",
       "article": "Madde 108/2-3 (7550/14)",
@@ -246,6 +270,7 @@
     },
     {
       "id": "infaz5275-m108-f8-child-victim",
+      "sourceType": "primary_statute",
       "law": "5275",
       "lawName": "5275 sayili Ceza ve Guvenlik Tedbirlerinin Infazi Hakkinda Kanun",
       "article": "Madde 108/8",
@@ -258,6 +283,7 @@
     },
     {
       "id": "tmk3713-m17-cr-bars",
+      "sourceType": "primary_statute",
       "law": "3713",
       "lawName": "3713 sayili Terorle Mucadele Kanunu",
       "article": "Madde 17/2-4",
@@ -270,6 +296,7 @@
     },
     {
       "id": "infaz5275-gecici10-f6",
+      "sourceType": "primary_statute",
       "law": "5275",
       "lawName": "5275 sayili Ceza ve Guvenlik Tedbirlerinin Infazi Hakkinda Kanun",
       "article": "Gecici Madde 10/6",
@@ -282,6 +309,7 @@
     },
     {
       "id": "tck5237-m58-f5-child-recid",
+      "sourceType": "primary_statute",
       "law": "5237",
       "lawName": "5237 sayili Turk Ceza Kanunu",
       "article": "Madde 58/5",
@@ -294,6 +322,7 @@
     },
     {
       "id": "emeklilik5510-m28-step-ages",
+      "sourceType": "primary_statute",
       "law": "5510",
       "lawName": "5510 sayili Sosyal Sigortalar ve Genel Saglik Sigortasi Kanunu",
       "article": "Madde 28/2-3-8",
@@ -306,6 +335,7 @@
     },
     {
       "id": "emeklilik5510-m53-total-majority",
+      "sourceType": "primary_statute",
       "law": "5510",
       "lawName": "5510 sayili Sosyal Sigortalar ve Genel Saglik Sigortasi Kanunu",
       "article": "Madde 53/6",
@@ -318,6 +348,7 @@
     },
     {
       "id": "emeklilik5510-gecici4-6-4c-disability",
+      "sourceType": "primary_statute",
       "law": "5510",
       "lawName": "5510 sayili Sosyal Sigortalar ve Genel Saglik Sigortasi Kanunu",
       "article": "Gecici Madde 4/6",
@@ -330,6 +361,7 @@
     },
     {
       "id": "emeklilik5510-gecici7-7-post2008-4c-borrow",
+      "sourceType": "primary_statute",
       "law": "5510",
       "lawName": "5510 sayili Sosyal Sigortalar ve Genel Saglik Sigortasi Kanunu",
       "article": "Gecici Madde 7/7",
@@ -342,6 +374,7 @@
     },
     {
       "id": "emeklilik1479-gecici10-3-oct1999",
+      "sourceType": "primary_statute",
       "law": "1479",
       "lawName": "1479 sayili Esnaf ve Sanatkarlar ve Diger Bagimsiz Calisanlar Sosyal Sigortalar Kurumu Kanunu",
       "article": "Gecici Madde 10/3",
@@ -354,6 +387,7 @@
     },
     {
       "id": "emeklilik5510-gecici9-1999-2008",
+      "sourceType": "primary_statute",
       "law": "5510",
       "lawName": "5510 sayili Sosyal Sigortalar ve Genel Saglik Sigortasi Kanunu",
       "article": "Gecici Madde 9/1-3",
@@ -366,6 +400,7 @@
     },
     {
       "id": "emeklilik5510-gecici95-eyt",
+      "sourceType": "primary_statute",
       "law": "5510",
       "lawName": "5510 sayili Sosyal Sigortalar ve Genel Saglik Sigortasi Kanunu",
       "article": "Gecici Madde 95 (7438/1 EYT)",
@@ -378,6 +413,7 @@
     },
     {
       "id": "emeklilik506-gecici81-table",
+      "sourceType": "primary_statute",
       "law": "506",
       "lawName": "506 sayili Sosyal Sigortalar Kanunu",
       "article": "Gecici Madde 81 (A/B/C)",
@@ -390,6 +426,7 @@
     },
     {
       "id": "tmk4721-m497-m499-cousins",
+      "sourceType": "primary_statute",
       "law": "4721",
       "lawName": "4721 sayili Turk Medeni Kanunu",
       "article": "Madde 497/5 ve 499/3",
@@ -402,6 +439,7 @@
     },
     {
       "id": "tmk4721-m511-disinheritance",
+      "sourceType": "primary_statute",
       "law": "4721",
       "lawName": "4721 sayili Turk Medeni Kanunu",
       "article": "Madde 511",
@@ -414,6 +452,7 @@
     },
     {
       "id": "tmk4721-m528-waiver",
+      "sourceType": "primary_statute",
       "law": "4721",
       "lawName": "4721 sayili Turk Medeni Kanunu",
       "article": "Madde 528/3",
@@ -426,6 +465,7 @@
     },
     {
       "id": "tmk4721-m570-tenkis-order",
+      "sourceType": "primary_statute",
       "law": "4721",
       "lawName": "4721 sayili Turk Medeni Kanunu",
       "article": "Madde 570",
@@ -438,6 +478,7 @@
     },
     {
       "id": "tmk4721-m507-estate-debts",
+      "sourceType": "primary_statute",
       "law": "4721",
       "lawName": "4721 sayili Turk Medeni Kanunu",
       "article": "Madde 507",
@@ -450,6 +491,7 @@
     },
     {
       "id": "tmk4721-m612-insolvency",
+      "sourceType": "primary_statute",
       "law": "4721",
       "lawName": "4721 sayili Turk Medeni Kanunu",
       "article": "Madde 612",
@@ -462,6 +504,7 @@
     },
     {
       "id": "tmk4721-m613-renunciation-spouse",
+      "sourceType": "primary_statute",
       "law": "4721",
       "lawName": "4721 sayili Turk Medeni Kanunu",
       "article": "Madde 613",
@@ -474,6 +517,7 @@
     },
     {
       "id": "is4857-m31-exceptions",
+      "sourceType": "primary_statute",
       "law": "4857",
       "lawName": "4857 sayili Is Kanunu",
       "article": "Madde 31",
@@ -486,6 +530,7 @@
     },
     {
       "id": "gvk193-m23-b18-min-wage-exemption",
+      "sourceType": "primary_statute",
       "law": "193",
       "lawName": "193 sayili Gelir Vergisi Kanunu",
       "article": "Madde 23/18 (7349/2 md.)",
@@ -498,6 +543,7 @@
     },
     {
       "id": "tck5237-m31-f4-catalog-offense",
+      "sourceType": "primary_statute",
       "law": "5237",
       "lawName": "5237 sayili Turk Ceza Kanunu",
       "article": "Madde 31/4 katalog suc siniri",
@@ -507,6 +553,345 @@
       "statuteTextMatched": true,
       "articleSha256": "7762b3a44894cb493a7a8cb780ea008dd31f0fb3a88436293a8d994ae6bcdaba",
       "lastAmendmentDate": "8/8/2026"
+    },
+    {
+      "id": "kvkk6698-m3-anonim-tanimi",
+      "sourceType": "primary_statute",
+      "law": "6698",
+      "lawName": "6698 sayili Kisisel Verilerin Korunmasi Kanunu",
+      "article": "Madde 3/1-b ve 3/1-d",
+      "leanModule": "TrLaw.Reasoning.Kvkk5651Readings",
+      "ruleSummary": "6698 m. 3/1-b ve 3/1-d kisisel veri ve geri dondurulemez anonimlestirme tanimi (iliskilendirme tanigiyla red)",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "40b21c0c1d2d4431f6e0c85b19845d0cd2c9818a399a3d6a94778a582113f5dd",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "kvkk6698-m4-ilkeler",
+      "sourceType": "primary_statute",
+      "law": "6698",
+      "lawName": "6698 sayili Kisisel Verilerin Korunmasi Kanunu",
+      "article": "Madde 4/2 (c, c, d)",
+      "leanModule": "TrLaw.Reasoning.Kvkk5651Readings",
+      "ruleSummary": "6698 m. 4/2-c, c, d amacla baglantili, sinirli, olculu ve sureyle sinirli muhafaza ilkeleri",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "bd5873cc38bc2278d204ea8da08cb8726d62a63894e54e1926fce56005de1dd4",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "kvkk6698-m5-isleme-sartlari",
+      "sourceType": "primary_statute",
+      "law": "6698",
+      "lawName": "6698 sayili Kisisel Verilerin Korunmasi Kanunu",
+      "article": "Madde 5/1 ve 5/2 (a-f)",
+      "leanModule": "TrLaw.Reasoning.Verdict",
+      "ruleSummary": "6698 m. 5/1 acik riza ve m. 5/2 (a-f) isleme sartlarinin disjunktif degerlendirmesi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "e9495da4a91d985e8634e8afb3f12928d0bfcda4a5ba811c64b24cc8468b0b81",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "kvkk6698-m6-ozel-nitelikli-7499",
+      "sourceType": "primary_statute",
+      "law": "6698",
+      "lawName": "6698 sayili Kisisel Verilerin Korunmasi Kanunu",
+      "article": "Madde 6/3 (7499/33 md.) ve 6/4",
+      "leanModule": "TrLaw.Reasoning.Verdict",
+      "ruleSummary": "6698 m. 6/3 (7499/33 md. 8 bent) ozel nitelikli veri isleme sartlari ve m. 6/4 Kurul onlemleri kapisi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "47b7d7062499a0832c855b297a9e426002c331cf0314152e34931984e516c5f3",
+      "lastAmendmentDate": "2/3/2024"
+    },
+    {
+      "id": "kvkk6698-m7-imha-ve-diger-kanun",
+      "sourceType": "primary_statute",
+      "law": "6698",
+      "lawName": "6698 sayili Kisisel Verilerin Korunmasi Kanunu",
+      "article": "Madde 7/1 ve 7/2",
+      "leanModule": "TrLaw.Reasoning.Kvkk5651Readings",
+      "ruleSummary": "6698 m. 7/1 isleme sebepleri kalkinca silme/yok etme/anonimlestirme ve m. 7/2 diger kanun hukumlerinin sakliligi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "b2b59ddb8b8740cd6fcd2e93008cd8ae16b6aadce759057597e72fa59af89237",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "kvkk6698-m11-ilgili-kisi-hakki",
+      "sourceType": "primary_statute",
+      "law": "6698",
+      "lawName": "6698 sayili Kisisel Verilerin Korunmasi Kanunu",
+      "article": "Madde 11/1-e ve 11/1-f",
+      "leanModule": "TrLaw.Reasoning.Kvkk5651Readings",
+      "ruleSummary": "6698 m. 11/1-e silme/yok etme talebi (m. 7 sartlarina bagli) ve m. 11/1-f ucuncu kisi bildirimi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "5ef213a2cdfc52ae40011836442d37ca72dc39daab07b2863918377a11aa5176",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "kvkk6698-m12-amac-disi-kullanim",
+      "sourceType": "primary_statute",
+      "law": "6698",
+      "lawName": "6698 sayili Kisisel Verilerin Korunmasi Kanunu",
+      "article": "Madde 12/4",
+      "leanModule": "TrLaw.Reasoning.Kvkk5651Readings",
+      "ruleSummary": "6698 m. 12/4 amac disi kullanim ve hukuka aykiri aciklama yasagi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "a873882cb79b79ea40bdf71d7ca6789e9ceabdeb8357771d6231963a94c1ce87",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "kvkk6698-m13-otuz-gun-cevap",
+      "sourceType": "primary_statute",
+      "law": "6698",
+      "lawName": "6698 sayili Kisisel Verilerin Korunmasi Kanunu",
+      "article": "Madde 13/2 ve 13/3",
+      "leanModule": "TrLaw.Reasoning.Kvkk5651Readings",
+      "ruleSummary": "6698 m. 13/2-3 basvuruyu en gec 30 gun icinde kabul etme veya gerekceli reddetme ve bildirme yukumlulugu",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "70f6e2cc0277533bc06625271d24ffa014d569bc2fcaf86f4b6decf3d9ff8f11",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "law5651-m5-f3-yer-saglayici",
+      "sourceType": "primary_statute",
+      "law": "5651",
+      "lawName": "5651 sayili Internet Ortaminda Yapilan Yayinlarin Duzenlenmesi Hakkinda Kanun",
+      "article": "Madde 5/3",
+      "leanModule": "TrLaw.Reasoning.Kvkk5651Readings",
+      "ruleSummary": "5651 m. 5/3 yer saglayici trafik bilgisinde 1-2 yil kanuni aralik ve dogruluk/butunluk/gizlilik yukumlulugu",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "820c9295208fd531e75dfb7730b952c981101112337cd2a2d7d8deac4339bd35",
+      "lastAmendmentDate": "6/2/2014"
+    },
+    {
+      "id": "law5651-m6-f1b-erisim-saglayici",
+      "sourceType": "primary_statute",
+      "law": "5651",
+      "lawName": "5651 sayili Internet Ortaminda Yapilan Yayinlarin Duzenlenmesi Hakkinda Kanun",
+      "article": "Madde 6/1-b",
+      "leanModule": "TrLaw.Reasoning.Kvkk5651Readings",
+      "ruleSummary": "5651 m. 6/1-b erisim saglayici trafik bilgisinde 6 ay-2 yil kanuni aralik ve dogruluk/butunluk/gizlilik yukumlulugu",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "324d2a8d44e3c61a5bc7967cf0718943ad37227050c9a06c61ef845925331143",
+      "lastAmendmentDate": "6/2/2014"
+    },
+    {
+      "id": "vuk213-m253-bes-yil",
+      "sourceType": "primary_statute",
+      "law": "213",
+      "lawName": "213 sayili Vergi Usul Kanunu",
+      "article": "Madde 253",
+      "leanModule": "TrLaw.Reasoning.Kvkk5651Readings",
+      "ruleSummary": "213 sayili VUK m. 253 defter ve vesikalarin ilgili yili izleyen takvim yilindan baslayarak 5 yil (31 Aralik) muhafazasi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "ecb2a8a9ae57ae283aa28931b449f1b34b254baf7f49829fc596fa7685f66d25",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "kvkk-silme-yonetmeligi-30224",
+      "sourceType": "secondary_regulation",
+      "law": "yon-30224",
+      "lawName": "Kisisel Verilerin Silinmesi, Yok Edilmesi veya Anonim Hale Getirilmesi Hakkinda Yonetmelik",
+      "article": "Madde 7/3, 7/5, 8, 9, 10, 11/1-4, 12/1-a-b-c",
+      "leanModule": "TrLaw.Reasoning.Kvkk5651Readings",
+      "ruleSummary": "Silme Yonetmeligi (RG 28.10.2017/30224) m. 7/3 kayit, m. 7/5 yontem gerekcesi, m. 8-10 yontemler, m. 11 periyodik imha ve m. 12 basvuru/ucuncu kisi kurallari",
+      "leanMatched": true,
+      "statuteTextMatched": null,
+      "articleSha256": null,
+      "lastAmendmentDate": null,
+      "officialReference": "RG 28.10.2017/30224; m. 7/4 deg. RG 28.04.2019/30758"
+    },
+    {
+      "id": "is1475-m14-kidem",
+      "sourceType": "primary_statute",
+      "law": "1475",
+      "lawName": "1475 sayili Is Kanunu (Yururlukte kalan m. 14)",
+      "article": "Madde 14",
+      "leanModule": "TrLaw.Reasoning.Verdict",
+      "ruleSummary": "1475 m. 14 kidem tazminati fesih sebepleri ve ihtilaf durumunda acik doku siniri",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "db29b11a024c4d19706948f5feafb410d533f497c179ac02baf8975bd1b7502f",
+      "lastAmendmentDate": "25/8/1999"
+    },
+    {
+      "id": "is4857-m120-gecici1-kopru",
+      "sourceType": "primary_statute",
+      "law": "4857",
+      "lawName": "4857 sayili Is Kanunu",
+      "article": "Madde 120 ve Gecici Madde 1",
+      "leanModule": "TrLaw.Reasoning.Verdict",
+      "ruleSummary": "4857 m. 120 ve Gecici m. 1 ile 1475 m. 14 atiflarinin 4857 m. 24 ve m. 25'e yonlendirilmesi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "6dd5b7d95544d28bcf2263b8e3e85fcea11fa7e02d4f14d4681df3c00b6c095e",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "is4857-m24-isci-hakli-fesih",
+      "sourceType": "primary_statute",
+      "law": "4857",
+      "lawName": "4857 sayili Is Kanunu",
+      "article": "Madde 24",
+      "leanModule": "TrLaw.Reasoning.Verdict",
+      "ruleSummary": "4857 m. 24 iscinin hakli nedenle derhal fesih hakki ve kidem hak kazanimi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "b14321a5faa8e4119d82c039551da871982f6ad5f7ba3f977236d7f20993dca1",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "is4857-m25-isveren-hakli-fesih",
+      "sourceType": "primary_statute",
+      "law": "4857",
+      "lawName": "4857 sayili Is Kanunu",
+      "article": "Madde 25",
+      "leanModule": "TrLaw.Reasoning.Verdict",
+      "ruleSummary": "4857 m. 25/II ahlak ve iyi niyet kurallarina aykirilikta kidem dislamasi ve sinir kesen ihtilafta acik doku",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "6f077405ca16c61d724024bc6dfc163ec7a23529abd8909185345eef7d39e50c",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "tck5237-m7-f1-f3-f4-zaman",
+      "sourceType": "primary_statute",
+      "law": "5237",
+      "lawName": "5237 sayili Turk Ceza Kanunu",
+      "article": "Madde 7/1, 7/3 ve 7/4",
+      "leanModule": "TrLaw.Reasoning.NormHierarchyTemporal",
+      "ruleSummary": "TCK m. 7/1 suc olmaktan cikma, m. 7/3 infaz rejimi derhal uygulama ve istisnalari, m. 7/4 gecici/sureli kanun istisnasi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "463913fada3c895764f7f8686d4d51b5ed1f57c7be4d8bbf9b8c25b52e8d8d99",
+      "lastAmendmentDate": "29/6/2005"
+    },
+    {
+      "id": "infaz5275-m98-merci-ayrimi",
+      "sourceType": "primary_statute",
+      "law": "5275",
+      "lawName": "5275 sayili Ceza ve Guvenlik Tedbirlerinin Infazi Hakkinda Kanun",
+      "article": "Madde 98/1-a ve 98/1-b (7242/41 md.)",
+      "leanModule": "TrLaw.Reasoning.NormHierarchyTemporal",
+      "ruleSummary": "5275 m. 98/1-a TCK m. 7 uyarlamasinda hukmu veren mahkeme, m. 98/1-b ceza hesabinda infaz hakimligi yetki ayrimi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "808934e57e1e8d9fcc87048f867856a8c21c2d41d98c6f201c373088fb764cbb",
+      "lastAmendmentDate": "14/4/2020"
+    },
+    {
+      "id": "infaz5275-m101-usul",
+      "sourceType": "primary_statute",
+      "law": "5275",
+      "lawName": "5275 sayili Ceza ve Guvenlik Tedbirlerinin Infazi Hakkinda Kanun",
+      "article": "Madde 101",
+      "leanModule": "TrLaw.Reasoning.NormHierarchyTemporal",
+      "ruleSummary": "5275 m. 101 uyarinca m. 98 kararlarinin durusmasiz verilmesi ve itiraz yolu",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "d4c3dd73e137cdb2c93bc21850c46a77edd7dfcefe70b6ea9b1a70706b27ef89",
+      "lastAmendmentDate": "14/4/2020"
+    },
+    {
+      "id": "law5252-m9-lehe-karsilastirma",
+      "sourceType": "primary_statute",
+      "law": "5252",
+      "lawName": "5252 sayili Turk Ceza Kanununun Yururluk ve Uygulama Sekli Hakkinda Kanun",
+      "article": "Madde 9/1-3",
+      "leanModule": "TrLaw.Reasoning.NormHierarchyTemporal",
+      "ruleSummary": "5252 m. 9/3 onceki ve sonraki kanunlarin tum hukumlerinin somut olaya uygulanip sonuclarin karsilastirilmasi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "4d306fa7208343f06d43c595fdd4f8b6d95cb931781bc6a73d621669bfeae577",
+      "lastAmendmentDate": "11/5/2005"
+    },
+    {
+      "id": "ay2709-m11-anayasa-ustunlugu",
+      "sourceType": "primary_statute",
+      "law": "2709",
+      "lawName": "2709 sayili Turkiye Cumhuriyeti Anayasasi",
+      "article": "Madde 11",
+      "leanModule": "TrLaw.Reasoning.NormHierarchyTemporal",
+      "ruleSummary": "AY m. 11 Anayasanin baglayiciligi ve ustunlugu ilkesi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "d2343236ceef98a3fbb0c3d797f76221383dad5cc7202f110086287986bc5984",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "ay2709-m13-temel-hak-kanun",
+      "sourceType": "primary_statute",
+      "law": "2709",
+      "lawName": "2709 sayili Turkiye Cumhuriyeti Anayasasi",
+      "article": "Madde 13",
+      "leanModule": "TrLaw.Reasoning.NormHierarchyTemporal",
+      "ruleSummary": "AY m. 13 temel hak ve hurriyetlerin ancak kanunla sinirlanabilmesi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "fc04e5015ac5fc36b05b4000eb2322592a73968ae15cccb0fa248b89115a24f7",
+      "lastAmendmentDate": "3/10/2001"
+    },
+    {
+      "id": "ay2709-m90-f5-antlasma",
+      "sourceType": "primary_statute",
+      "law": "2709",
+      "lawName": "2709 sayili Turkiye Cumhuriyeti Anayasasi",
+      "article": "Madde 90/5",
+      "leanModule": "TrLaw.Reasoning.NormHierarchyTemporal",
+      "ruleSummary": "AY m. 90/5 temel hak milletlerarasi antlasmalarinin kanunla catismada esas alinmasi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "60b539c611b65e71150ab4238692f6ea0e55671183eb2f2d02e358cd171a682f",
+      "lastAmendmentDate": "7/5/2004"
+    },
+    {
+      "id": "ay2709-m104-f17-cbk",
+      "sourceType": "primary_statute",
+      "law": "2709",
+      "lawName": "2709 sayili Turkiye Cumhuriyeti Anayasasi",
+      "article": "Madde 104/17 ve 104/9",
+      "leanModule": "TrLaw.Reasoning.NormHierarchyTemporal",
+      "ruleSummary": "AY m. 104/17 CBK yetki sinirlari, munhasir alan onceligi, c. 4 AYM denetimi, c. 5 kanun uygulamasi ve c. 6 kendiliginden hukumsuzluk",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "72b69e04fd7f28ef2483282cbe5f737d4af8289858345f00f46c3b7e68f4f221",
+      "lastAmendmentDate": "21/1/2017"
+    },
+    {
+      "id": "ay2709-m152-somut-norm",
+      "sourceType": "primary_statute",
+      "law": "2709",
+      "lawName": "2709 sayili Turkiye Cumhuriyeti Anayasasi",
+      "article": "Madde 152/3 ve 152/4",
+      "leanModule": "TrLaw.Reasoning.NormHierarchyTemporal",
+      "ruleSummary": "AY m. 152/3 bes aylik bekleme suresi ve kesinlesmeden gelen AYM kararina uyma zorunlulugu ile m. 152/4 on yil yasagi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "26a8f3b62c5628d471ddf35e2003aeeee103f1ea13e53c003def12cc323faa22",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "ay2709-m153-iptal-karari",
+      "sourceType": "primary_statute",
+      "law": "2709",
+      "lawName": "2709 sayili Turkiye Cumhuriyeti Anayasasi",
+      "article": "Madde 153/3, 153/4 ve 153/5",
+      "leanModule": "TrLaw.Reasoning.NormHierarchyTemporal",
+      "ruleSummary": "AY m. 153/3 bir takvim yili erteleme siniri, m. 153/4 bosluk doldurma ve m. 153/5 iptal kararlarinin geriye yurumezligi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "589c0212c950e92dac3af8f0261369f8dc0b72256b757302e918a35291df0ed6",
+      "lastAmendmentDate": null
     }
   ]
 }

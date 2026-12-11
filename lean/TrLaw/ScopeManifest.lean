@@ -204,4 +204,61 @@ def allEngineScopes : List EngineScope := [
   }
 ]
 
+/-- Route C muhakeme, acik doku ve parametrik yorum modulleri (10 hesap cekirdeginden ayri yayimlanir). -/
+def allReasoningScopes : List EngineScope := [
+  {
+    engineId := "reasoning-verdict"
+    statute := "6698 m. 5-6 (7499/33) + 1475 m. 14 + 4857 m. 24-25-120 + 5237 m. 31/2"
+    leanModules := ["TrLaw.Reasoning.Verdict"]
+    labelTr := "4 degerli uyum, acik doku ve hukuki kopru cekirdegi"
+    labelEn := "4-valued compliance, open-texture, and legal bridge core"
+    modeledScopeTr := "Uygulanabilirlik, kanit-tasiyan 4 degerli hukum (sat/viol/undet/conf), baglam-kontrollu norm catismasi, 6698 m. 5 ve m. 6/3-4 isleme sarti koprusu, 1475 m. 14/4857 kidem hakki ve TCK m. 31/2 kusur yetenegi tespiti."
+    modeledScopeEn := "Applicability, proof-carrying 4-valued verdicts, context-matched normative collisions, Law 6698 Arts. 5 & 6/3-4 processing-ground check, Law 1475 Art. 14 / Law 4857 severance entitlement, and Penal Code Art. 31/2 capacity bridge."
+    excludedRulesTr := [
+      "6698 m. 4/2 genel ilkeleri, m. 10 aydinlatma, m. 9 yurt disi aktarım (7499/34) ve m. 28/2-a,c kismi istisnalari",
+      "4857 m. 26 alti is gunu hak dusurucu suresi ve 4857 Gecici m. 6 kidem tazminati fonu gecis hukumleri",
+      "IsKanunu4857.computeSeveranceKurus icindeki 365 gun esigi takvim yili yerine gun-bazli yaklasik modeldir"
+    ]
+    excludedRulesEn := [
+      "Law 6698 Art. 4/2 general principles, Art. 10 notice duty, Art. 9 cross-border transfers (Law 7499/34), and Art. 28/2-a,c partial exemptions",
+      "Law 4857 Art. 26 six-workday forfeiture window and Prov. Art. 6 severance-fund transition",
+      "The 365-day threshold in IsKanunu4857.computeSeveranceKurus is a day-count proxy rather than a full calendar-year rule"
+    ]
+  },
+  {
+    engineId := "reasoning-kvkk-5651"
+    statute := "6698 m. 3-4-5-7-11-12-13 + Silme Yonetmeligi + 5651 m. 5/3-6/1-b + 213 VUK m. 253"
+    leanModules := ["TrLaw.Reasoning.Kvkk5651Readings"]
+    labelTr := "KVKK x 5651/VUK parametrik yorum uzayi ve saklama/imha modeli"
+    labelEn := "KVKK x Law 5651/VUK parametric interpretation and retention/disposal model"
+    modeledScopeTr := "5651 m. 5/3 (12-24 ay) ve m. 6/1-b (6-24 ay) kanuni araliklari, VUK m. 253 5 yillik takvim kurali, Silme Yonetmeligi m. 7/3, 7/5, 8, 11, 12/1-a-b-c takvimleri, 4-durumlu anonimlestirme denetimi, 16-okumali matris ve 4 referans profil karsilastirmasi."
+    modeledScopeEn := "Law 5651 Arts. 5/3 (12-24m) & 6/1-b (6-24m) statutory ranges, VUK Art. 253 5-year calendar cutoff, Erasure Regulation Arts. 7/3, 7/5, 8, 11, 12/1-a-b-c, 4-state anonymization assessment, 16-reading matrix, and 4 reference profiles."
+    excludedRulesTr := [
+      "6102 sayili TTK m. 82 on yillik ticari defter saklama yukumlulugu ve sektorel ozel saklama rejimleri (orn. 5411 m. 42)",
+      "Somut olayda Silme Yonetmeligi m. 8 erisim kisitinin teknik yeterliligi ve KVKK Kurulu takdir denetimi"
+    ]
+    excludedRulesEn := [
+      "Turkish Commercial Code Art. 82 10-year commercial book retention and sector-specific banking/telecom statutes (e.g., Law 5411 Art. 42)",
+      "Case-specific technical sufficiency of access restrictions under Erasure Regulation Art. 8 and Board enforcement discretion"
+    ]
+  },
+  {
+    engineId := "reasoning-norm-hierarchy-temporal"
+    statute := "2709 AY m. 11-90/5-104/17-152-153/3-5 + 5237 TCK m. 7/1-4 + 5275 m. 98-101 + 5252 m. 9"
+    leanModules := ["TrLaw.Reasoning.NormHierarchyTemporal"]
+    labelTr := "Anayasal oncelik, AYM m. 152/153 ve ceza zaman kurallari modeli"
+    labelEn := "Constitutional priority, AYM Arts. 152/153, and criminal temporal rules model"
+    modeledScopeTr := "Kesin 1 takvim yili AYM erteleme siniri, kismi fikra/ibare ayrintisi, AY m. 152/3 bes ay ve m. 152/4 on yil yasagi, AY m. 153/5 geriye yurumezlik, TCK m. 7/1-4 ve 5275 m. 98/1-a-b merci ayrimi, AY m. 90/5 ve AY m. 104/17 alti dal."
+    modeledScopeEn := "Exact 1-calendar-year AYM deferral bound, partial paragraph/phrase granularity, AY Art. 152/3 5-month & Art. 152/4 10-year rules, AY Art. 153/5 non-retroactivity, Penal Code Art. 7/1-4 & Law 5275 Art. 98/1-a-b competence split, AY Art. 90/5, and AY Art. 104/17 six branches."
+    excludedRulesTr := [
+      "2709 AY m. 119/6 olaganustu hal Cumhurbaskanligi kararnameleri (OHAL CBK sure, sebep ve TBMM onayi)",
+      "AYM iptal kararinin kesinlesmis ceza hukumlerinde yargilamanin yenilenmesi sinirina iliskin yargisal takdir"
+    ]
+    excludedRulesEn := [
+      "State-of-emergency Presidential Decrees (Constitution Art. 119/6 duration, scope, and parliamentary approval)",
+      "Judicial discretion regarding reopening finalized criminal judgments following Constitutional Court annulments"
+    ]
+  }
+]
+
 end TrLaw.ScopeManifest

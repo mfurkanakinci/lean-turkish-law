@@ -188,6 +188,11 @@ for (const c of data.cases) {
       res.deemedTerminationDate ? calc.toIsoDate(res.deemedTerminationDate) : null,
       exp.deemedTerminationDate,
     );
+  } else if (c.engine === 'reasoning') {
+    const res = calc.evaluateReasoningGoldenVectorTs(inp.kind, inp.payload);
+    for (const [k, v] of Object.entries(exp)) {
+      assertEq(c.id, k, JSON.stringify(res[k]), JSON.stringify(v));
+    }
   } else {
     console.error(`Unknown engine: ${c.engine}`);
     process.exit(1);

@@ -73,7 +73,23 @@ jobs:
           a = json.loads(open('/tmp/ci_golden_vectors.json', encoding='utf-8').read())
           b = json.loads(open('results/golden_vectors.json', encoding='utf-8').read())
           assert a == b, 'Mismatch between compiled Lean golden output and results/golden_vectors.json'
-          print(f'OK: Lean binary golden output matches results/golden_vectors.json ({a[\"totalVectors\"]} vectors).')
+          assert len(a.get('reasoning', [])) == 40, 'Expected 40 reasoning golden vectors'
+          print(f'OK: Lean binary golden output matches results/golden_vectors.json ({a[\"totalVectors\"]} vectors, 40 reasoning).')
+          "
+
+      - name: Verify Lean reasoning export matches results/reasoning.json (256 cells)
+        run: |
+          cd lean
+          lake exe trlaw reasoning > /tmp/ci_reasoning.json
+          cd ..
+          python3 -c "
+          import json
+          a = json.loads(open('/tmp/ci_reasoning.json', encoding='utf-8').read())
+          b = json.loads(open('results/reasoning.json', encoding='utf-8').read())
+          assert a == b, 'Mismatch between compiled Lean reasoning output and results/reasoning.json'
+          keys = {c['key'] for c in a['matrix']}
+          assert len(a['matrix']) == 256 and len(keys) == 256, f'Expected 256 unique matrix cells, got {len(a[\"matrix\"])}/{len(keys)}'
+          print(f'OK: Lean reasoning export matches results/reasoning.json ({len(keys)} unique 16x4x4 cells).')
           "
 
       - name: Verify Lean-to-TypeScript parity (golden vectors)
@@ -87,6 +103,31 @@ jobs:
       - name: Verify comment-stripped Lean statute anchors
         run: |
           python3 tools/verify_statute_anchors.py
+
+      - name: Verify public repository hygiene (generic path & proof checks)
+        run: |
+          python3 -c "
+          import pathlib, re, subprocess, sys
+          files = subprocess.check_output(['git', 'ls-files'], text=True).splitlines()
+          bad = []
+          for f in files:
+              p = pathlib.Path(f)
+              if not p.is_file() or p.suffix in {'.png', '.jpg', '.jpeg', '.ico', '.pdf'}:
+                  continue
+              txt = p.read_text(encoding='utf-8', errors='ignore')
+              if f.startswith('lean/TrLaw/') and f.endswith('.lean'):
+                  code = re.sub(r'/-.*?-/', '', txt, flags=re.S)
+                  code = '\n'.join(re.sub(r'--.*$', '', ln) for ln in code.splitlines())
+                  code = re.sub(r'\"(?:\\\\.|[^\"\\\\])*\"', '\"\"', code)
+                  if re.search(r'\b(sorry|native_decide|admit)\b', code):
+                      bad.append(f'Forbidden proof token in {f}')
+              if not f.startswith('.github/workflows/') and re.search(r'(?:/home/[a-z0-9_-]+/|/mnt/[a-z0-9_-]+/|/Users/[A-Za-z0-9_-]+/)', txt):
+                  bad.append(f'Local filesystem path in {f}')
+          if bad:
+              print('\n'.join(bad), file=sys.stderr)
+              sys.exit(1)
+          print(f'OK: Public hygiene check passed ({len(files)} tracked files).')
+          "
 
       - name: Verify README.md, CORRECTIONS.md, and REPRODUCE.md match results/*.json
         run: |

@@ -1,8 +1,8 @@
 {
   "verifiedDate": "2026-12-11",
   "leanVersion": "4.36.0",
-  "totalNegativeControls": 12,
-  "rejectedByKernel": 12,
+  "totalNegativeControls": 19,
+  "rejectedByKernel": 19,
   "allRejectedAsExpected": true,
   "cases": [
     {
@@ -124,6 +124,76 @@
       "exitCode": 1,
       "kernelRejected": true,
       "errorExcerpt": "NegativeControls/NC12_Under12CriminalLiability.lean:13:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC13",
+      "file": "lean/NegativeControls/NC13_UndeterminedCoercedViolated.lean",
+      "statute": "TrLaw.Reasoning.Verdict",
+      "falseClaim": "Deliberately FALSE legal claim: an open-texture undetermined verdict silently coerces to `.viol`.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC13_UndeterminedCoercedViolated.lean:12:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC14",
+      "file": "lean/NegativeControls/NC14_ImmediateDeleteDuring5651.lean",
+      "statute": "5651 m. 5/3 + 6698 KVKK",
+      "falseClaim": "Deliberately FALSE legal claim: immediate hard delete (p2) complies during active 5651 month-18 retention.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC14_ImmediateDeleteDuring5651.lean:13:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC15",
+      "file": "lean/NegativeControls/NC15_ReidentificationWitnessAnon.lean",
+      "statute": "6698 KVKK m. 3/1-b",
+      "falseClaim": "Deliberately FALSE legal claim: claiming anonymization while holding an active LinkageWitness (p3) complies after expiry.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC15_ReidentificationWitnessAnon.lean:13:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC16",
+      "file": "lean/NegativeControls/NC16_OperationalMisuseCompliant.lean",
+      "statute": "6698 KVKK m. 12/4 + m. 4/2-c,ch",
+      "falseClaim": "Deliberately FALSE legal claim: unrestricted operational profile with actual purpose deviation (p1) complies during retention.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC16_OperationalMisuseCompliant.lean:13:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC17",
+      "file": "lean/NegativeControls/NC17_AymM153_5FinalizedCivilRetroactive.lean",
+      "statute": "2709 AY m. 153/5",
+      "falseClaim": "Deliberately FALSE legal claim: an AYM annulment applies retroactively to disapply the norm in a finalized civil case.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC17_AymM153_5FinalizedCivilRetroactive.lean:13:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC18",
+      "file": "lean/NegativeControls/NC18_AymDeferral366DaysValid.lean",
+      "statute": "2709 AY m. 153/3",
+      "falseClaim": "Deliberately FALSE legal claim: a 366-day deferral from 2025-03-01 to 2026-03-02 satisfies the 1-calendar-year ceiling.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC18_AymDeferral366DaysValid.lean:12:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC19",
+      "file": "lean/NegativeControls/NC19_TempLawM7_4RetroactiveMilder.lean",
+      "statute": "5237 TCK m. 7/4",
+      "falseClaim": "Deliberately FALSE legal claim: a milder subsequent statute retroactively replaces a prior temporary/time-limited law.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC19_TempLawM7_4RetroactiveMilder.lean:12:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

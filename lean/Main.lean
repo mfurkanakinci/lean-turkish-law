@@ -5,6 +5,7 @@
 -/
 
 import TrLaw
+import TrLaw.Reasoning.Export
 
 open TrLaw
 open TrLaw.Temporal
@@ -1034,7 +1035,8 @@ def printGoldenVectors : IO Unit := do
       | .undetermined => "undetermined"
     s!"    \{\"id\": \"{vid}\", \"baseDays\": {inp.baseDays}, \"age\": {inp.age}, \"offense\": \"{offStr inp.offense}\", \"culpability\": \"{culpStr}\", \"judgeAppliesM31F4\": {inp.judgeAppliesM31F4}, \"expectedOutcome\": \"{outcomeStr out}\"}"
 
-  let totalCount := iyukCases.length + hmkCases.length + laborCases.length + tckCases.length + gvkCases.length + tempCases.length + etebCases.length + tmkCases.length + tckTempCases.length + calDateCases.length + infazCases.length + ictimaCases.length + emeklilikCases.length + mirasTenkisCases.length + isM31Cases.length + gvkM23Cases.length + tckOffCases.length
+  let reasoningJson := TrLaw.Reasoning.Export.reasoningGoldenJsonEntries
+  let totalCount := iyukCases.length + hmkCases.length + laborCases.length + tckCases.length + gvkCases.length + tempCases.length + etebCases.length + tmkCases.length + tckTempCases.length + calDateCases.length + infazCases.length + ictimaCases.length + emeklilikCases.length + mirasTenkisCases.length + isM31Cases.length + gvkM23Cases.length + tckOffCases.length + reasoningJson.length
   IO.println "{"
   IO.println "  \"source\": \"lake exe trlaw golden\","
   IO.println "  \"leanVersion\": \"4.36.0\","
@@ -1089,6 +1091,9 @@ def printGoldenVectors : IO Unit := do
   IO.println "  ],"
   IO.println "  \"tckOffenseGuard\": ["
   IO.println (String.intercalate ",\n" tckOffJson)
+  IO.println "  ],"
+  IO.println "  \"reasoning\": ["
+  IO.println (String.intercalate ",\n" reasoningJson)
   IO.println "  ]"
   IO.println "}"
 
@@ -1098,6 +1103,8 @@ def main (args : List String) : IO Unit := do
     printSummaryReport
   | ["golden"] =>
     printGoldenVectors
+  | ["reasoning"] =>
+    IO.println TrLaw.Reasoning.Export.renderReasoningExportJson
   | ["secondary"] =>
     let pIdx := buildFastIndex
     let sIdx := buildFastSecondaryIndex

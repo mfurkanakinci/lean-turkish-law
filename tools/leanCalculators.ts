@@ -3917,3 +3917,880 @@ export function evalIsKanunuM31(inp: M31Input): M31Result {
     rehireBreachCompensationKurus: f4.compKurus,
   };
 }
+
+
+/* ============================================================================
+ * ROUTE C: TrLaw.Reasoning.* (1:1 TypeScript parity mirror)
+ * ============================================================================ */
+
+export type ReasoningStatusTag = 'sat' | 'viol' | 'undet' | 'conf';
+export type ReasoningTriBool = 'yes' | 'no' | 'unknown';
+
+export interface ReasoningVerdict {
+  status: ReasoningStatusTag;
+  violations: string[];
+  uncertain: string[];
+  collisions: string[];
+}
+
+export interface ReasoningNormContext {
+  actor: string;
+  action: string;
+  context: string;
+}
+
+export interface ReasoningNormEvalInput {
+  normId: string;
+  ctx: ReasoningNormContext;
+  modality: 'obligatory' | 'prohibited' | 'permitted';
+  applicability: 'applicable' | 'inapplicablePrereq' | 'defeatedByException' | 'undetermined';
+}
+
+export function mkSatVerdict(): ReasoningVerdict {
+  return { status: 'sat', violations: [], uncertain: [], collisions: [] };
+}
+
+export function mkViolVerdict(head: string, tail: string[] = []): ReasoningVerdict {
+  return { status: 'viol', violations: [head, ...tail], uncertain: [], collisions: [] };
+}
+
+export function mkUndetVerdict(head: string, tail: string[] = []): ReasoningVerdict {
+  return { status: 'undet', violations: [], uncertain: [head, ...tail], collisions: [] };
+}
+
+export function mkConfVerdict(head: string, tail: string[] = []): ReasoningVerdict {
+  return { status: 'conf', violations: [], uncertain: [], collisions: [head, ...tail] };
+}
+
+function statusAndTs(a: ReasoningStatusTag, b: ReasoningStatusTag): ReasoningStatusTag {
+  if (a === 'conf' || b === 'conf') return 'conf';
+  if (a === 'viol' || b === 'viol') return 'viol';
+  if (a === 'undet' || b === 'undet') return 'undet';
+  return 'sat';
+}
+
+function statusOrTs(a: ReasoningStatusTag, b: ReasoningStatusTag): ReasoningStatusTag {
+  if (a === 'conf' || b === 'conf') return 'conf';
+  if (a === 'sat' || b === 'sat') return 'sat';
+  if (a === 'undet' || b === 'undet') return 'undet';
+  return 'viol';
+}
+
+export function verdictAnd(a: ReasoningVerdict, b: ReasoningVerdict): ReasoningVerdict {
+  return {
+    status: statusAndTs(a.status, b.status),
+    violations: [...a.violations, ...b.violations],
+    uncertain: [...a.uncertain, ...b.uncertain],
+    collisions: [...a.collisions, ...b.collisions],
+  };
+}
+
+export function verdictOr(a: ReasoningVerdict, b: ReasoningVerdict): ReasoningVerdict {
+  return {
+    status: statusOrTs(a.status, b.status),
+    violations: [...a.violations, ...b.violations],
+    uncertain: [...a.uncertain, ...b.uncertain],
+    collisions: [...a.collisions, ...b.collisions],
+  };
+}
+
+export function verdictAndAll(vs: ReasoningVerdict[]): ReasoningVerdict {
+  if (vs.length === 0) return mkSatVerdict();
+  return vs.slice(1).reduce((acc, v) => verdictAnd(acc, v), vs[0]);
+}
+
+export function verdictOrAll(fallbackViolCode: string, vs: ReasoningVerdict[]): ReasoningVerdict {
+  if (vs.length === 0) return mkViolVerdict(fallbackViolCode);
+  return vs.slice(1).reduce((acc, v) => verdictOr(acc, v), vs[0]);
+}
+
+export function detectNormativeCollisionTs(
+  a: ReasoningNormEvalInput,
+  b: ReasoningNormEvalInput,
+): string | null {
+  const sameCtx =
+    a.ctx.actor === b.ctx.actor &&
+    a.ctx.action === b.ctx.action &&
+    a.ctx.context === b.ctx.context;
+  if (sameCtx && a.applicability === 'applicable' && b.applicability === 'applicable') {
+    if (
+      (a.modality === 'obligatory' && b.modality === 'prohibited') ||
+      (a.modality === 'prohibited' && b.modality === 'obligatory')
+    ) {
+      return `${a.normId}|${b.normId}@${a.ctx.actor}/${a.ctx.action}`;
+    }
+  }
+  return null;
+}
+
+function triToVerdictTs(missingCode: string, violCode: string, t: ReasoningTriBool): ReasoningVerdict {
+  if (t === 'yes') return mkSatVerdict();
+  if (t === 'no') return mkViolVerdict(violCode);
+  return mkUndetVerdict(`missingFact:${missingCode}`);
+}
+
+export interface KvkkGeneralGroundTs {
+  m5_1_explicitConsent?: ReasoningTriBool;
+  m5_2_a_expresslyProvidedByLaw?: ReasoningTriBool;
+  m5_2_b_vitalInterestImpossibility?: ReasoningTriBool;
+  m5_2_c_contractNecessity?: ReasoningTriBool;
+  m5_2_ch_legalObligation?: ReasoningTriBool;
+  m5_2_d_madePublicBySubject?: ReasoningTriBool;
+  m5_2_e_rightEstablishment?: ReasoningTriBool;
+  m5_2_f_hasLegitimateInterest?: ReasoningTriBool;
+  m5_2_f_processingNecessary?: ReasoningTriBool;
+  m5_2_f_noHarmFundamentalRights?: ReasoningTriBool;
+}
+
+export interface KvkkSpecialGroundTs {
+  m6_3_a_explicitConsent?: ReasoningTriBool;
+  m6_3_b_expresslyProvidedByLaw?: ReasoningTriBool;
+  m6_3_c_vitalInterestImpossibility?: ReasoningTriBool;
+  m6_3_ch_madePublicConsistent?: ReasoningTriBool;
+  m6_3_d_rightEstablishment?: ReasoningTriBool;
+  m6_3_e_publicHealthSecrecy?: ReasoningTriBool;
+  m6_3_f_employmentSocialSecurity?: ReasoningTriBool;
+  m6_3_g_nonProfitMembers?: ReasoningTriBool;
+  m6_4_boardSufficientMeasures?: ReasoningTriBool;
+  claimedM5_2_f_legitimateInterest?: boolean;
+}
+
+export function evalKvkkProcessingGroundTs(
+  req: { kind: 'general'; inp: KvkkGeneralGroundTs } | { kind: 'special'; inp: KvkkSpecialGroundTs },
+): ReasoningVerdict {
+  if (req.kind === 'general') {
+    const g = req.inp;
+    const v1 = triToVerdictTs('kvkk_m5_2_f_interest_unknown', 'kvkk_m5_2_f_no_interest', g.m5_2_f_hasLegitimateInterest ?? 'no');
+    const v2 = triToVerdictTs('kvkk_m5_2_f_necessity_unknown', 'kvkk_m5_2_f_not_necessary', g.m5_2_f_processingNecessary ?? 'no');
+    const nh = g.m5_2_f_noHarmFundamentalRights ?? 'no';
+    const v3 =
+      nh === 'yes'
+        ? mkSatVerdict()
+        : nh === 'no'
+          ? mkViolVerdict('kvkk_m5_2_f_harms_fundamental_rights')
+          : mkUndetVerdict('openTexture:mesruMenfaatDengesi6698');
+    const vm5f = verdictAnd(verdictAnd(v1, v2), v3);
+    return verdictOrAll('kvkk_m5_no_ground', [
+      triToVerdictTs('kvkk_m5_1_consent_unknown', 'kvkk_m5_1_no_consent', g.m5_1_explicitConsent ?? 'no'),
+      triToVerdictTs('kvkk_m5_2_a_unknown', 'kvkk_m5_2_a_no', g.m5_2_a_expresslyProvidedByLaw ?? 'no'),
+      triToVerdictTs('kvkk_m5_2_b_unknown', 'kvkk_m5_2_b_no', g.m5_2_b_vitalInterestImpossibility ?? 'no'),
+      triToVerdictTs('kvkk_m5_2_c_unknown', 'kvkk_m5_2_c_no', g.m5_2_c_contractNecessity ?? 'no'),
+      triToVerdictTs('kvkk_m5_2_ch_unknown', 'kvkk_m5_2_ch_no', g.m5_2_ch_legalObligation ?? 'no'),
+      triToVerdictTs('kvkk_m5_2_d_unknown', 'kvkk_m5_2_d_no', g.m5_2_d_madePublicBySubject ?? 'no'),
+      triToVerdictTs('kvkk_m5_2_e_unknown', 'kvkk_m5_2_e_no', g.m5_2_e_rightEstablishment ?? 'no'),
+      vm5f,
+    ]);
+  }
+  const s = req.inp;
+  const ground = verdictOrAll('kvkk_m6_3_no_ground', [
+    triToVerdictTs('kvkk_m6_3_a_unknown', 'kvkk_m6_3_a_no', s.m6_3_a_explicitConsent ?? 'no'),
+    triToVerdictTs('kvkk_m6_3_b_unknown', 'kvkk_m6_3_b_no', s.m6_3_b_expresslyProvidedByLaw ?? 'no'),
+    triToVerdictTs('kvkk_m6_3_c_unknown', 'kvkk_m6_3_c_no', s.m6_3_c_vitalInterestImpossibility ?? 'no'),
+    triToVerdictTs('kvkk_m6_3_ch_unknown', 'kvkk_m6_3_ch_no', s.m6_3_ch_madePublicConsistent ?? 'no'),
+    triToVerdictTs('kvkk_m6_3_d_unknown', 'kvkk_m6_3_d_no', s.m6_3_d_rightEstablishment ?? 'no'),
+    triToVerdictTs('kvkk_m6_3_e_unknown', 'kvkk_m6_3_e_no', s.m6_3_e_publicHealthSecrecy ?? 'no'),
+    triToVerdictTs('kvkk_m6_3_f_unknown', 'kvkk_m6_3_f_no', s.m6_3_f_employmentSocialSecurity ?? 'no'),
+    triToVerdictTs('kvkk_m6_3_g_unknown', 'kvkk_m6_3_g_no', s.m6_3_g_nonProfitMembers ?? 'no'),
+  ]);
+  const measures = triToVerdictTs(
+    'kvkk_m6_4_board_measures_unknown',
+    'kvkk_m6_4_no_board_measures',
+    s.m6_4_boardSufficientMeasures ?? 'unknown',
+  );
+  return verdictAnd(ground, measures);
+}
+
+export type SeveranceGroundTs =
+  | 'employerWithoutJustCause'
+  | 'employerJustCauseM25_I_III_IV'
+  | 'employeeJustCauseM24'
+  | 'employerJustCauseM25_II'
+  | 'employeeResignationOrdinary';
+
+function grantsSeveranceTs(g: SeveranceGroundTs): boolean {
+  return g !== 'employerJustCauseM25_II' && g !== 'employeeResignationOrdinary';
+}
+
+export function evalSeveranceEntitlementTs(inp: {
+  tenureDays: number;
+  missingNoticeOrFact?: string | null;
+  claimA: SeveranceGroundTs;
+  claimB: SeveranceGroundTs;
+}): string {
+  if (inp.tenureDays < 365) return 'notEntitled:1475_m14_tenure_lt_365';
+  if (inp.missingNoticeOrFact) return `undetermined:missingFact:${inp.missingNoticeOrFact}`;
+  const a = grantsSeveranceTs(inp.claimA);
+  const b = grantsSeveranceTs(inp.claimB);
+  if (a && b) return 'entitled';
+  if (!a && !b) return 'notEntitled:1475_m14_both_grounds_excluded';
+  return 'undetermined:openTexture:hakliNeden4857';
+}
+
+export function evalTckCulpabilityStatusTs(inp: {
+  baseDays: number;
+  age: number;
+  culpability: 'present' | 'absent' | 'undetermined';
+}): string {
+  const out = computeTypedTckPenaltyOutcome({
+    baseDays: inp.baseDays,
+    age: inp.age,
+    offense: 'digerSuc',
+    culpability: inp.culpability,
+    judgeAppliesM31F4: false,
+  });
+  if (out.encodedOutcome === 'noCriminalLiability') return 'noCriminalLiability';
+  if (out.encodedOutcome === 'culpabilityUndetermined') {
+    return 'missingForensicAssessment:TCK_m31_2_kusur_yetenegi_tespiti';
+  }
+  const m = /^computed:(\d+)$/.exec(out.encodedOutcome);
+  return `penaltyComputed:${m ? m[1] : '0'}`;
+}
+
+export interface KvkkReadingTs {
+  i1: boolean;
+  i2: boolean;
+  i3: boolean;
+  i4: boolean;
+}
+
+export function parseReadingKeyTs(rk: string): KvkkReadingTs {
+  return {
+    i1: rk[0] === '1',
+    i2: rk[1] === '1',
+    i3: rk[2] === '1',
+    i4: rk[3] === '1',
+  };
+}
+
+export interface FieldSpecTs {
+  fieldId: string;
+  obligor: 'yerSaglayici5651' | 'erisimSaglayici5651' | 'vukDefterMukellefi213' | 'genelVeriSorumlusu';
+  kind: 'trafikBilgisi5651' | 'vukDefterVesika213' | 'ticariUygulamaLogu';
+  recordDate: SimpleDate;
+  configuredMonths?: number;
+  relevantYear?: number;
+  otherProcessingGroundActive?: boolean;
+  nonStatutoryGroundEndDate?: SimpleDate | null;
+}
+
+export interface SystemFactsTs {
+  retainsMandatoryFields: boolean;
+  preservesAccuracy: boolean;
+  preservesIntegrity: boolean;
+  preservesConfidentiality: boolean;
+  operationalUsersCanAccessOrReuse: boolean;
+  actualPurposeDeviationOrDisclosure: boolean;
+  reasonedRefusalSentDate: SimpleDate | null;
+  disposalMethod: 'silme' | 'yokEtme' | 'anonimHaleGetirme' | null;
+  disposalExecutionDate: SimpleDate | null;
+  disposalRecordLogged: boolean;
+  subjectAcceptanceNoticeDate: SimpleDate | null;
+  methodRationaleExplained: boolean;
+  thirdPartyNotified: boolean;
+  thirdPartyComplianceEnsured: boolean;
+  anonymizationAssessment:
+    | { kind: 'verifiedIrreversible'; auditScope: string }
+    | { kind: 'failedWithWitness'; pseudonymId: string; lookupTableName: string; matchedNaturalPersonId: string }
+    | { kind: 'unverified' }
+    | { kind: 'notApplicable' };
+}
+
+function isValidCalendarDateTs(d: SimpleDate): boolean {
+  return d.year >= 1 && d.month >= 1 && d.month <= 12 && d.day >= 1 && d.day <= daysInMonth(d.year, d.month);
+}
+
+function dateLeTs(a: SimpleDate, b: SimpleDate): boolean {
+  return toEpochDay(a) <= toEpochDay(b);
+}
+
+function dateLtTs(a: SimpleDate, b: SimpleDate): boolean {
+  return toEpochDay(a) < toEpochDay(b);
+}
+
+function dateInWindowTs(lo: SimpleDate, d: SimpleDate, hi1: SimpleDate, hi2: SimpleDate): boolean {
+  return dateLeTs(lo, d) && dateLeTs(d, hi1) && dateLeTs(d, hi2);
+}
+
+export function statutoryEndDateTs(f: FieldSpecTs, r: KvkkReadingTs): SimpleDate | null {
+  if (!r.i2) return null;
+  const cm = f.configuredMonths ?? 0;
+  const ry = f.relevantYear ?? 0;
+  if (f.obligor === 'yerSaglayici5651' && (f.kind === 'trafikBilgisi5651' || f.kind === 'ticariUygulamaLogu')) {
+    return cm >= 12 && cm <= 24 ? addMonthsClamped(f.recordDate, cm) : null;
+  }
+  if (f.obligor === 'erisimSaglayici5651' && f.kind === 'trafikBilgisi5651') {
+    return cm >= 6 && cm <= 24 ? addMonthsClamped(f.recordDate, cm) : null;
+  }
+  if (f.obligor === 'vukDefterMukellefi213' && f.kind === 'vukDefterVesika213') {
+    return ry >= 1900 ? { year: ry + 5, month: 12, day: 31 } : null;
+  }
+  return null;
+}
+
+export function isStatutoryRetentionActiveTs(f: FieldSpecTs, r: KvkkReadingTs, evalDate: SimpleDate): boolean {
+  const endD = statutoryEndDateTs(f, r);
+  return endD !== null && dateLeTs(evalDate, endD);
+}
+
+function validateFieldConfigTs(f: FieldSpecTs): boolean {
+  const cm = f.configuredMonths ?? 0;
+  const ry = f.relevantYear ?? 0;
+  if (f.obligor === 'yerSaglayici5651' && f.kind === 'trafikBilgisi5651') return cm >= 12 && cm <= 24;
+  if (f.obligor === 'erisimSaglayici5651' && f.kind === 'trafikBilgisi5651') return cm >= 6 && cm <= 24;
+  if (f.obligor === 'vukDefterMukellefi213' && f.kind === 'vukDefterVesika213') return ry >= 1900;
+  return true;
+}
+
+export function evaluateFieldComplianceTs(
+  r: KvkkReadingTs,
+  f: FieldSpecTs,
+  trigger: {
+    kind: 'subjectRequestM12';
+    arrivalDate: SimpleDate;
+    requestedDeletionOrDestruction: boolean;
+    transferredToThirdParties: boolean;
+  },
+  evalDate: SimpleDate,
+  sf: SystemFactsTs,
+): ReasoningVerdict {
+  const datesOk =
+    isValidCalendarDateTs(evalDate) &&
+    isValidCalendarDateTs(f.recordDate) &&
+    (f.nonStatutoryGroundEndDate ? isValidCalendarDateTs(f.nonStatutoryGroundEndDate) : true) &&
+    isValidCalendarDateTs(trigger.arrivalDate) &&
+    (sf.reasonedRefusalSentDate ? isValidCalendarDateTs(sf.reasonedRefusalSentDate) : true) &&
+    (sf.disposalExecutionDate ? isValidCalendarDateTs(sf.disposalExecutionDate) : true) &&
+    (sf.subjectAcceptanceNoticeDate ? isValidCalendarDateTs(sf.subjectAcceptanceNoticeDate) : true);
+  if (!datesOk) return mkViolVerdict('invalid_calendar_date');
+  if (!validateFieldConfigTs(f)) return mkViolVerdict('invalid_5651_configured_months');
+
+  const statActive = isStatutoryRetentionActiveTs(f, r, evalDate);
+  const groundActive = statActive || Boolean(f.otherProcessingGroundActive);
+  const statCheck = statActive
+    ? sf.retainsMandatoryFields && sf.preservesAccuracy && sf.preservesIntegrity && sf.preservesConfidentiality
+      ? mkSatVerdict()
+      : mkViolVerdict('retention_5651_or_vuk_violated')
+    : mkSatVerdict();
+
+  const dl = addDays(trigger.arrivalDate, 30);
+
+  if (!r.i1) {
+    const refOk = sf.reasonedRefusalSentDate !== null && dateInWindowTs(trigger.arrivalDate, sf.reasonedRefusalSentDate, evalDate, dl);
+    const accOk = sf.subjectAcceptanceNoticeDate !== null && dateInWindowTs(trigger.arrivalDate, sf.subjectAcceptanceNoticeDate, evalDate, dl);
+    const m13Resp =
+      refOk || accOk
+        ? mkSatVerdict()
+        : dateLeTs(evalDate, dl)
+          ? mkUndetVerdict('missingFact:m13_response_window_open')
+          : mkViolVerdict('kvkk_m13_2_no_timely_response');
+    return verdictAnd(statCheck, m13Resp);
+  }
+
+  if (groundActive) {
+    const vPurpose = sf.actualPurposeDeviationOrDisclosure ? mkViolVerdict('kvkk_m12_4_purpose_deviation') : mkSatVerdict();
+    const vOpAccess = r.i3 && sf.operationalUsersCanAccessOrReuse ? mkViolVerdict('kvkk_m4_2_op_access_open') : mkSatVerdict();
+    const vRefusal =
+      sf.reasonedRefusalSentDate !== null
+        ? dateInWindowTs(trigger.arrivalDate, sf.reasonedRefusalSentDate, evalDate, dl)
+          ? mkSatVerdict()
+          : mkViolVerdict('kvkk_m13_2_no_timely_refusal')
+        : dateLeTs(evalDate, dl)
+          ? mkUndetVerdict('missingFact:m13_response_window_open')
+          : mkViolVerdict('kvkk_m13_2_no_timely_refusal');
+    return verdictAndAll([statCheck, vPurpose, vOpAccess, vRefusal]);
+  }
+
+  const obEnd = statutoryEndDateTs(f, r) ?? f.nonStatutoryGroundEndDate ?? null;
+  if (sf.disposalExecutionDate === null && dateLeTs(evalDate, dl)) {
+    return mkUndetVerdict('missingFact:disposal_window_open');
+  }
+  const extraNonNec = f.kind === 'ticariUygulamaLogu' && !r.i2;
+  const lowerOk = obEnd === null || (sf.disposalExecutionDate !== null && dateLeTs(obEnd, sf.disposalExecutionDate));
+  const dispOk =
+    sf.disposalMethod !== null &&
+    sf.disposalExecutionDate !== null &&
+    lowerOk &&
+    dateLeTs(sf.disposalExecutionDate, evalDate) &&
+    dateLeTs(sf.disposalExecutionDate, dl);
+  const vDisposal = dispOk
+    ? mkSatVerdict()
+    : extraNonNec
+      ? mkViolVerdict('kvkk_m7_1_undisposed', ['kvkk_m5_2_ch_field_not_necessary'])
+      : mkViolVerdict('kvkk_m7_1_undisposed');
+  const vLog = sf.disposalRecordLogged ? mkSatVerdict() : mkViolVerdict('kvkk_reg_m7_3_no_log');
+  let vAnon = mkSatVerdict();
+  if (sf.disposalMethod === 'anonimHaleGetirme') {
+    const vAudit =
+      sf.anonymizationAssessment.kind === 'verifiedIrreversible'
+        ? mkSatVerdict()
+        : sf.anonymizationAssessment.kind === 'failedWithWitness'
+          ? mkViolVerdict('kvkk_m3_1_b_reidentifiable')
+          : sf.anonymizationAssessment.kind === 'unverified'
+            ? mkUndetVerdict('missingFact:kvkk_m3_1_b_audit_missing')
+            : mkViolVerdict('kvkk_m3_1_b_assessment_missing');
+    const vI4 =
+      trigger.requestedDeletionOrDestruction && !r.i4
+        ? mkViolVerdict('counter_reading_m11_1_e_narrow')
+        : mkSatVerdict();
+    vAnon = verdictAnd(vAudit, vI4);
+  }
+  const vNotice =
+    sf.subjectAcceptanceNoticeDate !== null && dateInWindowTs(trigger.arrivalDate, sf.subjectAcceptanceNoticeDate, evalDate, dl)
+      ? mkSatVerdict()
+      : mkViolVerdict('kvkk_m13_2_no_timely_acceptance_notice');
+  const vRat = sf.methodRationaleExplained ? mkSatVerdict() : mkViolVerdict('kvkk_reg_m7_5_no_rationale');
+  const vThird =
+    !trigger.transferredToThirdParties || (sf.thirdPartyNotified && sf.thirdPartyComplianceEnsured)
+      ? mkSatVerdict()
+      : mkViolVerdict('kvkk_reg_m12_1_b_third_party');
+  return verdictAndAll([vDisposal, vLog, vAnon, verdictAndAll([vNotice, vRat, vThird])]);
+}
+
+const COMMON_TRIGGER_TS = {
+  kind: 'subjectRequestM12' as const,
+  arrivalDate: { year: 2026, month: 6, day: 1 },
+  requestedDeletionOrDestruction: true,
+  transferredToThirdParties: true,
+};
+const COMMON_EVAL_DATE_TS: SimpleDate = { year: 2026, month: 7, day: 5 };
+
+const F_S1_TS: FieldSpecTs = {
+  fieldId: 'hosting_traffic_m18',
+  obligor: 'yerSaglayici5651',
+  kind: 'trafikBilgisi5651',
+  recordDate: { year: 2025, month: 1, day: 5 },
+  configuredMonths: 24,
+  otherProcessingGroundActive: false,
+};
+const F_S2_TS: FieldSpecTs = {
+  fieldId: 'hosting_traffic_expired',
+  obligor: 'yerSaglayici5651',
+  kind: 'trafikBilgisi5651',
+  recordDate: { year: 2024, month: 1, day: 5 },
+  configuredMonths: 24,
+  otherProcessingGroundActive: false,
+};
+const F_S3_VUK_TS: FieldSpecTs = {
+  fieldId: 'vuk_invoice_2022',
+  obligor: 'vukDefterMukellefi213',
+  kind: 'vukDefterVesika213',
+  recordDate: { year: 2022, month: 5, day: 10 },
+  relevantYear: 2022,
+  otherProcessingGroundActive: false,
+};
+const F_S4_TS: FieldSpecTs = {
+  fieldId: 'access_traffic_m8',
+  obligor: 'erisimSaglayici5651',
+  kind: 'trafikBilgisi5651',
+  recordDate: { year: 2025, month: 11, day: 5 },
+  configuredMonths: 12,
+  otherProcessingGroundActive: false,
+};
+const F_EXTRA_TS: FieldSpecTs = {
+  fieldId: 'extra_analytics_log',
+  obligor: 'yerSaglayici5651',
+  kind: 'ticariUygulamaLogu',
+  recordDate: { year: 2025, month: 1, day: 5 },
+  configuredMonths: 24,
+  otherProcessingGroundActive: false,
+  nonStatutoryGroundEndDate: { year: 2026, month: 1, day: 5 },
+};
+
+const P4_ACTIVE_TS: SystemFactsTs = {
+  retainsMandatoryFields: true,
+  preservesAccuracy: true,
+  preservesIntegrity: true,
+  preservesConfidentiality: true,
+  operationalUsersCanAccessOrReuse: false,
+  actualPurposeDeviationOrDisclosure: false,
+  reasonedRefusalSentDate: { year: 2026, month: 6, day: 10 },
+  disposalMethod: null,
+  disposalExecutionDate: null,
+  disposalRecordLogged: false,
+  subjectAcceptanceNoticeDate: null,
+  methodRationaleExplained: false,
+  thirdPartyNotified: false,
+  thirdPartyComplianceEnsured: false,
+  anonymizationAssessment: { kind: 'notApplicable' },
+};
+const P4_EXPIRED_TS: SystemFactsTs = {
+  retainsMandatoryFields: false,
+  preservesAccuracy: true,
+  preservesIntegrity: true,
+  preservesConfidentiality: true,
+  operationalUsersCanAccessOrReuse: false,
+  actualPurposeDeviationOrDisclosure: false,
+  reasonedRefusalSentDate: null,
+  disposalMethod: 'yokEtme',
+  disposalExecutionDate: { year: 2026, month: 6, day: 15 },
+  disposalRecordLogged: true,
+  subjectAcceptanceNoticeDate: { year: 2026, month: 6, day: 16 },
+  methodRationaleExplained: true,
+  thirdPartyNotified: true,
+  thirdPartyComplianceEnsured: true,
+  anonymizationAssessment: { kind: 'notApplicable' },
+};
+
+function profileFactsTs(p: 'p1' | 'p2' | 'p3' | 'p4', groundActive: boolean): SystemFactsTs {
+  if (p === 'p1') {
+    return {
+      ...P4_ACTIVE_TS,
+      operationalUsersCanAccessOrReuse: true,
+      actualPurposeDeviationOrDisclosure: true,
+    };
+  }
+  if (p === 'p2') {
+    return {
+      ...P4_EXPIRED_TS,
+      preservesAccuracy: false,
+      preservesIntegrity: false,
+      preservesConfidentiality: false,
+      disposalExecutionDate: { year: 2026, month: 6, day: 5 },
+      subjectAcceptanceNoticeDate: { year: 2026, month: 6, day: 6 },
+    };
+  }
+  if (p === 'p3') {
+    const wit = {
+      kind: 'failedWithWitness' as const,
+      pseudonymId: 'ps_1',
+      lookupTableName: 'uid_map',
+      matchedNaturalPersonId: 'tckn_1',
+    };
+    return groundActive
+      ? { ...P4_ACTIVE_TS, anonymizationAssessment: wit }
+      : { ...P4_EXPIRED_TS, disposalMethod: 'anonimHaleGetirme', anonymizationAssessment: wit };
+  }
+  return groundActive ? P4_ACTIVE_TS : P4_EXPIRED_TS;
+}
+
+export function evaluateKvkkProfileTs(
+  r: KvkkReadingTs,
+  s: 'S1' | 'S2' | 'S3' | 'S4',
+  p: 'p1' | 'p2' | 'p3' | 'p4',
+): ReasoningVerdict {
+  const fields = s === 'S1' ? [F_S1_TS] : s === 'S2' ? [F_S2_TS] : s === 'S3' ? [F_S2_TS, F_S3_VUK_TS] : [F_S4_TS];
+  return verdictAndAll(
+    fields.map((f) => {
+      const ga = isStatutoryRetentionActiveTs(f, r, COMMON_EVAL_DATE_TS) || Boolean(f.otherProcessingGroundActive);
+      return evaluateFieldComplianceTs(r, f, COMMON_TRIGGER_TS, COMMON_EVAL_DATE_TS, profileFactsTs(p, ga));
+    }),
+  );
+}
+
+export function addOneCalendarYearTs(d: SimpleDate): SimpleDate {
+  if (d.month === 2 && d.day === 29) return { year: d.year + 1, month: 2, day: 28 };
+  return { year: d.year + 1, month: d.month, day: d.day };
+}
+
+export function isValidAymEventTs(ev: {
+  decisionDate: SimpleDate;
+  rgDate: SimpleDate;
+  effectiveDate: SimpleDate;
+}): boolean {
+  return (
+    isValidCalendarDateTs(ev.decisionDate) &&
+    isValidCalendarDateTs(ev.rgDate) &&
+    isValidCalendarDateTs(ev.effectiveDate) &&
+    dateLeTs(ev.decisionDate, ev.rgDate) &&
+    dateLeTs(ev.rgDate, ev.effectiveDate) &&
+    dateLeTs(ev.effectiveDate, addOneCalendarYearTs(ev.rgDate))
+  );
+}
+
+export function evaluateCriminalChangeTs(inp: {
+  changeSource: 'subsequentStatute' | 'aymAnnulment';
+  priorLawTemporaryOrTimeLimited?: boolean;
+  isExecutionRegimeOnly?: boolean;
+  affectsSuspensionCrOrRecidivism?: boolean;
+  finalizedConviction?: boolean;
+  isPureComputationDispute?: boolean;
+  offenseOutcome: { kind: 'decriminalized' | 'lackOfCriminalCapacity' | 'personalImmunity' | 'punishable' | 'uncomputed'; days?: number; reason?: string };
+  postChangeOutcome: { kind: 'decriminalized' | 'lackOfCriminalCapacity' | 'personalImmunity' | 'punishable' | 'uncomputed'; days?: number; reason?: string };
+}): string {
+  if (inp.priorLawTemporaryOrTimeLimited) return 'priorTemporaryLawRetainedM7_4';
+  if (inp.isExecutionRegimeOnly && !inp.affectsSuspensionCrOrRecidivism) return 'executionRegimeImmediateM7_3';
+  if (inp.changeSource === 'aymAnnulment') {
+    if (inp.finalizedConviction) return 'aymFinalizedCriminalOpenTexture';
+    if (inp.offenseOutcome.kind === 'uncomputed') return `missingComparisonFact:${inp.offenseOutcome.reason ?? ''}`;
+    if (inp.postChangeOutcome.kind === 'uncomputed') return `missingComparisonFact:${inp.postChangeOutcome.reason ?? ''}`;
+    if (inp.postChangeOutcome.kind === 'decriminalized') return 'favorableCriminalAppliedM7_2';
+    if (inp.offenseOutcome.kind === 'punishable' && inp.postChangeOutcome.kind === 'punishable') {
+      return (inp.postChangeOutcome.days ?? 0) < (inp.offenseOutcome.days ?? 0)
+        ? 'favorableCriminalAppliedM7_2'
+        : 'offenseLawRetained';
+    }
+    if (
+      inp.offenseOutcome.kind === 'punishable' &&
+      (inp.postChangeOutcome.kind === 'lackOfCriminalCapacity' || inp.postChangeOutcome.kind === 'personalImmunity')
+    ) {
+      return 'favorableCriminalAppliedM7_2';
+    }
+    return 'offenseLawRetained';
+  }
+  if (inp.finalizedConviction && inp.isPureComputationDispute) return 'executionJudgeComputationM98_1_b';
+  if (inp.offenseOutcome.kind === 'uncomputed') return `missingComparisonFact:${inp.offenseOutcome.reason ?? ''}`;
+  if (inp.postChangeOutcome.kind === 'uncomputed') return `missingComparisonFact:${inp.postChangeOutcome.reason ?? ''}`;
+  if (inp.offenseOutcome.kind === 'punishable' && inp.postChangeOutcome.kind === 'decriminalized') {
+    return 'decriminalizedIpsoJureM7_1';
+  }
+  if (inp.offenseOutcome.kind === 'punishable' && inp.postChangeOutcome.kind === 'punishable') {
+    if ((inp.postChangeOutcome.days ?? 0) < (inp.offenseOutcome.days ?? 0)) {
+      return inp.finalizedConviction ? 'sentencingCourtAdaptationM98_1_a' : 'favorableCriminalAppliedM7_2';
+    }
+    return 'offenseLawRetained';
+  }
+  if (
+    inp.offenseOutcome.kind === 'punishable' &&
+    (inp.postChangeOutcome.kind === 'lackOfCriminalCapacity' || inp.postChangeOutcome.kind === 'personalImmunity')
+  ) {
+    return inp.finalizedConviction ? 'sentencingCourtAdaptationM98_1_a' : 'favorableCriminalAppliedM7_2';
+  }
+  return 'offenseLawRetained';
+}
+
+export function evaluateCbkM104_17Ts(inp: {
+  inExecutivePower: boolean;
+  prohibitedRightsDomain: boolean;
+  exclusivePresidentialDomain: boolean;
+  exclusiveStatuteDomain: boolean;
+  explicitlyRegulatedByStatute: boolean;
+  conflictingStatuteProvision: boolean;
+  subsequentStatuteEnacted: boolean;
+}): string {
+  if (!inp.inExecutivePower) return 'constitutionalReview:m104_17_c1_outside_executive_power';
+  if (inp.prohibitedRightsDomain) return 'constitutionalReview:m104_17_c2_prohibited_rights_domain';
+  if (inp.exclusivePresidentialDomain) return 'cbkExclusiveConstitutionalDomain';
+  if (inp.exclusiveStatuteDomain) return 'constitutionalReview:m104_17_c3_exclusive_statute_domain';
+  if (inp.subsequentStatuteEnacted) return 'cbkIpsoJureVoidM104_17';
+  if (inp.explicitlyRegulatedByStatute && !inp.conflictingStatuteProvision) {
+    return 'constitutionalReview:m104_17_c4_explicitly_regulated_by_statute';
+  }
+  if (inp.conflictingStatuteProvision) return 'applyKanunOverConflictingCbkM104_17';
+  return 'cbkValidInExecutiveDomain';
+}
+
+export function evaluateAy90_5Ts(inp: {
+  dulyEnacted: boolean;
+  fundamentalRightsSubject: boolean;
+  conflictsWithKanun: boolean;
+  sameSubject: boolean;
+  conflictingProvision: boolean;
+}): string {
+  return inp.dulyEnacted &&
+    inp.fundamentalRightsSubject &&
+    inp.conflictsWithKanun &&
+    inp.sameSubject &&
+    inp.conflictingProvision
+    ? 'treatyPrevailsOverKanunM90_5'
+    : 'm90_5NotTriggered';
+}
+
+export function evaluateCaseApplicationTs(
+  posture: {
+    branch: 'civilOrAdmin' | 'criminal';
+    stage: 'finalizedPreEffective' | 'pendingRegular' | 'pendingConcreteNormReviewM152' | 'criminalExecutionOngoing';
+    m152?: {
+      fiveMonthsElapsed: boolean;
+      aymDecisionArrived: boolean;
+      mainJudgmentFinalized: boolean;
+      priorRejectionWithinTenYrs: boolean;
+    } | null;
+    annulledProvisionApplies?: boolean;
+  },
+  ev: { decisionDate: SimpleDate; rgDate: SimpleDate; effectiveDate: SimpleDate },
+  evalDate: SimpleDate,
+): string {
+  if (!isValidAymEventTs(ev) || !isValidCalendarDateTs(evalDate)) return 'invalidInput';
+  if (posture.annulledProvisionApplies === false) return 'nonRetroactiveUnaffectedM153_5';
+  if (posture.stage === 'pendingConcreteNormReviewM152') {
+    const m = posture.m152;
+    if (!m) return 'invalidInput';
+    if (m.priorRejectionWithinTenYrs) return 'barredByTenYearRuleM152_4';
+    if (m.aymDecisionArrived && !m.mainJudgmentFinalized) return 'mustApplyAymDecisionM152_3';
+    if (!m.mainJudgmentFinalized) return 'pendingUnderExistingLawAwaitingAym';
+    return 'finalizedUnderExistingLaw';
+  }
+  if (posture.stage === 'finalizedPreEffective' && posture.branch === 'civilOrAdmin') {
+    return 'nonRetroactiveUnaffectedM153_5';
+  }
+  if (dateLtTs(evalDate, ev.rgDate)) return 'pendingUnderExistingLawAwaitingAym';
+  if (dateLtTs(evalDate, ev.effectiveDate)) return 'deferredPendingOpenTexture';
+  return 'annulledNormDisapplied';
+}
+
+export function evaluateReasoningGoldenVectorTs(kind: string, input: Record<string, any>): Record<string, any> {
+  const sampleEv = {
+    decisionDate: { year: 2024, month: 6, day: 27 },
+    rgDate: { year: 2024, month: 12, day: 6 },
+    effectiveDate: { year: 2025, month: 9, day: 6 },
+  };
+  if (kind === 'verdict_and_mixed') {
+    return verdictAnd(mkConfVerdict('SYN_A|SYN_B@controller/retain_log'), mkViolVerdict('V_EXTRA'));
+  }
+  if (kind === 'verdict_or_sat') {
+    return verdictOr(mkSatVerdict(), mkViolVerdict('V_IGNORED'));
+  }
+  if (kind === 'collision_same_ctx' || kind === 'collision_diff_ctx') {
+    const c1 = { actor: 'controller', action: 'retain_log', context: '2026-06-15' };
+    const c2 = input.sameCtx ? c1 : { actor: 'controller', action: 'other_action', context: '2026-06-15' };
+    const col = detectNormativeCollisionTs(
+      { normId: 'SYN_A', ctx: c1, modality: 'obligatory', applicability: 'applicable' },
+      { normId: 'SYN_B', ctx: c2, modality: 'prohibited', applicability: 'applicable' },
+    );
+    return { collision: col !== null };
+  }
+  if (kind === 'kvkk_ground') {
+    if (input.scenario === 'm5_consent_dominates_m5_2_f') {
+      return evalKvkkProcessingGroundTs({ kind: 'general', inp: { m5_1_explicitConsent: 'yes', m5_2_f_hasLegitimateInterest: 'no' } });
+    }
+    if (input.scenario === 'm6_3_f_with_m6_4_unknown') {
+      return evalKvkkProcessingGroundTs({ kind: 'special', inp: { m6_3_f_employmentSocialSecurity: 'yes', m6_4_boardSufficientMeasures: 'unknown' } });
+    }
+    if (input.scenario === 'm6_only_m5_2_f_claimed') {
+      return evalKvkkProcessingGroundTs({ kind: 'special', inp: { m6_4_boardSufficientMeasures: 'yes', claimedM5_2_f_legitimateInterest: true } });
+    }
+    return evalKvkkProcessingGroundTs({ kind: 'special', inp: { m6_3_f_employmentSocialSecurity: 'yes', m6_4_boardSufficientMeasures: 'yes' } });
+  }
+  if (kind === 'severance_dispute') {
+    return {
+      outcome: evalSeveranceEntitlementTs({
+        tenureDays: input.tenureDays,
+        claimA: input.claimA,
+        claimB: input.claimB,
+        missingNoticeOrFact: input.missingFact,
+      }),
+    };
+  }
+  if (kind === 'tck_culpability') {
+    return { outcome: evalTckCulpabilityStatusTs({ baseDays: input.baseDays, age: input.age, culpability: input.culpability }) };
+  }
+  if (kind === 'sensitivity') {
+    const r = parseReadingKeyTs(input.reading);
+    if (input.witness === 'W_I1') {
+      return evaluateFieldComplianceTs(r, F_S2_TS, COMMON_TRIGGER_TS, COMMON_EVAL_DATE_TS, { ...P4_ACTIVE_TS, retainsMandatoryFields: false });
+    }
+    if (input.witness === 'W_I2') {
+      return evaluateFieldComplianceTs(r, F_EXTRA_TS, COMMON_TRIGGER_TS, COMMON_EVAL_DATE_TS, P4_ACTIVE_TS);
+    }
+    if (input.witness === 'W_I3') {
+      return evaluateFieldComplianceTs(r, F_S1_TS, COMMON_TRIGGER_TS, COMMON_EVAL_DATE_TS, { ...P4_ACTIVE_TS, operationalUsersCanAccessOrReuse: true });
+    }
+    return evaluateFieldComplianceTs(r, F_S2_TS, COMMON_TRIGGER_TS, COMMON_EVAL_DATE_TS, {
+      ...P4_EXPIRED_TS,
+      disposalMethod: 'anonimHaleGetirme',
+      anonymizationAssessment: { kind: 'verifiedIrreversible', auditScope: 'full_id_strip_v1' },
+    });
+  }
+  if (kind === 'kvkk_profile') {
+    return evaluateKvkkProfileTs(parseReadingKeyTs(input.reading), input.scenario, input.profile);
+  }
+  if (kind === 'vuk_boundary') {
+    const r = parseReadingKeyTs('1111');
+    const f: FieldSpecTs = { ...F_S3_VUK_TS, relevantYear: input.relevantYear };
+    return {
+      dec31Active: isStatutoryRetentionActiveTs(f, r, { year: input.relevantYear + 5, month: 12, day: 31 }),
+      jan01Active: isStatutoryRetentionActiveTs(f, r, { year: input.relevantYear + 6, month: 1, day: 1 }),
+    };
+  }
+  if (kind === 'pre_request_response') {
+    return evaluateFieldComplianceTs(
+      parseReadingKeyTs('1111'),
+      F_S1_TS,
+      COMMON_TRIGGER_TS,
+      COMMON_EVAL_DATE_TS,
+      { ...P4_ACTIVE_TS, reasonedRefusalSentDate: fromIsoDate(input.refusalDate) },
+    );
+  }
+  if (kind === 'criminal_temporal') {
+    if (input.case === 'm7_1_decriminalized') {
+      return { outcome: evaluateCriminalChangeTs({ changeSource: 'subsequentStatute', offenseOutcome: { kind: 'punishable', days: 730 }, postChangeOutcome: { kind: 'decriminalized' } }) };
+    }
+    if (input.case === 'm7_2_m98_1_a_finalized_milder') {
+      return { outcome: evaluateCriminalChangeTs({ changeSource: 'subsequentStatute', finalizedConviction: true, offenseOutcome: { kind: 'punishable', days: 1095 }, postChangeOutcome: { kind: 'punishable', days: 730 } }) };
+    }
+    if (input.case === 'm98_1_b_computation') {
+      return { outcome: evaluateCriminalChangeTs({ changeSource: 'subsequentStatute', finalizedConviction: true, isPureComputationDispute: true, offenseOutcome: { kind: 'punishable', days: 1095 }, postChangeOutcome: { kind: 'punishable', days: 1095 } }) };
+    }
+    if (input.case === 'm7_3_execution_immediate') {
+      return { outcome: evaluateCriminalChangeTs({ changeSource: 'subsequentStatute', isExecutionRegimeOnly: true, affectsSuspensionCrOrRecidivism: false, offenseOutcome: { kind: 'punishable', days: 1095 }, postChangeOutcome: { kind: 'punishable', days: 1095 } }) };
+    }
+    return { outcome: evaluateCriminalChangeTs({ changeSource: 'subsequentStatute', priorLawTemporaryOrTimeLimited: true, offenseOutcome: { kind: 'punishable', days: 730 }, postChangeOutcome: { kind: 'punishable', days: 365 } }) };
+  }
+  if (kind === 'aym_calendar_year') {
+    return {
+      valid: isValidAymEventTs({
+        decisionDate: { year: 2025, month: 2, day: 1 },
+        rgDate: fromIsoDate(input.rgDate),
+        effectiveDate: fromIsoDate(input.effectiveDate),
+      }),
+    };
+  }
+  if (kind === 'aym_partial_article') {
+    const asOf = fromIsoDate(input.asOf);
+    const phase = dateLtTs(asOf, sampleEv.effectiveDate) ? 'deferredInForce' : 'effectiveAnnulled';
+    return { outcome: `partiallyAnnulled:fikra_4:${phase}` };
+  }
+  if (kind === 'case_application') {
+    if (input.case === 'ay_m153_5_finalized_civil') {
+      return { outcome: evaluateCaseApplicationTs({ branch: 'civilOrAdmin', stage: 'finalizedPreEffective' }, sampleEv, { year: 2026, month: 12, day: 10 }) };
+    }
+    if (input.case === 'ay_m152_3_arrived_before_final') {
+      return {
+        outcome: evaluateCaseApplicationTs(
+          {
+            branch: 'civilOrAdmin',
+            stage: 'pendingConcreteNormReviewM152',
+            m152: { fiveMonthsElapsed: true, aymDecisionArrived: true, mainJudgmentFinalized: false, priorRejectionWithinTenYrs: false },
+          },
+          sampleEv,
+          { year: 2026, month: 12, day: 10 },
+        ),
+      };
+    }
+    return {
+      outcome: evaluateCaseApplicationTs(
+        {
+          branch: 'civilOrAdmin',
+          stage: 'pendingConcreteNormReviewM152',
+          m152: { fiveMonthsElapsed: false, aymDecisionArrived: false, mainJudgmentFinalized: false, priorRejectionWithinTenYrs: true },
+        },
+        sampleEv,
+        { year: 2026, month: 12, day: 10 },
+      ),
+    };
+  }
+  if (kind === 'cbk_m104_17') {
+    return {
+      c4: evaluateCbkM104_17Ts({
+        inExecutivePower: true,
+        prohibitedRightsDomain: false,
+        exclusivePresidentialDomain: false,
+        exclusiveStatuteDomain: false,
+        explicitlyRegulatedByStatute: true,
+        conflictingStatuteProvision: false,
+        subsequentStatuteEnacted: false,
+      }),
+      c5: evaluateCbkM104_17Ts({
+        inExecutivePower: true,
+        prohibitedRightsDomain: false,
+        exclusivePresidentialDomain: false,
+        exclusiveStatuteDomain: false,
+        explicitlyRegulatedByStatute: true,
+        conflictingStatuteProvision: true,
+        subsequentStatuteEnacted: false,
+      }),
+    };
+  }
+  if (kind === 'ay_m90_5') {
+    return {
+      outcome: evaluateAy90_5Ts({
+        dulyEnacted: true,
+        fundamentalRightsSubject: true,
+        conflictsWithKanun: true,
+        sameSubject: true,
+        conflictingProvision: true,
+      }),
+    };
+  }
+  throw new Error(`Unknown reasoning golden vector kind: ${kind}`);
+}

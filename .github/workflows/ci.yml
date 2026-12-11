@@ -1,0 +1,93 @@
+name: Lean 4 & Differential CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build Lean 4, audit axioms, negative controls & parity
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache elan toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain') }}
+
+      - name: Install elan and pinned Lean 4 toolchain
+        run: |
+          TOOLCHAIN="$(tr -d '[:space:]' < lean/lean-toolchain)"
+          if [ ! -x "$HOME/.elan/bin/lake" ]; then
+            curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain "$TOOLCHAIN"
+          else
+            "$HOME/.elan/bin/elan" toolchain install "$TOOLCHAIN"
+            "$HOME/.elan/bin/elan" default "$TOOLCHAIN"
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lake" --version
+
+      - name: Build Lean 4 modules (0 errors, 0 sorry)
+        working-directory: lean
+        run: |
+          lake build
+
+      - name: Verify full #print axioms audit (all public theorems)
+        run: |
+          python3 tools/audit_axioms.py --check
+
+      - name: Run Lean 4 kernel negative controls (must reject every false legal claim)
+        run: |
+          python3 tools/run_negative_controls.py --check
+
+      - name: Verify Lean golden binary output matches results/golden_vectors.json
+        run: |
+          cd lean
+          lake exe trlaw golden > /tmp/ci_golden_vectors.json
+          cd ..
+          python3 -c "
+          import json
+          a = json.loads(open('/tmp/ci_golden_vectors.json', encoding='utf-8').read())
+          b = json.loads(open('results/golden_vectors.json', encoding='utf-8').read())
+          assert a == b, 'Mismatch between compiled Lean golden output and results/golden_vectors.json'
+          print(f'OK: Lean binary golden output matches results/golden_vectors.json ({a[\"totalVectors\"]} vectors).')
+          "
+
+      - name: Verify Lean-to-TypeScript parity (golden vectors)
+        run: |
+          node tools/verify_golden.mjs
+
+      - name: Verify independent external legal benchmark cases
+        run: |
+          node tools/verify_external_cases.mjs
+
+      - name: Verify comment-stripped Lean statute anchors
+        run: |
+          python3 tools/verify_statute_anchors.py
+
+      - name: Verify README.md, CORRECTIONS.md, and REPRODUCE.md match results/*.json
+        run: |
+          python3 tools/render_docs.py --check

@@ -23,9 +23,15 @@ Errors discovered during code, legal, and source-text audits are recorded here r
 - **Before:** Four pending AYM rows (`1512 m.148`, `4458 m.216`, `4737 m.4`, `5174 m.53`) displayed only the 7-month summary metadata without surfacing the 9-month footnote in consolidated statute texts.
 - **After:** Surfaced both figures explicitly with a verification note pointing to the Official Gazette decision text.
 
-### CORR-05 — 2026-12-09 — Two-layer theorem counting
-- **Before:** Executable legal calculator theorems and graph/list audit checks were reported as a single combined count.
-- **After:** Split counts strictly into executable calculator declarations (**68**) and graph/text-reader/audit checks (**88**, excluding `private theorem` helpers).
+<!-- AUTO:CORR_LATEST:START -->
+### CORR-05 — 2026-12-09 (updated 2026-12-11) — Honest three-layer proof classification & full axiom audit
+- **Before:** Executable calculator theorems, graph/audit checks, and hardcoded list `by decide` checks were reported as a single combined count, and `#print axioms` covered only 59 theorems.
+- **After:** Hardcoded record checks in `LogicalErrors.lean`, `EnhancementsAudit.lean`, and `TextReader.lean` were demoted from `theorem` to compile-time `example` (**18** examples, excluded from theorem totals). All **213** remaining public theorems are automatically checked by `tools/audit_axioms.py` (**213/213** axiom-clean: **101** executable universal invariants + **54** executable `decide` checks + **29** graph/audit universal invariants + **29** graph/audit `decide` checks).
+
+### CORR-06 — 2026-12-11 — GVK m. 23/18 exemption, TCK m. 31/4 offense guard, and boilerplate isolation
+- **Before:** `Gvk193.lean` modeled Art. 103 brackets without the Art. 23/18 minimum-wage income tax exemption; `Tck5237.lean` accepted a raw `applyM31F4 : Bool` without constraining to the statutory catalog offenses (Arts. 81, 82, 87/2, 87/4); primary fault counts mixed effective-date/repeal boilerplate clauses (`0` edges) into substantive citations; and `Tmk4721.lean` and `MirasTenkis4721.lean` were counted as two separate engines.
+- **After:** Formalized GVK m. 23/18 (2025/2026 official bases, bracket-inclusion superadditivity theorem, cap, highest-employer rule); added `Tck31OffenseCategory` and proved non-catalog offenses never bypass juvenile caps; consolidated TMK 4721 into a single unified engine (`10` total engines with explicit `TrLaw.ScopeManifest` exclusions); separated amending/boilerplate clauses and improved multi-article KHK/long-title extraction (frozen `n=35` recall `37.5% → 93.8%`); added `17` independent external legal benchmark cases (`results/external_legal_cases.json`) and SHA-256 archived statute anchors (`42/42`).
+<!-- AUTO:CORR_LATEST:END -->
 
 ---
 

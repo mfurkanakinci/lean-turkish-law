@@ -1,28 +1,40 @@
 {
-  "generatedDate": "2026-12-09",
+  "generatedDate": "2026-12-11",
   "lean": {
     "version": "4.36.0",
     "lakeVersion": "5.0.0",
     "sorryCount": 0,
     "warningCount": 0,
-    "lakeBuildTasks": 129,
-    "axiomCleanTheorems": 59,
-    "goldenVectorsCount": 267,
-    "statuteAnchorsCount": 40,
-    "moduleCount": 40,
-    "coreModuleCount": 24,
+    "lakeBuildTasks": 132,
+    "axiomCleanTheorems": 213,
+    "unifiedEngineCount": 10,
+    "goldenVectorsCount": 283,
+    "externalLegalCasesCount": 17,
+    "statuteAnchorsCount": 42,
+    "moduleCount": 41,
+    "coreModuleCount": 25,
     "shardCount": 16,
-    "theoremCount": 248,
-    "executableTheoremCount": 145,
-    "auditCheckCount": 103,
-    "exampleCount": 6
+    "theoremCount": 213,
+    "executableTheoremCount": 155,
+    "auditCheckCount": 58,
+    "exampleCount": 18,
+    "threeLayerBreakdown": {
+      "executableUniversalInvariants": 101,
+      "executableConcreteDecideChecks": 54,
+      "executableTotal": 155,
+      "graphAuditUniversalInvariants": 29,
+      "graphAuditConcreteDecideChecks": 29,
+      "graphAuditTotal": 58,
+      "compileTimeExamples": 18,
+      "fullCorpusRuntimeLinterNote": "TrLaw.FullCorpus (35,025 nodes) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems."
+    }
   },
   "combinedKpis": {
     "totalAllInstruments": 10400,
     "primaryInstruments": 949,
     "secondaryInstruments": 9451,
-    "totalCheckedCitations": 37986,
-    "primaryCitations": 14868,
+    "totalCheckedCitations": 38147,
+    "primaryCitations": 15029,
     "secondaryCitations": 23118,
     "secondaryUnackCitations": 22998,
     "secondaryDayanakCitations": 8309
@@ -31,31 +43,31 @@
     "totalInstruments": 949,
     "totalArticles": 35025,
     "activeArticles": 31444,
-    "activeSubstantiveArticles": 30350,
+    "activeSubstantiveArticles": 30351,
     "repealedArticles": 3323,
     "aymFullAnnulledArticles": 176,
     "aymPartialArticles": 577,
     "aymPendingArticles": 27,
     "numberedParagraphArticles": 9820,
-    "activeSubstantiveEdges": 14868,
-    "validActiveEdges": 13127,
-    "coreBrokenAnomalies": 1246,
-    "repealedTargetEdges": 512,
-    "missingArticleEdges": 531,
-    "staleCodeArticleEdges": 153,
+    "activeSubstantiveEdges": 15029,
+    "validActiveEdges": 13307,
+    "coreBrokenAnomalies": 1141,
+    "repealedTargetEdges": 518,
+    "missingArticleEdges": 382,
+    "staleCodeArticleEdges": 187,
     "staleCodeLawMentions": 243,
-    "aymCliffEdges": 50,
-    "aymFullAnnulledEdges": 19,
+    "aymCliffEdges": 54,
+    "aymFullAnnulledEdges": 23,
     "aymPendingEdges": 31,
     "brokenParagraphEdges": 1,
-    "ambiguousLawEdges": 2,
-    "missingLawEdges": 492,
-    "twoCycles": 158,
-    "crossLawTwoCycles": 11,
+    "ambiguousLawEdges": 11,
+    "missingLawEdges": 569,
+    "twoCycles": 162,
+    "crossLawTwoCycles": 15,
     "threeCycles": 40,
     "crossLawThreeCycles": 4,
-    "sccCount": 109,
-    "largestSccSize": 71
+    "sccCount": 108,
+    "largestSccSize": 75
   },
   "secondaryKpis": {
     "totalDocs": 9451,
@@ -89,10 +101,10 @@
     "totalDayanakRiskEdges": 857
   },
   "hygiene": {
-    "maskedConsolidationAndTables": 2602,
-    "filteredFalseSelfFallback": 246,
-    "recoveredDecreeCitations": 406,
-    "checkedProseParagraphs": 941,
+    "maskedConsolidationAndTables": 2606,
+    "filteredFalseSelfFallback": 234,
+    "recoveredDecreeCitations": 477,
+    "checkedProseParagraphs": 952,
     "secondaryRepealedPassagesSkipped": 1311,
     "secondaryRejectedNoiseCitations": 545
   },
@@ -137,18 +149,18 @@
     {
       "category": "BROKEN_REPEALED_TARGET",
       "label": "Mülga Maddeye Yürürlükte Atıf",
-      "count": 512,
-      "silentCount": 476,
+      "count": 518,
+      "silentCount": 481,
       "secondaryCount": 747,
       "secondaryDayanakCount": 521,
       "tone": "peach",
-      "detail": "Kanunlarda 512 kırık atıf, yönetmelik ve tebliğlerde 747 kırık atıf (521 doğrudan dayanak)"
+      "detail": "Kanunlarda 518 kırık atıf, yönetmelik ve tebliğlerde 747 kırık atıf (521 doğrudan dayanak)"
     },
     {
       "category": "STALE_SUPERSEDED_LAW",
       "label": "Yürürlükten Kalkmış Eski Kanun ve KHK Atfı",
-      "count": 153,
-      "silentCount": 140,
+      "count": 187,
+      "silentCount": 172,
       "secondaryCount": 535,
       "secondaryDayanakCount": 284,
       "tone": "blue",
@@ -157,22 +169,22 @@
     {
       "category": "AYM_CLIFF",
       "label": "AYM Tam İptal ve Bekleyen Yürürlük Eşiği",
-      "count": 50,
-      "silentCount": 50,
+      "count": 54,
+      "silentCount": 54,
       "secondaryCount": 37,
       "secondaryDayanakCount": 27,
       "tone": "peach",
-      "detail": "Kanunlarda 50 atıf (19 tam iptal, 31 bekleyen), ikincil mevzuatta 37 atıf (27 doğrudan dayanak)"
+      "detail": "Kanunlarda 54 atıf (23 tam iptal, 31 bekleyen), ikincil mevzuatta 37 atıf (27 doğrudan dayanak)"
     },
     {
       "category": "BROKEN_MISSING_ARTICLE",
       "label": "Karşılığı Bulunmayan Madde Atfı",
-      "count": 531,
-      "silentCount": 524,
+      "count": 382,
+      "silentCount": 374,
       "secondaryCount": 123,
       "secondaryDayanakCount": 24,
       "tone": "yellow",
-      "detail": "Kanunlarda 531 madde atfı, ikincil mevzuatta 123 madde atfı (24 doğrudan dayanak)"
+      "detail": "Kanunlarda 382 madde atfı, ikincil mevzuatta 123 madde atfı (24 doğrudan dayanak)"
     }
   ],
   "topStaleLaws": [
@@ -180,7 +192,7 @@
       "law": "6762",
       "label": "6762 Eski TTK",
       "name": "Türk Ticaret Kanununun Yürürlükten Kaldırılan Hükümleri",
-      "articleRefCount": 25,
+      "articleRefCount": 27,
       "lawMentionCount": 59,
       "replacedBy": "6102 sayılı TTK (2011/2012)"
     },
@@ -188,7 +200,7 @@
       "law": "khk-190",
       "label": "KHK-190",
       "name": "Genel Kadro ve Usulü hakkında Kanun Hükmünde Kararname",
-      "articleRefCount": 16,
+      "articleRefCount": 17,
       "lawMentionCount": 0,
       "replacedBy": "2 sayılı CBK (2018)"
     },
@@ -204,25 +216,65 @@
       "law": "357",
       "label": "357",
       "name": "Askeri Hakimler Kanununun Yürürlükten Kaldırılmış Hükümleri",
-      "articleRefCount": 10,
+      "articleRefCount": 12,
       "lawMentionCount": 0,
       "replacedBy": "Yürürlükten kaldırıldı"
     },
     {
-      "law": "2926",
-      "label": "2926 Tarım Bağ-Kur",
-      "name": "Tarımda Kendi Adına ve Hesabına Çalışanlar Sosyal Sigortalar Kanunu",
-      "articleRefCount": 7,
-      "lawMentionCount": 0,
-      "replacedBy": "5510 sayılı SSGSSK (2006/2008)"
+      "law": "4077",
+      "label": "4077 Eski TKHK",
+      "name": "Tüketicinin Korunması hakkında Kanun",
+      "articleRefCount": 9,
+      "lawMentionCount": 14,
+      "replacedBy": "6502 sayılı TKHK (2013/2014)"
     },
     {
       "law": "1086",
       "label": "1086 HUMK",
       "name": "Hukuk Usulü Muhakemeleri Kanunu",
-      "articleRefCount": 5,
+      "articleRefCount": 8,
       "lawMentionCount": 21,
       "replacedBy": "6100 sayılı HMK (2011)"
+    },
+    {
+      "law": "2926",
+      "label": "2926 Tarım Bağ-Kur",
+      "name": "Tarımda Kendi Adına ve Hesabına Çalışanlar Sosyal Sigortalar Kanunu",
+      "articleRefCount": 8,
+      "lawMentionCount": 0,
+      "replacedBy": "5510 sayılı SSGSSK (2006/2008)"
+    },
+    {
+      "law": "743",
+      "label": "743 Eski MK",
+      "name": "Türk Kanunu Medenisinin Yürürlükten Kaldırılmış Hükümleri",
+      "articleRefCount": 6,
+      "lawMentionCount": 9,
+      "replacedBy": "4721 sayılı TMK (2001/2002)"
+    },
+    {
+      "law": "647",
+      "label": "647",
+      "name": "Cezaların İnfazı hakkında Kanunun Yürürlükten Kaldırılmış Hükümleri",
+      "articleRefCount": 6,
+      "lawMentionCount": 5,
+      "replacedBy": "5275 sayılı CGTİK (2004/2005)"
+    },
+    {
+      "law": "2499",
+      "label": "2499 Eski SPK",
+      "name": "Sermaye Piyasası Kanunu",
+      "articleRefCount": 5,
+      "lawMentionCount": 38,
+      "replacedBy": "6362 sayılı SPK (2012)"
+    },
+    {
+      "law": "3797",
+      "label": "3797",
+      "name": "Milli Eğitim Bakanlığının Teşkilat ve Görevleri hakkında Kanun",
+      "articleRefCount": 5,
+      "lawMentionCount": 0,
+      "replacedBy": "Yürürlükten kaldırıldı"
     },
     {
       "law": "2821",
@@ -231,46 +283,6 @@
       "articleRefCount": 5,
       "lawMentionCount": 9,
       "replacedBy": "6356 sayılı STİSK (2012)"
-    },
-    {
-      "law": "647",
-      "label": "647",
-      "name": "Cezaların İnfazı hakkında Kanunun Yürürlükten Kaldırılmış Hükümleri",
-      "articleRefCount": 4,
-      "lawMentionCount": 5,
-      "replacedBy": "5275 sayılı CGTİK (2004/2005)"
-    },
-    {
-      "law": "3167",
-      "label": "3167",
-      "name": "Çekle Ödemelerin Düzenlenmesi ve Çek Hamillerinin Korunması hakkında Kanun",
-      "articleRefCount": 4,
-      "lawMentionCount": 0,
-      "replacedBy": "Yürürlükten kaldırıldı"
-    },
-    {
-      "law": "3797",
-      "label": "3797",
-      "name": "Milli Eğitim Bakanlığının Teşkilat ve Görevleri hakkında Kanun",
-      "articleRefCount": 4,
-      "lawMentionCount": 0,
-      "replacedBy": "Yürürlükten kaldırıldı"
-    },
-    {
-      "law": "4077",
-      "label": "4077 Eski TKHK",
-      "name": "Tüketicinin Korunması hakkında Kanun",
-      "articleRefCount": 4,
-      "lawMentionCount": 14,
-      "replacedBy": "6502 sayılı TKHK (2013/2014)"
-    },
-    {
-      "law": "743",
-      "label": "743 Eski MK",
-      "name": "Türk Kanunu Medenisinin Yürürlükten Kaldırılmış Hükümleri",
-      "articleRefCount": 3,
-      "lawMentionCount": 9,
-      "replacedBy": "4721 sayılı TMK (2001/2002)"
     }
   ],
   "aymPendingCalendar": [

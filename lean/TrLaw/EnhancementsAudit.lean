@@ -38,7 +38,7 @@ def classifyDayanakBirth (docDate targetDeadDate : Option SimpleDate) : DayanakB
     else .publishedBeforeRepeal
   | _, _ => .dateUnknown
 
-theorem post_repeal_iff_strictly_after (d r : SimpleDate) :
+private theorem post_repeal_iff_strictly_after (d r : SimpleDate) :
     classifyDayanakBirth (some d) (some r) = .postRepealPublication ↔
     dateKey r < dateKey d := by
   unfold classifyDayanakBirth
@@ -105,7 +105,7 @@ def classifyDelegation (articleDayanakCount lawAnySecCount : Nat) : DelegationMa
   else if lawAnySecCount > 0 then .matchedLawOnly
   else .noLawMatch
 
-theorem orphan_delegation_implies_zero_article_and_law (a l : Nat)
+private theorem orphan_delegation_implies_zero_article_and_law (a l : Nat)
     (h : classifyDelegation a l = .noLawMatch) :
     a = 0 ∧ l = 0 := by
   unfold classifyDelegation at h
@@ -115,12 +115,10 @@ theorem orphan_delegation_implies_zero_article_and_law (a l : Nat)
     · simp [ha, hl] at h
     · omega
 
-/-! ### 4. Somut Örnek Doğrulamaları (`by decide`, sıfır `sorry`) -/
+/-! ### 4. Somut Örnek Kontrolleri (`example`, teorem sayımına katılmaz) -/
 
-/-- Darphane Döner Sermaye Yönetmeliği (22.03.2024 vs CBK-4 m.117 AYM 01.02.2024),
-    Türkiye Bina Deprem Yönetmeliği (RG 18.03.2018 vs yürürlük 01.01.2019 vs 5902 m.12
-    mülga 02.07.2018) ve en eski kırık atıf kayıtları (1945, 1948, 1954). -/
-theorem enhancements_spotlight_verified :
+/-- Darphane Döner Sermaye Yönetmeliği, Türkiye Bina Deprem Yönetmeliği ve en eski kırık atıf kayıtları. -/
+example :
     classifyDayanakBirth (some ⟨2024, 3, 22⟩) (some ⟨2024, 2, 1⟩) = .postRepealPublication ∧
     classifyDayanakBirth (some ⟨2018, 3, 18⟩) (some ⟨2018, 7, 2⟩) = .publishedBeforeRepeal ∧
     classifyDayanakBirth (some ⟨2019, 1, 1⟩) (some ⟨2018, 7, 2⟩) = .postRepealPublication ∧

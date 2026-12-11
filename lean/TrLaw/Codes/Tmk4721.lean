@@ -1,8 +1,10 @@
 /-
   TrLaw/Codes/Tmk4721.lean
-  4721 sayili Turk Medeni Kanunu m. 495-501 (yasal miras paylari) ve m. 506 (sakli pay oranlari)
-  calistirilabilir miras payi ve tasarruf nisabi cekirdegi.
+  4721 sayili Turk Medeni Kanunu birlesik miras/tenkis cekirdeginin (`MirasTenkis4721.lean`)
+  kesin rasyonel kesir (`Frac`) aritmetigi ve m. 495-501 / m. 506 ozet pay katmani.
 
+  Not: Bu modul bagimsiz bir "ikinci miras motoru" degil, `TrLaw.Codes.MirasTenkis4721`
+  tarafindan ice aktarilan temel kesir ve ozet katmanidir.
   Tum hesaplar Mathlib olmadan saf tam sayi kesir aritmetigiyle (`Nat` pay / payda)
   yapilir ve evrensel ozellik teoremleri ile somut sinir ornekleri sifir `sorry` ile kanitlanir.
 -/

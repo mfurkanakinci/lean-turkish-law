@@ -464,4 +464,107 @@ theorem tck7_2_verified_temporal_examples :
     (computeTck7_2Temporal (24 * 365) 16 false 2 false false true ⟨2026, 8, 18⟩ ⟨2026, 10, 1⟩).harsherBlockedByM7_2 = false := by
   decide
 
+/-! ### TCK m. 31/4 Suç Türü Tip Güvenliği (7593/2 md. Katalog Sınırı) -/
+
+/-- TCK m. 31/4 (8/8/2026-7593/2 md.) katalog suç türleri:
+    Yalnızca kasten öldürme (m. 81, 82) ile neticesi sebebiyle ağırlaşmış yaralama
+    (m. 87 fıkra 2 ve 4) suçlarında m. 31/4 takdiri uygulanabilir. -/
+inductive Tck31OffenseCategory where
+  | kastenOldurmeM81          -- TCK m. 81
+  | nitelikliKastenOldurmeM82 -- TCK m. 82
+  | neticesiAgirYaralamaM87_2 -- TCK m. 87/2
+  | neticesiAgirYaralamaM87_4 -- TCK m. 87/4
+  | digerSuc                  -- Katalog dışı herhangi bir suç (m. 31/4 ASLA uygulanamaz)
+  deriving DecidableEq, Repr
+
+/-- Bir suç türünün TCK m. 31/4 kataloğuna girip girmediğini döndürür. -/
+def isM31F4CatalogOffense : Tck31OffenseCategory → Bool
+  | .digerSuc => false
+  | _         => true
+
+/-- TCK m. 31 + m. 61 + m. 7/2 için tiplenmiş hukuki olgular. -/
+structure TckSentencingInput where
+  baseDays           : Nat
+  age                : Nat
+  offense            : Tck31OffenseCategory := .digerSuc
+  culpability12to14  : Culpability12to14    := .present
+  isAttempt          : Bool                 := false
+  attemptQuarter     : Nat                  := 2
+  isAiding           : Bool                 := false
+  applyM62           : Bool                 := false
+  judgeAppliesM31F4  : Bool                 := false
+  deriving DecidableEq, Repr
+
+/-- Katalog dışı suçlarda hakimin m. 31/4 takdiri bayrağı `true` olsa dahi m. 31/4 devre dışı kalır. -/
+def effectiveM31F4 (offense : Tck31OffenseCategory) (judgeAppliesM31F4 : Bool) : Bool :=
+  isM31F4CatalogOffense offense && judgeAppliesM31F4
+
+/-- Suç türü tipini zorunlu kılan TCK m. 31 / m. 61 sonuç hesabı. -/
+def computeTypedPenaltyOutcome (inp : TckSentencingInput) : PenaltyOutcome :=
+  computeFinalPenaltyOutcome
+    inp.baseDays inp.age inp.culpability12to14
+    inp.isAttempt inp.attemptQuarter inp.isAiding inp.applyM62
+    (effectiveM31F4 inp.offense inp.judgeAppliesM31F4)
+
+/-- Suç türü tipini zorunlu kılan TCK m. 7/2 zaman bakımından uygulama hesabı. -/
+def computeTck7_2TypedTemporal
+    (inp : TckSentencingInput) (offenseDate decisionDate : SimpleDate) : TckTemporalResult :=
+  computeTck7_2Temporal
+    inp.baseDays inp.age inp.isAttempt inp.attemptQuarter inp.isAiding inp.applyM62
+    (effectiveM31F4 inp.offense inp.judgeAppliesM31F4)
+    offenseDate decisionDate
+
+/-- Katalog dışı bir suçta (`digerSuc`), 12-15 yaş grubunda `judgeAppliesM31F4 = true` verilse dahi
+    süreli hapis cezası ASLA 9 yılı (3.285 günü) aşamaz. -/
+theorem tck31_non_catalog_offense_blocks_f4_12to15
+    (inp : TckSentencingInput)
+    (hOff : inp.offense = .digerSuc)
+    (hLo : 12 ≤ inp.age) (hHi : inp.age < 15) (hCulp : inp.culpability12to14 = .present) :
+    ∃ d, computeTypedPenaltyOutcome inp = .computed d ∧ d ≤ 9 * daysPerYear := by
+  unfold computeTypedPenaltyOutcome computeFinalPenaltyOutcome effectiveM31F4
+  rw [hOff, hCulp]
+  have hnot12 : ¬ (inp.age < 12) := by omega
+  simp only [isM31F4CatalogOffense, Bool.false_and, hnot12, hHi, ↓reduceIte]
+  refine ⟨computeFinalPenaltyDays inp.baseDays inp.age inp.isAttempt inp.attemptQuarter inp.isAiding inp.applyM62 false, rfl, ?_⟩
+  exact tck31_age12to15_cap inp.baseDays inp.age inp.attemptQuarter inp.isAttempt inp.isAiding inp.applyM62 hLo hHi
+
+/-- Katalog dışı bir suçta (`digerSuc`), 15-18 yaş grubunda `judgeAppliesM31F4 = true` verilse dahi
+    süreli hapis cezası ASLA 15 yılı (5.475 günü) aşamaz. -/
+theorem tck31_non_catalog_offense_blocks_f4_15to18
+    (inp : TckSentencingInput)
+    (hOff : inp.offense = .digerSuc)
+    (hLo : 15 ≤ inp.age) (hHi : inp.age < 18) :
+    ∃ d, computeTypedPenaltyOutcome inp = .computed d ∧ d ≤ 15 * daysPerYear := by
+  unfold computeTypedPenaltyOutcome computeFinalPenaltyOutcome effectiveM31F4
+  rw [hOff]
+  have hnot12 : ¬ (inp.age < 12) := by omega
+  have hnot15 : ¬ (inp.age < 15) := by omega
+  simp only [isM31F4CatalogOffense, Bool.false_and, hnot12, hnot15, ↓reduceIte]
+  refine ⟨computeFinalPenaltyDays inp.baseDays inp.age inp.isAttempt inp.attemptQuarter inp.isAiding inp.applyM62 false, rfl, ?_⟩
+  exact tck31_age15to18_cap inp.baseDays inp.age inp.attemptQuarter inp.isAttempt inp.isAiding inp.applyM62 hLo hHi
+
+/-- Katalog dışı bir suçta (`digerSuc`), 7593/2 yürürlük tarihinden SONRA (18/8/2026+) işlense dahi
+    `v2026_7593` sürümü 5377 sürümüyle birebir aynı cezayı verir (m. 31/4 genişletilemez). -/
+theorem tck7_2_non_catalog_7593_equals_5377
+    (inp : TckSentencingInput) (hOff : inp.offense = .digerSuc) :
+    computePenaltyDaysForVersion .v2026_7593 inp.baseDays inp.age inp.isAttempt inp.attemptQuarter
+      inp.isAiding inp.applyM62 (effectiveM31F4 inp.offense inp.judgeAppliesM31F4) =
+    computePenaltyDaysForVersion .v2005_5377 inp.baseDays inp.age inp.isAttempt inp.attemptQuarter
+      inp.isAiding inp.applyM62 false := by
+  unfold computePenaltyDaysForVersion applyAgeReductionForVersion effectiveM31F4
+  rw [hOff]
+  simp [isM31F4CatalogOffense]
+
+/-- Somut suç türü tip güvenliği örnekleri (`by decide`, sıfır `sorry`). -/
+example :
+    computeTypedPenaltyOutcome { baseDays := 24 * 365, age := 16, offense := .digerSuc, judgeAppliesM31F4 := true }
+      = .computed (15 * 365) ∧
+    computeTypedPenaltyOutcome { baseDays := 24 * 365, age := 16, offense := .kastenOldurmeM81, judgeAppliesM31F4 := true }
+      = .computed (24 * 365) ∧
+    computeTypedPenaltyOutcome { baseDays := 20 * 365, age := 14, offense := .digerSuc, judgeAppliesM31F4 := true }
+      = .computed (9 * 365) ∧
+    computeTypedPenaltyOutcome { baseDays := 20 * 365, age := 14, offense := .neticesiAgirYaralamaM87_4, judgeAppliesM31F4 := true }
+      = .computed 4866 := by
+  decide
+
 end TrLaw.Codes.Tck5237

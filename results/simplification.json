@@ -1,36 +1,69 @@
 {
   "citationChains": {
-    "activeArticlesWithCrossLaw": 2142,
+    "activeArticlesWithCrossLaw": 2440,
     "direct": {
-      "mean": 1.36,
+      "mean": 1.4,
       "median": 1,
       "p90": 2,
-      "p99": 5,
-      "max": 15
+      "p99": 6,
+      "max": 21
     },
     "twoHop": {
-      "mean": 1.91,
+      "mean": 2.03,
       "median": 1,
       "p90": 4,
       "p99": 10,
-      "max": 19,
-      "shareOver5": 4.2,
+      "max": 26,
+      "shareOver5": 6.1,
       "shareOver10": 0.9
     },
     "closure": {
-      "mean": 2.89,
+      "mean": 3.08,
       "median": 1,
       "p90": 5,
-      "p99": 31,
-      "max": 41,
+      "p99": 34,
+      "max": 55,
       "medianDepth": 0,
       "p90Depth": 2,
       "maxDepth": 11,
-      "shareOver10": 4.9,
-      "shareOver20": 3.4
+      "shareOver10": 5.0,
+      "shareOver20": 3.3
     },
     "methodologyNote": "Yalnız doğrudan madde kimliği çözülen kanunlar arası atıflar izlenir; genel kanun anmaları ikinci adımda açılmadığı için sonuç alt sınırdır.",
     "topArticles": [
+      {
+        "articleId": "cbk-4:gecici:1:b51",
+        "lawKey": "cbk-4",
+        "lawAbbr": "CBK-4",
+        "lawName": "4 sayılı Bakanlıklara Bağlı Kurum ve Kuruluşlar CBK",
+        "articleLabel": "Geçici Madde 1/B51",
+        "directLaws": 1,
+        "twoHopLaws": 2,
+        "closureLaws": 55,
+        "maxDepth": 11
+      },
+      {
+        "articleId": "5978:gecici:3:",
+        "lawKey": "5978",
+        "lawAbbr": "5978",
+        "lawName": "5978 sayılı Yurtdışı Türkler ve Akraba Topluluklar Başkanlığına ilişkin bazı Düzenlemeler...",
+        "articleLabel": "Geçici Madde 3",
+        "directLaws": 1,
+        "twoHopLaws": 21,
+        "closureLaws": 54,
+        "maxDepth": 10
+      },
+      {
+        "articleId": "t5-657:gecici:41:",
+        "lawKey": "t5-657",
+        "lawAbbr": "DMK",
+        "lawName": "657 sayılı Devlet Memurları Kanunu",
+        "articleLabel": "Geçici Madde 41",
+        "directLaws": 21,
+        "twoHopLaws": 26,
+        "closureLaws": 54,
+        "maxDepth": 9
+      },
       {
         "articleId": "6114:gecici:2:",
         "lawKey": "6114",
@@ -39,8 +72,8 @@
         "articleLabel": "Geçici Madde 2",
         "directLaws": 1,
         "twoHopLaws": 11,
-        "closureLaws": 41,
-        "maxDepth": 11
+        "closureLaws": 44,
+        "maxDepth": 10
       },
       {
         "articleId": "khk-375:gecici:15:",
@@ -50,8 +83,8 @@
         "articleLabel": "Geçici Madde 15",
         "directLaws": 11,
         "twoHopLaws": 15,
-        "closureLaws": 41,
-        "maxDepth": 10
+        "closureLaws": 44,
+        "maxDepth": 9
       },
       {
         "articleId": "cbk-1:madde:69:",
@@ -61,40 +94,7 @@
         "articleLabel": "Madde 69",
         "directLaws": 2,
         "twoHopLaws": 4,
-        "closureLaws": 39,
-        "maxDepth": 10
-      },
-      {
-        "articleId": "2828:ek:1:",
-        "lawKey": "2828",
-        "lawAbbr": "2828",
-        "lawName": "2828 sayılı Sosyal Hizmetler Kanunu",
-        "articleLabel": "Ek Madde 1",
-        "directLaws": 2,
-        "twoHopLaws": 4,
-        "closureLaws": 37,
-        "maxDepth": 9
-      },
-      {
-        "articleId": "7330:gecici:1:",
-        "lawKey": "7330",
-        "lawAbbr": "7330",
-        "lawName": "7330 sayılı Makine ve Kimya Endüstrisi Anonim Şirketi hakkında Kanun",
-        "articleLabel": "Geçici Madde 1",
-        "directLaws": 4,
-        "twoHopLaws": 10,
-        "closureLaws": 35,
-        "maxDepth": 9
-      },
-      {
-        "articleId": "6087:gecici:2:",
-        "lawKey": "6087",
-        "lawAbbr": "6087",
-        "lawName": "6087 sayılı Hakimler ve Savcılar Kurulu Kanunu",
-        "articleLabel": "Geçici Madde 2",
-        "directLaws": 3,
-        "twoHopLaws": 7,
-        "closureLaws": 33,
+        "closureLaws": 42,
         "maxDepth": 9
       },
       {
@@ -104,42 +104,42 @@
         "lawName": "138 sayılı Olağanüstü Hal Kapsamında bazı Tedbirlerin Alınması hakkında Cumhurbaşkanlığı...",
         "articleLabel": "Madde 4",
         "directLaws": 1,
-        "twoHopLaws": 5,
-        "closureLaws": 33,
+        "twoHopLaws": 7,
+        "closureLaws": 40,
         "maxDepth": 8
       },
       {
-        "articleId": "4447:madde:49:",
-        "lawKey": "4447",
-        "lawAbbr": "İşsizlik Sig.",
-        "lawName": "4447 sayılı İşsizlik Sigortası Kanunu",
-        "articleLabel": "Madde 49",
-        "directLaws": 1,
-        "twoHopLaws": 9,
-        "closureLaws": 33,
-        "maxDepth": 8
-      },
-      {
-        "articleId": "4447:ek:6:",
-        "lawKey": "4447",
-        "lawAbbr": "İşsizlik Sig.",
-        "lawName": "4447 sayılı İşsizlik Sigortası Kanunu",
-        "articleLabel": "Ek Madde 6",
+        "articleId": "2828:ek:1:",
+        "lawKey": "2828",
+        "lawAbbr": "2828",
+        "lawName": "2828 sayılı Sosyal Hizmetler Kanunu",
+        "articleLabel": "Ek Madde 1",
         "directLaws": 2,
-        "twoHopLaws": 9,
-        "closureLaws": 33,
+        "twoHopLaws": 4,
+        "closureLaws": 40,
         "maxDepth": 8
       },
       {
-        "articleId": "5510:gecici:103:",
-        "lawKey": "5510",
-        "lawAbbr": "SSGSSK",
-        "lawName": "5510 sayılı Sosyal Sigortalar ve Genel Sağlık Sigortası Kanunu",
-        "articleLabel": "Geçici Madde 103",
+        "articleId": "193:gecici:75:",
+        "lawKey": "193",
+        "lawAbbr": "GVK",
+        "lawName": "193 sayılı Gelir Vergisi Kanunu",
+        "articleLabel": "Geçici Madde 75",
         "directLaws": 1,
-        "twoHopLaws": 2,
-        "closureLaws": 32,
-        "maxDepth": 10
+        "twoHopLaws": 6,
+        "closureLaws": 39,
+        "maxDepth": 8
+      },
+      {
+        "articleId": "5746:madde:3:",
+        "lawKey": "5746",
+        "lawAbbr": "5746",
+        "lawName": "5746 sayılı Araştırma, Geliştirme ve Tasarım Faaliyetlerinin Desteklenmesi hakkında Kanun",
+        "articleLabel": "Madde 3",
+        "directLaws": 6,
+        "twoHopLaws": 16,
+        "closureLaws": 39,
+        "maxDepth": 7
       }
     ]
   },
@@ -287,12 +287,12 @@
       }
     ],
     "repealedArticleSummary": {
-      "totalMentions": 1346,
-      "uniqueTargets": 679,
-      "top10Mentions": 229,
-      "top10Share": 17.0,
-      "top20Mentions": 311,
-      "top20Share": 23.1
+      "totalMentions": 1382,
+      "uniqueTargets": 692,
+      "top10Mentions": 230,
+      "top10Share": 16.6,
+      "top20Mentions": 318,
+      "top20Share": 23.0
     },
     "topRepealedArticles": [
       {
@@ -380,6 +380,18 @@
         ]
       },
       {
+        "targetId": "khk-375:ek:31:",
+        "label": "KHK-375 Ek Madde 31",
+        "lawName": "375 sayılı Kanun Hükmünde Kararname",
+        "primaryCount": 9,
+        "secondaryCount": 2,
+        "secondaryDayanakCount": 1,
+        "totalCount": 11,
+        "categories": [
+          "AYM_CLIFF"
+        ]
+      },
+      {
         "targetId": "khk-663:madde:27:",
         "label": "KHK-663 Madde 27",
         "lawName": "663 sayılı Sağlık Alanında Bazı Düzenlemeler KHK",
@@ -404,6 +416,18 @@
         ]
       },
       {
+        "targetId": "5434:madde:32:",
+        "label": "Emekli Sandığı Madde 32",
+        "lawName": "5434 sayılı T.C. Emekli Sandığı Kanunu",
+        "primaryCount": 8,
+        "secondaryCount": 2,
+        "secondaryDayanakCount": 0,
+        "totalCount": 10,
+        "categories": [
+          "BROKEN_REPEALED_TARGET"
+        ]
+      },
+      {
         "targetId": "193:madde:64:",
         "label": "GVK Madde 64",
         "lawName": "193 sayılı Gelir Vergisi Kanunu",
@@ -411,30 +435,6 @@
         "secondaryCount": 6,
         "secondaryDayanakCount": 0,
         "totalCount": 10,
-        "categories": [
-          "BROKEN_REPEALED_TARGET"
-        ]
-      },
-      {
-        "targetId": "193:madde:32:",
-        "label": "GVK Madde 32",
-        "lawName": "193 sayılı Gelir Vergisi Kanunu",
-        "primaryCount": 3,
-        "secondaryCount": 7,
-        "secondaryDayanakCount": 0,
-        "totalCount": 10,
-        "categories": [
-          "BROKEN_REPEALED_TARGET"
-        ]
-      },
-      {
-        "targetId": "3146:madde:12:",
-        "label": "3146 ÇSGB Madde 12",
-        "lawName": "3146 sayılı Çalışma ve Sosyal Güvenlik Alanında Düzenlemeler Kanunu",
-        "primaryCount": 0,
-        "secondaryCount": 9,
-        "secondaryDayanakCount": 9,
-        "totalCount": 9,
         "categories": [
           "BROKEN_REPEALED_TARGET"
         ]

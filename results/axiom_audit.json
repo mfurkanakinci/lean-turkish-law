@@ -1,0 +1,207 @@
+{
+  "auditedDate": "2026-12-11",
+  "leanVersion": "4.36.0",
+  "totalPublicTheorems": 213,
+  "axiomCleanTheorems": 213,
+  "zeroAxiomTheorems": 41,
+  "allowedAxioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "axiomUsageCounts": {
+    "propext": 172,
+    "Classical.choice": 32,
+    "Quot.sound": 90
+  },
+  "sorryCount": 0,
+  "nativeDecideCount": 0,
+  "customAxiomCount": 0,
+  "threeLayerBreakdown": {
+    "executableUniversalInvariants": 101,
+    "executableConcreteDecideChecks": 54,
+    "executableTotal": 155,
+    "graphAuditUniversalInvariants": 29,
+    "graphAuditConcreteDecideChecks": 29,
+    "graphAuditTotal": 58,
+    "compileTimeExamples": 18,
+    "fullCorpusRuntimeLinterNote": "TrLaw.FullCorpus (35,025 nodes) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems."
+  },
+  "modules": [
+    {
+      "module": "TrLaw.Codes.Emeklilik5510",
+      "theoremCount": 22,
+      "universalCount": 14,
+      "decideCount": 8,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.Codes.Gvk193",
+      "theoremCount": 14,
+      "universalCount": 12,
+      "decideCount": 2,
+      "exampleCount": 1
+    },
+    {
+      "module": "TrLaw.Codes.Hmk6100",
+      "theoremCount": 10,
+      "universalCount": 4,
+      "decideCount": 6,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.Codes.Infaz5275",
+      "theoremCount": 28,
+      "universalCount": 15,
+      "decideCount": 13,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.Codes.IsKanunu4857",
+      "theoremCount": 9,
+      "universalCount": 7,
+      "decideCount": 2,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.Codes.IsKanunuM31Istisna",
+      "theoremCount": 6,
+      "universalCount": 4,
+      "decideCount": 2,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.Codes.MirasTenkis4721",
+      "theoremCount": 16,
+      "universalCount": 9,
+      "decideCount": 7,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.Codes.Tatiller2429",
+      "theoremCount": 16,
+      "universalCount": 11,
+      "decideCount": 5,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.Codes.Tck5237",
+      "theoremCount": 19,
+      "universalCount": 16,
+      "decideCount": 3,
+      "exampleCount": 1
+    },
+    {
+      "module": "TrLaw.Codes.Tmk4721",
+      "theoremCount": 7,
+      "universalCount": 5,
+      "decideCount": 2,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.CoreCodes",
+      "theoremCount": 5,
+      "universalCount": 1,
+      "decideCount": 4,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.EnhancementsAudit",
+      "theoremCount": 3,
+      "universalCount": 3,
+      "decideCount": 0,
+      "exampleCount": 1
+    },
+    {
+      "module": "TrLaw.ExactFaultLists",
+      "theoremCount": 3,
+      "universalCount": 0,
+      "decideCount": 3,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.ExecutablePilot",
+      "theoremCount": 8,
+      "universalCount": 4,
+      "decideCount": 4,
+      "exampleCount": 6
+    },
+    {
+      "module": "TrLaw.FullCorpus",
+      "theoremCount": 0,
+      "universalCount": 0,
+      "decideCount": 0,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.Linter",
+      "theoremCount": 6,
+      "universalCount": 1,
+      "decideCount": 5,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.LogicalErrors",
+      "theoremCount": 3,
+      "universalCount": 3,
+      "decideCount": 0,
+      "exampleCount": 7
+    },
+    {
+      "module": "TrLaw.ParagraphImpact",
+      "theoremCount": 5,
+      "universalCount": 4,
+      "decideCount": 1,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.Schema",
+      "theoremCount": 6,
+      "universalCount": 6,
+      "decideCount": 0,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.ScopeManifest",
+      "theoremCount": 0,
+      "universalCount": 0,
+      "decideCount": 0,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.Secondary.Meta",
+      "theoremCount": 0,
+      "universalCount": 0,
+      "decideCount": 0,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.Secondary",
+      "theoremCount": 6,
+      "universalCount": 4,
+      "decideCount": 2,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.SecondaryTypes",
+      "theoremCount": 0,
+      "universalCount": 0,
+      "decideCount": 0,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.Temporal",
+      "theoremCount": 12,
+      "universalCount": 3,
+      "decideCount": 9,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.TextReader",
+      "theoremCount": 9,
+      "universalCount": 4,
+      "decideCount": 5,
+      "exampleCount": 2
+    }
+  ]
+}

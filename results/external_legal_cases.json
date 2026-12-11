@@ -1,0 +1,379 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-11",
+  "purpose": "Lean 4 ikilisinin kendi urettigi uygulama paritesi vektorlerinden (`golden_vectors.json`) bagimsiz olarak, resmi mevzuat metinleri, Resmi Gazete kararlari, kurum genelgeleri ve yerlesik yuksek mahkeme/doktrin kurallarindan derlenen dissal hukuki referans vakalari.",
+  "cases": [
+    {
+      "id": "EXT-GVK-01",
+      "engine": "gvk_m23_18",
+      "authority": "193 sayili GVK m. 23/18 (7349/2 md.) + Asgari Ucret Tespit Komisyonu Karari 2025/1 (RG 26/12/2025-33119)",
+      "legalProposition": "2026 yili asgari ucret yillik kumulatif GV matrahi (336.906 TL) icin tek/en yuksek isverenden alinan ucrette odenecek gelir vergisi 0 TL'dir; terkin edilen vergi 57.881 TL'dir.",
+      "input": {
+        "year": 2026,
+        "annualTaxBase": 336906,
+        "isWageIncome": true,
+        "isHighestWageEmployer": true
+      },
+      "expected": {
+        "grossTax": 57881,
+        "exemptionTax": 57881,
+        "payableTax": 0,
+        "netAfterTax": 336906
+      }
+    },
+    {
+      "id": "EXT-GVK-02",
+      "engine": "gvk_m23_18",
+      "authority": "193 sayili GVK m. 103 (2026 dilimleri) + m. 23/18 ('Su kadar ki' dilim dahiliyeti kurali)",
+      "legalProposition": "2026'da 400.000 TL yillik ucret matrahinda tam m. 103 vergisi 70.500 TL, m. 23/18 istisnasi 57.881 TL, odenecek vergi 12.619 TL'dir (saf matrah indirimi olsaydi 63.094 TL x %15 = 9.464 TL cikardi; dilim dahiliyeti daha yuksek vergi dogurur).",
+      "input": {
+        "year": 2026,
+        "annualTaxBase": 400000,
+        "isWageIncome": true,
+        "isHighestWageEmployer": true
+      },
+      "expected": {
+        "grossTax": 70500,
+        "exemptionTax": 57881,
+        "payableTax": 12619,
+        "netAfterTax": 387381
+      }
+    },
+    {
+      "id": "EXT-GVK-03",
+      "engine": "gvk_m23_18",
+      "authority": "193 sayili GVK m. 23/18 son cumle (319 Seri No.lu GV Genel Tebligi)",
+      "legalProposition": "Birden fazla isverenden ucret alan hizmet erbabinda asgari ucret istisnasi yalniz en yuksek ucrete uygulanir; ikinci isverenden alinan 1.500.000 TL matrahta istisna 0 TL, vergi tam 367.500 TL'dir.",
+      "input": {
+        "year": 2026,
+        "annualTaxBase": 1500000,
+        "isWageIncome": true,
+        "isHighestWageEmployer": false
+      },
+      "expected": {
+        "grossTax": 367500,
+        "exemptionTax": 0,
+        "payableTax": 367500,
+        "netAfterTax": 1132500
+      }
+    },
+    {
+      "id": "EXT-TCK-01",
+      "engine": "tck_offense_guard",
+      "authority": "5237 sayili TCK m. 31/3 ve m. 31/4 (8/8/2026-7593/2 md., RG 18/8/2026-33344)",
+      "legalProposition": "TCK m. 31/4 yalniz m. 81, 82 ve m. 87/2-4 katalog suclarinda uygulanabilir; katalog disi bir sucta (orn. hirsizlik/nitelikli yagma) hakim istisna bayragini secse dahi 16 yasindaki failin sureli hapis cezasi 15 yili (5.475 gun) asamaz.",
+      "input": {
+        "baseDays": 8760,
+        "age": 16,
+        "offense": "digerSuc",
+        "culpability": "present",
+        "judgeAppliesM31F4": true
+      },
+      "expected": {
+        "outcome": "computed:5475"
+      }
+    },
+    {
+      "id": "EXT-TCK-02",
+      "engine": "tck_offense_guard",
+      "authority": "5237 sayili TCK m. 31/4 (7593/2 md.) - kasten oldurme (m. 81) istisnasi",
+      "legalProposition": "16 yasindaki failin kasten oldurme (m. 81) sucunda hakim m. 31/4 takdirini kullandiginda 3. fikra indirimi ve 15 yil tavani uygulanmayabilir (24 yil = 8.760 gun korunur).",
+      "input": {
+        "baseDays": 8760,
+        "age": 16,
+        "offense": "kastenOldurmeM81",
+        "culpability": "present",
+        "judgeAppliesM31F4": true
+      },
+      "expected": {
+        "outcome": "computed:8760"
+      }
+    },
+    {
+      "id": "EXT-TCK-03",
+      "engine": "tck_temporal",
+      "authority": "5237 sayili TCK m. 7/2 (geriye yurumezlik) + 7593 sayili Kanun RG yayim tarihi (18/8/2026)",
+      "legalProposition": "7593 sayili Kanun 8/8/2026'da kabul edilmis ancak 18/8/2026 tarihli RG'de yayimlanarak yururluge girmistir; 10/8/2026 tarihinde islenen sucta aleyhe 7593/2 degisikligi geriye yuruyemez ve 5377 donemindeki 15 yil tavani uygulanir.",
+      "input": {
+        "baseDays": 8760,
+        "age": 16,
+        "eligibleM31F4": true,
+        "offenseDateIso": "2026-08-10",
+        "decisionDateIso": "2026-10-01"
+      },
+      "expected": {
+        "appliedVersion": "v2005_5377",
+        "appliedFinalDays": 5475,
+        "harsherBlockedByM7_2": true
+      }
+    },
+    {
+      "id": "EXT-TMK-01",
+      "engine": "miras_tenkis_4721",
+      "authority": "4721 sayili TMK m. 499/2 ve m. 506 (2. zumrede sag ana + olu baba altsoyu karma durumu)",
+      "legalProposition": "Sag kalan es (1/2) ile birlikte ana sag (1/4, sakli pay 1/16) ve onceden olen babanin cocugu (kardes, 1/4, 2007/5650 md. ile sakli payi 0) bulundugunda toplam sakli pay es (1/2) + ana (1/16) = 9/16, tasarruf nisabi tam 7/16'dir.",
+      "input": {
+        "spouse": "alive",
+        "firstZumre": [],
+        "secondMother": { "status": "alive", "activeSiblingCount": 0, "allSiblingsRenounced": false, "contractPreservesDescendants": false },
+        "secondFather": { "status": "predeceased", "activeSiblingCount": 1, "allSiblingsRenounced": false, "contractPreservesDescendants": false },
+        "thirdMatGm": { "kind": "empty", "count": 0, "cousinsCount": 0 },
+        "thirdMatGf": { "kind": "empty", "count": 0, "cousinsCount": 0 },
+        "thirdPatGm": { "kind": "empty", "count": 0, "cousinsCount": 0 },
+        "thirdPatGf": { "kind": "empty", "count": 0, "cousinsCount": 0 },
+        "grossAssets": 1600000,
+        "debtsAndExpenses": 0,
+        "dispositions": []
+      },
+      "expected": {
+        "spouseLegal": "1/2",
+        "totalReserved": "9/16",
+        "disposable": "7/16"
+      }
+    },
+    {
+      "id": "EXT-TMK-02",
+      "engine": "miras_tenkis_4721",
+      "authority": "4721 sayili TMK m. 613 (En yakin mirascilarin tamaminin mirasi reddi - Yargitay 2. HD yerlesik uygulamasi)",
+      "legalProposition": "Altsoyun tamami mirasi reddederse (reddeden cocugun altsoyu bulunsa bile) m. 613 uyarinca miras paylari sag kalan ese gecer; es terekenin 1/1'ini alir ve sakli payi 3/4 olur.",
+      "input": {
+        "spouse": "alive",
+        "firstZumre": [
+          { "status": "renounced", "isAdopted": false, "activeDescendantCount": 1, "allDescendantsRenounced": false, "contractPreservesDescendants": false }
+        ],
+        "secondMother": { "status": "alive", "activeSiblingCount": 0, "allSiblingsRenounced": false, "contractPreservesDescendants": false },
+        "secondFather": { "status": "predeceased", "activeSiblingCount": 0, "allSiblingsRenounced": false, "contractPreservesDescendants": false },
+        "thirdMatGm": { "kind": "empty", "count": 0, "cousinsCount": 0 },
+        "thirdMatGf": { "kind": "empty", "count": 0, "cousinsCount": 0 },
+        "thirdPatGm": { "kind": "empty", "count": 0, "cousinsCount": 0 },
+        "thirdPatGf": { "kind": "empty", "count": 0, "cousinsCount": 0 },
+        "grossAssets": 800000,
+        "debtsAndExpenses": 0,
+        "dispositions": []
+      },
+      "expected": {
+        "outcome": "spouseTakesAllM613",
+        "spouseLegal": "1/1",
+        "spouseReserved": "3/4",
+        "disposable": "1/4"
+      }
+    },
+    {
+      "id": "EXT-EMK-01",
+      "engine": "emeklilik_5510",
+      "authority": "5510 sayili Kanun Gecici m. 95 (7438/1 md. EYT) + 506 sayili Kanun Gecici m. 81",
+      "legalProposition": "08.09.1999 tarihinde (dahil) ilk kez 4/a sigortalisi olan erkek sigortali EYT kapsamindadir; yas sarti kalkar ve 5.975 prim gunu + 25 yil sigortalilik suresiyle emeklilige hak kazanir.",
+      "input": {
+        "gender": "male",
+        "birthDate": "1981-01-01",
+        "firstInsuranceDate": "1999-09-08",
+        "firstEntryStatus": "s4a",
+        "paidOn15th": false,
+        "emancipatedMinorStart": false,
+        "hasPre2008Law5434Status": false,
+        "disabilityBeforeWork": false,
+        "hasTaxDeductionRight": true,
+        "preStartBorrowDays": 0,
+        "path": "full",
+        "last7y4a": 2520,
+        "last7y4b": 0,
+        "last7y4c": 0,
+        "total4a": 6000,
+        "total4b": 0,
+        "total4c": 0,
+        "lastStatus": "s4a",
+        "secondLastStatus": "s4b",
+        "premiumFulfillmentDate": "2026-12-10",
+        "claimDate": "2026-12-10",
+        "serviceDaysAt2002Ref": null,
+        "serviceDaysAt1999Ref": null,
+        "hasSeverelyDisabledChild": false,
+        "post2008CareDays": 0
+      },
+      "expected": {
+        "cohort": "pre1999Sep8",
+        "eytApplies": true,
+        "requiredPremium": 5975,
+        "statutoryAge": null,
+        "eligibleNow": true
+      }
+    },
+    {
+      "id": "EXT-EMK-02",
+      "engine": "emeklilik_5510",
+      "authority": "2829 sayili Kanun m. 8 (Son 7 yilda fiili hizmet fazlaligi - 1.261 gun kurali) + SGK 2023/13 Genelgesi",
+      "legalProposition": "01.10.2008 oncesi girisli sigortalida son 2.520 prim gununde 4/b 1.261 gun, 4/a 1.259 gun ise salt cogunluk geregi emeklilik statusu 4/b (Bag-Kur) olarak belirlenir.",
+      "input": {
+        "gender": "male",
+        "birthDate": "1975-05-01",
+        "firstInsuranceDate": "1998-01-01",
+        "firstEntryStatus": "s4a",
+        "paidOn15th": false,
+        "emancipatedMinorStart": false,
+        "hasPre2008Law5434Status": false,
+        "disabilityBeforeWork": false,
+        "hasTaxDeductionRight": false,
+        "preStartBorrowDays": 0,
+        "path": "full",
+        "last7y4a": 1259,
+        "last7y4b": 1261,
+        "last7y4c": 0,
+        "total4a": 7000,
+        "total4b": 2500,
+        "total4c": 0,
+        "lastStatus": "s4a",
+        "secondLastStatus": "s4b",
+        "premiumFulfillmentDate": "2026-12-10",
+        "claimDate": "2026-12-10",
+        "serviceDaysAt2002Ref": null,
+        "serviceDaysAt1999Ref": null,
+        "hasSeverelyDisabledChild": false,
+        "post2008CareDays": 0
+      },
+      "expected": {
+        "status": "s4b",
+        "statusRule": "law2829Last7Years"
+      }
+    },
+    {
+      "id": "EXT-INF-01",
+      "engine": "infaz_5275",
+      "authority": "5275 sayili Kanun m. 107/2 ve m. 105/A (7242 sayili Kanun sonrasi genel suc infaz orani 1/2 + 1 yil denetimli serbestlik)",
+      "legalProposition": "31.07.2023 tarihli genel sucta (tekerrursuz, yetiskin) 6 yil (2.190 gun) hapis cezasinda kosullu saliverme orani 1/2 (1.095 gun), denetimli serbestlik 1 yil (365 gun) olup net cezaevinde gecirilecek sure 730 gundur.",
+      "input": {
+        "sentenceKind": "determinate",
+        "sentenceDays": 2190,
+        "offense": "general",
+        "offenseDate": "2023-07-31",
+        "evaluationDate": "2026-12-10",
+        "isChildAtOffense": false,
+        "inOrganization": false,
+        "recidivismKind": "none",
+        "priorSentenceDays": 0,
+        "victimIsChild": false,
+        "terrorDisqualified": false,
+        "commutedFromDeathPenalty": false,
+        "convictAge": 30,
+        "isWomanWithChild0to6": false,
+        "medicalInability": "none",
+        "daysCapUnder15": 0,
+        "daysCap15To18": 0,
+        "gecici10Path": "none"
+      },
+      "expected": {
+        "crCreditDays": 1095,
+        "appliedDsDays": 365,
+        "netPrisonDays": 730
+      }
+    },
+    {
+      "id": "EXT-INF-02",
+      "engine": "infaz_5275",
+      "authority": "5275 sayili Kanun m. 106/9 (Adli para cezasindan cevrilen hapiste kosullu saliverme ve denetimli serbestlik yasagi)",
+      "legalProposition": "Adli para cezasinin odenmemesi nedeniyle cevrilen 500 gunluk tazyik hapsinde kosullu saliverme ve denetimli serbestlik uygulanmaz; net infaz suresi tam 500 gundur.",
+      "input": {
+        "sentenceKind": "convertedFine",
+        "sentenceDays": 500,
+        "offense": "general",
+        "offenseDate": "2024-06-01",
+        "evaluationDate": "2026-12-10",
+        "isChildAtOffense": false,
+        "inOrganization": false,
+        "recidivismKind": "none",
+        "priorSentenceDays": 0,
+        "victimIsChild": false,
+        "terrorDisqualified": false,
+        "commutedFromDeathPenalty": false,
+        "convictAge": 30,
+        "isWomanWithChild0to6": false,
+        "medicalInability": "none",
+        "daysCapUnder15": 0,
+        "daysCap15To18": 0,
+        "gecici10Path": "none"
+      },
+      "expected": {
+        "isConvertedFine": true,
+        "appliedDsDays": 0,
+        "netPrisonDays": 500
+      }
+    },
+    {
+      "id": "EXT-HMK-01",
+      "engine": "hmk_6100",
+      "authority": "6100 sayili HMK m. 92/2 (Ay sonu kenetlenmesi kurali)",
+      "legalProposition": "31 Ocak 2025 baslangicli 1 aylik surede Subat ayinda 31. gun bulunmadigindan sure Subat ayinin son gunu olan 28.02.2025 Cuma gunu mesai bitiminde sona erer.",
+      "input": {
+        "startDate": "2025-01-31",
+        "months": 1,
+        "subjectToRecess": false
+      },
+      "expected": {
+        "finalDate": "2025-02-28"
+      }
+    },
+    {
+      "id": "EXT-HMK-02",
+      "engine": "hmk_6100_eteb",
+      "authority": "7201 sayili Tebligat Kanunu m. 7/a f. 4 ('izleyen besinci gunun sonunda yapilmis sayilir')",
+      "legalProposition": "10.03.2026 tarihinde muhatabin elektronik adresine ulasan e-tebligat, izleyen 5. gunun sonunda (15.03.2026) teblig edilmis sayilir.",
+      "input": {
+        "arrivedDate": "2026-03-10"
+      },
+      "expected": {
+        "servedDate": "2026-03-15"
+      }
+    },
+    {
+      "id": "EXT-IYUK-01",
+      "engine": "iyuk_2577",
+      "authority": "2577 sayili IYUK m. 7/1 ve m. 61/1 + m. 8/3 (Calismaya ara verme 20 Temmuz - 31 Agustos + 7 gun uzama)",
+      "legalProposition": "15.06.2026 tebligli 60 gunluk idari dava suresinin ham bitisi 14.08.2026 (calismaya ara verme donemi) oldugundan sure ara vermenin bitimini izleyen 7. gun olan 07.09.2026 Pazartesi gunune uzar.",
+      "input": {
+        "startDate": "2026-06-15",
+        "suit": "idareDanistay",
+        "flow": "dogrudan",
+        "elapsed": 0
+      },
+      "expected": {
+        "finalDate": "2026-09-07"
+      }
+    },
+    {
+      "id": "EXT-IS-01",
+      "engine": "is_4857",
+      "authority": "4857 sayili Is Kanunu m. 53/5 (18 ve daha kucuk / 50 ve daha yukari yas 20 gun yillik izin tabani)",
+      "legalProposition": "2 yil kidemli ve 50 yasindaki iscinin yillik ucretli izin suresi olagan 14 gun degil, m. 53/5 geregi en az 20 gundur.",
+      "input": {
+        "tenureYears": 2,
+        "age": 50,
+        "underground": false
+      },
+      "expected": {
+        "annualLeaveDays": 20
+      }
+    },
+    {
+      "id": "EXT-IS-02",
+      "engine": "is_m31",
+      "authority": "4857 sayili Is Kanunu m. 31/1 ve m. 31/5 (Belirli sureli sozlesmenin bekleme suresinde bitimi tam haric tutma)",
+      "legalProposition": "Manevra/kanuni odev nedeniyle isinden ayrilan iscinin 1 yillik kideminde 1 Subat 2025 baslangicli 2 aylik bekleme suresi takvim 2 ayi olarak 59 gundur (01.04.2025 fesih sayilma).",
+      "input": {
+        "dutyKind": "maneuverOrStatutory",
+        "departureDate": "2025-02-01",
+        "tenureYears": 1,
+        "isFixedTermContract": false,
+        "contractEndsWithinWaitWindow": false,
+        "hasSpecialLawWageRule": false,
+        "statutoryGroundTerminationNotified": false,
+        "rehireApplication": "notApplied",
+        "vacancyAction": "noVacancyYet",
+        "monthlyWageKurus": 4000000
+      },
+      "expected": {
+        "regime": "deemedEmployerTermination",
+        "waitingDays": 59,
+        "deemedTerminationDate": "2025-04-01"
+      }
+    }
+  ]
+}

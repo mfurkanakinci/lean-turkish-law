@@ -427,6 +427,47 @@ for (const v of goldenVectors.isKanunuM31 || []) {
   checked += 1;
 }
 
+for (const v of goldenVectors.gvkM23_18 || []) {
+  const tariff =
+    v.year === 2025
+      ? v.isWageIncome
+        ? calc.TARIFF_2025_WAGE
+        : calc.TARIFF_2025_NON_WAGE
+      : v.isWageIncome
+        ? calc.TARIFF_2026_WAGE
+        : calc.TARIFF_2026_NON_WAGE;
+  const res = calc.computeGvkWageTaxWithExemption({
+    tariff,
+    annualTaxBase: v.annualTaxBase,
+    minWageAnnualBase: v.minWageAnnualBase,
+    isWageIncome: v.isWageIncome,
+    isHighestWageEmployer: v.isHighestWageEmployer,
+  });
+  assert(
+    res.grossTax === v.expectedGrossTax &&
+      res.exemptionTax === v.expectedExemptionTax &&
+      res.payableTax === v.expectedPayableTax &&
+      res.netAfterTax === v.expectedNetAfterTax,
+    `GVK m.23/18 (${v.id}) mismatch: expected ${v.expectedPayableTax}/${v.expectedExemptionTax}, got ${res.payableTax}/${res.exemptionTax}`,
+  );
+  checked += 1;
+}
+
+for (const v of goldenVectors.tckOffenseGuard || []) {
+  const res = calc.computeTypedTckPenaltyOutcome({
+    baseDays: v.baseDays,
+    age: v.age,
+    offense: v.offense,
+    culpability: v.culpability,
+    judgeAppliesM31F4: v.judgeAppliesM31F4,
+  });
+  assert(
+    res.encodedOutcome === v.expectedOutcome,
+    `TCK m.31/4 offense guard (${v.id}) mismatch: expected ${v.expectedOutcome}, got ${res.encodedOutcome}`,
+  );
+  checked += 1;
+}
+
 const nonTemporalExpected = goldenVectors.totalVectors - (goldenVectors.temporal?.length ?? 0);
 assert(checked === nonTemporalExpected, `Expected ${nonTemporalExpected} calculator vectors, checked ${checked}`);
 console.log(`OK: ${checked}/${nonTemporalExpected} Lean 4 golden calculator vectors match TypeScript 1:1 (plus ${goldenVectors.temporal?.length ?? 0} temporal vectors in Lean).`);

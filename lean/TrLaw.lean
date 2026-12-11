@@ -21,3 +21,4 @@ import TrLaw.ParagraphImpact
 import TrLaw.EnhancementsAudit
 import TrLaw.TextReader
 import TrLaw.ExactFaultLists
+import TrLaw.ScopeManifest

@@ -1,7 +1,7 @@
 {
   "source": "lake exe trlaw golden",
   "leanVersion": "4.36.0",
-  "totalVectors": 267,
+  "totalVectors": 283,
   "iyuk": [
     {"id": "iyuk-idare-adli-tatil-2026", "startDate": "2026-06-15", "suit": "idareDanistay", "customDays": 60, "flow": "dogrudan", "elapsed": 0, "expectedFinalDate": "2026-09-07"},
     {"id": "iyuk-idare-pazar-cift-2025", "startDate": "2025-06-15", "suit": "idareDanistay", "customDays": 60, "flow": "dogrudan", "elapsed": 0, "expectedFinalDate": "2025-09-08"},
@@ -298,5 +298,25 @@
     {"id": "m31-month-end-dec31-nonleap-59d", "dutyKind": "maneuverOrStatutory", "departureDate": "2024-12-31", "tenureYears": 1, "isFixedTermContract": false, "contractEndsWithinWaitWindow": false, "hasSpecialLawWageRule": false, "statutoryGroundTerminationNotified": false, "rehireApplication": "notApplied", "vacancyAction": "noVacancyYet", "monthlyWageKurus": 4000000, "expectedRegime": "deemedEmployerTermination", "expectedBaseTwoMonthDays": 59, "expectedWaitingDays": 59, "expectedDeemedTerminationDate": "2025-02-28", "expectedWageStatus": "unpaid", "expectedOtherStatutoryNoticeDeferred": false, "expectedRehireStatus": "noApplication", "expectedRehireCompensationKurus": 0},
     {"id": "m31-month-end-dec31-leap-60d", "dutyKind": "maneuverOrStatutory", "departureDate": "2023-12-31", "tenureYears": 1, "isFixedTermContract": false, "contractEndsWithinWaitWindow": false, "hasSpecialLawWageRule": false, "statutoryGroundTerminationNotified": false, "rehireApplication": "notApplied", "vacancyAction": "noVacancyYet", "monthlyWageKurus": 4000000, "expectedRegime": "deemedEmployerTermination", "expectedBaseTwoMonthDays": 60, "expectedWaitingDays": 60, "expectedDeemedTerminationDate": "2024-02-29", "expectedWageStatus": "unpaid", "expectedOtherStatutoryNoticeDeferred": false, "expectedRehireStatus": "noApplication", "expectedRehireCompensationKurus": 0},
     {"id": "m31-compulsory-fixed-term-flag-f4-active", "dutyKind": "compulsoryMilitary", "departureDate": "2025-05-01", "tenureYears": 4, "isFixedTermContract": true, "contractEndsWithinWaitWindow": true, "hasSpecialLawWageRule": false, "statutoryGroundTerminationNotified": false, "rehireApplication": "appliedWithinTwoMonths", "vacancyAction": "immediateVacancyRefused", "monthlyWageKurus": 5000050, "expectedRegime": "excludedCompulsoryMilitary", "expectedBaseTwoMonthDays": 0, "expectedWaitingDays": 0, "expectedDeemedTerminationDate": null, "expectedWageStatus": "notApplicable", "expectedOtherStatutoryNoticeDeferred": false, "expectedRehireStatus": "breachCompensationDue", "expectedRehireCompensationKurus": 15000150}
+  ],
+  "gvkM23_18": [
+    {"id": "gvk-m23-2026-min-exact", "year": 2026, "annualTaxBase": 336906, "minWageAnnualBase": 336906, "isWageIncome": true, "isHighestWageEmployer": true, "expectedGrossTax": 57881, "expectedExemptionTax": 57881, "expectedPayableTax": 0, "expectedNetAfterTax": 336906},
+    {"id": "gvk-m23-2026-below-min", "year": 2026, "annualTaxBase": 200000, "minWageAnnualBase": 336906, "isWageIncome": true, "isHighestWageEmployer": true, "expectedGrossTax": 30500, "expectedExemptionTax": 30500, "expectedPayableTax": 0, "expectedNetAfterTax": 200000},
+    {"id": "gvk-m23-2026-b2-400k", "year": 2026, "annualTaxBase": 400000, "minWageAnnualBase": 336906, "isWageIncome": true, "isHighestWageEmployer": true, "expectedGrossTax": 70500, "expectedExemptionTax": 57881, "expectedPayableTax": 12619, "expectedNetAfterTax": 387381},
+    {"id": "gvk-m23-2026-b3-1500k", "year": 2026, "annualTaxBase": 1500000, "minWageAnnualBase": 336906, "isWageIncome": true, "isHighestWageEmployer": true, "expectedGrossTax": 367500, "expectedExemptionTax": 57881, "expectedPayableTax": 309619, "expectedNetAfterTax": 1190381},
+    {"id": "gvk-m23-2026-second-employer", "year": 2026, "annualTaxBase": 1500000, "minWageAnnualBase": 336906, "isWageIncome": true, "isHighestWageEmployer": false, "expectedGrossTax": 367500, "expectedExemptionTax": 0, "expectedPayableTax": 367500, "expectedNetAfterTax": 1132500},
+    {"id": "gvk-m23-2026-nonwage-no-exempt", "year": 2026, "annualTaxBase": 1000000, "minWageAnnualBase": 336906, "isWageIncome": false, "isHighestWageEmployer": true, "expectedGrossTax": 232500, "expectedExemptionTax": 0, "expectedPayableTax": 232500, "expectedNetAfterTax": 767500},
+    {"id": "gvk-m23-2025-min-exact", "year": 2025, "annualTaxBase": 265256, "minWageAnnualBase": 265256, "isWageIncome": true, "isHighestWageEmployer": true, "expectedGrossTax": 45151, "expectedExemptionTax": 45151, "expectedPayableTax": 0, "expectedNetAfterTax": 265256},
+    {"id": "gvk-m23-2025-b2-330k", "year": 2025, "annualTaxBase": 330000, "minWageAnnualBase": 265256, "isWageIncome": true, "isHighestWageEmployer": true, "expectedGrossTax": 58100, "expectedExemptionTax": 45151, "expectedPayableTax": 12949, "expectedNetAfterTax": 317051},
+    {"id": "gvk-m23-2025-b3-1200k", "year": 2025, "annualTaxBase": 1200000, "minWageAnnualBase": 265256, "isWageIncome": true, "isHighestWageEmployer": true, "expectedGrossTax": 293000, "expectedExemptionTax": 45151, "expectedPayableTax": 247849, "expectedNetAfterTax": 952151},
+    {"id": "gvk-m23-2025-second-employer", "year": 2025, "annualTaxBase": 1200000, "minWageAnnualBase": 265256, "isWageIncome": true, "isHighestWageEmployer": false, "expectedGrossTax": 293000, "expectedExemptionTax": 0, "expectedPayableTax": 293000, "expectedNetAfterTax": 907000}
+  ],
+  "tckOffenseGuard": [
+    {"id": "tck-off-diger-16yas-flag-true", "baseDays": 8760, "age": 16, "offense": "digerSuc", "culpability": "present", "judgeAppliesM31F4": true, "expectedOutcome": "computed:5475"},
+    {"id": "tck-off-m81-16yas-flag-true", "baseDays": 8760, "age": 16, "offense": "kastenOldurmeM81", "culpability": "present", "judgeAppliesM31F4": true, "expectedOutcome": "computed:8760"},
+    {"id": "tck-off-m82-16yas-flag-false", "baseDays": 8760, "age": 16, "offense": "nitelikliKastenOldurmeM82", "culpability": "present", "judgeAppliesM31F4": false, "expectedOutcome": "computed:5475"},
+    {"id": "tck-off-diger-14yas-flag-true", "baseDays": 7300, "age": 14, "offense": "digerSuc", "culpability": "present", "judgeAppliesM31F4": true, "expectedOutcome": "computed:3285"},
+    {"id": "tck-off-m87f4-14yas-flag-true", "baseDays": 7300, "age": 14, "offense": "neticesiAgirYaralamaM87_4", "culpability": "present", "judgeAppliesM31F4": true, "expectedOutcome": "computed:4866"},
+    {"id": "tck-off-m87f2-13yas-undetermined", "baseDays": 7300, "age": 13, "offense": "neticesiAgirYaralamaM87_2", "culpability": "undetermined", "judgeAppliesM31F4": true, "expectedOutcome": "culpabilityUndetermined"}
   ]
 }

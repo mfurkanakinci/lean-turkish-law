@@ -984,7 +984,57 @@ def printGoldenVectors : IO Unit := do
     let r := TrLaw.Codes.IsKanunuM31Istisna.evalM31 inp
     s!"    \{\"id\": \"{vid}\", \"dutyKind\": \"{dutyStr inp.dutyKind}\", \"departureDate\": \"{inp.departureDate}\", \"tenureYears\": {inp.tenureYears}, \"isFixedTermContract\": {inp.isFixedTermContract}, \"contractEndsWithinWaitWindow\": {inp.contractEndsWithinWaitWindow}, \"hasSpecialLawWageRule\": {inp.hasSpecialLawWageRule}, \"statutoryGroundTerminationNotified\": {inp.statutoryGroundTerminationNotified}, \"rehireApplication\": \"{appStr inp.rehireApplication}\", \"vacancyAction\": \"{vacStr inp.vacancyAction}\", \"monthlyWageKurus\": {inp.monthlyWageKurus}, \"expectedRegime\": \"{regimeStr r.regime}\", \"expectedBaseTwoMonthDays\": {r.baseTwoMonthDays}, \"expectedWaitingDays\": {r.waitingDays}, \"expectedDeemedTerminationDate\": {optDateJson r.deemedTerminationDate}, \"expectedWageStatus\": \"{wageStr r.wageDuringWaiting}\", \"expectedOtherStatutoryNoticeDeferred\": {r.otherStatutoryNoticeDeferred}, \"expectedRehireStatus\": \"{rehireStr r.rehireStatus}\", \"expectedRehireCompensationKurus\": {r.rehireBreachCompensationKurus}}"
 
-  let totalCount := iyukCases.length + hmkCases.length + laborCases.length + tckCases.length + gvkCases.length + tempCases.length + etebCases.length + tmkCases.length + tckTempCases.length + calDateCases.length + infazCases.length + ictimaCases.length + emeklilikCases.length + mirasTenkisCases.length + isM31Cases.length
+  -- 16. 193 GVK m. 23/18 asgari ücret gelir vergisi istisnası vektörleri
+  let gvkM23Cases : List (String × Nat × Nat × Bool × Bool) := [
+    ("gvk-m23-2026-min-exact", 2026, 336906, true, true),
+    ("gvk-m23-2026-below-min", 2026, 200000, true, true),
+    ("gvk-m23-2026-b2-400k", 2026, 400000, true, true),
+    ("gvk-m23-2026-b3-1500k", 2026, 1500000, true, true),
+    ("gvk-m23-2026-second-employer", 2026, 1500000, true, false),
+    ("gvk-m23-2026-nonwage-no-exempt", 2026, 1000000, false, true),
+    ("gvk-m23-2025-min-exact", 2025, 265256, true, true),
+    ("gvk-m23-2025-b2-330k", 2025, 330000, true, true),
+    ("gvk-m23-2025-b3-1200k", 2025, 1200000, true, true),
+    ("gvk-m23-2025-second-employer", 2025, 1200000, true, false)
+  ]
+  let gvkM23Json := gvkM23Cases.map fun (vid, yr, inc, isW, isH) =>
+    let t := match yr, isW with
+      | 2025, true  => tariff2025Wage
+      | 2025, false => tariff2025NonWage
+      | _,    true  => tariff2026Wage
+      | _,    false => tariff2026NonWage
+    let mw := if yr == 2025 then minWageAnnualBase2025 else minWageAnnualBase2026
+    let res := evaluateWageTax { tariff := t, annualTaxBase := inc, minWageAnnualBase := mw, isWageIncome := isW, isHighestWageEmployer := isH }
+    s!"    \{\"id\": \"{vid}\", \"year\": {yr}, \"annualTaxBase\": {inc}, \"minWageAnnualBase\": {mw}, \"isWageIncome\": {isW}, \"isHighestWageEmployer\": {isH}, \"expectedGrossTax\": {res.grossTax}, \"expectedExemptionTax\": {res.exemptionTax}, \"expectedPayableTax\": {res.payableTax}, \"expectedNetAfterTax\": {res.netAfterTax}}"
+
+  -- 17. 5237 TCK m. 31/4 suç türü tip güvenliği vektörleri
+  let offStr : Tck31OffenseCategory → String
+    | .kastenOldurmeM81          => "kastenOldurmeM81"
+    | .nitelikliKastenOldurmeM82 => "nitelikliKastenOldurmeM82"
+    | .neticesiAgirYaralamaM87_2 => "neticesiAgirYaralamaM87_2"
+    | .neticesiAgirYaralamaM87_4 => "neticesiAgirYaralamaM87_4"
+    | .digerSuc                  => "digerSuc"
+  let outcomeStr : PenaltyOutcome → String
+    | .computed d              => s!"computed:{d}"
+    | .noCriminalLiability     => "noCriminalLiability"
+    | .culpabilityUndetermined => "culpabilityUndetermined"
+  let tckOffCases : List (String × TckSentencingInput) := [
+    ("tck-off-diger-16yas-flag-true", { baseDays := 24 * 365, age := 16, offense := .digerSuc, judgeAppliesM31F4 := true }),
+    ("tck-off-m81-16yas-flag-true", { baseDays := 24 * 365, age := 16, offense := .kastenOldurmeM81, judgeAppliesM31F4 := true }),
+    ("tck-off-m82-16yas-flag-false", { baseDays := 24 * 365, age := 16, offense := .nitelikliKastenOldurmeM82, judgeAppliesM31F4 := false }),
+    ("tck-off-diger-14yas-flag-true", { baseDays := 20 * 365, age := 14, offense := .digerSuc, judgeAppliesM31F4 := true }),
+    ("tck-off-m87f4-14yas-flag-true", { baseDays := 20 * 365, age := 14, offense := .neticesiAgirYaralamaM87_4, judgeAppliesM31F4 := true }),
+    ("tck-off-m87f2-13yas-undetermined", { baseDays := 20 * 365, age := 13, offense := .neticesiAgirYaralamaM87_2, culpability12to14 := .undetermined, judgeAppliesM31F4 := true })
+  ]
+  let tckOffJson := tckOffCases.map fun (vid, inp) =>
+    let out := computeTypedPenaltyOutcome inp
+    let culpStr := match inp.culpability12to14 with
+      | .present => "present"
+      | .absent => "absent"
+      | .undetermined => "undetermined"
+    s!"    \{\"id\": \"{vid}\", \"baseDays\": {inp.baseDays}, \"age\": {inp.age}, \"offense\": \"{offStr inp.offense}\", \"culpability\": \"{culpStr}\", \"judgeAppliesM31F4\": {inp.judgeAppliesM31F4}, \"expectedOutcome\": \"{outcomeStr out}\"}"
+
+  let totalCount := iyukCases.length + hmkCases.length + laborCases.length + tckCases.length + gvkCases.length + tempCases.length + etebCases.length + tmkCases.length + tckTempCases.length + calDateCases.length + infazCases.length + ictimaCases.length + emeklilikCases.length + mirasTenkisCases.length + isM31Cases.length + gvkM23Cases.length + tckOffCases.length
   IO.println "{"
   IO.println "  \"source\": \"lake exe trlaw golden\","
   IO.println "  \"leanVersion\": \"4.36.0\","
@@ -1033,6 +1083,12 @@ def printGoldenVectors : IO Unit := do
   IO.println "  ],"
   IO.println "  \"isKanunuM31\": ["
   IO.println (String.intercalate ",\n" isM31Json)
+  IO.println "  ],"
+  IO.println "  \"gvkM23_18\": ["
+  IO.println (String.intercalate ",\n" gvkM23Json)
+  IO.println "  ],"
+  IO.println "  \"tckOffenseGuard\": ["
+  IO.println (String.intercalate ",\n" tckOffJson)
   IO.println "  ]"
   IO.println "}"
 

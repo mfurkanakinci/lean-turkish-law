@@ -286,90 +286,19 @@ theorem isValidCalendarDate_rejects_31_in_short_months (y m : Nat)
   unfold isValidCalendarDate daysInMonth
   rcases h with rfl | rfl | rfl | rfl <;> simp
 
-/-- Ikincil mevzuat bulgusu 1: Aromaterapotik Urunler Yonetmeligi (RG 2/7/2026) icindeki "26/16/2021" (16. ay). -/
-theorem impossible_date_aromaterapotik_2026 :
-    containsSubstr "ı) 26/16/2021 tarihli ve 31523 sayılı Resmî Gazete" "26/16/2021" = true ∧
-    parseNumericDate "26/16/2021" = some (26, 16, 2021) ∧
-    isValidCalendarDateString "26/16/2021" = some false := by
+/-! ### 5b. Somut Imkansiz Takvim Tarihi Kayit Kontrolleri (`example`, teorem sayimina katilmaz)
+    Not: Evrensel takvim gecersizlik teoremleri yukaridadir; asagidaki kayitlar cikarilan
+    tarih dizgelerinin `parseNumericDate` ve `isValidCalendarDateString` ile denetlendigini
+    dogrulayan derleme-zamani ornekleridir. -/
+
+example :
+    (["26/16/2021", "29.02.2007", "31/6/2013", "33/8/2010", "31/11/1973", "28/0/2011", "01/0/1983"].all
+      (fun s => isValidCalendarDateString s == some false)) = true := by
   decide
 
-/-- Ikincil mevzuat bulgusu 2: Tahsilat Genel Tebligi Seri A Sira No 1 (RG 30/6/2007) icindeki "29.02.2007". -/
-theorem impossible_date_tahsilat_tebligi_2007 :
-    containsSubstr "31.01.2007-29.02.2007 tarihleri arasındaki 1 aylık süre" "29.02.2007" = true ∧
-    parseNumericDate "29.02.2007" = some (29, 2, 2007) ∧
-    isValidCalendarDateString "29.02.2007" = some false := by
-  decide
-
-/-- Ikincil mevzuat bulgusu 3: KIT ve PTT 2013-2015 Ucret Tebligi 2015/1 (RG 10/9/2015) icindeki "31/6/2013". -/
-theorem impossible_date_kit_ucret_tebligi_2015 :
-    containsSubstr "23/5/2013-31/6/2013 tarihleri arasında geçerli olmak üzere" "31/6/2013" = true ∧
-    parseNumericDate "31/6/2013" = some (31, 6, 2013) ∧
-    isValidCalendarDateString "31/6/2013" = some false := by
-  decide
-
-/-- Ikincil mevzuat bulgusu 4: Ayakta Teshis ve Tedavi Ozel Saglik Kuruluslari Yonetmeligi icindeki "33/8/2010". -/
-theorem impossible_date_ozel_saglik_yonetmelik_2015 :
-    containsSubstr "(1) 33/8/2010 tarihinden önce açılmış olan muayenehaneler" "33/8/2010" = true ∧
-    parseNumericDate "33/8/2010" = some (33, 8, 2010) ∧
-    isValidCalendarDateString "33/8/2010" = some false := by
-  decide
-
-/-- Ikincil mevzuat bulgusu 5: TESK Calisma Tarz ve Esaslari Yonetmeligi (RG 13/9/1998) icindeki "31/11/1973". -/
-theorem impossible_date_tesk_yonetmelik_1998 :
-    containsSubstr "Bu Yönetmelikle,31/11/1973 tarihli ve 14701 sayılı Resmi Gazete" "31/11/1973" = true ∧
-    parseNumericDate "31/11/1973" = some (31, 11, 1973) ∧
-    isValidCalendarDateString "31/11/1973" = some false := by
-  decide
-
-/-- Ikincil mevzuat bulgusu 6: Ithalatta Haksiz Rekabet Tebligi 2012/11 (RG 16/5/2012) icindeki "28/0/2011". -/
-theorem impossible_date_haksiz_rekabet_2012 :
-    containsSubstr "başvuru üzerine, 28/0/2011 tarihli ve 28008 sayılı Resmî Gazete" "28/0/2011" = true ∧
-    parseNumericDate "28/0/2011" = some (28, 0, 2011) ∧
-    isValidCalendarDateString "28/0/2011" = some false := by
-  decide
-
-/-- Ikincil mevzuat bulgusu 7: 2829 Sayili Kanun Uygulama Yonetmeligi (RG 19/12/1983) icindeki "01/0/1983". -/
-theorem impossible_date_2829_yonetmelik_1983 :
-    containsSubstr "Kanunun yürürlüğe girdiği 01/0/1983 tarihinden itibaren" "01/0/1983" = true ∧
-    parseNumericDate "01/0/1983" = some (1, 0, 1983) ∧
-    isValidCalendarDateString "01/0/1983" = some false := by
-  decide
-
-/-! ### 6. Kurul Kararlarinda Imkansiz Takvim Tarihi Kanitlari (KVKK ve Rekabet Kurumu) -/
-
-/-- KVKK 2019/387 (17/12/2019, VERBIS kayit surelerinin uzatilmasi): Eylul 30 gundur ("31.09.2020"). -/
-theorem impossible_date_kvkk_2019_387 :
-    containsSubstr "belirlenen sürenin 31.09.2020 tarihine" "31.09.2020" = true ∧
-    parseNumericDate "31.09.2020" = some (31, 9, 2020) ∧
-    isValidCalendarDateString "31.09.2020" = some false := by
-  decide
-
-/-- Rekabet Kurulu 26-13/381-150 (09/04/2026): Nisan 30 gundur ("31.04.2026"). -/
-theorem impossible_date_rekabet_26_13_381_150 :
-    containsSubstr "Kurum kayıtlarına 31.04.2026 tarih ve 82621 sayı ile giren" "31.04.2026" = true ∧
-    parseNumericDate "31.04.2026" = some (31, 4, 2026) ∧
-    isValidCalendarDateString "31.04.2026" = some false := by
-  decide
-
-/-- Rekabet Kurulu 19-06/60-24 (07/02/2019): Subat 2018 28 gundur ("31.02.2018"). -/
-theorem impossible_date_rekabet_19_06_60_24 :
-    containsSubstr "31.02.2018 tarihli ve 18-17/302-151 sayılı kararında" "31.02.2018" = true ∧
-    parseNumericDate "31.02.2018" = some (31, 2, 2018) ∧
-    isValidCalendarDateString "31.02.2018" = some false := by
-  decide
-
-/-- Rekabet Kurulu 22-54/823-336 (08/12/2022): Kasim 30 gundur ("31.11.2022"). -/
-theorem impossible_date_rekabet_22_54_823_336 :
-    containsSubstr "Kurum kayıtlarına 31.11.2022 tarih ve 33370 sayı ile intikal eden" "31.11.2022" = true ∧
-    parseNumericDate "31.11.2022" = some (31, 11, 2022) ∧
-    isValidCalendarDateString "31.11.2022" = some false := by
-  decide
-
-/-- Rekabet Kurulu 19-21/309-134 (13/06/2019): 2013 artik yil degildir ("29.02.2013"). -/
-theorem impossible_date_rekabet_19_21_309_134 :
-    containsSubstr "menfi tespit verilmesine ilişkin 29.02.2013 tarih" "29.02.2013" = true ∧
-    parseNumericDate "29.02.2013" = some (29, 2, 2013) ∧
-    isValidCalendarDateString "29.02.2013" = some false := by
+example :
+    (["31.09.2020", "31.04.2026", "31.02.2018", "31.11.2022", "29.02.2013"].all
+      (fun s => isValidCalendarDateString s == some false)) = true := by
   decide
 
 end TrLaw.TextReader

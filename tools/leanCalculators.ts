@@ -1159,6 +1159,81 @@ export function computeGvkTax(t: TaxTariff, incomeRaw: number) {
   };
 }
 
+export const MIN_WAGE_ANNUAL_BASE_2025 = 265256;
+export const MIN_WAGE_ANNUAL_BASE_2026 = 336906;
+
+export function computeGvkWageTaxWithExemption(params: {
+  tariff: TaxTariff;
+  annualTaxBase: number;
+  minWageAnnualBase: number;
+  isWageIncome?: boolean;
+  isHighestWageEmployer?: boolean;
+}) {
+  const income = Math.max(0, Math.round(params.annualTaxBase));
+  const isWage = params.isWageIncome ?? true;
+  const isHighest = params.isHighestWageEmployer ?? true;
+  const gross = computeGvkTax(params.tariff, income);
+  const exemptionTax =
+    isWage && isHighest
+      ? computeGvkTax(params.tariff, Math.min(income, Math.max(0, Math.round(params.minWageAnnualBase)))).tax
+      : 0;
+  const payableTax = Math.max(0, gross.tax - exemptionTax);
+  const netAfterTax = income - payableTax;
+  return {
+    income,
+    grossTax: gross.tax,
+    exemptionTax,
+    payableTax,
+    netAfterTax,
+    effectiveRate: income > 0 ? payableTax / income : 0,
+    marginalRate: gross.marginalRate,
+    slices: gross.slices,
+  };
+}
+
+export type Tck31OffenseCategory =
+  | 'kastenOldurmeM81'
+  | 'nitelikliKastenOldurmeM82'
+  | 'neticesiAgirYaralamaM87_2'
+  | 'neticesiAgirYaralamaM87_4'
+  | 'digerSuc';
+
+export function isM31F4CatalogOffense(offense: Tck31OffenseCategory): boolean {
+  return offense !== 'digerSuc';
+}
+
+export function computeTypedTckPenaltyOutcome(params: {
+  baseDays: number;
+  age: number;
+  offense: Tck31OffenseCategory;
+  culpability?: 'present' | 'absent' | 'undetermined';
+  isAttempt?: boolean;
+  attemptQuarter?: number;
+  isAiding?: boolean;
+  applyM62?: boolean;
+  judgeAppliesM31F4?: boolean;
+}) {
+  const effectiveM31F4 = isM31F4CatalogOffense(params.offense) && Boolean(params.judgeAppliesM31F4);
+  const res = computeTckChain({
+    baseDays: params.baseDays,
+    age: params.age,
+    culpability12to14: params.culpability ?? 'present',
+    isAttempt: params.isAttempt ?? false,
+    attemptQuarter: params.attemptQuarter ?? 2,
+    isAiding: params.isAiding ?? false,
+    applyM62: params.applyM62 ?? false,
+    applyM31F4: effectiveM31F4,
+    ceiling: 'aggravatedLife',
+  });
+  return {
+    effectiveM31F4,
+    outcomeKind: res.outcomeKind,
+    finalDays: res.finalDays,
+    encodedOutcome:
+      res.outcomeKind === 'computed' ? `computed:${res.finalDays}` : res.outcomeKind,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Fıkra ve Tarih Duyarlı AYM İptal Yürürlük Eşiği Değerlendiricisi
 // ---------------------------------------------------------------------------

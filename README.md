@@ -1,5 +1,9 @@
 # lean-turkish-law
 
+[![Lean 4 & Differential CI](https://github.com/mfurkanakinci/lean-turkish-law/actions/workflows/ci.yml/badge.svg)](https://github.com/mfurkanakinci/lean-turkish-law/actions/workflows/ci.yml)
+[![Lean 4.36.0](https://img.shields.io/badge/Lean-v4.36.0_(zero_Mathlib)-4b6cb7.svg)](lean-toolchain)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 Formal verification experiments, statutory citation-graph auditing, and executable deterministic legal calculators for Turkish legislation in **Lean 4 (v4.36.0)**, zero `sorry`, zero Mathlib dependencies.
 
 Live interactive explorer: **[derleme.mfurkan.dev/en/](https://derleme.mfurkan.dev/en/)** (English) · **[derleme.mfurkan.dev](https://derleme.mfurkan.dev)** (Turkish) · Project note (Turkish): **[mfurkan.dev/projeler/mevzuat-derlemesi](https://mfurkan.dev/projeler/mevzuat-derlemesi/)**
@@ -33,13 +37,24 @@ In informal, interpretation-heavy domains like law, "formalizing legislation" ca
 | **3-layer proof split** | Executable universal invariants (`∀`) / concrete `decide` checks | **101** universal + **54** `decide` (= **155**) | `results/axiom_audit.json` |
 | **3-layer proof split** | Graph/audit universal invariants (`∀`) / concrete `decide` checks | **29** universal + **29** `decide` (= **58**) | `results/axiom_audit.json` |
 | **Compile-time examples** | Hardcoded record/regression `example` checks (excluded from theorem count) | **18** | `results/axiom_audit.json` |
+| **Negative controls** | Deliberately false legal claims rejected by the Lean 4 kernel | **12 / 12** (`lean/NegativeControls/NC01..NC12.lean`) | `results/negative_controls.json` |
 | **Executable engines** | Unified statutory calculation engines (`TrLaw.ScopeManifest`) | **10** (TMK 4721 unified; GVK m. 23/18 & TCK m. 31/4 offense guard included) | `lean/TrLaw/ScopeManifest.lean` |
 | **Parity & external oracle** | Lean–TypeScript parity vectors / Independent external legal benchmark cases | **283** parity / **17** external legal cases | `results/golden_vectors.json`, `results/external_legal_cases.json` |
 | **Statute text checks** | Comment-stripped Lean + SHA-256 archived statute checks | **42 / 42** (archive SHA-256 verified: `true`) | `results/statute_anchors.json` |
-| **Level 1 citation linter** | Checked citations (949 primary + 9,451 secondary) | **38,147** (15,029 primary + 23,118 secondary; 0 amending + 0 boilerplate excluded) | `results/summary.json` |
+| **Level 1 citation linter** | Checked citations (949 primary + 9,451 secondary) | **38,147** (15,029 primary + 23,118 secondary; 991 amending + 535 boilerplate excluded) | `results/summary.json` |
 | **Extractor evaluation** | Primary frozen benchmark (`n=35`, `seed=20261209`) v1 → v2 | Precision **85.7% → 100.0%**, Recall **37.5% → 93.8%**, F1 **52.2% → 96.8%** (15/15 regression tests) | `results/extractor_eval.json` |
 | **Secondary & board eval** | Blind samples (`seed=20261211`): secondary (`n=25`) & board decisions (`n=20`) | Secondary precision **100%** (flagged genuine stale/risk **8/10** = 80%); Board precision **100%** | `results/extractor_eval.json` |
 | **Simplification & chains** | Active primary articles with cross-law chains / max reachable laws | **2,440** articles (up to **55** reachable laws, depth **11**; 1,382 repealed-article mentions) | `results/simplification.json` |
+
+#### Proved vs. Runtime-Checked vs. Confirmed-Genuine Fault Split (`results/summary.json["faultSplit"]`)
+
+| Fault category | Count | Verification status |
+| --- | ---: | --- |
+| **Kernel-proved spotlight faults** | **8** | Locked by exact equality theorems in `TrLaw.ExactFaultLists.exact_repealed_list_spotlight_all` (plus **28** compile-time logical-error fixtures in `TrLaw.LogicalErrors`). |
+| **Compiled runtime linter anomalies (primary / secondary)** | **1,141** / **1,443** (total **2,584**) | Produced by the compiled deterministic citation linter (`lake exe trlaw`) over parsed corpus shards — **not** claimed as kernel-proved full-corpus theorems. |
+| **Confirmed genuine against official enacted text** | **72** | Manually verified case-by-case against `mevzuat.gov.tr` and AYM records (**20** primary spotlight + **20** secondary spotlight + **32** logical-error cases). |
+| **Found by manual reading only** | **4** | Targeted manual corpus scan (`results/logical_errors_verified.json`), not Lean-proved. |
+| **Unverified LLM-as-judge readings** | **0** | None. No LLM judge is used to declare statutory faults. |
 
 > **Full-corpus runtime linter note:** `TrLaw.FullCorpus` (35,025 nodes, 15,029 active substantive primary edges) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems. Exact fault-list kernel theorems (`TrLaw.ExactFaultLists`) lock the spotlight subgraph.
 <!-- AUTO:METRICS_TABLE:END -->
@@ -156,7 +171,7 @@ node tools/trlaw-tool.mjs --mcp
 Bu depo, Türk mevzuatı üzerinde Lean 4 (v4.36.0) ile yürütülen iki ayrı katmanı açık biçimde paylaşır:
 
 <!-- AUTO:TR_SUMMARY:START -->
-- **Metin taraması ve atıf linter'ı (Düzey 1):** 949 temel mevzuat (35,025 madde) ile 9,451 ikincil düzenlemedeki **38,147** atıf (15,029 birincil + 23,118 ikincil) incelendi; **0** değişiklik maddesi kenarı ile **0** yürürlük/yürütme/ilga kenarı kusur grafından ayrı tutuldu. Sabit tohumlu (`seed=20261209`) 35 maddelik birincil ölçümde v2 iyileştirmesiyle kesinlik **%100.0**, duyarlılık **%93.8** (v1 başlangıç: %85,7 / %37,5) ölçüldü; ayrıca ikincil mevzuatta 25 kenarlık kör örneklemde kesinlik **%100** (işaretli kenarlarda gerçek risk **8/10**) ve kurul kararlarında 20 pasajlık kör örneklemde kesinlik **%100** elde edildi (`results/extractor_eval.json`).
-- **Çalıştırılabilir hesap çekirdekleri ve zaman bakımından uygulama (Düzey 1.5 ve 2):** **10** birleşik çekirdekte (2429 Tatiller, 2577 İYUK, 6100 HMK / 7201 m. 7/a, 4857 İş / 1475 m. 14, 4857 m. 31 istisna kalıpları, 5237 TCK m. 31 katalog suç tip güvenliği ve m. 7/2, 193 GVK m. 103 ve m. 23/18 asgari ücret istisnası, 4721 TMK birleşik miras/tenkis, 5275 İnfaz, 5510 Emeklilik ve EYT) toplam **213** açık teoremin tamamı (**213/213**) `#print axioms` ile aksiyom-temiz doğrulandı (**101** evrensel kural değişmezi + **54** hesap `decide` kontrolü + **58** graf/denetim teoremi; ayrıca **18** derleme-zamanı `example` kaydı teorem sayımına katılmadan ayrı tutulur). **283** Lean–TypeScript parite vektörü, **17** bağımsız dış hukuki referans vakası ve **42** SHA-256 destekli kanun metni kontrolü sıfır açık kanıt ve sıfır uyarıyla derlendi.
+- **Metin taraması ve atıf linter'ı (Düzey 1):** 949 temel mevzuat (35,025 madde) ile 9,451 ikincil düzenlemedeki **38,147** atıf (15,029 birincil + 23,118 ikincil) incelendi; **991** değişiklik maddesi kenarı ile **535** yürürlük/yürütme/ilga kenarı kusur grafından ayrı tutuldu. Bulgular açıkça ayrıştırıldı: **8** çekirdek-kanıtlı vitrin ihlali (`TrLaw.ExactFaultLists`), **1,141** birincil + **1,443** ikincil derlenmiş çalışma-zamanı linter bulgusu, resmi metinden tek tek doğrulanmış **72** gerçek vaka (20 birincil + 20 ikincil + 32 yapısal/mantıksal vaka), yalnız okumayla bulunan **4** vaka ve **0** doğrulanmamış LLM okuması. Sabit tohumlu (`seed=20261209`) 35 maddelik birincil ölçümde v2 iyileştirmesiyle kesinlik **%100.0**, duyarlılık **%93.8** (v1 başlangıç: %85,7 / %37,5) ölçüldü; ayrıca ikincil mevzuatta 25 kenarlık kör örneklemde kesinlik **%100** (işaretli kenarlarda gerçek risk **8/10**) ve kurul kararlarında 20 pasajlık kör örneklemde kesinlik **%100** elde edildi (`results/extractor_eval.json`).
+- **Çalıştırılabilir hesap çekirdekleri ve zaman bakımından uygulama (Düzey 1.5 ve 2):** **10** birleşik çekirdekte (2429 Tatiller, 2577 İYUK, 6100 HMK / 7201 m. 7/a, 4857 İş / 1475 m. 14, 4857 m. 31 istisna kalıpları, 5237 TCK m. 31 katalog suç tip güvenliği ve m. 7/2, 193 GVK m. 103 ve m. 23/18 asgari ücret istisnası, 4721 TMK birleşik miras/tenkis, 5275 İnfaz, 5510 Emeklilik ve EYT) toplam **213** açık teoremin tamamı (**213/213**) `#print axioms` ile aksiyom-temiz doğrulandı (**101** evrensel kural değişmezi + **54** hesap `decide` kontrolü + **58** graf/denetim teoremi; ayrıca **18** derleme-zamanı `example` kaydı teorem sayımına katılmadan ayrı tutulur). Bilerek yanlış kurulan **12/12** negatif kontrol (`lean/NegativeControls/`) Lean 4 çekirdeği tarafından reddedildi. **283** Lean–TypeScript parite vektörü, **17** bağımsız dış hukuki referans vakası ve **42** SHA-256 destekli kanun metni kontrolü GitHub Actions CI hattında sıfır açık kanıt ve sıfır uyarıyla derlendi.
 <!-- AUTO:TR_SUMMARY:END -->
 - **Sınırlar ve şeffaflık:** Düzeltilen önceki hatalar ve elenen adaylar `CORRECTIONS.md` dosyasında kayıtlıdır. Etkileşimli web arayüzü [derleme.mfurkan.dev](https://derleme.mfurkan.dev) (Türkçe) ve [derleme.mfurkan.dev/en/](https://derleme.mfurkan.dev/en/) (İngilizce) adreslerindedir ([5275 İnfaz](https://derleme.mfurkan.dev/infaz-hesabi/), [5510 Emeklilik ve EYT](https://derleme.mfurkan.dev/emeklilik-eyt/), [4721 Miras ve Tenkis](https://derleme.mfurkan.dev/miras-tenkis/), [İstisnalar ve kalıplar](https://derleme.mfurkan.dev/istisna-ve-islecler/)).

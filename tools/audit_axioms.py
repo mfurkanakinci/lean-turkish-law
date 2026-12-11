@@ -151,6 +151,7 @@ def parse_module_decls(lean_path: Path, module_name: str) -> dict[str, Any]:
 
 
 def main() -> int:
+    check_only = "--check" in sys.argv[1:]
     lean_files = sorted(
         p for p in (LEAN_DIR / "TrLaw").rglob("*.lean") if "Shard" not in p.name
     )
@@ -287,11 +288,12 @@ def main() -> int:
         "modules": per_module,
     }
 
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    (OUT_DIR / "axiom_audit.json").write_text(
-        json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
-    )
+    if not check_only:
+        OUT_DIR.mkdir(parents=True, exist_ok=True)
+        (OUT_DIR / "axiom_audit.json").write_text(
+            json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
 
     print(
         f"✓ Tam aksiyom denetimi gecti: {len(all_theorems)}/{len(all_theorems)} acik teorem temiz "

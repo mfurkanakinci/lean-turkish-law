@@ -6,8 +6,8 @@
     "kanunAndConstitutionActive": 26352,
     "decreeActive": 2770,
     "flaggedPrimaryEdges": 1081,
-    "excludedAmendingClauseEdges": 0,
-    "excludedBoilerplateEdges": 0
+    "excludedAmendingClauseEdges": 991,
+    "excludedBoilerplateEdges": 535
   },
   "unconditionalSample": {
     "totalArticles": 35,

@@ -11,6 +11,7 @@
     "goldenVectorsCount": 283,
     "externalLegalCasesCount": 17,
     "statuteAnchorsCount": 42,
+    "negativeControlsCount": 12,
     "moduleCount": 41,
     "coreModuleCount": 25,
     "shardCount": 16,
@@ -28,6 +29,32 @@
       "compileTimeExamples": 18,
       "fullCorpusRuntimeLinterNote": "TrLaw.FullCorpus (35,025 nodes) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems."
     }
+  },
+  "faultSplit": {
+    "kernelProvedSpotlightFaults": 8,
+    "kernelProvedSpotlightSource": "TrLaw.ExactFaultLists.exact_repealed_list_spotlight_all",
+    "compileTimeLogicalErrorFixtures": 28,
+    "runtimeLinterPrimaryBroken": 1141,
+    "runtimeLinterSecondaryRisk": 1443,
+    "runtimeLinterTotalFlagged": 2584,
+    "confirmedGenuineAgainstEnactedText": 72,
+    "confirmedGenuineBreakdown": {
+      "primaryCitationSpotlight": 20,
+      "secondaryCitationSpotlight": 20,
+      "logicalErrorCases": 32
+    },
+    "foundByReadingOnly": 4,
+    "llmOnlyUnverifiedReadings": 0,
+    "blindAuditPrecision": {
+      "primaryFrozenSampleN": 35,
+      "primaryPrecision": 1.0,
+      "primaryRecall": 0.9375,
+      "secondaryBlindSampleN": 25,
+      "secondaryRealBodyPrecision": 1.0,
+      "secondaryFlaggedGenuineCount": 8,
+      "secondaryFlaggedEvaluated": 10
+    },
+    "note": "Full-corpus anomalies (1,141 primary + 1,443 secondary) come from the compiled deterministic runtime linter (`lake exe trlaw`) and are NOT claimed as kernel-proved full-corpus theorems. Kernel-proved faults are the 8 exact spotlight pairs in `TrLaw.ExactFaultLists` (plus 28 compile-time logical-error fixtures in `TrLaw.LogicalErrors`). 72 individual cases (20 primary + 20 secondary + 32 logical) are manually confirmed genuine against official mevzuat.gov.tr/AYM texts; 4 logical cases were found by reading only; 0 findings rely on unverified LLM readings."
   },
   "combinedKpis": {
     "totalAllInstruments": 10400,

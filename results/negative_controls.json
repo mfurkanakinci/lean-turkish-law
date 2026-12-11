@@ -1,0 +1,129 @@
+{
+  "verifiedDate": "2026-12-11",
+  "leanVersion": "4.36.0",
+  "totalNegativeControls": 12,
+  "rejectedByKernel": 12,
+  "allRejectedAsExpected": true,
+  "cases": [
+    {
+      "id": "NC01",
+      "file": "lean/NegativeControls/NC01_HolidayNoRollover.lean",
+      "statute": "2429 s.K. + 2577 IYUK m. 8/2",
+      "falseClaim": "Deliberately FALSE legal claim: an IYUK deadline served on 2026-10-26 (3-day special term) lands on 2026-10-29 (Republic Day) and stays on 2026-10-29 without rolling forward to 2026-10-30.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC01_HolidayNoRollover.lean:14:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC02",
+      "file": "lean/NegativeControls/NC02_HmkRecessIgnored.lean",
+      "statute": "6100 HMK m. 102-104",
+      "falseClaim": "Deliberately FALSE legal claim: a 14-day HMK appeal deadline served on 2026-07-15 expires on 2026-07-29 inside judicial recess instead of extending to 2026-09-07.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC02_HmkRecessIgnored.lean:14:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC03",
+      "file": "lean/NegativeControls/NC03_Tck31NonCatalogBypass.lean",
+      "statute": "5237 TCK m. 31/4",
+      "falseClaim": "Deliberately FALSE legal claim: a non-catalog offense (.digerSuc) with judgeAppliesM31F4 = true can exceed the 15-year juvenile cap (5475 days) for a 16-year-old offender.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC03_Tck31NonCatalogBypass.lean:15:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC04",
+      "file": "lean/NegativeControls/NC04_Tck7_2PicksHarsherLaw.lean",
+      "statute": "5237 TCK m. 7/2",
+      "falseClaim": "Deliberately FALSE legal claim: for a pre-Law-7593 offense (2025-05-01) adjudicated after Law 7593 (2026-12-10), TCK m. 7/2 picks the harsher post-7593 outcome (> 5475 days) instead of the more favorable pre-7593 juvenile cap.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC04_Tck7_2PicksHarsherLaw.lean:17:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC05",
+      "file": "lean/NegativeControls/NC05_GvkM23_18NaiveDeduction.lean",
+      "statute": "193 GVK m. 23/18",
+      "falseClaim": "Deliberately FALSE legal claim: the 2026 minimum-wage income tax exemption behaves like a naive tax-base deduction (computeTax tariff (income - minBase)) rather than statutory tax-credit bracket inclusion (computeWageTaxPayable tariff minBase income) at 600,000 TL.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC05_GvkM23_18NaiveDeduction.lean:15:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC06",
+      "file": "lean/NegativeControls/NC06_GvkM23_18SecondaryEmployer.lean",
+      "statute": "193 GVK m. 23/18 last sentence",
+      "falseClaim": "Deliberately FALSE legal claim: a secondary employer (isHighestWageEmployer = false) receives a positive minimum-wage tax exemption.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC06_GvkM23_18SecondaryEmployer.lean:19:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC07",
+      "file": "lean/NegativeControls/NC07_IsKanunuAge50FloorViolated.lean",
+      "statute": "4857 Is Kanunu m. 53/5",
+      "falseClaim": "Deliberately FALSE legal claim: a 50-year-old worker with 2 years of tenure gets only 14 days of annual leave instead of the statutory 20-day age floor.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC07_IsKanunuAge50FloorViolated.lean:13:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC08",
+      "file": "lean/NegativeControls/NC08_TmkSpouseShareWithDescendants.lean",
+      "statute": "4721 TMK m. 499/1",
+      "falseClaim": "Deliberately FALSE legal claim: a surviving spouse inheriting alongside first-degree descendants receives 1/2 of the estate instead of 1/4.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC08_TmkSpouseShareWithDescendants.lean:13:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC09",
+      "file": "lean/NegativeControls/NC09_InfazChildM108_9Applied.lean",
+      "statute": "5275 Infaz Kanunu m. 108/9",
+      "falseClaim": "Deliberately FALSE legal claim: a child offender convicted under TCK m. 188 faces the adult 3/4 conditional-release ratio instead of the statutory 2/3 juvenile ratio.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC09_InfazChildM108_9Applied.lean:13:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC10",
+      "file": "lean/NegativeControls/NC10_EmeklilikEytPartialAllowed.lean",
+      "statute": "5510 Gecici m. 95 EYT",
+      "falseClaim": "Deliberately FALSE legal claim: EYT removes the statutory age requirement for 3,600-day partial old-age retirement (.partialAge).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC10_EmeklilikEytPartialAllowed.lean:17:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC11",
+      "file": "lean/NegativeControls/NC11_ExactFaultListSilentDrop.lean",
+      "statute": "Level 1 Citation Graph — TrLaw.ExactFaultLists",
+      "falseClaim": "Deliberately FALSE legal claim: dropping a repealed-target fault from auditSpotlightGraph (claiming only 7 faults instead of 8) still passes kernel verification.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC11_ExactFaultListSilentDrop.lean:14:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC12",
+      "file": "lean/NegativeControls/NC12_Under12CriminalLiability.lean",
+      "statute": "5237 TCK m. 31/1",
+      "falseClaim": "Deliberately FALSE legal claim: a 10-year-old child can receive a positive criminal prison sentence (> 0 days).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC12_Under12CriminalLiability.lean:13:2: error: Tactic `decide` proved that the proposition"
+    }
+  ]
+}

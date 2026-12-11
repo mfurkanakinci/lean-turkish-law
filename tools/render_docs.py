@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Render and verify README.md and CORRECTIONS.md metrics directly from results/*.json.
+"""Render and verify README.md, CORRECTIONS.md, and REPRODUCE.md directly from results/*.json.
 
-Zero hand-typed number drift: every headline count in README.md and CORRECTIONS.md is
+Zero hand-typed number drift: every headline count in README.md, CORRECTIONS.md, and REPRODUCE.md is
 derived from `results/summary.json`, `results/axiom_audit.json`, `results/statute_anchors.json`,
-`results/extractor_eval.json`, `results/external_legal_cases.json`, and `results/simplification.json`.
+`results/extractor_eval.json`, `results/external_legal_cases.json`, `results/negative_controls.json`,
+and `results/simplification.json`.
 
 Usage:
-  python3 tools/render_docs.py          # rewrite synced blocks in README.md & CORRECTIONS.md
+  python3 tools/render_docs.py          # rewrite synced blocks in README.md, CORRECTIONS.md & REPRODUCE.md
   python3 tools/render_docs.py --check  # fail with exit code 1 if docs are out of sync
 """
 
@@ -36,17 +37,20 @@ def replace_block(text: str, marker: str, replacement: str) -> str:
     return pattern.sub(lambda _: new_block, text, count=1)
 
 
-def build_blocks() -> tuple[str, str, str]:
+def build_blocks() -> tuple[str, str, str, str]:
     summary = load_json("summary.json")
     axiom = load_json("axiom_audit.json")
     anchors = load_json("statute_anchors.json")
     eval_data = load_json("extractor_eval.json")
     ext_cases = load_json("external_legal_cases.json")
+    neg_ctrl = load_json("negative_controls.json")
     simp = load_json("simplification.json")
 
     lean = summary["lean"]
     comb = summary["combinedKpis"]
     kpis = summary["kpis"]
+    fs = summary["faultSplit"]
+    fs_bd = fs["confirmedGenuineBreakdown"]
     tb = axiom["threeLayerBreakdown"]
     u = eval_data["unconditionalSample"]
     u_v1 = u["baselineV1"]
@@ -64,6 +68,7 @@ def build_blocks() -> tuple[str, str, str]:
 | **3-layer proof split** | Executable universal invariants (`∀`) / concrete `decide` checks | **{tb['executableUniversalInvariants']}** universal + **{tb['executableConcreteDecideChecks']}** `decide` (= **{tb['executableTotal']}**) | `results/axiom_audit.json` |
 | **3-layer proof split** | Graph/audit universal invariants (`∀`) / concrete `decide` checks | **{tb['graphAuditUniversalInvariants']}** universal + **{tb['graphAuditConcreteDecideChecks']}** `decide` (= **{tb['graphAuditTotal']}**) | `results/axiom_audit.json` |
 | **Compile-time examples** | Hardcoded record/regression `example` checks (excluded from theorem count) | **{tb['compileTimeExamples']}** | `results/axiom_audit.json` |
+| **Negative controls** | Deliberately false legal claims rejected by the Lean 4 kernel | **{neg_ctrl['rejectedByKernel']} / {neg_ctrl['totalNegativeControls']}** (`lean/NegativeControls/NC01..NC{neg_ctrl['totalNegativeControls']:02d}.lean`) | `results/negative_controls.json` |
 | **Executable engines** | Unified statutory calculation engines (`TrLaw.ScopeManifest`) | **{lean['unifiedEngineCount']}** (TMK 4721 unified; GVK m. 23/18 & TCK m. 31/4 offense guard included) | `lean/TrLaw/ScopeManifest.lean` |
 | **Parity & external oracle** | Lean–TypeScript parity vectors / Independent external legal benchmark cases | **{lean['goldenVectorsCount']}** parity / **{len(ext_cases['cases'])}** external legal cases | `results/golden_vectors.json`, `results/external_legal_cases.json` |
 | **Statute text checks** | Comment-stripped Lean + SHA-256 archived statute checks | **{anchors['totalAnchors']} / {anchors['totalAnchors']}** (archive SHA-256 verified: `{str(anchors['archiveVerified']).lower()}`) | `results/statute_anchors.json` |
@@ -72,55 +77,80 @@ def build_blocks() -> tuple[str, str, str]:
 | **Secondary & board eval** | Blind samples (`seed=20261211`): secondary (`n=25`) & board decisions (`n=20`) | Secondary precision **{sec_s['realBodyCitationPrecision']*100:.0f}%** (flagged genuine stale/risk **{sec_s['flaggedGenuineStaleOrRiskCount']}/{sec_s['flaggedEdgesEvaluated']}** = {sec_s['flaggedGenuineStaleOrRiskRate']*100:.0f}%); Board precision **{brd_s['lawMentionPrecision']*100:.0f}%** | `results/extractor_eval.json` |
 | **Simplification & chains** | Active primary articles with cross-law chains / max reachable laws | **{cc['activeArticlesWithCrossLaw']:,}** articles (up to **{cc['closure']['max']}** reachable laws, depth **{cc['closure']['maxDepth']}**; {br['repealedArticleSummary']['totalMentions']:,} repealed-article mentions) | `results/simplification.json` |
 
+#### Proved vs. Runtime-Checked vs. Confirmed-Genuine Fault Split (`results/summary.json["faultSplit"]`)
+
+| Fault category | Count | Verification status |
+| --- | ---: | --- |
+| **Kernel-proved spotlight faults** | **{fs['kernelProvedSpotlightFaults']}** | Locked by exact equality theorems in `TrLaw.ExactFaultLists.exact_repealed_list_spotlight_all` (plus **{fs['compileTimeLogicalErrorFixtures']}** compile-time logical-error fixtures in `TrLaw.LogicalErrors`). |
+| **Compiled runtime linter anomalies (primary / secondary)** | **{fs['runtimeLinterPrimaryBroken']:,}** / **{fs['runtimeLinterSecondaryRisk']:,}** (total **{fs['runtimeLinterTotalFlagged']:,}**) | Produced by the compiled deterministic citation linter (`lake exe trlaw`) over parsed corpus shards — **not** claimed as kernel-proved full-corpus theorems. |
+| **Confirmed genuine against official enacted text** | **{fs['confirmedGenuineAgainstEnactedText']}** | Manually verified case-by-case against `mevzuat.gov.tr` and AYM records (**{fs_bd['primaryCitationSpotlight']}** primary spotlight + **{fs_bd['secondaryCitationSpotlight']}** secondary spotlight + **{fs_bd['logicalErrorCases']}** logical-error cases). |
+| **Found by manual reading only** | **{fs['foundByReadingOnly']}** | Targeted manual corpus scan (`results/logical_errors_verified.json`), not Lean-proved. |
+| **Unverified LLM-as-judge readings** | **{fs['llmOnlyUnverifiedReadings']}** | None. No LLM judge is used to declare statutory faults. |
+
 > **Full-corpus runtime linter note:** `TrLaw.FullCorpus` ({kpis['totalArticles']:,} nodes, {kpis['activeSubstantiveEdges']:,} active substantive primary edges) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems. Exact fault-list kernel theorems (`TrLaw.ExactFaultLists`) lock the spotlight subgraph."""
 
-    tr_summary_md = f"""- **Metin taraması ve atıf linter'ı (Düzey 1):** {comb['primaryInstruments']} temel mevzuat ({kpis['totalArticles']:,} madde) ile {comb['secondaryInstruments']:,} ikincil düzenlemedeki **{comb['totalCheckedCitations']:,}** atıf ({comb['primaryCitations']:,} birincil + {comb['secondaryCitations']:,} ikincil) incelendi; **{pops['excludedAmendingClauseEdges']:,}** değişiklik maddesi kenarı ile **{pops['excludedBoilerplateEdges']:,}** yürürlük/yürütme/ilga kenarı kusur grafından ayrı tutuldu. Sabit tohumlu (`seed=20261209`) 35 maddelik birincil ölçümde v2 iyileştirmesiyle kesinlik **%{u['precision']*100:.1f}**, duyarlılık **%{u['recall']*100:.1f}** (v1 başlangıç: %85,7 / %37,5) ölçüldü; ayrıca ikincil mevzuatta 25 kenarlık kör örneklemde kesinlik **%{sec_s['realBodyCitationPrecision']*100:.0f}** (işaretli kenarlarda gerçek risk **{sec_s['flaggedGenuineStaleOrRiskCount']}/10**) ve kurul kararlarında 20 pasajlık kör örneklemde kesinlik **%{brd_s['lawMentionPrecision']*100:.0f}** elde edildi (`results/extractor_eval.json`).
-- **Çalıştırılabilir hesap çekirdekleri ve zaman bakımından uygulama (Düzey 1.5 ve 2):** **{lean['unifiedEngineCount']}** birleşik çekirdekte (2429 Tatiller, 2577 İYUK, 6100 HMK / 7201 m. 7/a, 4857 İş / 1475 m. 14, 4857 m. 31 istisna kalıpları, 5237 TCK m. 31 katalog suç tip güvenliği ve m. 7/2, 193 GVK m. 103 ve m. 23/18 asgari ücret istisnası, 4721 TMK birleşik miras/tenkis, 5275 İnfaz, 5510 Emeklilik ve EYT) toplam **{axiom['totalPublicTheorems']}** açık teoremin tamamı (**{axiom['axiomCleanTheorems']}/{axiom['totalPublicTheorems']}**) `#print axioms` ile aksiyom-temiz doğrulandı (**{tb['executableUniversalInvariants']}** evrensel kural değişmezi + **{tb['executableConcreteDecideChecks']}** hesap `decide` kontrolü + **{tb['graphAuditTotal']}** graf/denetim teoremi; ayrıca **{tb['compileTimeExamples']}** derleme-zamanı `example` kaydı teorem sayımına katılmadan ayrı tutulur). **{lean['goldenVectorsCount']}** Lean–TypeScript parite vektörü, **{len(ext_cases['cases'])}** bağımsız dış hukuki referans vakası ve **{anchors['totalAnchors']}** SHA-256 destekli kanun metni kontrolü sıfır açık kanıt ve sıfır uyarıyla derlendi."""
+    tr_summary_md = f"""- **Metin taraması ve atıf linter'ı (Düzey 1):** {comb['primaryInstruments']} temel mevzuat ({kpis['totalArticles']:,} madde) ile {comb['secondaryInstruments']:,} ikincil düzenlemedeki **{comb['totalCheckedCitations']:,}** atıf ({comb['primaryCitations']:,} birincil + {comb['secondaryCitations']:,} ikincil) incelendi; **{pops['excludedAmendingClauseEdges']:,}** değişiklik maddesi kenarı ile **{pops['excludedBoilerplateEdges']:,}** yürürlük/yürütme/ilga kenarı kusur grafından ayrı tutuldu. Bulgular açıkça ayrıştırıldı: **{fs['kernelProvedSpotlightFaults']}** çekirdek-kanıtlı vitrin ihlali (`TrLaw.ExactFaultLists`), **{fs['runtimeLinterPrimaryBroken']:,}** birincil + **{fs['runtimeLinterSecondaryRisk']:,}** ikincil derlenmiş çalışma-zamanı linter bulgusu, resmi metinden tek tek doğrulanmış **{fs['confirmedGenuineAgainstEnactedText']}** gerçek vaka ({fs_bd['primaryCitationSpotlight']} birincil + {fs_bd['secondaryCitationSpotlight']} ikincil + {fs_bd['logicalErrorCases']} yapısal/mantıksal vaka), yalnız okumayla bulunan **{fs['foundByReadingOnly']}** vaka ve **{fs['llmOnlyUnverifiedReadings']}** doğrulanmamış LLM okuması. Sabit tohumlu (`seed=20261209`) 35 maddelik birincil ölçümde v2 iyileştirmesiyle kesinlik **%{u['precision']*100:.1f}**, duyarlılık **%{u['recall']*100:.1f}** (v1 başlangıç: %85,7 / %37,5) ölçüldü; ayrıca ikincil mevzuatta 25 kenarlık kör örneklemde kesinlik **%{sec_s['realBodyCitationPrecision']*100:.0f}** (işaretli kenarlarda gerçek risk **{sec_s['flaggedGenuineStaleOrRiskCount']}/10**) ve kurul kararlarında 20 pasajlık kör örneklemde kesinlik **%{brd_s['lawMentionPrecision']*100:.0f}** elde edildi (`results/extractor_eval.json`).
+- **Çalıştırılabilir hesap çekirdekleri ve zaman bakımından uygulama (Düzey 1.5 ve 2):** **{lean['unifiedEngineCount']}** birleşik çekirdekte (2429 Tatiller, 2577 İYUK, 6100 HMK / 7201 m. 7/a, 4857 İş / 1475 m. 14, 4857 m. 31 istisna kalıpları, 5237 TCK m. 31 katalog suç tip güvenliği ve m. 7/2, 193 GVK m. 103 ve m. 23/18 asgari ücret istisnası, 4721 TMK birleşik miras/tenkis, 5275 İnfaz, 5510 Emeklilik ve EYT) toplam **{axiom['totalPublicTheorems']}** açık teoremin tamamı (**{axiom['axiomCleanTheorems']}/{axiom['totalPublicTheorems']}**) `#print axioms` ile aksiyom-temiz doğrulandı (**{tb['executableUniversalInvariants']}** evrensel kural değişmezi + **{tb['executableConcreteDecideChecks']}** hesap `decide` kontrolü + **{tb['graphAuditTotal']}** graf/denetim teoremi; ayrıca **{tb['compileTimeExamples']}** derleme-zamanı `example` kaydı teorem sayımına katılmadan ayrı tutulur). Bilerek yanlış kurulan **{neg_ctrl['rejectedByKernel']}/{neg_ctrl['totalNegativeControls']}** negatif kontrol (`lean/NegativeControls/`) Lean 4 çekirdeği tarafından reddedildi. **{lean['goldenVectorsCount']}** Lean–TypeScript parite vektörü, **{len(ext_cases['cases'])}** bağımsız dış hukuki referans vakası ve **{anchors['totalAnchors']}** SHA-256 destekli kanun metni kontrolü GitHub Actions CI hattında sıfır açık kanıt ve sıfır uyarıyla derlendi."""
 
     corr_block_md = f"""### CORR-05 — 2026-12-09 (updated {summary['generatedDate']}) — Honest three-layer proof classification & full axiom audit
 - **Before:** Executable calculator theorems, graph/audit checks, and hardcoded list `by decide` checks were reported as a single combined count, and `#print axioms` covered only 59 theorems.
 - **After:** Hardcoded record checks in `LogicalErrors.lean`, `EnhancementsAudit.lean`, and `TextReader.lean` were demoted from `theorem` to compile-time `example` (**{tb['compileTimeExamples']}** examples, excluded from theorem totals). All **{axiom['totalPublicTheorems']}** remaining public theorems are automatically checked by `tools/audit_axioms.py` (**{axiom['axiomCleanTheorems']}/{axiom['totalPublicTheorems']}** axiom-clean: **{tb['executableUniversalInvariants']}** executable universal invariants + **{tb['executableConcreteDecideChecks']}** executable `decide` checks + **{tb['graphAuditUniversalInvariants']}** graph/audit universal invariants + **{tb['graphAuditConcreteDecideChecks']}** graph/audit `decide` checks).
 
-### CORR-06 — 2026-12-11 — GVK m. 23/18 exemption, TCK m. 31/4 offense guard, and boilerplate isolation
-- **Before:** `Gvk193.lean` modeled Art. 103 brackets without the Art. 23/18 minimum-wage income tax exemption; `Tck5237.lean` accepted a raw `applyM31F4 : Bool` without constraining to the statutory catalog offenses (Arts. 81, 82, 87/2, 87/4); primary fault counts mixed effective-date/repeal boilerplate clauses (`{pops['excludedBoilerplateEdges']}` edges) into substantive citations; and `Tmk4721.lean` and `MirasTenkis4721.lean` were counted as two separate engines.
-- **After:** Formalized GVK m. 23/18 (2025/2026 official bases, bracket-inclusion superadditivity theorem, cap, highest-employer rule); added `Tck31OffenseCategory` and proved non-catalog offenses never bypass juvenile caps; consolidated TMK 4721 into a single unified engine (`{lean['unifiedEngineCount']}` total engines with explicit `TrLaw.ScopeManifest` exclusions); separated amending/boilerplate clauses and improved multi-article KHK/long-title extraction (frozen `n=35` recall `{u_v1['recall']*100:.1f}% → {u['recall']*100:.1f}%`); added `{len(ext_cases['cases'])}` independent external legal benchmark cases (`results/external_legal_cases.json`) and SHA-256 archived statute anchors (`{anchors['totalAnchors']}/{anchors['totalAnchors']}`)."""
+### CORR-06 — 2026-12-11 — GVK m. 23/18 exemption, TCK m. 31/4 offense guard, boilerplate isolation, negative controls, fault-split & CI
+- **Before:** `Gvk193.lean` modeled Art. 103 brackets without the Art. 23/18 minimum-wage income tax exemption; `Tck5237.lean` accepted a raw `applyM31F4 : Bool` without constraining to the statutory catalog offenses (Arts. 81, 82, 87/2, 87/4); primary fault counts mixed effective-date/repeal boilerplate clauses (`{pops['excludedBoilerplateEdges']}` edges) into substantive citations; `Tmk4721.lean` and `MirasTenkis4721.lean` were counted as two separate engines; `summary.json` lacked an explicit proved-vs-read fault split; and the repository had no GitHub Actions CI or negative-control suite.
+- **After:** Formalized GVK m. 23/18 (2025/2026 official bases, bracket-inclusion superadditivity theorem, cap, highest-employer rule); added `Tck31OffenseCategory` and proved non-catalog offenses never bypass juvenile caps; consolidated TMK 4721 into a single unified engine (`{lean['unifiedEngineCount']}` total engines with explicit `TrLaw.ScopeManifest` exclusions); separated amending (`{pops['excludedAmendingClauseEdges']}`) and boilerplate (`{pops['excludedBoilerplateEdges']}`) clauses and improved multi-article KHK/long-title extraction (frozen `n=35` recall `{u_v1['recall']*100:.1f}% → {u['recall']*100:.1f}%`); added `{len(ext_cases['cases'])}` independent external legal benchmark cases (`results/external_legal_cases.json`), `{neg_ctrl['rejectedByKernel']}/{neg_ctrl['totalNegativeControls']}` Lean 4 kernel negative controls (`lean/NegativeControls/`), explicit `faultSplit` reporting (`{fs['kernelProvedSpotlightFaults']}` kernel-proved spotlight / `{fs['runtimeLinterTotalFlagged']:,}` compiled runtime-linter flagged / `{fs['confirmedGenuineAgainstEnactedText']}` text-confirmed genuine / `{fs['foundByReadingOnly']}` reading-only / `0` LLM-only), SHA-256 archived statute anchors (`{anchors['totalAnchors']}/{anchors['totalAnchors']}`), and automated GitHub Actions CI (`.github/workflows/ci.yml`)."""
 
-    return metrics_md, tr_summary_md, corr_block_md
+    repro_header_md = (
+        f"This guide explains how to rebuild every Lean 4 theorem in `lean-turkish-law` "
+        f"(**{axiom['axiomCleanTheorems']}** axiom-clean public theorems + **{tb['compileTimeExamples']}** compile-time examples, "
+        f"**0** `sorry`, **{lean['lakeBuildTasks']}** Lake build jobs), verify **{neg_ctrl['rejectedByKernel']}/{neg_ctrl['totalNegativeControls']}** "
+        f"kernel-rejected negative controls, **{lean['goldenVectorsCount']}** Lean–TypeScript golden vectors, "
+        f"**{len(ext_cases['cases'])}** independent external legal benchmark cases, and **{anchors['totalAnchors']}** statute anchors, "
+        f"run the deterministic CLI/MCP tool, and independently audit any published finding against official Turkish legal sources."
+    )
+
+    return metrics_md, tr_summary_md, corr_block_md, repro_header_md
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--check", action="store_true", help="Exit 1 if README.md or CORRECTIONS.md is out of sync.")
+    parser.add_argument("--check", action="store_true", help="Exit 1 if docs are out of sync.")
     args = parser.parse_args()
 
-    metrics_md, tr_summary_md, corr_block_md = build_blocks()
+    metrics_md, tr_summary_md, corr_block_md, repro_header_md = build_blocks()
 
     readme_path = REPO_ROOT / "README.md"
     corr_path = REPO_ROOT / "CORRECTIONS.md"
+    repro_path = REPO_ROOT / "REPRODUCE.md"
 
     readme_orig = readme_path.read_text(encoding="utf-8")
     corr_orig = corr_path.read_text(encoding="utf-8")
+    repro_orig = repro_path.read_text(encoding="utf-8")
 
     readme_new = replace_block(readme_orig, "METRICS_TABLE", metrics_md)
     readme_new = replace_block(readme_new, "TR_SUMMARY", tr_summary_md)
     corr_new = replace_block(corr_orig, "CORR_LATEST", corr_block_md)
+    repro_new = replace_block(repro_orig, "REPRODUCE_HEADER", repro_header_md)
 
     if args.check:
         ok = True
-        if readme_new != readme_orig:
-            print("DRIFT: README.md is out of sync with results/*.json (run python3 tools/render_docs.py)", file=sys.stderr)
-            ok = False
-        if corr_new != corr_orig:
-            print("DRIFT: CORRECTIONS.md is out of sync with results/*.json (run python3 tools/render_docs.py)", file=sys.stderr)
-            ok = False
+        for label, old, new in [
+            ("README.md", readme_orig, readme_new),
+            ("CORRECTIONS.md", corr_orig, corr_new),
+            ("REPRODUCE.md", repro_orig, repro_new),
+        ]:
+            if new != old:
+                print(f"DRIFT: {label} is out of sync with results/*.json (run python3 tools/render_docs.py)", file=sys.stderr)
+                ok = False
         if not ok:
             return 1
-        print("OK: README.md and CORRECTIONS.md are 100% in sync with results/*.json.")
+        print("OK: README.md, CORRECTIONS.md, and REPRODUCE.md are 100% in sync with results/*.json.")
         return 0
 
     readme_path.write_text(readme_new, encoding="utf-8")
     corr_path.write_text(corr_new, encoding="utf-8")
-    print("OK: Rendered README.md and CORRECTIONS.md directly from results/*.json.")
+    repro_path.write_text(repro_new, encoding="utf-8")
+    print("OK: Rendered README.md, CORRECTIONS.md, and REPRODUCE.md directly from results/*.json.")
     return 0
 
 

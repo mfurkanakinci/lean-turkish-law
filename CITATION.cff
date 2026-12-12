@@ -2,6 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software or its Lean 4 formalizations of Turkish legislation, please cite it as below."
 title: "lean-turkish-law: Formal Verification, Statutory Citation-Graph Auditing, and Defeasible Legal Reasoning for Turkish Legislation in Lean 4"
 type: software
+version: "0.1.0"
+date-released: "2026-12-12"
 authors:
   - family-names: "Akinci"
     given-names: "Muhammed Furkan"

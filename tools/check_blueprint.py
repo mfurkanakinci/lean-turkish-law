@@ -612,7 +612,7 @@ def build_and_verify() -> tuple[dict[str, Any], list[str]]:
         anchors_by_mod.setdefault(a["leanModule"], []).append(a["id"])
     reading_sizes = {
         m["moduleId"]: m.get("readingSpaceSize", 1)
-        for m in reasoning.get("expandedRouteCModules", [])
+        for m in reasoning.get("expandedReasoningModules", [])
     }
     reading_sizes["TrLaw.Reasoning.Kvkk5651Readings"] = reasoning.get("dimensions", {}).get("readings", 16)
 

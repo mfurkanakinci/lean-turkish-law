@@ -3920,7 +3920,7 @@ export function evalIsKanunuM31(inp: M31Input): M31Result {
 
 
 /* ============================================================================
- * ROUTE C: TrLaw.Reasoning.* (1:1 TypeScript parity mirror)
+ * LEVEL 3 REASONING: TrLaw.Reasoning.* (1:1 TypeScript parity mirror)
  * ============================================================================ */
 
 export type ReasoningStatusTag = 'sat' | 'viol' | 'undet' | 'conf';

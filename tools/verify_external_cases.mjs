@@ -14,6 +14,13 @@ import * as calc from './leanCalculators.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const data = JSON.parse(readFileSync(join(dirname(here), 'results/external_legal_cases.json'), 'utf8'));
+const reasoningData = JSON.parse(readFileSync(join(dirname(here), 'results/reasoning.json'), 'utf8'));
+const showcaseByKey = new Map();
+for (const mod of reasoningData.expandedReasoningModules || []) {
+  for (const sc of mod.cases || []) {
+    showcaseByKey.set(`${mod.moduleId}::${sc.id}`, sc);
+  }
+}
 
 function assertEq(caseId, field, actual, expected) {
   if (actual !== expected) {
@@ -193,6 +200,36 @@ for (const c of data.cases) {
     for (const [k, v] of Object.entries(exp)) {
       assertEq(c.id, k, JSON.stringify(res[k]), JSON.stringify(v));
     }
+  } else if (c.engine === 'lean_reasoning_showcase') {
+    const hit = showcaseByKey.get(`${inp.moduleId}::${inp.caseId}`);
+    if (!hit) {
+      console.error(`FAIL [${c.id}] missing compiled Lean showcase ${inp.moduleId}::${inp.caseId}`);
+      process.exit(1);
+    }
+    assertEq(c.id, 'status', hit.status, exp.status);
+    if (!Array.isArray(hit.reasons)) {
+      console.error(`FAIL [${c.id}] compiled Lean showcase missing kernel reasons array`);
+      process.exit(1);
+    }
+    if (!Array.isArray(exp.requiredReasons)) {
+      console.error(`FAIL [${c.id}] expected.requiredReasons must be an array`);
+      process.exit(1);
+    }
+    if ((exp.status !== 'sat' || hit.reasons.length > 0) && exp.requiredReasons.length === 0) {
+      console.error(`FAIL [${c.id}] showcase case with non-sat status or non-empty kernel reasons must assert requiredReasons`);
+      process.exit(1);
+    }
+    for (const reqReason of exp.requiredReasons) {
+      if (!hit.reasons.includes(reqReason)) {
+        console.error(`FAIL [${c.id}] missing expected kernel reason=${reqReason}; got=${JSON.stringify(hit.reasons)}`);
+        process.exit(1);
+      }
+    }
+    if (typeof exp.detail !== 'string' || exp.detail.length === 0) {
+      console.error(`FAIL [${c.id}] expected.detail must be a non-empty string`);
+      process.exit(1);
+    }
+    assertEq(c.id, 'detail', hit.detail, exp.detail);
   } else {
     console.error(`Unknown engine: ${c.engine}`);
     process.exit(1);

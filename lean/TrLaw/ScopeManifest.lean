@@ -204,7 +204,7 @@ def allEngineScopes : List EngineScope := [
   }
 ]
 
-/-- Route C muhakeme, acik doku ve parametrik yorum modulleri (10 hesap cekirdeginden ayri yayimlanir). -/
+/-- Duzey 3 muhakeme, acik doku ve parametrik yorum modulleri (10 hesap cekirdeginden ayri yayimlanir). -/
 def allReasoningScopes : List EngineScope := [
   {
     engineId := "reasoning-verdict"

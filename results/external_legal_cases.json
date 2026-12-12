@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-11",
+  "updatedAt": "2026-12-12",
   "purpose": "Lean 4 ikilisinin kendi urettigi uygulama paritesi vektorlerinden (`golden_vectors.json`) bagimsiz olarak, resmi mevzuat metinleri, Resmi Gazete kararlari, kurum genelgeleri ve yerlesik yuksek mahkeme/doktrin kurallarindan derlenen dissal hukuki referans vakalari.",
   "cases": [
     {
@@ -478,6 +478,294 @@
       "expected": {
         "c4": "constitutionalReview:m104_17_c4_explicitly_regulated_by_statute",
         "c5": "applyKanunOverConflictingCbkM104_17"
+      }
+    },
+    {
+      "id": "EXT-HR-01",
+      "engine": "lean_reasoning_showcase",
+      "authority": "2709 sayili Anayasa m. 15/2 + ICCPR m. 19/1 + BM Insan Haklari Komitesi Genel Yorum No. 34 para. 5 ve 9 (AIHS m. 15/2 ve ICCPR m. 4/2 listelerinden ayri mutlak ic alan korumasi)",
+      "legalProposition": "Olaganustu hal (OHAL) rejiminde dahi dusunce, vicdan ve kanaat ozgurlugunun ic alani (forum internum) AY m. 15/2 ve BM Insan Haklari Komitesi Genel Yorum No. 34 para. 5 ve 9 geregi olcululuk veya milletlerarasi hukuk uyumu ileri surulerek askiya alinamaz (AIHS m. 15/2 ve ICCPR m. 4/2 kanaat ozgurlugunu ayrica saymasa da); mudahale her kosulda ihlaldir (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.HumanRightsIndividualAppDefeasible", "caseId": "HR-AY15-CORE" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["ay2709_m15_2_iccpr_m19_1_gc34_forum_internum_absolute_bar"],
+        "detail": "forumInternum in stateOfEmergency"
+      }
+    },
+    {
+      "id": "EXT-HR-02",
+      "engine": "lean_reasoning_showcase",
+      "authority": "6216 sayili Kanun m. 45/2 (Olagan basvuru yollarinin tuketilmesi sarti)",
+      "legalProposition": "Bireysel basvuru 30 gunluk sure icinde yapilsa bile olagan idari ve yargisal basvuru yollari tuketilmeden AYM onunde kabul edilebilir sayilamaz (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.HumanRightsIndividualAppDefeasible", "caseId": "HR-6216-EXH" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["kanun6216_m45_2_ordinary_remedies_not_exhausted"],
+        "detail": "ordinaryRemediesExhausted=false"
+      }
+    },
+    {
+      "id": "EXT-GAP-01",
+      "engine": "lean_reasoning_showcase",
+      "authority": "5237 sayili TCK m. 2/3 ve 2709 sayili Anayasa m. 38 (Ceza hukukunda kiyas yasagi)",
+      "legalProposition": "Kanunlarin suc ve ceza iceren hukumlerinin uygulanmasinda kiyas yapilamaz; en genis amacsal okuma altinda bile gercek boslukta ceza kiyasi ihlal sonucunu verir (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible", "caseId": "GAP-TCK2" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["tck5237_m2_3_suc_ve_ceza_kiyas_yasagi"],
+        "detail": "crimeOrPenaltyNorm analogy barred"
+      }
+    },
+    {
+      "id": "EXT-GAP-02",
+      "engine": "lean_reasoning_showcase",
+      "authority": "2797 sayili Yargitay Kanunu m. 45/5 + 4721 sayili TMK m. 1/3 (IBK ile HGK/CGK ayrimi)",
+      "legalProposition": "Yargitay Ictihadi Birlestirme Kararlari benzer hukuki konularda adliye mahkemelerini baglar; buna karsilik ayni dosyaya ozgu bozma disindaki genel HGK/CGK kararlari genel baglayici sayilamaz (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible", "caseId": "GAP-HGK" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["ictihat_genel_baglayicilik_iddiasi_gecersiz"],
+        "detail": "falseGeneralBindingClaim"
+      }
+    },
+    {
+      "id": "EXT-COM-01",
+      "engine": "lean_reasoning_showcase",
+      "authority": "6102 sayili TTK m. 421/1 dorduncu cumle (Esas sozlesme degisikliginde nisap tabani)",
+      "legalProposition": "Anonim sirkette esas sozlesme degisikligi icin kanunun aradigi %50 ilk toplanti nisabini esas sozlesmeyle asagi ceken hukum gecersizdir; %30 katilimla alinan karar ihlal uretir (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.CommercialCorporateTaxDefeasible", "caseId": "COM-TTK421" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["ttk6102_m421_1_first_meeting_50pct_quorum_not_met"],
+        "detail": "30% present vs 50% statutory floor"
+      }
+    },
+    {
+      "id": "EXT-COM-02",
+      "engine": "lean_reasoning_showcase",
+      "authority": "213 sayili VUK m. 114 (Bes yillik tarh zamanasimi)",
+      "legalProposition": "2020 yilinda dogan ve durma sebebi bulunmayan vergi alacagi 31.12.2025'e kadar teblig edilmediginde 05.01.2026 tarihli tarhiyat tebligi zamanasimina ugramistir (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.CommercialCorporateTaxDefeasible", "caseId": "COM-VUK114" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["vuk213_m114_assessment_prescribed"],
+        "detail": "2020 event notified 2026-01-05"
+      }
+    },
+    {
+      "id": "EXT-CLP-01",
+      "engine": "lean_reasoning_showcase",
+      "authority": "6502 sayili TKHK m. 48/4 + Mesafeli Sozlesmeler Yonetmeligi m. 10/2",
+      "legalProposition": "Mesafeli sozlesmede satici on bilgilendirme yukumlulugunu yerine getirmediginde tuketicinin cayma hakki 14 gunle sinirli kalmaz; 30. gunde kullanilan cayma hakki gecerlidir (sat).",
+      "input": { "moduleId": "TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible", "caseId": "CLP-TKHK48" },
+      "expected": {
+        "status": "sat",
+        "requiredReasons": [],
+        "detail": "1-year extended withdrawal window"
+      }
+    },
+    {
+      "id": "EXT-CLP-02",
+      "engine": "lean_reasoning_showcase",
+      "authority": "6098 sayili TBK m. 344/1-2 (Konut ve catili isyeri kirasinda TUFE 12 aylik ortalama tavan siniri)",
+      "legalProposition": "Yenilenen kira doneminde bir onceki kira yilindaki 12 aylik TUFE ortalama degisim oranini asan kira artis sartlari tavani asan kisim yonunden gecersizdir (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible", "caseId": "CLP-TBK344" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["tbk6098_m344_1_2_exceeds_cpi_12m_avg"],
+        "detail": "cap breach blocked"
+      }
+    },
+    {
+      "id": "EXT-EXE-01",
+      "engine": "lean_reasoning_showcase",
+      "authority": "2004 sayili IIK m. 62/1 ve m. 66/1 (Odeme emrine yedi gunluk itiraz suresi)",
+      "legalProposition": "01.04.2026 tarihinde teblig edilen odeme emrine 10.04.2026 tarihinde (9. gunde) yapilan itiraz yedi gunluk sureyi astigi icin takibi durdurmaz (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.ExecutionEnforcementDefeasible", "caseId": "EXE-M62-LATE" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["iik2004_m62_1_seven_day_objection_deadline_expired"],
+        "detail": "2026-04-01 -> 2026-04-10 (9d)"
+      }
+    },
+    {
+      "id": "EXT-EXE-02",
+      "engine": "lean_reasoning_showcase",
+      "authority": "2004 sayili IIK m. 83/a ve m. 82/1-12 (Haczedilmezlikten onceden feragat yasagi)",
+      "legalProposition": "IIK m. 82 kapsamindaki haczedilemeyen mal ve haklarin hacizden once haczedilebilecegine iliskin anlasmalar m. 83/a uyarinca gecersizdir (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.ExecutionEnforcementDefeasible", "caseId": "EXE-M83A" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["iik2004_m83a_prior_waiver_before_seizure_absolutely_void"],
+        "detail": "timing=beforeSeizure"
+      }
+    },
+    {
+      "id": "EXT-CIV-01",
+      "engine": "lean_reasoning_showcase",
+      "authority": "6100 sayili HMK m. 114/1-i ve m. 303 (Kesin hukum dava sarti)",
+      "legalProposition": "Taraflari, dava sebebi ve talep sonucu ayni olan onceki kesin hukum karsisinda acilan yeni dava HMK m. 114/1-i ve m. 303 geregi usulden reddedilir (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.CivilProcedureRemediesDefeasible", "caseId": "CIV-M303" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["hmk6100_m114_1_i_m303_kesin_hukum"],
+        "detail": "priorFinalJudgment"
+      }
+    },
+    {
+      "id": "EXT-CIV-02",
+      "engine": "lean_reasoning_showcase",
+      "authority": "6100 sayili HMK m. 397/1-2 (Ihtiyati tedbirin iki haftada kendiliginden kalkmasi)",
+      "legalProposition": "Dava acilmadan once verilen ihtiyati tedbirin uygulanmasinin talep edilmesinden itibaren iki hafta icinde esas dava acilmazsa tedbir HMK m. 397/1 uyarinca kendiliginden kalkar (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.CivilProcedureRemediesDefeasible", "caseId": "CIV-M397" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["hmk6100_m397_1_esas_dava_acilmadi_tedbir_kendiliginden_kalkti"],
+        "detail": "2026-03-02 -> 2026-03-20"
+      }
+    },
+    {
+      "id": "EXT-CNC-01",
+      "engine": "lean_reasoning_showcase",
+      "authority": "2004 sayili IIK m. 295/1 (Konkordato muhletinde rehinli mal uzerinde muhafaza ve satis yasagi)",
+      "legalProposition": "Konkordato kesin muhleti icinde rehinli alacakli takip baslatabilse de rehinli mal uzerinde muhafaza tedbiri alinamaz (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.ConcordatStayDefeasible", "caseId": "CNC-M295-C" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["iik2004_m295_1_custody_measure_prohibited"],
+        "detail": "definitive moratorium"
+      }
+    },
+    {
+      "id": "EXT-CNC-02",
+      "engine": "lean_reasoning_showcase",
+      "authority": "6098 sayili TBK m. 585/1-4 ve m. 585/2 (Borcluya konkordato muhleti verilmesinde adi kefile basvuru)",
+      "legalProposition": "Asil borcluya konkordato muhleti verilmesi adi kefilin tartisma ve once rehne basvuru defilerini kaldirarak alacaklinin dogrudan kefile basvurmasina olanak tanir (sat).",
+      "input": { "moduleId": "TrLaw.Reasoning.ConcordatStayDefeasible", "caseId": "CNC-TBK585" },
+      "expected": {
+        "status": "sat",
+        "requiredReasons": [],
+        "detail": "temporary moratorium lifts defenses"
+      }
+    },
+    {
+      "id": "EXT-PCA-01",
+      "engine": "lean_reasoning_showcase",
+      "authority": "6100 sayili HMK m. 177/2 (7251/18 md. - bozma sonrasi tahkikat sarti)",
+      "legalProposition": "Yargitay bozmasindan sonra ilk derece mahkemesince tahkikata iliskin bir islem yapilmadikca bozma sonrasi islah yapilamaz (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.PartialClaimAmendmentDefeasible", "caseId": "PCA-M177" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["hmk6100_m177_2_no_investigation_act_after_remand"],
+        "detail": "witnessPostRemandIslahWithoutInvestigation"
+      }
+    },
+    {
+      "id": "EXT-PCA-02",
+      "engine": "lean_reasoning_showcase",
+      "authority": "6100 sayili HMK m. 109/4 (7589 sayili Kanun m. 20, RG 31.07.2026 - tek seferlik talep artirimi siniri)",
+      "legalProposition": "7589 sayili Kanun degisikligi sonrasinda HMK m. 109/4 uyarinca kismi davada talep sonucu bir kez artirildiktan sonra ikinci kez talep artirimi yapilamaz (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.PartialClaimAmendmentDefeasible", "caseId": "PCA-M109-4" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["hmk6100_m109_4_second_increase_prohibited"],
+        "detail": "one-time increase limit"
+      }
+    },
+    {
+      "id": "EXT-FCV-01",
+      "engine": "lean_reasoning_showcase",
+      "authority": "2004 sayili IIK m. 278 (7571/2 md., RG 25.12.2025) ve m. 284 (1 yil geriye donuk sinir vs. 5 yil hak dusumu)",
+      "legalProposition": "Tasarruf 5 yillik m. 284 hak dusurucu suresi icinde kalsa bile aciz belgesinden onceki 1 yillik m. 278 doneminin disindaysa salt m. 278 ivazsizlik dayanagiyla iptal edilemez (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.FraudulentConveyanceDefeasible", "caseId": "FCV-M278" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["iik2004_m278_1_outside_one_year_lookback"],
+        "detail": "m. 278 vs m. 284 separation"
+      }
+    },
+    {
+      "id": "EXT-FCV-02",
+      "engine": "lean_reasoning_showcase",
+      "authority": "2004 sayili IIK m. 283/1-2 (Tapu tashihi olmadan cebri icra ve nakdi tazminat tavani)",
+      "legalProposition": "Tasarrufun iptali davasinda ucuncu kisi mali elden cikardiginda hukmedilecek nakdi tazminat alacaklinin takip konusu alacagini asamaz (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.FraudulentConveyanceDefeasible", "caseId": "FCV-M283-C" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["iik2004_m283_2_compensation_exceeds_plaintiff_claim"],
+        "detail": "claim cap enforced"
+      }
+    },
+    {
+      "id": "EXT-SUR-01",
+      "engine": "lean_reasoning_showcase",
+      "authority": "6098 sayili TBK m. 584/1 ve m. 584/3 (Es rizasi sarti ve istisnalari)",
+      "legalProposition": "Mahkemece verilmis ayrilik karari veya yasal olarak ayri yasama hakki bulunmayan ve TBK m. 584/3 ticari istisnalari disinda kalan evli kisinin diger esin yazili rizasi olmadan kurdugu kefalet sozlesmesi gecersizdir (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible", "caseId": "SUR-M584-NO" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["tbk6098_m584_1_spousal_consent_missing"],
+        "detail": "missing spousal consent"
+      }
+    },
+    {
+      "id": "EXT-SUR-02",
+      "engine": "lean_reasoning_showcase",
+      "authority": "Yargitay IBBGK 20.04.2018 E.2017/4 K.2018/5 + 6102 TTK m. 700-702 + 6098 TBK m. 603",
+      "legalProposition": "Baglayici Yargitay IBBGK 2018/5 karari uyarinca kambiyo senetlerinde aval verilmesinde TBK m. 584 es rizasi sarti aranmaz (sat).",
+      "input": { "moduleId": "TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible", "caseId": "SUR-AVAL" },
+      "expected": {
+        "status": "sat",
+        "requiredReasons": ["ttk6102_m701_2_no_explicit_phrase"],
+        "detail": "binding IBBGK 2018/5"
+      }
+    },
+    {
+      "id": "EXT-PA-01",
+      "engine": "lean_reasoning_showcase",
+      "authority": "2004 sayili IIK m. 257/1 (Rehinle temin edilmis alacakta ihtiyati haciz engeli)",
+      "legalProposition": "Rehinle tam olarak temin edilmis vadesi gelmis bir para alacagi icin IIK m. 257/1 geregi ihtiyati haciz karari verilemez (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.ProvisionalAttachmentDefeasible", "caseId": "PA-M257-PLG" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["iik2004_m257_1_debt_secured_by_pledge"],
+        "detail": "securedByPledge=yes"
+      }
+    },
+    {
+      "id": "EXT-PA-02",
+      "engine": "lean_reasoning_showcase",
+      "authority": "2004 sayili IIK m. 257/3 (Vadesi gelmemis alacakta muacceliyetin yalniz borcluya ozgu olmasi)",
+      "legalProposition": "Vadesi gelmemis borc nedeniyle ihtiyati haciz konulmasindan dogan muacceliyet IIK m. 257/3 uyarinca yalniz borclu hakkinda hukum dogurur, kefile sirayet etmez (viol).",
+      "input": { "moduleId": "TrLaw.Reasoning.ProvisionalAttachmentDefeasible", "caseId": "PA-M257-ACC" },
+      "expected": {
+        "status": "viol",
+        "requiredReasons": ["iik2004_m257_3_no_third_party_acceleration"],
+        "detail": "debtor-only acceleration"
+      }
+    },
+    {
+      "id": "EXT-FJR-01",
+      "engine": "lean_reasoning_showcase",
+      "authority": "5718 sayili MOHUK m. 58/1 ikinci cumle ve m. 54/1-a (Tanimada karsiliklilik istisnasi)",
+      "legalProposition": "Yabanci mahkeme kararinin taninmasinda MOHUK m. 58/1 c. 2 uyarinca m. 54/1-a karsiliklilik sarti uygulanmaz; karsiliklilik olmasa dahi tanima talebi kabul edilebilir (sat).",
+      "input": { "moduleId": "TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible", "caseId": "FJR-M58-REC" },
+      "expected": {
+        "status": "sat",
+        "requiredReasons": [],
+        "detail": "recognitionTanima, reciprocity=no"
+      }
+    },
+    {
+      "id": "EXT-FJR-02",
+      "engine": "lean_reasoning_showcase",
+      "authority": "5718 sayili MOHUK m. 59/1 (Kesin hukum etkisinin yabanci karar kesinlesme anindan baslamasi)",
+      "legalProposition": "Taninan yabanci ilamin kesin hukum ve kesin delil etkisi Turk mahkemesinin tanima karari tarihinden degil, yabanci kararin kesinlestigi andan itibaren geriye yuruyerek hukum ifade eder (sat).",
+      "input": { "moduleId": "TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible", "caseId": "FJR-M59-RET" },
+      "expected": {
+        "status": "sat",
+        "requiredReasons": [],
+        "detail": "effectiveStart=2024-03-15"
       }
     }
   ]

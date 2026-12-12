@@ -486,4 +486,4 @@ assert(
 
 const nonTemporalExpected = goldenVectors.totalVectors - (goldenVectors.temporal?.length ?? 0);
 assert(checked === nonTemporalExpected, `Expected ${nonTemporalExpected} calculator+reasoning vectors, checked ${checked}`);
-console.log(`OK: ${checked}/${nonTemporalExpected} Lean 4 golden calculator+reasoning vectors match TypeScript 1:1 (including ${reasoningSeen.size} Route C reasoning vectors; plus ${goldenVectors.temporal?.length ?? 0} temporal vectors in Lean).`);
+console.log(`OK: ${checked}/${nonTemporalExpected} Lean 4 golden calculator+reasoning vectors match TypeScript 1:1 (including ${reasoningSeen.size} Level 3 reasoning vectors; plus ${goldenVectors.temporal?.length ?? 0} temporal vectors in Lean).`);

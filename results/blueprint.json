@@ -12,7 +12,7 @@
     "verifiedKeyTheorems": 68,
     "totalNegativeControlsMapped": 51,
     "negativeControlCoveragePercent": 100.0,
-    "totalStatuteAnchors": 111,
+    "totalStatuteAnchors": 152,
     "historicalFirstPrintVerified": 15,
     "byLevel": {
       "L1": {
@@ -853,7 +853,7 @@
         "NC28",
         "NC29"
       ],
-      "statuteAnchorCount": 2,
+      "statuteAnchorCount": 8,
       "dependsOn": [
         "bp-l3-verdict",
         "bp-l3-norm-hierarchy",
@@ -899,7 +899,7 @@
         "NC30",
         "NC31"
       ],
-      "statuteAnchorCount": 4,
+      "statuteAnchorCount": 6,
       "dependsOn": [
         "bp-l3-verdict"
       ],
@@ -941,7 +941,7 @@
         "NC32",
         "NC33"
       ],
-      "statuteAnchorCount": 2,
+      "statuteAnchorCount": 6,
       "dependsOn": [
         "bp-l3-verdict",
         "bp-l2-tatiller-2429"
@@ -983,7 +983,7 @@
         "NC34",
         "NC35"
       ],
-      "statuteAnchorCount": 3,
+      "statuteAnchorCount": 8,
       "dependsOn": [
         "bp-l3-verdict",
         "bp-l2-tatiller-2429"
@@ -1023,7 +1023,7 @@
         "NC36",
         "NC37"
       ],
-      "statuteAnchorCount": 2,
+      "statuteAnchorCount": 7,
       "dependsOn": [
         "bp-l3-verdict",
         "bp-l2-hmk-6100",
@@ -1066,7 +1066,7 @@
         "NC38",
         "NC39"
       ],
-      "statuteAnchorCount": 2,
+      "statuteAnchorCount": 5,
       "dependsOn": [
         "bp-l3-verdict",
         "bp-l2-hmk-6100"
@@ -1107,7 +1107,7 @@
         "NC40",
         "NC41"
       ],
-      "statuteAnchorCount": 1,
+      "statuteAnchorCount": 4,
       "dependsOn": [
         "bp-l3-verdict",
         "bp-l2-tatiller-2429"
@@ -1148,7 +1148,7 @@
         "NC42",
         "NC43"
       ],
-      "statuteAnchorCount": 2,
+      "statuteAnchorCount": 4,
       "dependsOn": [
         "bp-l3-verdict",
         "bp-l2-hmk-6100"
@@ -1188,7 +1188,7 @@
         "NC44",
         "NC45"
       ],
-      "statuteAnchorCount": 1,
+      "statuteAnchorCount": 5,
       "dependsOn": [
         "bp-l3-verdict",
         "bp-l2-hmk-6100",
@@ -1231,7 +1231,7 @@
         "NC46",
         "NC47"
       ],
-      "statuteAnchorCount": 2,
+      "statuteAnchorCount": 4,
       "dependsOn": [
         "bp-l3-verdict",
         "bp-l3-statutory-gaps"
@@ -1271,7 +1271,7 @@
         "NC48",
         "NC49"
       ],
-      "statuteAnchorCount": 2,
+      "statuteAnchorCount": 4,
       "dependsOn": [
         "bp-l3-verdict",
         "bp-l2-hmk-6100",
@@ -1314,7 +1314,7 @@
         "NC50",
         "NC51"
       ],
-      "statuteAnchorCount": 1,
+      "statuteAnchorCount": 4,
       "dependsOn": [
         "bp-l3-verdict",
         "bp-l3-statutory-gaps"

@@ -1,10 +1,13 @@
 {
   "verifiedDate": "2026-12-12",
-  "totalAnchors": 111,
-  "primaryStatuteAnchors": 110,
+  "totalAnchors": 152,
+  "primaryStatuteAnchors": 148,
   "secondaryRegulationAnchors": 1,
+  "internationalTreatyAnchors": 2,
+  "unTreatyBodyCommentAnchors": 1,
+  "excerptSha256VerifiedCount": 152,
   "archiveVerified": true,
-  "archiveVerifiedPrimaryCount": 110,
+  "archiveVerifiedPrimaryCount": 148,
   "verificationMode": "archive_sha256",
   "allPassed": true,
   "anchors": [
@@ -19,6 +22,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "7762b3a44894cb493a7a8cb780ea008dd31f0fb3a88436293a8d994ae6bcdaba",
+      "excerptSha256": "757fb2ed275e9ded0c9b7e3661e5fafe7a50481d0b06eaf92dd566f954405b9e",
       "lastAmendmentDate": "8/8/2026"
     },
     {
@@ -32,6 +36,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "7762b3a44894cb493a7a8cb780ea008dd31f0fb3a88436293a8d994ae6bcdaba",
+      "excerptSha256": "e848e6cd50035376defa1098b04cf65d862b8b0932404ff871b4599662d37ef2",
       "lastAmendmentDate": "8/8/2026"
     },
     {
@@ -45,6 +50,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "7762b3a44894cb493a7a8cb780ea008dd31f0fb3a88436293a8d994ae6bcdaba",
+      "excerptSha256": "3f68b42d9fd163c43b1d70ae8553a1ae04733f1be47ad2eae6fe16d6f1ccdfb3",
       "lastAmendmentDate": "8/8/2026"
     },
     {
@@ -58,6 +64,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "463913fada3c895764f7f8686d4d51b5ed1f57c7be4d8bbf9b8c25b52e8d8d99",
+      "excerptSha256": "3bd7856445fd3b2b835e5d0bfea5bea8dcd4d7ccf37bac3e72cc47f2123ac3a4",
       "lastAmendmentDate": "29/6/2005"
     },
     {
@@ -71,6 +78,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "01fc66ce865010519b7bf6e483538cfd08fc1735f076a1a6f0a7285e635d22f7",
+      "excerptSha256": "bc14647b1bcf539a9e8e431f44ec9c68fcb51da72677b147b3f027dc5d385156",
       "lastAmendmentDate": null
     },
     {
@@ -84,6 +92,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "cc900ad64a96ce735e66e017d0bcc6f146e5d57f8e6f24079f34fd9c9698573e",
+      "excerptSha256": "e22bfe7b758125416e1cbb608016e44219a83ea2f008fba2f5476525786f1f5a",
       "lastAmendmentDate": null
     },
     {
@@ -97,6 +106,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "fb72d5d718dc5615aeac567c43e7f55daa33cf8af1b48d9175ab2c8c3ab55af7",
+      "excerptSha256": "0cc19f4c3c54e704ad2c9d74f4d2170b5b4cb8c008e5406fdffb7640540b3e3f",
       "lastAmendmentDate": "28/2/2018"
     },
     {
@@ -110,6 +120,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "9a2f1b547c312d49c7bf719d0e7280063d040d8bbfbc007452a0078de52bc6a8",
+      "excerptSha256": "9daab15114d0ff26fe49c0ae80b7c369d6cb0574356791f6d7314ace19db95c5",
       "lastAmendmentDate": null
     },
     {
@@ -123,6 +134,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "0506f3ee835c99e5404ecfe1517f8f58d03edf2786ccdfeaaf5129586e05abc9",
+      "excerptSha256": "7f235bf3178d44c0bfdefbf0efc912aa7e28df800499e6c3bd89b10d5c4a0361",
       "lastAmendmentDate": "25/10/2016"
     },
     {
@@ -136,6 +148,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "78fe6015b6ce64f93d52246a7fb441adadc0236873f3df655d4a123b16498d9d",
+      "excerptSha256": "e87d830d0565a7bd8e517ae2c62fdfe30c381ea650fa8ca5c3fed8718b03377c",
       "lastAmendmentDate": "10/9/2014"
     },
     {
@@ -149,6 +162,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "b1b81811c38c91806c93f8ec7b219f517c8a4fb12cf8b3cf14ddc9fc9f0c7d11",
+      "excerptSha256": "b3736c93a80dfdccba1063bfa27060392a0bb4ed24b2399ceae26787da70a2a8",
       "lastAmendmentDate": "5/12/2019"
     },
     {
@@ -162,6 +176,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "5a0dc64bb9d5d715ebe89645942f48e4508727df34faddcdc8b7128a4a18c7eb",
+      "excerptSha256": "59bd3c977bf77e2d0555ef994644b1c02b62b92d2fd68ddf97e0e4f462df07cb",
       "lastAmendmentDate": null
     },
     {
@@ -175,6 +190,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "c79e3bedf58ef8a0e713af83a3eb8a62970d7b1d342ebfcd44039fae6dabb42d",
+      "excerptSha256": "ec3d27a3b43cfd34ebb8d6f446109381bdc758f0acad2be44e91181d12ea16a5",
       "lastAmendmentDate": "4/5/2007"
     },
     {
@@ -188,6 +204,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "fb72d5d718dc5615aeac567c43e7f55daa33cf8af1b48d9175ab2c8c3ab55af7",
+      "excerptSha256": "e7f7955ea8eda79e2f0a657968817732bc8d40b8bf3db496e584c4e617b5db1e",
       "lastAmendmentDate": "28/2/2018"
     },
     {
@@ -201,6 +218,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "9a2f1b547c312d49c7bf719d0e7280063d040d8bbfbc007452a0078de52bc6a8",
+      "excerptSha256": "019f92d46871c59ec7d2cde31fb8a50f5d7005b85801743b348b1b19fb5b2f29",
       "lastAmendmentDate": null
     },
     {
@@ -214,6 +232,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "394fd58221362df0a9e5003bbf2f5d791d2749454ee09b4ba3dd0def1de634dc",
+      "excerptSha256": "bb0f6eda4b8a0a0c5b837d5f03e441febb49e1f31ee4e2fcb8a6d3079260e3b5",
       "lastAmendmentDate": "18/6/2014"
     },
     {
@@ -227,6 +246,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "33824dfd848cc33158dd5fc18127ebc6a0e76ca4db0be21b64e862368b423a5f",
+      "excerptSha256": "0b9e3221855ffc76d2f6b05e1988cefe919dfc42ac6f9468eab0c01948b091a7",
       "lastAmendmentDate": "8/8/2026"
     },
     {
@@ -240,6 +260,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "33824dfd848cc33158dd5fc18127ebc6a0e76ca4db0be21b64e862368b423a5f",
+      "excerptSha256": "76917ee301240a252ed0c596a72815d919e79958c4ab34e97c78e28a84e9dd6b",
       "lastAmendmentDate": "8/8/2026"
     },
     {
@@ -253,6 +274,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "95c3c473177a6e1c0a217cb21a363e4cb26ab65bc11b93c5a09bc9e7bfe48e49",
+      "excerptSha256": "5686f5aafbfbb81286aca495a756dbe6ceb1b7a15f53bd9ff439f8a51126635c",
       "lastAmendmentDate": "4/6/2025"
     },
     {
@@ -266,6 +288,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "5af1134db4b8ad313860681cd2c3313cb75cf829f6e6cc000b0be96f80bff6c3",
+      "excerptSha256": "4f578219481c4e8be2b570d3fd9831b058c60c3be5b64e391f955e18061302a1",
       "lastAmendmentDate": "4/6/2025"
     },
     {
@@ -279,6 +302,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "5af1134db4b8ad313860681cd2c3313cb75cf829f6e6cc000b0be96f80bff6c3",
+      "excerptSha256": "abd165cf04b0e8b83620496ac6c91be05255fd7a7f4622e31185213f8d74e050",
       "lastAmendmentDate": "4/6/2025"
     },
     {
@@ -292,6 +316,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "3780ce95cc3c6d55b58d480f66660abcb133b77b23b62ec54a9284b5e22843ad",
+      "excerptSha256": "6313c47248440b084370e397393f00e118fc735252cf519161b5c7b7219d0e65",
       "lastAmendmentDate": "14/4/2020"
     },
     {
@@ -305,6 +330,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "8cff35275e42ecf9a0c2336040b1891c7a18f342f40191bf41f6e9ec643b088d",
+      "excerptSha256": "f2fa2cf50c7a794394ea49534ce801e3499e4ef64435032ac9dac610b729bdbc",
       "lastAmendmentDate": "24/12/2025"
     },
     {
@@ -318,6 +344,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "c07b362e428b887ffa0bdce4680c16a58be65d4a3b5f43adeba37ebd3a5aac08",
+      "excerptSha256": "5b1294ba92c018251e439abf887ef6ea22468627110f6ee480c778b0f52dc799",
       "lastAmendmentDate": null
     },
     {
@@ -331,6 +358,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "bc3a804710ff5c04a725c819809b407918af8795b4af01a8cc204a6b81cb1d9c",
+      "excerptSha256": "e55269a18e81053f36e23d1e59b40856bce3194932d21943e3331d88d0a7a4c5",
       "lastAmendmentDate": "17/4/2008"
     },
     {
@@ -344,6 +372,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "52bf205ee4b13f7dc005bb7ded1d6f5c4f05ca5b39c985c2c720f13c9925328e",
+      "excerptSha256": "79540e02a4e901acd9da097116f5deedcb5df10d09cd2c68ebbecba165e26806",
       "lastAmendmentDate": "13/2/2011"
     },
     {
@@ -357,6 +386,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "f5b6ba5ae099d22fda50119f8b2007c1f9bb43376618ecac0c3d5c7e9964a646",
+      "excerptSha256": "9c84e9f4a2dbd318142a30c28bd728a6f9268050ff7cf9ce096c930890ba09a5",
       "lastAmendmentDate": "4/12/2025"
     },
     {
@@ -370,6 +400,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "d8553c7dab9d646393379dba0cf517cca4434c4ac25d241a8d7a8f5543f545e2",
+      "excerptSha256": "0192ac8e3c2150fccfabad7917a81a5540fd4ed4079c3dfb90eea395c33fc7a6",
       "lastAmendmentDate": "17/1/2012"
     },
     {
@@ -383,6 +414,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "217af335ee707e7788054d94154c01b867ca8140e9bfc2619a1ab6b021d5d851",
+      "excerptSha256": "b76beda16f83786890c312fd2947567a5025be973c59628d67749a95a9d519cf",
       "lastAmendmentDate": "25/5/2002"
     },
     {
@@ -396,6 +428,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "05922dfe530ef3c20b7cb1d8cb315619e5891e827dc022326bd0dc4fd66f29f6",
+      "excerptSha256": "8de30456446e37e692745ad1b594878c04728dd06618277aabc0b4c2484d0546",
       "lastAmendmentDate": "17/4/2008"
     },
     {
@@ -409,6 +442,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "897c9b0aae31b935e59b1752d3bc1e2010da578bdabc243c39b3c6ebc1cd9157",
+      "excerptSha256": "da9a3024b875e00a6aba03c8f5c2d7bbdf63761d2ff7d5418496722587b09492",
       "lastAmendmentDate": "28/7/2024"
     },
     {
@@ -422,6 +456,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "cb1571c9ef7a3ca277a8788fceaabbc33e32b91cd272a4cb1f7f1fe53d9e3ac6",
+      "excerptSha256": "e4e546cd10aed6fec7af80178909b057ce9ca04d9d20fec10295e44ee98bf19f",
       "lastAmendmentDate": "23/5/2002"
     },
     {
@@ -435,6 +470,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "23a6f2a732b220a9c3f656209242f17009f09890545df23c2dd49c6fc6c7abd0",
+      "excerptSha256": "875739c6bda8b885d91617d458f044c32227f290d0bb226f605f6d80a6d2aef7",
       "lastAmendmentDate": null
     },
     {
@@ -448,6 +484,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "502ed2980f8f336a4fa6f26904eeaa6d724748e22471652bca2b1b6c32d1a912",
+      "excerptSha256": "7ed9661f160ee4837c89b4c3f049f1cae020e1cb389e5a9136f8a0a3440f8bb4",
       "lastAmendmentDate": null
     },
     {
@@ -461,6 +498,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "7d8e39421f6b75b68a1c8f4909366a0ab7f52e07d279d5f3b0df2e7e23219ad0",
+      "excerptSha256": "3c927708548713eed69fa0758c77a9fd6c5f430015612a0d623c90f4d25579cd",
       "lastAmendmentDate": null
     },
     {
@@ -474,6 +512,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "6f2f34763618255c4a10d0821a31b91e7d7911a9ba5b1c5a6d40b5224984d526",
+      "excerptSha256": "4d25fb3900ca40f681258b625bf64ca195d74b0c98b5e4586d514c8df99e2534",
       "lastAmendmentDate": null
     },
     {
@@ -487,6 +526,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "e63720213bb6dadaf8d7d52bdac3986793cdadf36bc3c1c5700d7d9d43efa03e",
+      "excerptSha256": "1f29fa16ee100a3c40bc844d72010efb0df47a04fafc35031dec86e579014d85",
       "lastAmendmentDate": null
     },
     {
@@ -500,6 +540,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "4dd42cbfbf5d5cc97714b79cc2616cda772b171b36ced52a43bd2c8001e31271",
+      "excerptSha256": "dbe349b984c901e14226d0a7f61152797a2b30d7bad1112b4f2d13d3ba926d67",
       "lastAmendmentDate": null
     },
     {
@@ -513,6 +554,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "76621699441d508875182bce873e355fab0e39a4271c190b84bdffa89f7f72ac",
+      "excerptSha256": "3a6dd9062c39d63a0f62581995e0f200657d61792f58b68924313d2da8a2034b",
       "lastAmendmentDate": null
     },
     {
@@ -526,6 +568,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "182508863853c9d8b1c5afa9f72b7d07c7b7764c5378179f2abd72c4140a8342",
+      "excerptSha256": "c0e27bd8e755cc016870183e227261fc11963329a6b333805696dfe3f2bdceef",
       "lastAmendmentDate": null
     },
     {
@@ -539,6 +582,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "087684c76981091abdccd2db6cc89272cbcccf2f64b36f303f3540e79fa707a1",
+      "excerptSha256": "c7f40661a57f48bc56bc63ae027d9b0a6d32e808462f6815d28a93ff66c22cb6",
       "lastAmendmentDate": "21/5/2026"
     },
     {
@@ -552,6 +596,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "7762b3a44894cb493a7a8cb780ea008dd31f0fb3a88436293a8d994ae6bcdaba",
+      "excerptSha256": "2cdcabffa894369331e44736367207bebd1f1bd5d82bc141e57b282d905511b5",
       "lastAmendmentDate": "8/8/2026"
     },
     {
@@ -565,6 +610,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "40b21c0c1d2d4431f6e0c85b19845d0cd2c9818a399a3d6a94778a582113f5dd",
+      "excerptSha256": "c64aa162e8659c2fa637f02097c588d77faa771dbac852a944d0b02144b5475f",
       "lastAmendmentDate": null
     },
     {
@@ -578,6 +624,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "bd5873cc38bc2278d204ea8da08cb8726d62a63894e54e1926fce56005de1dd4",
+      "excerptSha256": "3c9b20e100384a016c45abf2f9ada4647af201f940e8249715abb792fa62b314",
       "lastAmendmentDate": null
     },
     {
@@ -591,6 +638,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "e9495da4a91d985e8634e8afb3f12928d0bfcda4a5ba811c64b24cc8468b0b81",
+      "excerptSha256": "9b9cc33a6fb7287d8f90b63d6c51b8dfceb0cd4ea63c202aeb36018a11fe3845",
       "lastAmendmentDate": null
     },
     {
@@ -604,6 +652,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "47b7d7062499a0832c855b297a9e426002c331cf0314152e34931984e516c5f3",
+      "excerptSha256": "271da5718a52a23cda2aabb661a998ae65e602b7e4b5472b5561b0f292f7b815",
       "lastAmendmentDate": "2/3/2024"
     },
     {
@@ -617,6 +666,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "b2b59ddb8b8740cd6fcd2e93008cd8ae16b6aadce759057597e72fa59af89237",
+      "excerptSha256": "6d9200fece331ee0bfdcfa6ea211d0d6be02b67090ddfbb60e411908139ccd34",
       "lastAmendmentDate": null
     },
     {
@@ -630,6 +680,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "5ef213a2cdfc52ae40011836442d37ca72dc39daab07b2863918377a11aa5176",
+      "excerptSha256": "446ba48739aabd63c6190d065c28b4b7ecc5f531a58f0a69b62670a3e13bd6f8",
       "lastAmendmentDate": null
     },
     {
@@ -643,6 +694,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "a873882cb79b79ea40bdf71d7ca6789e9ceabdeb8357771d6231963a94c1ce87",
+      "excerptSha256": "bee1ed63586dba3532f2ef2f8ce3c3b7bcd7a7883510f7a93ec9b8d218ba90c5",
       "lastAmendmentDate": null
     },
     {
@@ -656,6 +708,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "70f6e2cc0277533bc06625271d24ffa014d569bc2fcaf86f4b6decf3d9ff8f11",
+      "excerptSha256": "571ca86684c2a67545dabcef6173df144c72bc5ae66edf706d1208100893da72",
       "lastAmendmentDate": null
     },
     {
@@ -669,6 +722,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "820c9295208fd531e75dfb7730b952c981101112337cd2a2d7d8deac4339bd35",
+      "excerptSha256": "72306f3733702cc95a66159b66179bfe773b1e393daa7402d11a0afec9098225",
       "lastAmendmentDate": "6/2/2014"
     },
     {
@@ -682,6 +736,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "324d2a8d44e3c61a5bc7967cf0718943ad37227050c9a06c61ef845925331143",
+      "excerptSha256": "31f3deffab6ee67de631f574a2a2fab9343200c810fa1d212f26293f44a96c49",
       "lastAmendmentDate": "6/2/2014"
     },
     {
@@ -695,6 +750,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "ecb2a8a9ae57ae283aa28931b449f1b34b254baf7f49829fc596fa7685f66d25",
+      "excerptSha256": "d7dfa34fd1e58b60d2133eb08a19a03a400dfc0840ded6f2344b75528e8634cf",
       "lastAmendmentDate": null
     },
     {
@@ -708,6 +764,7 @@
       "leanMatched": true,
       "statuteTextMatched": null,
       "articleSha256": null,
+      "excerptSha256": "70cd98dc383511929f5eb0c5519079553e1ad0e1bf5bc48849a96453a075017e",
       "lastAmendmentDate": null,
       "officialReference": "RG 28.10.2017/30224; m. 7/4 deg. RG 28.04.2019/30758"
     },
@@ -722,6 +779,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "db29b11a024c4d19706948f5feafb410d533f497c179ac02baf8975bd1b7502f",
+      "excerptSha256": "841f9133125d0969f9fb75dae662a8195bbb09f91c81ec7f247b7b338bb53dc3",
       "lastAmendmentDate": "25/8/1999"
     },
     {
@@ -735,6 +793,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "6dd5b7d95544d28bcf2263b8e3e85fcea11fa7e02d4f14d4681df3c00b6c095e",
+      "excerptSha256": "87078899cc820920756cf5d1213ecdba68aee48b50d993794e614cd128430b75",
       "lastAmendmentDate": null
     },
     {
@@ -748,6 +807,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "b14321a5faa8e4119d82c039551da871982f6ad5f7ba3f977236d7f20993dca1",
+      "excerptSha256": "c5d4b0c0da45b7398a78765cbd52a303dfcc0e6e605d2c8fbe472d340c33df92",
       "lastAmendmentDate": null
     },
     {
@@ -761,6 +821,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "6f077405ca16c61d724024bc6dfc163ec7a23529abd8909185345eef7d39e50c",
+      "excerptSha256": "ccbedc7f5b31f846b03a732c36d42ce666f0914aa495d25f816fe47a9dac16a6",
       "lastAmendmentDate": null
     },
     {
@@ -774,6 +835,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "463913fada3c895764f7f8686d4d51b5ed1f57c7be4d8bbf9b8c25b52e8d8d99",
+      "excerptSha256": "52651978eb16f9dc25805e7b6851057146b6d7e5ba48693564739aa68dba2c1c",
       "lastAmendmentDate": "29/6/2005"
     },
     {
@@ -787,6 +849,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "808934e57e1e8d9fcc87048f867856a8c21c2d41d98c6f201c373088fb764cbb",
+      "excerptSha256": "30fe636ac5e81c2209d0d896ccd44c58741cbce2e8c27fe2a71f2afef38a3380",
       "lastAmendmentDate": "14/4/2020"
     },
     {
@@ -800,6 +863,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "d4c3dd73e137cdb2c93bc21850c46a77edd7dfcefe70b6ea9b1a70706b27ef89",
+      "excerptSha256": "1c40131bcec4d56a09027ccb461fe08a820deba8f185ec75ae622b7bdbbbb539",
       "lastAmendmentDate": "14/4/2020"
     },
     {
@@ -813,6 +877,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "4d306fa7208343f06d43c595fdd4f8b6d95cb931781bc6a73d621669bfeae577",
+      "excerptSha256": "7a84203d1aef609b4a5b10e44fec94b855e77cdb45e07c336c2859396a1c0bef",
       "lastAmendmentDate": "11/5/2005"
     },
     {
@@ -826,6 +891,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "d2343236ceef98a3fbb0c3d797f76221383dad5cc7202f110086287986bc5984",
+      "excerptSha256": "56f1a678340fa77b5b62f3c51ede06b2cae767bf5e51885639dd3dd4c1fe9939",
       "lastAmendmentDate": null
     },
     {
@@ -839,6 +905,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "fc04e5015ac5fc36b05b4000eb2322592a73968ae15cccb0fa248b89115a24f7",
+      "excerptSha256": "595c7e71903e657718e9a58771bbf7fd417828b4e836f2ea4b05cc6d6a985dcc",
       "lastAmendmentDate": "3/10/2001"
     },
     {
@@ -852,6 +919,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "60b539c611b65e71150ab4238692f6ea0e55671183eb2f2d02e358cd171a682f",
+      "excerptSha256": "d4a119e4778bf724f78abf1c00ea9e303566ed7835391584c69bc7d3e976d877",
       "lastAmendmentDate": "7/5/2004"
     },
     {
@@ -865,6 +933,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "72b69e04fd7f28ef2483282cbe5f737d4af8289858345f00f46c3b7e68f4f221",
+      "excerptSha256": "ab9f5ef55afdf9032e41fc96885748b0fba07878a7463891a822c8db0a43f174",
       "lastAmendmentDate": "21/1/2017"
     },
     {
@@ -878,6 +947,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "26a8f3b62c5628d471ddf35e2003aeeee103f1ea13e53c003def12cc323faa22",
+      "excerptSha256": "33c30a6e464aca812e1fe5e66767783d69a60af0a001ace691df706dd4294842",
       "lastAmendmentDate": null
     },
     {
@@ -891,6 +961,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "589c0212c950e92dac3af8f0261369f8dc0b72256b757302e918a35291df0ed6",
+      "excerptSha256": "996c2fcf209e38586872dc6fcff97ee7f0b92ee3998a3774ee3ee43d3dc575cb",
       "lastAmendmentDate": null
     },
     {
@@ -904,6 +975,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "448fd684521efa14b35b0ec335686e4daa92d044ea3c1ba7e0af0e83804308f5",
+      "excerptSha256": "2680ecbc98e357f8b17c36b8e4e0aa9ddc8ba6dbd29cef2c0b17c1f969401056",
       "lastAmendmentDate": "10/9/2014"
     },
     {
@@ -917,6 +989,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "ae82278eabd33b4f90151ff28d6411822dd51cd9578b33f587d713f7c3a7cfe2",
+      "excerptSha256": "772f84303a3265f2decd1b9b9d8ec4bb96888c302ad34d108d0de0c284c0b8e5",
       "lastAmendmentDate": null
     },
     {
@@ -930,6 +1003,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "248645b378e1f9a792a6f9bdf3a8d4ebfdc2432a6ac99db21ff0abf6b5a5d584",
+      "excerptSha256": "46887971d3efdf1ec57339bec0c0f307544c2fdf6fe5615a388c67e59b3a60a3",
       "lastAmendmentDate": "12/10/2017"
     },
     {
@@ -943,6 +1017,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "7629cc00b58db8a52b9e56d14841da556e94ec059f75953c7bc62460e79a01b2",
+      "excerptSha256": "1d1324cbae9b5ed4731a2f79bd4504384561b4683b67d2d9a88c9860620c5db3",
       "lastAmendmentDate": "12/10/2017"
     },
     {
@@ -956,6 +1031,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "f590578e1fb5de97266263af43d945e9be857986c06c504aa0637c469c7ed2c4",
+      "excerptSha256": "ff7564c14b939365046e5f2b79f4a8ada0758363e70b4ce821140e46dae386fe",
       "lastAmendmentDate": null
     },
     {
@@ -969,6 +1045,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "39bbc3d93d4852dd65d1332c20e4370bd8d58d40eb1f16c9cc3cbb4c1eb951f2",
+      "excerptSha256": "75540e7659d98077a1f77ccd57f5d03a19e2835831798bcda006865afd67e247",
       "lastAmendmentDate": "7/11/2024"
     },
     {
@@ -982,6 +1059,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "949bc66f9abd67c97d84508736329d1a79e379b797694dedbc5d60bf8abf2aab",
+      "excerptSha256": "dc25dd6a34a5b4e568a85d675b3873bb2584d083fced0a46c988d2e263544964",
       "lastAmendmentDate": null
     },
     {
@@ -995,6 +1073,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "61e062c15028b932b0d047c176067f0c87f5a61a7f84bd80ba07d61977d5e372",
+      "excerptSha256": "cf8c7ee25640a761cce460722156633a782ec859dbb8923df035346786c046bf",
       "lastAmendmentDate": null
     },
     {
@@ -1008,6 +1087,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "90a2d0fe396ae6e2abd1f06cd5e3afd124a350947c3b6322148a4dcac961d523",
+      "excerptSha256": "766f5e8bdfbf08f9915db153ccef8e72f743b59af017046c2e8207f0827e2fc7",
       "lastAmendmentDate": null
     },
     {
@@ -1021,6 +1101,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "4809b931b05ec0437eb5b4a1ad5683ee9038b643b1a6c765f7d901406e590ad5",
+      "excerptSha256": "17bdcedc383c3128b028a98cc48b787854673f8b4ff8354c125b688e8d9fa3bd",
       "lastAmendmentDate": null
     },
     {
@@ -1034,6 +1115,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "bee8651efccd3530910e4777a7264e940ffcf364116b24fd48d23016d0b425a4",
+      "excerptSha256": "85034badf750ff080521dfad9f554cabe9eb079f6d31d30cc09e4032520da71b",
       "lastAmendmentDate": null
     },
     {
@@ -1047,6 +1129,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "368399a45c9ae47ab423c1b4c0e6c91de5ee7ff812b11379be31b4dc6ea93711",
+      "excerptSha256": "4b032ff42883fb4c70d79952267f701fb7b539ddcba0dbc5823af84710e1eec9",
       "lastAmendmentDate": null
     },
     {
@@ -1060,6 +1143,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "7dfb0b7d2245228248ab34586418755849a45d4d04a2935584928e4544617438",
+      "excerptSha256": "704b6e0e4a71943b34a834551c88b7da06bc149552b04f94bab534746be7a299",
       "lastAmendmentDate": null
     },
     {
@@ -1073,6 +1157,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "958a637c2869d816d825915fe065b34fa349af5a71d60ba68a768d948294c9b2",
+      "excerptSha256": "2cd2b9b51773725e30a2209e07eace5aaeb7cdf3296576849c9a6e923ea151ee",
       "lastAmendmentDate": "2/7/2018"
     },
     {
@@ -1086,6 +1171,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "83a882741b8686e7d4d8fc1c4ded75ad885bb6606d5e8f4be548a78fa1284942",
+      "excerptSha256": "8127fa56332a4ec9825448d476c26179119e2accfa2e03f237bde54c1e775ffc",
       "lastAmendmentDate": null
     },
     {
@@ -1099,6 +1185,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "f89ea8fbbd1a1ea59f78b84375fdbce19f68c0131af576495a4b31d0e6fc84b0",
+      "excerptSha256": "a7104def7bcb092a6fd5bb42e3b91732e093ba49746036ea73b15fb35ddef176",
       "lastAmendmentDate": "2/7/2012"
     },
     {
@@ -1112,6 +1199,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "72cca21036a134e71af382195f6845ba5454487d0f57b3b41949a56122ec85f7",
+      "excerptSha256": "fbdeb7bc5100b54c62958fc5e9c257612f25efb8892cf6ca708c3d51ae082998",
       "lastAmendmentDate": "10/6/1994"
     },
     {
@@ -1125,6 +1213,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "778877c50602bce6358f2f93785534bbd14ec1cdfe249b811f0da4861642584a",
+      "excerptSha256": "e29c8fcd8be08ee8a3f532ff857a01bc161d76dd685d2632acb4f94373495eee",
       "lastAmendmentDate": "19/1/2022"
     },
     {
@@ -1138,6 +1227,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "6fea8a2c3b4d1981bcd6661fab896a77ddf6686d62a11bbe7da4384307ecbd61",
+      "excerptSha256": "8280e57bbf13257a5c85ecfe26dbaaf3954a8f29469b0e0c3dcf83242f6b52cc",
       "lastAmendmentDate": "7/5/2010"
     },
     {
@@ -1151,6 +1241,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "0f57ec5e3d4b7d68ea3f731b909d045819c719d27b9eb255fdadca5c71553883",
+      "excerptSha256": "ff39fe1f1355b52654fe3fdf5996ae2a19b7d00f1db8a08328e08ba678ba10d8",
       "lastAmendmentDate": null
     },
     {
@@ -1164,6 +1255,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "a420dd9c12d14b4a96b495108ced4182e8ba509319e0d38a723a1aaaa6ddedbe",
+      "excerptSha256": "cc93b31ed89183173f26d398a36f7f1e6723981102245db4e483a7748f757086",
       "lastAmendmentDate": null
     },
     {
@@ -1177,6 +1269,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "4873dd5b4556f3d5f52f3b00deb12c0f51da10197f0ccf7d3aed434440ba0663",
+      "excerptSha256": "9d1b8e44dd3683060299b77e4ea15dc878ab56ae5d88c369bc641c9efae4df4c",
       "lastAmendmentDate": null
     },
     {
@@ -1190,6 +1283,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "b9cfe17eada55b7181e24217f54ac15c3fcaca7e29677d27f5e261a26922f6c4",
+      "excerptSha256": "3e3afba7779e78625e8b7f69ade678fb29a3bf7da5d4352a1d187b17da60987d",
       "lastAmendmentDate": null
     },
     {
@@ -1203,6 +1297,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "7f00b80eac281bdaa71cf7831347c2eadfc0afec8fb8b098e0eacf37b1662200",
+      "excerptSha256": "0f00a533829d4dc7e27cbfe327b813d3c92352a8e1895a372a5f4ee3be982897",
       "lastAmendmentDate": null
     },
     {
@@ -1216,6 +1311,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "b2df257698e73327874439656313d68ce89d687765a25247022cdd099f30ee94",
+      "excerptSha256": "d2ba03646300088dcfa3ea67da9638aa3b0c7626e791a7425d2faae587466fa0",
       "lastAmendmentDate": null
     },
     {
@@ -1229,6 +1325,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "9b2185e5e7eabde4ad69f2e56b3745ef9e758c78185f7b460003fa68f019497c",
+      "excerptSha256": "1aa7202c35a23af4c3aa736f264893f8e158dd9823d9985b85c8aff7ab09e0da",
       "lastAmendmentDate": null
     },
     {
@@ -1242,6 +1339,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "aefdb748550b168153a17bb310737049ed84152840b72fca3e76713a83208320",
+      "excerptSha256": "5c1aac1bdcfc0c5ffd3c6d048ee816c898f1aba5a4342176fbd42c1cf6c8b67b",
       "lastAmendmentDate": "4/12/1985"
     },
     {
@@ -1255,6 +1353,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "9236fd556a1a8ebb4758d7f4b420dd0739efd6ba90f18bc8deccb47a5dc5783a",
+      "excerptSha256": "43ac12362a030c1e939c4fb7bb9817a6dbbc393441691ca1173ea1e33c220fe5",
       "lastAmendmentDate": "24/3/2022"
     },
     {
@@ -1268,6 +1367,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "df1fa9dd5a86e00c879acba5ceefef47a05c5ca5a9c57c7b9cca7b8942de4cae",
+      "excerptSha256": "0bfeb06a72a29dea2ec7bf8885dae6b7430b33efbb144a7a34a80e5bd3df432c",
       "lastAmendmentDate": null
     },
     {
@@ -1281,6 +1381,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "3af885ea53f2e0d7917da99091abde0d6576e7c2dafb35f8bc1e4b56dfa9758f",
+      "excerptSha256": "67b82d1cff790c1448b1fc6c5bb43c5792db5589c66d99338d0a8bc8e0e70a0c",
       "lastAmendmentDate": null
     },
     {
@@ -1294,6 +1395,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "3e91f25497ac357f2ac635ea6e5daafcbf7879ee61f01c4fe21d74578d041b6a",
+      "excerptSha256": "c7836005d6ae9eacd2b2f18d5983cd01d6c5fc0c2af62325eb339a84338a2a38",
       "lastAmendmentDate": "17/7/2003"
     },
     {
@@ -1307,6 +1409,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "ff43a56bfd3e30ddb3e83bcd84d9d60c3201cf1f077c2876154a131a0bb7df0b",
+      "excerptSha256": "82f9bd7bf3c752b2623093e2333a8db4403ad14d70e16fdfda790912aa7ec4d0",
       "lastAmendmentDate": "18/2/1965"
     },
     {
@@ -1320,6 +1423,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "c3b71d0faae792e123c15e3055df99be3064aeaf66350f7c22006161246a0127",
+      "excerptSha256": "9e004cd9e0a74409d68c01a7b04ce4a23a40e1a6df05f63190a00d4174fbc30b",
       "lastAmendmentDate": null
     },
     {
@@ -1333,6 +1437,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "512e5239b2dd6b5e0b2c19a0987829998b9dd96813f07a47325fbcea5adbcb10",
+      "excerptSha256": "01f27455ce31593f918a438c79171d5f82d37905b5644948c93b9c0c12a61eac",
       "lastAmendmentDate": null
     },
     {
@@ -1346,6 +1451,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "bbae78f2da4f48a7345565c111814982dfff8a5ea25e306b3d4eedcecba9a453",
+      "excerptSha256": "ebc5fdf544bdf9f3caba90c583d17c1043661ea7068c7733c062a68757742969",
       "lastAmendmentDate": "28/2/2018"
     },
     {
@@ -1359,6 +1465,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "ef5589f8c335f0495a2e1276e6de4fff31aefec93357ff806594d16fb47fd4fe",
+      "excerptSha256": "8800df599f8382f321263a18fa217332fd7b143bb39be10384cf1fbf772ea8f0",
       "lastAmendmentDate": "16/7/2026"
     },
     {
@@ -1372,6 +1479,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "a8a88900a205a5a88c99af53180bee9bc75cc820977c5751d60674eb4f6b2c5d",
+      "excerptSha256": "76fc4c2ceb95e214dadb34fee551f44596fa62fc0830e117adf1173b2ed84198",
       "lastAmendmentDate": "22/7/2020"
     },
     {
@@ -1385,6 +1493,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "30dace5fa2cbe29bd7eaa87fbe06ccfd397d8df5652703cb8a4d834c0b09a098",
+      "excerptSha256": "50e025b10c31667c69e7ce73caed4038c1d6b6a7ed1ea2fd8a2ab311fddbc3d2",
       "lastAmendmentDate": "24/12/2025"
     },
     {
@@ -1398,6 +1507,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "de9a6ceb5feb35415be78aabd80b7f0f18e82409c0718ac322144dbd4c277d56",
+      "excerptSha256": "4627f27298fbb21e1a069d02d8e22707733aa6f7e90cc2b61df29ac5206bef55",
       "lastAmendmentDate": "28/3/2013"
     },
     {
@@ -1411,6 +1521,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "a11f93c94432e9a315136c499746ed928b8db18619ce87b65bc3615f0fbe00ca",
+      "excerptSha256": "1546cf008ef9c907ee9b2138baca37c022e6595e8d0b271cd7d9dc773daf500e",
       "lastAmendmentDate": null
     },
     {
@@ -1424,6 +1535,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "85ea0847493f59681d0f0ebb50ec0cb1ff350a00e75151ab60141ef72f4abd7b",
+      "excerptSha256": "65ea77160d2dd77c227982b61329d9492200c756957e628956a2da922da1ba5b",
       "lastAmendmentDate": "29/6/1956"
     },
     {
@@ -1437,6 +1549,7 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "16d030f40e8533ef5353c1ea6777bcbaf67b02a1d8e08f64fe2a44007fd35d0e",
+      "excerptSha256": "a2a30f526253ba3fbcd0f62c01c47b86ea694f9a8a50a65185da5f92f664418d",
       "lastAmendmentDate": "17/7/2003"
     },
     {
@@ -1450,7 +1563,585 @@
       "leanMatched": true,
       "statuteTextMatched": true,
       "articleSha256": "f385336efa89e97ff42c96b3624c749399c40f34d13c66862c30680829dd4b4d",
+      "excerptSha256": "7793afb209a5d157953aa26dc292ec3eed59a68e9eee3da0c78253fea0249d14",
       "lastAmendmentDate": null
+    },
+    {
+      "id": "aym6216-m47-basvuru-suresi",
+      "sourceType": "primary_statute",
+      "law": "6216",
+      "lawName": "6216 sayili Anayasa Mahkemesinin Kurulusu ve Yargilama Usulleri Hakkinda Kanun",
+      "article": "Madde 47/5-6",
+      "leanModule": "TrLaw.Reasoning.HumanRightsIndividualAppDefeasible",
+      "ruleSummary": "6216 m. 47 bireysel basvuru 30 gunluk suresi ve eksiklik tamamlama usulu",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "2d9511dd09c912d05ee9e39f504308d34d8c6a7fef8293e5c1b617d8cd91130f",
+      "excerptSha256": "5140c62b0dd723dc0a1258f965b9cbc64ffd12b842f746754fef89b4918ccb33",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "cmk5271-m311-yargilamanin-yenilenmesi",
+      "sourceType": "primary_statute",
+      "law": "5271",
+      "lawName": "5271 sayili Ceza Muhakemesi Kanunu",
+      "article": "Madde 311",
+      "leanModule": "TrLaw.Reasoning.HumanRightsIndividualAppDefeasible",
+      "ruleSummary": "5271 CMK m. 311 hukumlu lehine yargilamanin yenilenmesi ve AIHM ihlal karari",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "b2d71065e4780efb30acd98f7282f2f25119f2d059ff2ee12a7f3d7b3d9c3d81",
+      "excerptSha256": "23973a97a6f3716fb222205f0fc61b26c14d17b47b866895d06949bd458ccf8f",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "hmk6100-m377-iade-suresi",
+      "sourceType": "primary_statute",
+      "law": "6100",
+      "lawName": "6100 sayili Hukuk Muhakemeleri Kanunu",
+      "article": "Madde 377",
+      "leanModule": "TrLaw.Reasoning.HumanRightsIndividualAppDefeasible",
+      "ruleSummary": "6100 HMK m. 377 (AYM K.2022/79 sonrasi) yargilamanin iadesi suresi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "da395cd48de821cc7e716032341f31457a5cc1e64e5e5442ead80b0fb9d32180",
+      "excerptSha256": "c9de4a49882bf60e795848e5c5a6c83862819114315aa3b5ec4f50c8dc2b99e2",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "tmk4721-m2-durustluk",
+      "sourceType": "primary_statute",
+      "law": "4721",
+      "lawName": "4721 sayili Turk Medeni Kanunu",
+      "article": "Madde 2",
+      "leanModule": "TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible",
+      "ruleSummary": "4721 TMK m. 2 hakkin acikca kotuye kullanilmasi yasagi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "f054bfc839f257096a6ffe1dcf17690d0d5693d64b6fe9c4cf2f9c235a410dc0",
+      "excerptSha256": "82ad6361fe13f9f5ecb23a618330114a4720cd50aa0b4e647e889ec8ba1d1899",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "danistay2575-m40-ibk",
+      "sourceType": "primary_statute",
+      "law": "2575",
+      "lawName": "2575 sayili Danistay Kanunu",
+      "article": "Madde 40/4",
+      "leanModule": "TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible",
+      "ruleSummary": "2575 m. 40/4 Danistay IBK'larinin idari yargi yerleri uzerinde baglayiciligi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "27c0ca703709cf4edbb99a5ce603749027f514a61f1532b262721abf26b9caee",
+      "excerptSha256": "ae884680838489d6f052e6fbd1b5059ab64b80392a31625834927ef269d682e8",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "ttk6102-m18-f3-bildirim",
+      "sourceType": "primary_statute",
+      "law": "6102",
+      "lawName": "6102 sayili Turk Ticaret Kanunu",
+      "article": "Madde 18/3",
+      "leanModule": "TrLaw.Reasoning.CommercialCorporateTaxDefeasible",
+      "ruleSummary": "6102 TTK m. 18/3 tacirler arasi temerrut, fesih ve donme bildirim sekli",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "93002f179b3990fed537dae2738757d19d24835c36d288ae4d353abcd28c0345",
+      "excerptSha256": "4240524c0a0ed863c42a2d7f1a034e5c52b32204b82daaeff9558acb60ef9ab0",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "ttk6102-m82-defter-saklama",
+      "sourceType": "primary_statute",
+      "law": "6102",
+      "lawName": "6102 sayili Turk Ticaret Kanunu",
+      "article": "Madde 82",
+      "leanModule": "TrLaw.Reasoning.CommercialCorporateTaxDefeasible",
+      "ruleSummary": "6102 TTK m. 82 on yillik ticari defter saklama suresi ve m. 82/7 zayi belgesi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "54b4e934a4802a0ec43106e47848e77b9ce871b77063c1546e93b37f2c7e366b",
+      "excerptSha256": "55dd24652f0c6a47b75df9f08c695e141404cbdb2be4a0cdf5710aee2b46b590",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "ttk6102-m447-butlan",
+      "sourceType": "primary_statute",
+      "law": "6102",
+      "lawName": "6102 sayili Turk Ticaret Kanunu",
+      "article": "Madde 447",
+      "leanModule": "TrLaw.Reasoning.CommercialCorporateTaxDefeasible",
+      "ruleSummary": "6102 TTK m. 447 anonim sirket genel kurul kararlarinin butlani",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "24847ef779de715f5a2a5a4358acb170bbdbc522cd48370c148a4aa536078e2f",
+      "excerptSha256": "1ecc059612ce765918a9d6df28267245dbcc5e71c8066456618bd4860f7fdd7d",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "kdv3065-m29-indirim",
+      "sourceType": "primary_statute",
+      "law": "3065",
+      "lawName": "3065 sayili Katma Deger Vergisi Kanunu",
+      "article": "Madde 29/3",
+      "leanModule": "TrLaw.Reasoning.CommercialCorporateTaxDefeasible",
+      "ruleSummary": "3065 KDV m. 29/3 katma deger vergisi indirim suresi ve ithalat odeme kosulu",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "7e9b23289b1475e757bfe0c97a59ede01749d2d4e279796e638a8ca6b7171b2a",
+      "excerptSha256": "b2900e0544c89d764ba9d2b40d56cf5655137e6ffd85005b65edda65adce7e29",
+      "lastAmendmentDate": "27/12/2023"
+    },
+    {
+      "id": "tkhk6502-m10-ayip-karinesi",
+      "sourceType": "primary_statute",
+      "law": "6502",
+      "lawName": "6502 sayili Tuketicinin Korunmasi Hakkinda Kanun",
+      "article": "Madde 10/1",
+      "leanModule": "TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible",
+      "ruleSummary": "6502 TKHK m. 10/1 alti aylik ayip karinesi ve saticinin ispat yuku",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "f9d777966b7a0515dc68030a05389667df3cb6d5d6dc1873d61b9365f5d4f31f",
+      "excerptSha256": "01edd649c69c6bf25b01dd4c5c74adfe9972b0e7836f3d91f8450150c4e53df3",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "tbk6098-m72-haksiz-fiil-zamanasimi",
+      "sourceType": "primary_statute",
+      "law": "6098",
+      "lawName": "6098 sayili Turk Borclar Kanunu",
+      "article": "Madde 72/1",
+      "leanModule": "TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible",
+      "ruleSummary": "6098 TBK m. 72 haksiz fiil 2/10 yil ve uzamis ceza zamanasimi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "5a5739f85fffb1290a9471b6b674399cec46f872f0fea6a8e69a16a6f2357e16",
+      "excerptSha256": "7827dc85823f3d33a105bb8deef91199bb99fdc862c58ed77aa6d9e760707a98",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "tbk6098-m156-yeni-sure",
+      "sourceType": "primary_statute",
+      "law": "6098",
+      "lawName": "6098 sayili Turk Borclar Kanunu",
+      "article": "Madde 156/2",
+      "leanModule": "TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible",
+      "ruleSummary": "6098 TBK m. 156/2 senet/mahkeme kararinda yeni on yillik zamanasimi suresi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "81cdf4b3fff7064e7967a472f40cbfa3c6900ab3cb7c316d233223f1fbe114c6",
+      "excerptSha256": "c61912dc9938a2cb453249c34fbafdce65094abbda422072becd96598bd2e674",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "fsek5846-m35-iktibas",
+      "sourceType": "primary_statute",
+      "law": "5846",
+      "lawName": "5846 sayili Fikir ve Sanat Eserleri Kanunu",
+      "article": "Madde 35",
+      "leanModule": "TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible",
+      "ruleSummary": "5846 FSEK m. 35 kaynak gosterme ve amacla sinirli iktibas serbestisi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "1f10702914909a6a84b6f4252d49e2605b56bf1a7a34d2eaddf12c7c004a8253",
+      "excerptSha256": "f33f3e462b67305448f512189fd98ce0f7f11577795de6a38b7e8b7e1827f6e8",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "fsek5846-m38-sahsen-kullanim",
+      "sourceType": "primary_statute",
+      "law": "5846",
+      "lawName": "5846 sayili Fikir ve Sanat Eserleri Kanunu",
+      "article": "Madde 38",
+      "leanModule": "TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible",
+      "ruleSummary": "5846 FSEK m. 38 kar amaci gudulmeksizin sahsen kullanim ve bilgisayar programi istisnasi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "ee2e285c0b68eb8fa1367ff49344c1b35e802ab4fd5e5a984cb934aae8c45da4",
+      "excerptSha256": "147831cbccfa533ed929ad0228b5b2286f881e33baef749c5c16b4a547e54585",
+      "lastAmendmentDate": "21/2/2001"
+    },
+    {
+      "id": "iik2004-m16-sikayet",
+      "sourceType": "primary_statute",
+      "law": "2004",
+      "lawName": "2004 sayili Icra ve Iflas Kanunu",
+      "article": "Madde 16",
+      "leanModule": "TrLaw.Reasoning.ExecutionEnforcementDefeasible",
+      "ruleSummary": "2004 IIK m. 16 icra sikayetinin yedi gunluk ve suresiz halleri",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "b8c8e274bf264b839a0a7066c57d129069a9ce4bc17811bb5256b0f61f5782c9",
+      "excerptSha256": "ad3fd34678bc88ccdc4ddeca2cfb6725f6328adf6f8e1ed27a1c2235063b3a20",
+      "lastAmendmentDate": "3/7/1940"
+    },
+    {
+      "id": "iik2004-m19-sure-hesabi",
+      "sourceType": "primary_statute",
+      "law": "2004",
+      "lawName": "2004 sayili Icra ve Iflas Kanunu",
+      "article": "Madde 19",
+      "leanModule": "TrLaw.Reasoning.ExecutionEnforcementDefeasible",
+      "ruleSummary": "2004 IIK m. 19 gun/ay/yil sure hesabi ve resmi tatil uzamasi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "7c902fcb950854dc64f47885cc60048fb7559ef17051a15a01301edc7660818d",
+      "excerptSha256": "185b3e3980c9ab49945572190c9210aceff8cae8b31207781cd1ddcf7ffcf6b4",
+      "lastAmendmentDate": "2/3/2024"
+    },
+    {
+      "id": "iik2004-m65-gecikmis-itiraz",
+      "sourceType": "primary_statute",
+      "law": "2004",
+      "lawName": "2004 sayili Icra ve Iflas Kanunu",
+      "article": "Madde 65",
+      "leanModule": "TrLaw.Reasoning.ExecutionEnforcementDefeasible",
+      "ruleSummary": "2004 IIK m. 65 gecikmis itiraz engelin kalkmasindan itibaren uc gun ve icra mahkemesi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "a0be657537f0ccd969adaa085203c5e055c8ad65581ec7e88e5562045e02287e",
+      "excerptSha256": "da9fd3a83a6e423321d1ff11d2a92a79368d7940cd1902af8d94803775fdec34",
+      "lastAmendmentDate": "18/2/1965"
+    },
+    {
+      "id": "iik2004-m68-kesin-kaldirma",
+      "sourceType": "primary_statute",
+      "law": "2004",
+      "lawName": "2004 sayili Icra ve Iflas Kanunu",
+      "article": "Madde 68/1",
+      "leanModule": "TrLaw.Reasoning.ExecutionEnforcementDefeasible",
+      "ruleSummary": "2004 IIK m. 68 itirazin kesin kaldirilmasinda nitelikli belge sarti",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "9140029d9bdd2ffd5d08c59d4992377c8b5c66f3f39c98c37445911f770d83f9",
+      "excerptSha256": "8a8a945e650cb447a7e3f7dd48f0c33f4578f7bbfa0e82c5f19d5f863be48b12",
+      "lastAmendmentDate": "17/7/2003"
+    },
+    {
+      "id": "iik2004-m72-menfi-tespit",
+      "sourceType": "primary_statute",
+      "law": "2004",
+      "lawName": "2004 sayili Icra ve Iflas Kanunu",
+      "article": "Madde 72",
+      "leanModule": "TrLaw.Reasoning.ExecutionEnforcementDefeasible",
+      "ruleSummary": "2004 IIK m. 72 menfi tespit tedbiri ve istirdat davasi sartlari",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "3505f493b65b07bdd96d6674ca8bbd3c69db0a1e500bce01b97ffaabed280cbf",
+      "excerptSha256": "37ed52efdbdb976edd2452cd20fe7f6d327f8980963ea36c01893a676a35190e",
+      "lastAmendmentDate": "9/11/1988"
+    },
+    {
+      "id": "hmk6100-m114-dava-sartlari",
+      "sourceType": "primary_statute",
+      "law": "6100",
+      "lawName": "6100 sayili Hukuk Muhakemeleri Kanunu",
+      "article": "Madde 114",
+      "leanModule": "TrLaw.Reasoning.CivilProcedureRemediesDefeasible",
+      "ruleSummary": "6100 HMK m. 114 dava sartlari ve inceleme onceligi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "cbe62bbf55578d9f7e111dc9deee6cf060d80a128e140947d8c702ff07439fb7",
+      "excerptSha256": "26fcac13ae88c5057c64a2ec442b6b43e3766e6459f4b2b18f38153e078e0183",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "hmk6100-m362-temyiz-siniri",
+      "sourceType": "primary_statute",
+      "law": "6100",
+      "lawName": "6100 sayili Hukuk Muhakemeleri Kanunu",
+      "article": "Madde 362 (7589/25)",
+      "leanModule": "TrLaw.Reasoning.CivilProcedureRemediesDefeasible",
+      "ruleSummary": "6100 HMK m. 362 temyiz parasal siniri ve 7589/25 zaman ayrimi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "b8bc5d99f61ac3ea5c77d018fb50e726160305632c45815259074ad5d00227bc",
+      "excerptSha256": "84e318d412412252459e8c0c7ad3237df914d9a3e80d25599f7900f339e62306",
+      "lastAmendmentDate": "16/7/2026"
+    },
+    {
+      "id": "hmk6100-m439-tahkim-iptal",
+      "sourceType": "primary_statute",
+      "law": "6100",
+      "lawName": "6100 sayili Hukuk Muhakemeleri Kanunu",
+      "article": "Madde 439",
+      "leanModule": "TrLaw.Reasoning.CivilProcedureRemediesDefeasible",
+      "ruleSummary": "6100 HMK m. 439 hakem karari iptal sebepleri ve esastan inceleme yasagi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "0d420359dd1d2bb14e8d26f759d7c855b059e6647d337598e7c61e06cda5a1cf",
+      "excerptSha256": "52144dd38ff8be14bcced9048470f3f11f0a797d266f130f5c43938a853fcc42",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "iik2004-m288-gecici-muhlet",
+      "sourceType": "primary_statute",
+      "law": "2004",
+      "lawName": "2004 sayili Icra ve Iflas Kanunu",
+      "article": "Madde 288",
+      "leanModule": "TrLaw.Reasoning.ConcordatStayDefeasible",
+      "ruleSummary": "2004 IIK m. 288 gecici muhletin kesin muhlet sonuclarini dogurmasi ve 7 gun itiraz",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "63273d3362feb1c95ede3446b6f2209f1b939c81bf5bcfe9200a080724c9d86d",
+      "excerptSha256": "3be18ff7f0ffd29068183137946f4f4e0489e4d68336364c2ef8f21faeaf75ab",
+      "lastAmendmentDate": "28/2/2018"
+    },
+    {
+      "id": "iik2004-m295-rehinli-alacak",
+      "sourceType": "primary_statute",
+      "law": "2004",
+      "lawName": "2004 sayili Icra ve Iflas Kanunu",
+      "article": "Madde 295",
+      "leanModule": "TrLaw.Reasoning.ConcordatStayDefeasible",
+      "ruleSummary": "2004 IIK m. 295 konkordato muhletinde rehin takibinde muhafaza ve satis yasagi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "fc5e72fc8ec2a9dd38459c8bba1982a62616af7cd047d9c5d73ec4586b81f4bd",
+      "excerptSha256": "1c5ca28a94f2662c655f30c610e34feec6e6c7e5b1eb9577e0855a8130b469a7",
+      "lastAmendmentDate": "9/6/2021"
+    },
+    {
+      "id": "iik2004-m297-borclu-tasarruf",
+      "sourceType": "primary_statute",
+      "law": "2004",
+      "lawName": "2004 sayili Icra ve Iflas Kanunu",
+      "article": "Madde 297",
+      "leanModule": "TrLaw.Reasoning.ConcordatStayDefeasible",
+      "ruleSummary": "2004 IIK m. 297 (AYM K.2024/97 sonrasi) muhlet icinde borclunun izne tabi islemleri",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "573e326362b610ea9dafb0f097417cd66aecaf244cef00fec58e8c46f5fbbe96",
+      "excerptSha256": "7c798c7e6d2a25f491adbcbed40d9a1551fab7d738c32c4bf93e7ff51fabed1f",
+      "lastAmendmentDate": "9/6/2021"
+    },
+    {
+      "id": "hmk6100-m107-belirsiz-alacak-7589",
+      "sourceType": "primary_statute",
+      "law": "6100",
+      "lawName": "6100 sayili Hukuk Muhakemeleri Kanunu",
+      "article": "Madde 107 (7589/19)",
+      "leanModule": "TrLaw.Reasoning.PartialClaimAmendmentDefeasible",
+      "ruleSummary": "6100 HMK m. 107 belirsiz alacak artirimi ve 7589/19 yururluk/gecis rejimi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "349f7148be21dfbb2cb2ee98f46b8aa7fd66df52e2fa44e5c93a027e14620e33",
+      "excerptSha256": "8101e47fe39fcad5543e5b00979c8b827420bdbd5db734b90196641f312a73cd",
+      "lastAmendmentDate": "16/7/2026"
+    },
+    {
+      "id": "hmk6100-m448-derhal-uygulama",
+      "sourceType": "primary_statute",
+      "law": "6100",
+      "lawName": "6100 sayili Hukuk Muhakemeleri Kanunu",
+      "article": "Madde 448/1",
+      "leanModule": "TrLaw.Reasoning.PartialClaimAmendmentDefeasible",
+      "ruleSummary": "6100 HMK m. 448/1 usul kurallarinin tamamlanmis islemleri etkilemeden derhal uygulanmasi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "7f8be43b54e676ba335a52429e8cae0e98783dd2d98a9e0074694da8d599581d",
+      "excerptSha256": "a50a88d4cc62199f6b87ceab918b117fcfa5fc0b4f7c03f04be3bd8907c250cf",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "iik2004-m277-husumet",
+      "sourceType": "primary_statute",
+      "law": "2004",
+      "lawName": "2004 sayili Icra ve Iflas Kanunu",
+      "article": "Madde 277",
+      "leanModule": "TrLaw.Reasoning.FraudulentConveyanceDefeasible",
+      "ruleSummary": "2004 IIK m. 277 tasarrufun iptali davasinda aciz belgesi ve aktif/pasif husumet",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "be5250e39a379b111efceca2938fa77f4294323ab2de73d18255eefa1713bf67",
+      "excerptSha256": "f10a45b81f35d07eb4dac147143451d53f3146fc6699cdf854b17ad35b2b2492",
+      "lastAmendmentDate": "3/7/1940"
+    },
+    {
+      "id": "iik2004-m280-zarar-kasti",
+      "sourceType": "primary_statute",
+      "law": "2004",
+      "lawName": "2004 sayili Icra ve Iflas Kanunu",
+      "article": "Madde 280",
+      "leanModule": "TrLaw.Reasoning.FraudulentConveyanceDefeasible",
+      "ruleSummary": "2004 IIK m. 280 zarar verme kasti ve ticari isletme devri karinesi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "003a63f140750175dc4e1b3e4672d606f4e0ed5c44b41cef40d6119952153269",
+      "excerptSha256": "5ec4eeb7fc59fcaecc5737a92013414da37133a0aab9eff3a32f370fd707aeff",
+      "lastAmendmentDate": "17/7/2003"
+    },
+    {
+      "id": "iik2004-m283-iade-tavan",
+      "sourceType": "primary_statute",
+      "law": "2004",
+      "lawName": "2004 sayili Icra ve Iflas Kanunu",
+      "article": "Madde 283/1-2",
+      "leanModule": "TrLaw.Reasoning.FraudulentConveyanceDefeasible",
+      "ruleSummary": "2004 IIK m. 283 tapu tashihi olmadan cebri icra yetkisi ve nakdi tazminat tavani",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "3675b27790e83507f58cc45174ae6917a70b22ce4e01026fc4587e10cda351b8",
+      "excerptSha256": "09ebcf66976013ba20dce183a14c28a80fba86be7858ec205ca0a39f3d2c31fb",
+      "lastAmendmentDate": "18/2/1965"
+    },
+    {
+      "id": "iik2004-m284-bes-yil",
+      "sourceType": "primary_statute",
+      "law": "2004",
+      "lawName": "2004 sayili Icra ve Iflas Kanunu",
+      "article": "Madde 284",
+      "leanModule": "TrLaw.Reasoning.FraudulentConveyanceDefeasible",
+      "ruleSummary": "2004 IIK m. 284 tasarrufun iptali davasinda bes yillik hak dusurucu sure",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "911a8b0a4c604d420922631859bb24eb60983262afd50e025dde61fbef2fef44",
+      "excerptSha256": "b04be1ecc8107db33bd995e2bbbb003ba6ca05edb259ea0597162cf94dec4ff2",
+      "lastAmendmentDate": "18/2/1965"
+    },
+    {
+      "id": "tbk6098-m585-adi-kefalet",
+      "sourceType": "primary_statute",
+      "law": "6098",
+      "lawName": "6098 sayili Turk Borclar Kanunu",
+      "article": "Madde 585",
+      "leanModule": "TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible",
+      "ruleSummary": "6098 TBK m. 585 adi kefalette tartisma ve rehin defileri ile dogrudan basvuru halleri",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "5cbbe91958a434a55d719b3b2b857571699fe15dc7eecd4999eeb3fb402d2002",
+      "excerptSha256": "9781a093039ee4837c533ec95ae27fbe0b1724f36284d352c326c24c3f24e577",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "ttk6102-m700-aval",
+      "sourceType": "primary_statute",
+      "law": "6102",
+      "lawName": "6102 sayili Turk Ticaret Kanunu",
+      "article": "Madde 700",
+      "leanModule": "TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible",
+      "ruleSummary": "6102 TTK m. 700-702 kambiyo senedinde aval ve muhatap imzasi siniri",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "31a02944c8461aafd6d487c58bc562f53cd29352c512623cfd7bff080590ec39",
+      "excerptSha256": "bb42b8fc25927465cce3f0aa031d420587827630ba03d52078ce04d444c862a3",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "iik2004-m264-tamamlayici-merasim",
+      "sourceType": "primary_statute",
+      "law": "2004",
+      "lawName": "2004 sayili Icra ve Iflas Kanunu",
+      "article": "Madde 264",
+      "leanModule": "TrLaw.Reasoning.ProvisionalAttachmentDefeasible",
+      "ruleSummary": "2004 IIK m. 264 ihtiyati haczi tamamlayici 7 gunluk takip/dava ve dusme halleri",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "57d83645e6030cec10f4f7886d92ea55aea77fe3b9e8a8ee6068cbc1a2461016",
+      "excerptSha256": "b22e8992a96cd648cc74752312aad6db72843396f50e48113d905a9d5eeeefa8",
+      "lastAmendmentDate": "17/7/2003"
+    },
+    {
+      "id": "iik2004-m265-itiraz-istinaf",
+      "sourceType": "primary_statute",
+      "law": "2004",
+      "lawName": "2004 sayili Icra ve Iflas Kanunu",
+      "article": "Madde 265",
+      "leanModule": "TrLaw.Reasoning.ProvisionalAttachmentDefeasible",
+      "ruleSummary": "2004 IIK m. 265 ihtiyati haciz kararina yedi gunluk itiraz ve istinaf rejimi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "649d296b4b6f4b09dbfb6394c06a04eeab90df8109a0aa5e63bdb93bd0d26b6c",
+      "excerptSha256": "d393498a9a648d897fb0d0f0cc056e40e64c125e6632fabc006b75f69dcebdfb",
+      "lastAmendmentDate": "17/7/2003"
+    },
+    {
+      "id": "mohuk5718-m50-tenfiz",
+      "sourceType": "primary_statute",
+      "law": "5718",
+      "lawName": "5718 sayili Milletlerarasi Ozel Hukuk ve Usul Hukuku Hakkinda Kanun",
+      "article": "Madde 50/1",
+      "leanModule": "TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible",
+      "ruleSummary": "5718 MOHUK m. 50/1 hukuk davasina iliskin kesinlesmis yabanci ilamin tenfizi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "d25561ef4a4bd9c2ccd9b1fec336a6df819925ff27619814355563a55bcfbd6f",
+      "excerptSha256": "811475f8b702bf145b7487a50a59862f4cfb3207d2f1d9b102182a0a18b2d2e9",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "mohuk5718-m54-tenfiz-sartlari",
+      "sourceType": "primary_statute",
+      "law": "5718",
+      "lawName": "5718 sayili Milletlerarasi Ozel Hukuk ve Usul Hukuku Hakkinda Kanun",
+      "article": "Madde 54/1",
+      "leanModule": "TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible",
+      "ruleSummary": "5718 MOHUK m. 54/1 karsiliklilik, munhasir/askin yetki, kamu duzeni ve savunma hakki",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "2c7b72abab772d1be9686f4d9cf5e7c8cfbeba5ac59c2bda022f81d4c696dca3",
+      "excerptSha256": "0091f32c68afdd36f467894a73699686bac189dec5de11a6a744661612f19d0e",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "mohuk5718-m59-kesinlesme-ani",
+      "sourceType": "primary_statute",
+      "law": "5718",
+      "lawName": "5718 sayili Milletlerarasi Ozel Hukuk ve Usul Hukuku Hakkinda Kanun",
+      "article": "Madde 59/1",
+      "leanModule": "TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible",
+      "ruleSummary": "5718 MOHUK m. 59 kesin hukum ve kesin delil etkisinin yabanci karar kesinlesme anindan baslamasi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "bc8f8fc3701ee83a2f6eab14bf2ab2fd9b567374ff9ab7c5262f55d62ac90515",
+      "excerptSha256": "7a9f5cbda15dcef5d9a1e41c111d41020ef283083f4cec1853760a704278e099",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "echr-art15-f2-nonderogable",
+      "sourceType": "international_treaty",
+      "law": "ECHR",
+      "lawName": "European Convention on Human Rights (AIHS, Council of Europe ETS No. 005)",
+      "article": "Article 15/2",
+      "leanModule": "TrLaw.Reasoning.HumanRightsIndividualAppDefeasible",
+      "ruleSummary": "AIHS m. 15/2 OHAL rejiminde dahi askiya alinamayan cekirdek haklar (m. 2, 3, 4/1, 7)",
+      "leanMatched": true,
+      "statuteTextMatched": null,
+      "articleSha256": null,
+      "excerptSha256": "7543b74ae9ca13cad5d2c686ab1090127bb9b8784410d2273e2b1ba6fa253ae1",
+      "lastAmendmentDate": null,
+      "officialReference": "https://www.echr.coe.int/documents/d/echr/convention_eng"
+    },
+    {
+      "id": "iccpr-art4-f2-nonderogable",
+      "sourceType": "international_treaty",
+      "law": "ICCPR",
+      "lawName": "International Covenant on Civil and Political Rights (BM MSHS, UN OHCHR)",
+      "article": "Article 4/2",
+      "leanModule": "TrLaw.Reasoning.HumanRightsIndividualAppDefeasible",
+      "ruleSummary": "BM MSHS (ICCPR) m. 4/2 olaganustu halde dahi yukumlulugu askiya alinamayan maddeler (m. 6, 7, 8/1-2, 11, 15, 16, 18)",
+      "leanMatched": true,
+      "statuteTextMatched": null,
+      "articleSha256": null,
+      "excerptSha256": "a1fde52bf50b963eac1e41a59e83d03a3ddaab7c01035b641cf4818a1d5b8745",
+      "lastAmendmentDate": null,
+      "officialReference": "https://www.ohchr.org/en/instruments-mechanisms/instruments/international-covenant-civil-and-political-rights"
+    },
+    {
+      "id": "hrc-gc34-p9-forum-internum",
+      "sourceType": "un_treaty_body_comment",
+      "law": "UN-HRC-GC34",
+      "lawName": "UN Human Rights Committee General Comment No. 34 (CCPR/C/GC/34, 2011)",
+      "article": "Paragraphs 5 & 9 (ICCPR Art. 19/1)",
+      "leanModule": "TrLaw.Reasoning.HumanRightsIndividualAppDefeasible",
+      "ruleSummary": "BM Insan Haklari Komitesi Genel Yorum No. 34 para. 5 ve 9: kanaat ozgurlugu (forum internum) OHAL'de dahi askiya alinamayan mutlak korumasi",
+      "leanMatched": true,
+      "statuteTextMatched": null,
+      "articleSha256": null,
+      "excerptSha256": "59bbf7204959906b80df06f3ae02e544f59e22fb0e73863aa2f8ae56e90c0fff",
+      "lastAmendmentDate": null,
+      "officialReference": "https://www.ohchr.org/en/documents/general-comments-and-recommendations/general-comment-no-34-article-19-freedoms-opinion-and"
     }
   ],
   "historicalFirstPrint": {

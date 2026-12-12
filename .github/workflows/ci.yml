@@ -93,8 +93,8 @@ jobs:
           assert a == b, 'Mismatch between compiled Lean reasoning output and results/reasoning.json'
           keys = {c['key'] for c in a['matrix']}
           assert len(a['matrix']) == 256 and len(keys) == 256, f'Expected 256 unique matrix cells, got {len(a[\"matrix\"])}/{len(keys)}'
-          assert len(a.get('expandedRouteCModules', [])) == 16, f'Expected 16 expanded Route C modules, got {len(a.get(\"expandedRouteCModules\", []))}'
-          print(f'OK: Lean reasoning export matches results/reasoning.json ({len(keys)} unique 16x4x4 cells, 16 expanded Route C modules).')
+          assert len(a.get('expandedReasoningModules', [])) == 16, f'Expected 16 expanded Level 3 reasoning modules, got {len(a.get(\"expandedReasoningModules\", []))}'
+          print(f'OK: Lean reasoning export matches results/reasoning.json ({len(keys)} unique 16x4x4 cells, 16 expanded Level 3 reasoning modules).')
           "
 
       - name: Verify Lean-to-TypeScript parity (golden vectors)
@@ -105,7 +105,7 @@ jobs:
         run: |
           node tools/verify_external_cases.mjs
 
-      - name: Verify comment-stripped Lean statute anchors
+      - name: Verify comment-stripped Lean statute/treaty anchors & excerpt SHA-256 digests
         run: |
           python3 tools/verify_statute_anchors.py
 

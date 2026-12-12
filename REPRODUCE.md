@@ -1,7 +1,7 @@
 # Reproduction and Independent Verification Guide
 
 <!-- AUTO:REPRODUCE_HEADER:START -->
-This guide explains how to rebuild every Lean 4 theorem in `lean-turkish-law` (**1523** axiom-clean public theorems + **119** compile-time examples, **0** `sorry`, **192** Lake build jobs), verify **51/51** kernel-rejected negative controls, **31/31** Blueprint nodes (`results/blueprint.json`), **323** Lean–TypeScript golden vectors (including **40** Level 3 reasoning vectors), **256**-cell `results/reasoning.json`, **23** independent external legal benchmark cases, **111** statute/regulation anchors, and **15/15** 1921–2011 Official Gazette first-print SHA-256 digests, run the deterministic CLI/MCP tool, and independently audit any published finding against official Turkish legal sources.
+This guide explains how to rebuild every Lean 4 theorem in `lean-turkish-law` (**1523** axiom-clean public theorems + **119** compile-time examples, **0** `sorry`, **192** Lake build jobs), verify **51/51** kernel-rejected negative controls, **31/31** Blueprint nodes (`results/blueprint.json`), **323** Lean golden vectors (**315** Lean–TypeScript parity including **40** Level 3 reasoning vectors + **8** Lean temporal vectors), **256**-cell `results/reasoning.json`, **47** external legal benchmark cases (23 direct-input + 24 compiled Lean showcase verdict/reason checks), **152** statute/regulation/treaty/comment anchors (148 primary + 1 secondary reg + 2 international treaties + 1 UN treaty-body comment; `152/152` `excerptSha256`), and **15/15** 1921–2011 Official Gazette first-print SHA-256 digests, run the deterministic CLI/MCP tool, and independently audit any published finding against official Turkish legal sources.
 <!-- AUTO:REPRODUCE_HEADER:END -->
 
 ## 1. Prerequisites

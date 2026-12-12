@@ -37,7 +37,7 @@ def replace_block(text: str, marker: str, replacement: str) -> str:
     return pattern.sub(lambda _: new_block, text, count=1)
 
 
-def build_blocks() -> tuple[str, str, str, str]:
+def build_blocks() -> tuple[str, str, str, str, str]:
     summary = load_json("summary.json")
     axiom = load_json("axiom_audit.json")
     anchors = load_json("statute_anchors.json")
@@ -47,6 +47,7 @@ def build_blocks() -> tuple[str, str, str, str]:
     simp = load_json("simplification.json")
     reasoning = load_json("reasoning.json")
     norm_grammar = load_json("norm_grammar.json")
+    blueprint = load_json("blueprint.json")
 
     lean = summary["lean"]
     rsn = summary["reasoning"]
@@ -78,7 +79,8 @@ def build_blocks() -> tuple[str, str, str, str]:
 | **Proof split (Graph & Audit)** | Graph/audit universal invariants (`∀`) / concrete `decide` checks | **{tb['graphAuditUniversalInvariants']}** universal + **{tb['graphAuditConcreteDecideChecks']}** `decide` (= **{tb['graphAuditTotal']}**) | `results/axiom_audit.json` |
 | **Compile-time examples** | Hardcoded record/regression `example` checks (excluded from theorem count) | **{tb['compileTimeExamples']}** | `results/axiom_audit.json` |
 | **Negative controls** | Deliberately false legal claims rejected by the Lean 4 kernel | **{neg_ctrl['rejectedByKernel']} / {neg_ctrl['totalNegativeControls']}** (`lean/NegativeControls/NC01..NC{neg_ctrl['totalNegativeControls']:02d}.lean`) | `results/negative_controls.json` |
-| **Executable & reasoning scope** | Unified calculation engines + Level 3 reasoning modules (`TrLaw.ScopeManifest`) | **{lean['unifiedEngineCount']}** engines + **{lean['reasoningModuleCount']}** reasoning modules | `lean/TrLaw/ScopeManifest.lean` |
+| **Statutory Blueprint** | Automatically verified domain-to-theorem & NC coverage matrix | **{blueprint['summary']['provedNodes']} / {blueprint['summary']['totalNodes']}** nodes, **{blueprint['summary']['totalLeanModulesMapped']}** Lean modules (100%), **{blueprint['summary']['verifiedKeyTheorems']}** verified key theorems | `results/blueprint.json` |
+| **Executable & reasoning scope** | Unified calculation engines + Level 3 reasoning modules (`TrLaw.ScopeManifest`) | **{lean['unifiedEngineCount']}** engines + **{lean['reasoningModuleCount']}** reasoning modules ({len(reasoning.get('expandedRouteCModules', []))} expanded defeasible showcases) | `lean/TrLaw/ScopeManifest.lean` |
 | **Interpretation space (Level 3)** | KVKK m. 7 × 5651/VUK reading matrix + sensitivity witnesses + AY/TCK showcases | **{rsn['matrixCellsCount']}** cells ({rsn['readingsCount']}×{rsn['scenariosCount']}×{rsn['profilesCount']}; unique compliant `{rsn['uniqueCompliantProfile']}`, {rsn['sensitivityWitnessCount']} witnesses, {rsn['constitutionalShowcaseCount']} AY/TCK cases) | `results/reasoning.json` |
 | **Parity & external oracle** | Lean–TypeScript parity vectors / Independent external legal benchmark cases | **{lean['goldenVectorsCount']}** parity ({rsn['goldenReasoningVectorsCount']} reasoning) / **{len(ext_cases['cases'])}** external legal cases | `results/golden_vectors.json`, `results/external_legal_cases.json` |
 | **Statute & regulation checks** | Comment-stripped Lean + SHA-256 archived statute checks | **{anchors['totalAnchors']} / {anchors['totalAnchors']}** ({anchors['primaryStatuteAnchors']} primary + {anchors['secondaryRegulationAnchors']} secondary reg; mode: `{anchors['verificationMode']}`) | `results/statute_anchors.json` |
@@ -103,7 +105,7 @@ def build_blocks() -> tuple[str, str, str, str]:
 > **Full-corpus runtime linter note:** `TrLaw.FullCorpus` ({kpis['totalArticles']:,} nodes, {kpis['activeSubstantiveEdges']:,} active substantive primary edges) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems. Exact fault-list kernel theorems (`TrLaw.ExactFaultLists`) lock the spotlight subgraph. Note also that `tools/verify_statute_anchors.py` runs in `lean_only_ci` mode on GitHub Actions (where the external statute archive is not bundled), while `results/statute_anchors.json` records local `archive_sha256` verification hashes."""
 
     tr_summary_md = f"""- **Metin taraması ve atıf linter'ı (Düzey 1):** {comb['primaryInstruments']} temel mevzuat ({kpis['totalArticles']:,} madde) ile {comb['secondaryInstruments']:,} ikincil düzenlemedeki **{comb['totalCheckedCitations']:,}** atıf ({comb['primaryCitations']:,} birincil + {comb['secondaryCitations']:,} ikincil) incelendi; **{pops['excludedAmendingClauseEdges']:,}** değişiklik maddesi kenarı ile **{pops['excludedBoilerplateEdges']:,}** yürürlük/yürütme/ilga kenarı kusur grafından ayrı tutuldu. Bulgular açıkça ayrıştırıldı: **{fs['kernelProvedSpotlightFaults']}** çekirdek-kanıtlı vitrin ihlali (`TrLaw.ExactFaultLists`), **{fs['runtimeLinterPrimaryBroken']:,}** birincil + **{fs['runtimeLinterSecondaryRisk']:,}** ikincil derlenmiş çalışma-zamanı linter bulgusu, resmi metinden tek tek doğrulanmış **{fs['confirmedGenuineAgainstEnactedText']}** gerçek vaka ({fs_bd['primaryCitationSpotlight']} birincil + {fs_bd['secondaryCitationSpotlight']} ikincil + {fs_bd['logicalErrorCases']} yapısal/mantıksal vaka), yalnız okumayla bulunan **{fs['foundByReadingOnly']}** vaka ve **{fs['llmOnlyUnverifiedReadings']}** doğrulanmamış LLM okuması. Sabit tohumlu (`seed=20261209`) 35 maddelik birincil ölçümde v2 iyileştirmesiyle kesinlik **%{u['precision']*100:.1f}**, duyarlılık **%{u['recall']*100:.1f}** (v1 başlangıç: %85,7 / %37,5) ölçüldü; ayrıca ikincil mevzuatta 25 kenarlık kör örneklemde kesinlik **%{sec_s['realBodyCitationPrecision']*100:.0f}** (işaretli kenarlarda gerçek risk **{sec_s['flaggedGenuineStaleOrRiskCount']}/10**) ve kurul kararlarında 20 pasajlık kör örneklemde kesinlik **%{brd_s['lawMentionPrecision']*100:.0f}** elde edildi (`results/extractor_eval.json`).
-- **Çalıştırılabilir hesap çekirdekleri ve Düzey 3 hukuki muhakeme (Düzey 1.5, 2 ve 3):** **{lean['unifiedEngineCount']}** birleşik hesap çekirdeği ile **{lean['reasoningModuleCount']}** Düzey 3 hukuki muhakeme modülünde (`TrLaw.Reasoning.Verdict`, `Kvkk5651Readings`, `NormHierarchyTemporal`, `DefeasibleDeontic`, `LaborTerminationDefeasible`, `ContractsObligationsDefeasible`, `AdminJudicialReviewDefeasible`: dört değerli karar tipi ve açık doku, KVKK m. 7 × 5651/VUK **{rsn['matrixCellsCount']}** hücreli yorum uzayı, AY m. 11/90-5/104-17/152-153 ve TCK m. 7/1–4 + 5275 m. 98, yönlü Hohfeld ve sonlu Dung temel uzantı sabit noktası, 4857/7036 iş güvencesi, 6098 TBK/6502 TKHK sözleşme geçerliliği, 2577 İYUK/AY m. 125 idari yargı) toplam **{axiom['totalPublicTheorems']}** açık teoremin tamamı (**{axiom['axiomCleanTheorems']}/{axiom['totalPublicTheorems']}**) `#print axioms` ile aksiyom-temiz doğrulandı (**{tb['executableTotal']}** hesap + **{tb['reasoningTotal']}** muhakeme [**{tb['reasoningUniversalInvariants']}** evrensel + **{tb['reasoningFiniteExhaustive']}** sonlu tüketici + **{tb['reasoningConcreteDecideChecks']}** `decide`] + **{tb['graphAuditTotal']}** graf/denetim teoremi; ayrıca **{tb['compileTimeExamples']}** derleme-zamanı `example` kaydı ayrı tutulur). Bilerek yanlış kurulan **{neg_ctrl['rejectedByKernel']}/{neg_ctrl['totalNegativeControls']}** negatif kontrol (`lean/NegativeControls/`) Lean 4 çekirdeği tarafından reddedildi. **{lean['goldenVectorsCount']}** Lean–TypeScript parite vektörü (**{rsn['goldenReasoningVectorsCount']}** muhakeme vektörü dahil), **{len(ext_cases['cases'])}** bağımsız dış hukuki referans vakası, **{anchors['totalAnchors']}** SHA-256 destekli güncel kanun/yönetmelik metni kontrolü ve 1921–2011 arası **{hfp.get('verifiedCount', 0)}/{hfp.get('totalEntries', 0)}** ilk Resmi Gazete/TBMM baskısı SHA-256 doğrulaması (tarihsel yürürlük kapsamı: **{hc.get('aymAnnulledNodesWithDate', 0)}/{hc.get('aymAnnulledNodesTotal', 0)}** AYM iptal, **{hc.get('repealedNodesWithDate', 0):,}/{hc.get('repealedNodesTotal', 0):,}** mülga düğüm, **{hc.get('datedBrokenPrimaryCount', 0)}** tarihli kırık atıf, **{hc.get('dayanakDateUnknown', 0)}** bilinmeyen dayanak tarihi) GitHub Actions CI hattında sıfır açık kanıt ve sıfır uyarıyla derlendi."""
+- **Çalıştırılabilir hesap çekirdekleri ve Düzey 3 hukuki muhakeme (Düzey 1.5, 2 ve 3):** **{lean['unifiedEngineCount']}** birleşik hesap çekirdeği ile **{lean['reasoningModuleCount']}** Düzey 3 hukuki muhakeme modülünde (`Verdict`, `Kvkk5651Readings`, `NormHierarchyTemporal`, `DefeasibleDeontic`, iş güvencesi, sözleşmeler/GİK/TKHK, idari yargı/YD, temel haklar/AYM bireysel başvuru, kanun boşluğu/içtihat bağlayıcılığı, ticaret/genel kurul/VUK/KDV, tüketici/kira/zamanaşımı/FSEK, icra şikayet/itiraz/haczedilmezlik, HMK dava şartları/istinaf-temyiz/tahkim, konkordato mühleti, kısmi dava/7589/ıslah, tasarrufun iptali/7571, kefalet/eş rızası/aval, ihtiyati haciz ve MÖHUK tanıma/tenfiz) toplam **{axiom['totalPublicTheorems']}** açık teoremin tamamı (**{axiom['axiomCleanTheorems']}/{axiom['totalPublicTheorems']}**) `#print axioms` ile aksiyom-temiz doğrulandı (**{tb['executableTotal']}** hesap + **{tb['reasoningTotal']}** muhakeme [**{tb['reasoningUniversalInvariants']}** evrensel + **{tb['reasoningFiniteExhaustive']}** sonlu tüketici + **{tb['reasoningConcreteDecideChecks']}** `decide`] + **{tb['graphAuditTotal']}** graf/denetim teoremi; ayrıca **{tb['compileTimeExamples']}** derleme-zamanı `example` kaydı ayrı tutulur). Bilerek yanlış kurulan **{neg_ctrl['rejectedByKernel']}/{neg_ctrl['totalNegativeControls']}** negatif kontrol (`lean/NegativeControls/`) Lean 4 çekirdeği tarafından reddedildi. **{blueprint['summary']['provedNodes']}/{blueprint['summary']['totalNodes']}** düğümlük mevzuat Blueprint matrisi (**{blueprint['summary']['totalLeanModulesMapped']}** modül, **{blueprint['summary']['verifiedKeyTheorems']}** doğrulanmış kilit teorem bağlantısı), **{lean['goldenVectorsCount']}** Lean–TypeScript parite vektörü (**{rsn['goldenReasoningVectorsCount']}** muhakeme vektörü dahil), **{len(ext_cases['cases'])}** bağımsız dış hukuki referans vakası, **{anchors['totalAnchors']}** SHA-256 destekli güncel kanun/yönetmelik metni kontrolü ve 1921–2011 arası **{hfp.get('verifiedCount', 0)}/{hfp.get('totalEntries', 0)}** ilk Resmi Gazete/TBMM baskısı SHA-256 doğrulaması (tarihsel yürürlük kapsamı: **{hc.get('aymAnnulledNodesWithDate', 0)}/{hc.get('aymAnnulledNodesTotal', 0)}** AYM iptal, **{hc.get('repealedNodesWithDate', 0):,}/{hc.get('repealedNodesTotal', 0):,}** mülga düğüm, **{hc.get('datedBrokenPrimaryCount', 0)}** tarihli kırık atıf, **{hc.get('dayanakDateUnknown', 0)}** bilinmeyen dayanak tarihi) GitHub Actions CI hattında sıfır açık kanıt ve sıfır uyarıyla derlendi."""
 
     corr_block_md = f"""### CORR-05 — 2026-12-09 (updated {summary['generatedDate']}) — Honest proof classification & full axiom audit
 - **Before:** Executable calculator theorems, graph/audit checks, and hardcoded list `by decide` checks were reported as a single combined count, and `#print axioms` covered only 59 theorems.
@@ -123,20 +125,45 @@ def build_blocks() -> tuple[str, str, str, str]:
 
 ### CORR-09 — 2026-12-12 — Expanded Level 3 legal reasoning: defeasible Dung/Hohfeld kernel + Labor, Contracts/Consumer, and Administrative Judicial Review
 - **Scope:** Added four formally verified Level 3 modules (`TrLaw.Reasoning.DefeasibleDeontic`, `TrLaw.Reasoning.LaborTerminationDefeasible`, `TrLaw.Reasoning.ContractsObligationsDefeasible`, `TrLaw.Reasoning.AdminJudicialReviewDefeasible`) plus eight kernel-rejected negative controls (`NC20`–`NC27`) and 19 statute anchors, expanding Level 3 from `3` to **`{lean['reasoningModuleCount']}`** modules (`39 → {tb['reasoningTotal']}` reasoning theorems: **`{tb['reasoningUniversalInvariants']}`** universal + **`{tb['reasoningFiniteExhaustive']}`** finite exhaustive + **`{tb['reasoningConcreteDecideChecks']}`** concrete `decide`; **`{axiom['axiomCleanTheorems']}/{axiom['totalPublicTheorems']}`** total axiom-clean public theorems; **`{neg_ctrl['rejectedByKernel']}/{neg_ctrl['totalNegativeControls']}`** negative controls; **`{anchors['totalAnchors']}/{anchors['totalAnchors']}`** statute/regulation anchors).
-- **Key guarantees:** Exact finite Dung grounded-extension fixpoint (reinstatement `A → B → C`, 4-cycle `.conf` detection, defeated uncertain intermediary cleanup) + directional Hohfeldian positions; Law 4857 Arts. 18–26 & Law 7036 Art. 3 job-security/forfeiture/mediation model with exact calendar-year & HMK Art. 93 holiday rollovers; TBK 6098 Arts. 20–28/92–93/115/138, TKHK 6502 Art. 5 & TTK 6102 Art. 18/2 contracts/consumer model with 2020–2035 religious-holiday coverage guards; and IYUK 2577 Arts. 2/11–15/27 & Constitution Art. 125/4–6 administrative judicial review model separating preliminary order, standing by suit type, expediency bar, awaiting defense, and cumulative stay conditions."""
+- **Key guarantees:** Exact finite Dung grounded-extension fixpoint (reinstatement `A → B → C`, 4-cycle `.conf` detection, defeated uncertain intermediary cleanup) + directional Hohfeldian positions; Law 4857 Arts. 18–26 & Law 7036 Art. 3 job-security/forfeiture/mediation model with exact calendar-year & HMK Art. 93 holiday rollovers; TBK 6098 Arts. 20–28/92–93/115/138, TKHK 6502 Art. 5 & TTK 6102 Art. 18/2 contracts/consumer model with 2020–2035 religious-holiday coverage guards; and IYUK 2577 Arts. 2/11–15/27 & Constitution Art. 125/4–6 administrative judicial review model separating preliminary order, standing by suit type, expediency bar, awaiting defense, and cumulative stay conditions.
+
+### CORR-10 — 2026-12-12 — Full 19-module Level 3 defeasible statutory library, 51/51 kernel-rejected negative controls, and verified Blueprint matrix
+- **Scope:** Added twelve book-grounded, independently reviewed Level 3 reasoning modules (`HumanRightsIndividualAppDefeasible`, `StatutoryGapsPrecedentDefeasible`, `CommercialCorporateTaxDefeasible`, `ConsumerLeasePrescriptionIpDefeasible`, `ExecutionEnforcementDefeasible`, `CivilProcedureRemediesDefeasible`, `ConcordatStayDefeasible`, `PartialClaimAmendmentDefeasible`, `FraudulentConveyanceDefeasible`, `SuretySpousalConsentAvalDefeasible`, `ProvisionalAttachmentDefeasible`, `ForeignJudgmentRecognitionDefeasible`) plus twenty-four kernel-rejected negative controls (`NC28`–`NC51`), twenty-four new SHA-256 canonical statute anchors (`87 → {anchors['totalAnchors']}`), and an automatically verified statutory Blueprint checker (`tools/check_blueprint.py` + `results/blueprint.json`).
+- **Key guarantees:** Total axiom-clean public theorems expanded to **`{axiom['axiomCleanTheorems']}/{axiom['totalPublicTheorems']}`** (`{tb['executableTotal']}` executable + `{tb['reasoningTotal']}` Level 3 reasoning [`{tb['reasoningUniversalInvariants']}` universal + `{tb['reasoningFiniteExhaustive']}` finite exhaustive + `{tb['reasoningConcreteDecideChecks']}` concrete `decide`] + `{tb['graphAuditTotal']}` graph/audit, plus `{tb['compileTimeExamples']}` compile-time examples), **`{neg_ctrl['rejectedByKernel']}/{neg_ctrl['totalNegativeControls']}`** kernel-rejected negative controls, **`{blueprint['summary']['provedNodes']}/{blueprint['summary']['totalNodes']}`** verified Blueprint nodes covering 100% of theorem-bearing Lean modules (`{blueprint['summary']['totalLeanModulesMapped']}` modules, `{blueprint['summary']['verifiedKeyTheorems']}` verified key theorem links), and Unicode identifier coverage in `tools/audit_axioms.py` so every public theorem is audited by `#print axioms`."""
+
+    bp_s = blueprint["summary"]
+    bp_rows = []
+    for n in blueprint["nodes"]:
+        mods = ", ".join(f"`{m.replace('TrLaw.', '')}`" for m in n["leanModules"])
+        ncs = ", ".join(f"`{x}`" for x in n["negativeControls"]) if n["negativeControls"] else "-"
+        r_note = f" ({n['readingSpaceSize']} readings)" if n.get("readingSpaceSize") and n["readingSpaceSize"] > 1 else ""
+        bp_rows.append(
+            f"| **{n['level']}** | {n['titleEn']} (`{'; '.join(n['statutes'][:3])}`) | {mods} | **{n['theoremCount']}**{r_note} | {ncs} |"
+        )
+    blueprint_md = (
+        f"### Independent Kernel Verification & Statutory Blueprint (`results/blueprint.json`)\n\n"
+        f"- **Zero-Mathlib Lean 4.36.0 kernel:** **{axiom['axiomCleanTheorems']}/{axiom['totalPublicTheorems']}** public theorems audited by `#print axioms` (0 `sorry`, 0 `native_decide`, 0 custom axioms; {axiom['zeroAxiomTheorems']} zero-axiom).\n"
+        f"- **Kernel rejection matrix:** **{neg_ctrl['rejectedByKernel']}/{neg_ctrl['totalNegativeControls']}** deliberately false statutory claims (`NC01`–`NC{neg_ctrl['totalNegativeControls']:02d}`) rejected strictly by the Lean 4 kernel.\n"
+        f"- **Differential & text verification:** **{lean['goldenVectorsCount']}** Lean–TypeScript parity vectors, **{len(ext_cases['cases'])}** external legal benchmarks, **{anchors['totalAnchors']}** current statute/regulation checks, and **{hfp.get('verifiedCount', 0)}/{hfp.get('totalEntries', 0)}** 1921–2011 Official Gazette first-print SHA-256 digests.\n"
+        f"- **Zero-drift Blueprint coverage:** **{bp_s['provedNodes']}/{bp_s['totalNodes']}** nodes across **{bp_s['totalLeanModulesMapped']}** theorem-bearing Lean modules (**100%** module & NC coverage, **{bp_s['verifiedKeyTheorems']}** key theorem citations checked in CI by `tools/check_blueprint.py --check`).\n\n"
+        f"| Level | Legal Domain & Statutes | Lean 4 Modules | Theorems | Negative Controls |\n"
+        f"| --- | --- | --- | ---: | --- |\n"
+        + "\n".join(bp_rows)
+    )
 
     repro_header_md = (
         f"This guide explains how to rebuild every Lean 4 theorem in `lean-turkish-law` "
         f"(**{axiom['axiomCleanTheorems']}** axiom-clean public theorems + **{tb['compileTimeExamples']}** compile-time examples, "
         f"**0** `sorry`, **{lean['lakeBuildTasks']}** Lake build jobs), verify **{neg_ctrl['rejectedByKernel']}/{neg_ctrl['totalNegativeControls']}** "
-        f"kernel-rejected negative controls, **{lean['goldenVectorsCount']}** Lean–TypeScript golden vectors "
+        f"kernel-rejected negative controls, **{bp_s['provedNodes']}/{bp_s['totalNodes']}** Blueprint nodes (`results/blueprint.json`), "
+        f"**{lean['goldenVectorsCount']}** Lean–TypeScript golden vectors "
         f"(including **{rsn['goldenReasoningVectorsCount']}** Level 3 reasoning vectors), **{rsn['matrixCellsCount']}**-cell `results/reasoning.json`, "
         f"**{len(ext_cases['cases'])}** independent external legal benchmark cases, **{anchors['totalAnchors']}** statute/regulation anchors, "
         f"and **{hfp.get('verifiedCount', 0)}/{hfp.get('totalEntries', 0)}** 1921–2011 Official Gazette first-print SHA-256 digests, "
         f"run the deterministic CLI/MCP tool, and independently audit any published finding against official Turkish legal sources."
     )
 
-    return metrics_md, tr_summary_md, corr_block_md, repro_header_md
+    return metrics_md, blueprint_md, tr_summary_md, corr_block_md, repro_header_md
 
 
 def main() -> int:
@@ -144,7 +171,7 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="Exit 1 if docs are out of sync.")
     args = parser.parse_args()
 
-    metrics_md, tr_summary_md, corr_block_md, repro_header_md = build_blocks()
+    metrics_md, blueprint_md, tr_summary_md, corr_block_md, repro_header_md = build_blocks()
 
     readme_path = REPO_ROOT / "README.md"
     corr_path = REPO_ROOT / "CORRECTIONS.md"
@@ -155,6 +182,7 @@ def main() -> int:
     repro_orig = repro_path.read_text(encoding="utf-8")
 
     readme_new = replace_block(readme_orig, "METRICS_TABLE", metrics_md)
+    readme_new = replace_block(readme_new, "BLUEPRINT_TABLE", blueprint_md)
     readme_new = replace_block(readme_new, "TR_SUMMARY", tr_summary_md)
     corr_new = replace_block(corr_orig, "CORR_LATEST", corr_block_md)
     repro_new = replace_block(repro_orig, "REPRODUCE_HEADER", repro_header_md)

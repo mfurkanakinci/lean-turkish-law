@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software or its Lean 4 formalizations of Turkish legislation, please cite it as below."
+title: "lean-turkish-law: Formal Verification, Statutory Citation-Graph Auditing, and Defeasible Legal Reasoning for Turkish Legislation in Lean 4"
+type: software
+authors:
+  - family-names: "Akinci"
+    given-names: "Muhammed Furkan"
+    affiliation: "Bogazici University, Department of Information Technology Law"
+repository-code: "https://github.com/mfurkanakinci/lean-turkish-law"
+url: "https://derleme.mfurkan.dev/en/"
+license: MIT
+keywords:
+  - lean4
+  - formal-verification
+  - turkish-law
+  - computational-law
+  - defeasible-reasoning
+  - statutory-formalization
+  - citation-graph
+abstract: >-
+  Three-level formal verification of Turkish legislation in Lean 4 (v4.36.0, zero Mathlib):
+  (1) deterministic executable statutory calculators and procedural deadline engines,
+  (2) whole-corpus statutory citation-graph and temporal-version auditing across 1921-2026
+  Turkish legislation, and (3) four-valued defeasible legal reasoning and reading-sensitivity
+  models with kernel-verified negative controls and SHA-256 statute anchors.

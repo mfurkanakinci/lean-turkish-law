@@ -33,16 +33,17 @@ In informal, interpretation-heavy domains like law, "formalizing legislation" ca
 
 | Layer | Metric | Value | Source |
 | --- | --- | ---: | --- |
-| **Axiom & build hygiene** | Public Lean 4 theorems audited by `#print axioms` | **463 / 463** (0 `sorry`, 0 `native_decide`, 0 custom axioms; 56 zero-axiom) | `results/axiom_audit.json` |
+| **Axiom & build hygiene** | Public Lean 4 theorems audited by `#print axioms` | **1523 / 1523** (0 `sorry`, 0 `native_decide`, 0 custom axioms; 101 zero-axiom) | `results/axiom_audit.json` |
 | **Proof split (Executable)** | Executable universal invariants (`∀`) / concrete `decide` checks | **106** universal + **49** `decide` (= **155**) | `results/axiom_audit.json` |
-| **Proof split (Level 3 Reasoning)** | Reasoning universal (`∀`) / finite exhaustive / concrete `decide` checks | **198** universal + **29** finite + **23** `decide` (= **250**) | `results/axiom_audit.json` |
+| **Proof split (Level 3 Reasoning)** | Reasoning universal (`∀`) / finite exhaustive / concrete `decide` checks | **948** universal + **109** finite + **253** `decide` (= **1310**) | `results/axiom_audit.json` |
 | **Proof split (Graph & Audit)** | Graph/audit universal invariants (`∀`) / concrete `decide` checks | **28** universal + **30** `decide` (= **58**) | `results/axiom_audit.json` |
-| **Compile-time examples** | Hardcoded record/regression `example` checks (excluded from theorem count) | **56** | `results/axiom_audit.json` |
-| **Negative controls** | Deliberately false legal claims rejected by the Lean 4 kernel | **27 / 27** (`lean/NegativeControls/NC01..NC27.lean`) | `results/negative_controls.json` |
-| **Executable & reasoning scope** | Unified calculation engines + Level 3 reasoning modules (`TrLaw.ScopeManifest`) | **10** engines + **7** reasoning modules | `lean/TrLaw/ScopeManifest.lean` |
+| **Compile-time examples** | Hardcoded record/regression `example` checks (excluded from theorem count) | **119** | `results/axiom_audit.json` |
+| **Negative controls** | Deliberately false legal claims rejected by the Lean 4 kernel | **51 / 51** (`lean/NegativeControls/NC01..NC51.lean`) | `results/negative_controls.json` |
+| **Statutory Blueprint** | Automatically verified domain-to-theorem & NC coverage matrix | **31 / 31** nodes, **40** Lean modules (100%), **68** verified key theorems | `results/blueprint.json` |
+| **Executable & reasoning scope** | Unified calculation engines + Level 3 reasoning modules (`TrLaw.ScopeManifest`) | **10** engines + **19** reasoning modules (16 expanded defeasible showcases) | `lean/TrLaw/ScopeManifest.lean` |
 | **Interpretation space (Level 3)** | KVKK m. 7 × 5651/VUK reading matrix + sensitivity witnesses + AY/TCK showcases | **256** cells (16×4×4; unique compliant `p4`, 4 witnesses, 8 AY/TCK cases) | `results/reasoning.json` |
 | **Parity & external oracle** | Lean–TypeScript parity vectors / Independent external legal benchmark cases | **323** parity (40 reasoning) / **23** external legal cases | `results/golden_vectors.json`, `results/external_legal_cases.json` |
-| **Statute & regulation checks** | Comment-stripped Lean + SHA-256 archived statute checks | **87 / 87** (86 primary + 1 secondary reg; mode: `archive_sha256`) | `results/statute_anchors.json` |
+| **Statute & regulation checks** | Comment-stripped Lean + SHA-256 archived statute checks | **111 / 111** (110 primary + 1 secondary reg; mode: `archive_sha256`) | `results/statute_anchors.json` |
 | **Historical first-print RG** | Original 1921–2011 Official Gazette / TBMM first-print SHA-256 checks | **15 / 15** (1921-04-04–2011-02-04; 7 unchanged, 6 amended/added, 1 repealed target) | `results/statute_anchors.json` |
 | **Historical date coverage** | Repeal/AYM dates & enabling-clause birth audit | **172/176** AYM (**97.7%**), **3,285/3,323** repealed (**98.9%**), **558** dated broken links, **16** unknown enabling dates | `results/summary.json` |
 | **Diachronic pattern scan** | 1921–2026 single-law first prints & same-law `v0 → 2026` creep | **991** laws (3,880,394 words, 19,361 matches); same **164** laws: **45.8 → 59.0** / 10k words (**+13.24**, all 8 families up) | `results/norm_grammar.json` |
@@ -76,13 +77,55 @@ In informal, interpretation-heavy domains like law, "formalizing legislation" ca
    - **4721 TMK Unified Succession, Renunciation & Abatement (`TrLaw.Codes.MirasTenkis4721` + rational-fraction foundation `TrLaw.Codes.Tmk4721`)** (`m. 495–508`, `m. 511`, `m. 519`, `m. 528`, `m. 560–570`, `m. 578–579`, `m. 611–613`): three-zumre root-level legal & reserved shares, nearest-heir renunciation (`m. 611–613`), and two-stage four-tier abatement (`m. 519`, `m. 560/570`, exact BigInt arithmetic)
    - **5275 Sentence Enforcement Act (`TrLaw.Codes.Infaz5275`)** (`m. 99`, `m. 105/A`, `m. 106/4-7-9`, `m. 107`, `m. 108`, `Geçici m. 6, 9/4, 10/6, 11`, plus `5237 TCK m. 7/2-3, m. 58/5` and `3713 TMK m. 17`): conditional release ratios, supervised release windows, converted-fine isolation, juvenile credit conservation, Law 7550/13–14 floors & second recidivism, historical TCK m. 7/2–3 regime selection, and `m. 99` aggregation
    - **5510 Social Insurance & EYT Matrix (`TrLaw.Codes.Emeklilik5510`)** (`m. 28`, `m. 38/2`, `m. 41`, `m. 53/6`, `m. 108/d`, `Geçici m. 4/4-6, 6, 7/7, 9, 95`, `506 Geçici m. 81`, `1479 Geçici m. 10`, `5434`, `2829 m. 8`, `Law 7538/14`): EYT 08.09.1999 cutoff, 1,260 vs 1,261-day status trap, 30.04.2008 transition, SGK 30/360 borrowing & non-backshift for 4/c, disability paths, and m. 28/8 severely disabled child credit
-3. **Level 3 — Parametric interpretation space, open-texture boundary & norm hierarchy (`TrLaw.Reasoning.*`, bounded):** Three formally verified reasoning modules (**39 theorems**: **21** universal invariants + **10** finite exhaustive + **8** `decide`, **40** additional Lean–TS parity vectors, **6** additional external benchmark cases, and **256** exported cells in `results/reasoning.json`):
-   - `TrLaw.Reasoning.Verdict`: proof-carrying four-valued `Verdict` (`sat`, `viol`, `undet`, `conf`) that preserves all reasons across mixed `and`/`or` cells and keeps open-textured legal standards (e.g., Law 4857 just cause) explicitly undetermined rather than collapsing them to violations.
-   - `TrLaw.Reasoning.Kvkk5651Readings`: 16-reading interpretation space over KVKK Art. 7, Law 5651 Arts. 5/3 & 6/1-b, VUK Art. 253, and the KVKK Deletion Regulation (`RG 28.10.2017/30224`), with 4 sensitivity witnesses (`W_I1`–`W_I4`) and a proved unique compliant reference profile (`p4`) across all four scenarios under both admissible statutory readings.
-   - `TrLaw.Reasoning.NormHierarchyTemporal`: Constitution Arts. 11, 13, 90/5, 104/17, 152/3–4, and 153/3–5, dual-axis AYM annulment validity vs. case application, and TCK Arts. 7/1–4 + Law 5275 Arts. 98/1-a–b & 101 + Law 5252 Art. 9/3.
-   - **Explicit boundary:** Open-textured judicial discretion (just cause weighting, good faith, proportionality, culpability discretion, state-of-emergency CBKs under Art. 119/6) remains explicitly out of scope. Mathematical proof guarantees internal consistency of the encoded rules, never that the encoding replaces judicial interpretation or supersedes statutory text.
+3. **Level 3 — Defeasible legal reasoning, parametric interpretation spaces, and open-texture boundaries (`TrLaw.Reasoning.*`, bounded):** Nineteen formally verified reasoning modules (**1,310 theorems**: **948** universal invariants + **109** finite exhaustive + **253** `decide`, **40** Lean–TS reasoning parity vectors, **6** external benchmark cases, **256** KVKK × 5651/VUK cells, and **16** live-evaluated expanded defeasible showcases in `results/reasoning.json`):
+   - Core kernels: `Verdict` (proof-carrying 4-valued `sat`/`viol`/`undet`/`conf`), `Kvkk5651Readings` (16-reading matrix + unique compliant `p4`), `NormHierarchyTemporal` (Constitution Arts. 11/90-5/104-17/152–153 & TCK Art. 7/1–4), and `DefeasibleDeontic` (directional Hohfeldian positions + finite Dung grounded-extension fixpoint).
+   - Turkish statutory defeasible domains: labor termination (`4857`/`7036`), contracts & consumer unfair terms (`6098 TBK`/`6502 TKHK`), administrative judicial review (`2577 İYUK`/`AY m. 125`), fundamental rights & AYM individual application (`AY m. 15/90/148`, `6216`), statutory gaps & precedent bindingness (`4721 TMK m. 1–4`, `TCK m. 2`, `5326 m. 4`, `2797`/`2575`), commercial/corporate/tax (`6102 TTK`, `6362 SPKn`, `213 VUK`, `3065 KDV`), consumer/lease/prescription/copyright (`6502`, `6098`, `5846 FSEK`), execution & enforcement (`2004 İİK m. 16–83/a`), civil procedure & arbitration (`6100 HMK`, `7589/25`, `4686 MTK`), concordat moratorium (`2004 İİK m. 288–297`, `TBK m. 585`), partial claims & post-remand *islah* (`6100 HMK m. 107/109/176–177`, `7589`), fraudulent conveyance (`2004 İİK m. 277–284`, `7571/2`), surety/spousal consent/aval (`6098 TBK m. 582–603`, `TTK m. 700–702`, `İBBGK 2018/5`), provisional attachment (`2004 İİK m. 257–265`), and foreign judgment recognition/enforcement (`5718 MÖHUK m. 50–59`, `İBBGK 2012/1`).
+   - **Explicit boundary:** Open-textured judicial discretion (just cause weighting, good faith, proportionality, culpability discretion, state-of-emergency CBKs under Art. 119/6) remains explicitly out of scope and marked `.undet`. Mathematical proof guarantees internal consistency of the encoded rules, never that the encoding replaces judicial interpretation or supersedes statutory text.
 
-In addition to the 155 executable calculator theorems and 39 Level 3 reasoning theorems, **58 graph, text-reader, and audit theorem declarations** (28 universal invariants + 30 concrete `decide` checks; **252/252** public theorems verified axiom-clean by `tools/audit_axioms.py`, plus **29** compile-time `example` regression checks excluded from theorem totals, **144** Lake build jobs, **323** total parity vectors, **23** external legal benchmark cases, **19** kernel-rejected negative controls, and **68** statute/regulation anchors) compile with zero `sorry` and zero warnings, including:
+<!-- AUTO:BLUEPRINT_TABLE:START -->
+### Independent Kernel Verification & Statutory Blueprint (`results/blueprint.json`)
+
+- **Zero-Mathlib Lean 4.36.0 kernel:** **1523/1523** public theorems audited by `#print axioms` (0 `sorry`, 0 `native_decide`, 0 custom axioms; 101 zero-axiom).
+- **Kernel rejection matrix:** **51/51** deliberately false statutory claims (`NC01`–`NC51`) rejected strictly by the Lean 4 kernel.
+- **Differential & text verification:** **323** Lean–TypeScript parity vectors, **23** external legal benchmarks, **111** current statute/regulation checks, and **15/15** 1921–2011 Official Gazette first-print SHA-256 digests.
+- **Zero-drift Blueprint coverage:** **31/31** nodes across **40** theorem-bearing Lean modules (**100%** module & NC coverage, **68** key theorem citations checked in CI by `tools/check_blueprint.py --check`).
+
+| Level | Legal Domain & Statutes | Lean 4 Modules | Theorems | Negative Controls |
+| --- | --- | --- | ---: | --- |
+| **L1** | Primary Statutory Graph, Temporal Validity, and AYM Annulment Boundaries (`1921-2026 Temel Mevzuat Korpusu; AYM İptal Rejimi; KHK/CBK`) | `Schema`, `Temporal`, `CoreCodes`, `Linter`, `ParagraphImpact` | **34** | - |
+| **L1** | Secondary Legislation Enabling Audit, Text Reader, and Exact Fault Lists (`Yönetmelik / Tebliğ / Tüzük; 7201 m. 7/a; 2935 OHAL`) | `Secondary`, `LogicalErrors`, `EnhancementsAudit`, `TextReader`, `ExactFaultLists` | **24** | `NC11` |
+| **L2** | Law No. 2429 Public Holidays, Religious Calendar, and Half-Day Eve Core (`2429 m. 1-2; 2020-2035 Dini Bayram Takvimi`) | `Codes.Tatiller2429` | **16** | `NC01` |
+| **L2** | Law No. 2577 IYUK Deadlines, Judicial Recess, and Arts. 10-11 Petition Flow (`2577 İYUK m. 7, 8, 10, 11, 61`) | `ExecutablePilot` | **8** | - |
+| **L2** | Law No. 6100 HMK Deadlines, Judicial Recess, and Law 7201 Art. 7/a e-Service (`6100 HMK m. 90-94, 102-104; 7201 m. 7/a`) | `Codes.Hmk6100` | **10** | `NC02` |
+| **L2** | Law No. 4857 Notice/Leave Floors and Law No. 1475 Art. 14 Severance Cap (`4857 m. 17, 41, 53; 1475 m. 14`) | `Codes.IsKanunu4857` | **9** | `NC07` |
+| **L2** | Law No. 4857 Art. 31 Multi-Pattern Statutory Carve-Out Core (`4857 m. 31/1-4`) | `Codes.IsKanunuM31Istisna` | **6** | - |
+| **L2** | Law No. 5237 Penal Code Juvenile Caps (Art. 31, Law 7593/2), Art. 7/2, and Limitation (`5237 TCK m. 7/2, 31, 35, 39, 62, 66; 7593/2`) | `Codes.Tck5237` | **19** | `NC03`, `NC04`, `NC12` |
+| **L2** | Law No. 193 Income Tax Art. 103 Progressive Tariff and Art. 23/18 Exemption (`193 GVK m. 23/18, 103 (2025-2026)`) | `Codes.Gvk193` | **14** | `NC05`, `NC06` |
+| **L2** | Law No. 4721 Civil Code Root-Level Succession, Reserved Shares, and Four-Tier Abatement (`4721 TMK m. 495-508, 519, 560-570, 611-613`) | `Codes.Tmk4721`, `Codes.MirasTenkis4721` | **23** | `NC08` |
+| **L2** | Law No. 5275 Sentence Execution, Conditional Release, Aggregation, and Recidivism (`5275 m. 99, 105/A, 106, 107, 108, Geçici m. 6/9/10/11`) | `Codes.Infaz5275` | **28** | `NC09` |
+| **L2** | Law No. 5510 Social Security, EYT Cutoff (Law 7438/1), and Law 2829 Status Matrix (`5510 Geçici m. 95; 7438/1; 2829 m. 8`) | `Codes.Emeklilik5510` | **22** | `NC10` |
+| **L3** | Four-Valued Verdict Kernel (sat/viol/undet/conf), Open Texture, and Legal Bridges (`6698 m. 5-6 (7499/33); 1475 m. 14; 4857 m. 24-25`) | `Reasoning.Verdict` | **20** | `NC13` |
+| **L3** | KVKK Art. 7 x Law 5651/VUK 256-Cell Parametric Interpretation Space (`6698 KVKK m. 3-13; Silme Yön.; 5651 m. 5/3, 6/1-b`) | `Reasoning.Kvkk5651Readings` | **11** (16 readings) | `NC14`, `NC15`, `NC16` |
+| **L3** | Constitutional Hierarchy, AYM Arts. 152-153, and Criminal Temporal Rules (`2709 AY m. 11, 90/5, 104/17, 152-153; 5237 TCK m. 7/1-4; 5275 m. 98-101`) | `Reasoning.NormHierarchyTemporal` | **8** | `NC17`, `NC18`, `NC19` |
+| **L3** | Defeasible Deontic Logic, Directional Hohfeldian Positions, and Dung Grounded Fixpoint (`Genel Deontik / Hohfeld / Dung Çekirdeği`) | `Reasoning.DefeasibleDeontic` | **55** | `NC20`, `NC21` |
+| **L3** | Job Security, Termination Procedure, Art. 26 Forfeiture, and Mandatory Mediation (`4857 İşK m. 18-26; 7036 İMK m. 3`) | `Reasoning.LaborTerminationDefeasible` | **53** (16 readings) | `NC22`, `NC23` |
+| **L3** | Contract Nullity, Standard Terms (GIK), Consumer Unfair Terms, Exploitation, and Hardship (`6098 TBK m. 20-28, 92-93, 115, 138; 6502 TKHK m. 5; 6102 TTK m. 18/2`) | `Reasoning.ContractsObligationsDefeasible` | **56** (16 readings) | `NC24`, `NC25` |
+| **L3** | Administrative Review Preliminary Order, Expediency Bar, and Stay of Execution (`2577 İYUK m. 2, 11-15, 27; 2709 AY m. 125/4-6`) | `Reasoning.AdminJudicialReviewDefeasible` | **47** (8 readings) | `NC26`, `NC27` |
+| **L3** | Fundamental Rights, Art. 15 Core Zone, Art. 90/5 Primacy, and AYM Individual Application (`2709 AY m. 15, 90/5, 148; 6216 m. 45-51; CMK m. 311`) | `Reasoning.HumanRightsIndividualAppDefeasible` | **79** (16 readings) | `NC28`, `NC29` |
+| **L3** | Statutory Gaps, Criminal/Tax/Misdemeanor Legality, and Precedent Bindingness (`4721 TMK m. 1-4; 6102 TTK m. 1/2; 5237 TCK m. 2`) | `Reasoning.StatutoryGapsPrecedentDefeasible` | **76** (4 readings) | `NC30`, `NC31` |
+| **L3** | Commercial Notice, Book Retention, Joint-Stock Quorums, Maritime Liability, and VUK/KDV (`6102 TTK m. 18/3, 82, 418-447, 1186-1188; 6362 SPKn m. 29/6; 213 VUK m. 114, 253, 344`) | `Reasoning.CommercialCorporateTaxDefeasible` | **91** (4 readings) | `NC32`, `NC33` |
+| **L3** | Consumer Withdrawal/Defect, Lease CPI Cap, Prescription/Joint Debtors, and Copyright Carve-Outs (`6502 TKHK m. 8-12, 48; 6098 TBK m. 72, 151-166, 344; 5846 FSEK m. 27, 31, 35, 38`) | `Reasoning.ConsumerLeasePrescriptionIpDefeasible` | **94** (8 readings) | `NC34`, `NC35` |
+| **L3** | Enforcement Complaints, Payment-Order Objections, Cancellation/Removal, and Homestead Exemptions (`2004 İİK m. 16, 19 (7499/1), 62, 65-72, 82-83/a`) | `Reasoning.ExecutionEnforcementDefeasible` | **91** (2 readings) | `NC36`, `NC37` |
+| **L3** | HMK Action Conditions, Res Judicata, Appeals (Law 7589/25), Injunctions, and Arbitral Annulment (`6100 HMK m. 114-115, 303, 341-366, 394-397, 439; 4686 MTK m. 15/A; 6325 m. 18/A`) | `Reasoning.CivilProcedureRemediesDefeasible` | **72** (16 readings) | `NC38`, `NC39` |
+| **L3** | Concordat Moratorium, Enforcement Stay, Pledge Boundaries, and Surety Recourse (`2004 İİK m. 206, 288-297 (AYM K.2024/97), 308/c; 6098 TBK m. 585-586`) | `Reasoning.ConcordatStayDefeasible` | **122** (4 readings) | `NC40`, `NC41` |
+| **L3** | Partial Actions (Law 7589/19-20), Unquantified Claims, and Post-Remand Islah (`6100 HMK m. 107, 109 (7589/19-20), 176-177, 448; 7589 Geçici m. 1/10`) | `Reasoning.PartialClaimAmendmentDefeasible` | **105** (2 readings) | `NC42`, `NC43` |
+| **L3** | Fraudulent Conveyance Actions, Law 7571/2 Art. 278 Bounds, Art. 283, and 5-Year Forfeiture (`2004 İİK m. 277, 278 (7571/2), 279, 280, 283, 284`) | `Reasoning.FraudulentConveyanceDefeasible` | **82** (8 readings) | `NC44`, `NC45` |
+| **L3** | Surety Formalities, Spousal-Consent Carve-Outs, Personal Guarantees, and Aval Separation (`6098 TBK m. 582-585, 590/1, 603; 6102 TTK m. 700-702; Yargıtay İBBGK 2018/5`) | `Reasoning.SuretySpousalConsentAvalDefeasible` | **82** (16 readings) | `NC46`, `NC47` |
+| **L3** | Provisional Attachment Eligibility, Unmatured Acceleration, and 10/7-Day Lapse Gates (`2004 İİK m. 19, 257, 258/1, 261, 264, 265`) | `Reasoning.ProvisionalAttachmentDefeasible` | **83** (8 readings) | `NC48`, `NC49` |
+| **L3** | Foreign Judgment Recognition/Enforcement, Art. 58 Reciprocity Carve-Out, and Art. 59 Retroactivity (`5718 MÖHUK m. 50, 54-56, 58-59; 5490 m. 27/A-3; Yargıtay İBBGK 2012/1`) | `Reasoning.ForeignJudgmentRecognitionDefeasible` | **83** (4 readings) | `NC50`, `NC51` |
+<!-- AUTO:BLUEPRINT_TABLE:END -->
+
+In addition to the 155 executable calculator theorems and 1,310 Level 3 reasoning theorems, **58 graph, text-reader, and audit theorem declarations** (28 universal invariants + 30 concrete `decide` checks; **1,523/1,523** public theorems verified axiom-clean by `tools/audit_axioms.py`, plus **119** compile-time `example` regression checks excluded from theorem totals, **192** Lake build jobs, **323** total parity vectors, **23** external legal benchmark cases, **51** kernel-rejected negative controls, and **111** statute/regulation anchors) compile with zero `sorry` and zero warnings, including:
 - `results/norm_grammar.json`: empirical taxonomy of **25 legal operator sub-functions** across **29,111 active substantive articles in 944 primary instruments** (**18,951** extracted matches; audited on **176** instrument-stratified evaluation-pool items -> **164/176 = 93.2%** unweighted, **136/147 = 92.5%** on strictly non-overlapping fresh items, and **92.4%** occurrence-weighted composite).
 - `TrLaw.TextReader`: pure Lean 4 kernel text-to-value pilot reading verbatim clauses of **7201 m. 7/a**, **2577 İYUK m. 7/1**, historical corrected **2004/8 Communique** `"bir (2)"`, and universal calendar-validity theorems (`isValidCalendarDate_rejects_*`) backed by compile-time `example` checks on 7 secondary-legislation and 5 board-decision impossible dates.
 - `TrLaw.ExactFaultLists`: exact sorted `(source, target)` equality theorems locking the spotlight subgraph against silent drift.
@@ -108,17 +151,22 @@ lean/
     EnhancementsAudit.lean   # Birth-time validity, event ledger & orphan delegations
     TextReader.lean          # Verbatim Turkish text-to-value pilot (pure kernel)
     ExactFaultLists.lean     # Exact fault-list equality theorems (spotlight subgraph)
-    ScopeManifest.lean       # Explicit modeled scope & excluded rules for all 10 engines
+    ScopeManifest.lean       # Explicit modeled scope & excluded rules (10 engines + 19 reasoning modules)
     ExecutablePilot.lean     # 2577 IYUK deadline engine
     Codes/                   # Tatiller2429, Hmk6100, IsKanunu4857, IsKanunuM31Istisna, Tck5237, Gvk193, Tmk4721, Infaz5275, Emeklilik5510, MirasTenkis4721
+    Reasoning/               # 19 Level 3 defeasible reasoning modules + Export.lean
+    NegativeControls/        # 51 deliberately false statutory claims (NC01..NC51) rejected by the Lean 4 kernel
     Corpus/Shard0..7.lean    # Compiled primary graph (35,025 nodes)
     Secondary/Shard0..7.lean # Compiled secondary graph (9,451 docs, 23,118 edges)
 results/
   summary.json               # Aggregate corpus and audit counts
-  axiom_audit.json           # Full `#print axioms` & 3-layer proof breakdown (213/213 clean)
-  golden_vectors.json        # 283 parity vectors generated by `lake exe trlaw golden`
-  external_legal_cases.json  # 17 independent external legal benchmark cases (official sources)
-  statute_anchors.json       # 42 SHA-256 verified statute-to-Lean checks
+  axiom_audit.json           # Full `#print axioms` & 3-layer proof breakdown (1,523/1,523 clean)
+  blueprint.json             # Verified 31-node Turkish statutory Blueprint & theorem coverage matrix
+  negative_controls.json     # 51/51 kernel-rejected negative control audit results
+  reasoning.json             # 256-cell KVKK x 5651/VUK matrix + 16 expanded Level 3 showcases
+  golden_vectors.json        # 323 parity vectors generated by `lake exe trlaw golden`
+  external_legal_cases.json  # 23 independent external legal benchmark cases (official sources)
+  statute_anchors.json       # 111 SHA-256 verified statute checks + 15 historical 1921-2011 RG first prints
   norm_grammar.json          # 25 legal operator sub-functions across 944 primary instruments & audit stats
   extractor_eval.json        # Primary (v1->v2, 15 regression tests), secondary (n=25), & board (n=20) eval
   provenance_corrections.json # TR-V01..TR-V20 provenance, corrections log & rejected candidates
@@ -131,11 +179,13 @@ tools/
   leanCalculators.ts         # Browser/Node TypeScript calculators verified against Lean golden vectors
   draftingChecker.ts         # Document-type-aware drafting checker (Yonetmelik m.13 & m.1/3)
   trlaw-tool.mjs             # Zero-dependency CLI JSON + stdio MCP server (Node 22+)
-  verify_golden.mjs          # Verifies all 283 Lean golden vectors against TypeScript 1:1
-  verify_external_cases.mjs  # Verifies 17 independent external legal benchmark cases
-  verify_statute_anchors.py  # Verifies all 42 statute checks against comment-stripped Lean code
+  verify_golden.mjs          # Verifies all 323 Lean golden vectors against TypeScript 1:1
+  verify_external_cases.mjs  # Verifies 23 independent external legal benchmark cases
+  verify_statute_anchors.py  # Verifies all 111 statute checks against comment-stripped Lean code
   audit_axioms.py            # Runs `#print axioms` & zero-`sorry`/`native_decide` audit on all theorems
-  render_docs.py             # Auto-renders & checks README.md / CORRECTIONS.md from `results/*.json`
+  run_negative_controls.py   # Runs all 51 negative controls and asserts strict Lean 4 kernel rejection
+  check_blueprint.py         # Verifies 100% module/NC coverage and every Blueprint key theorem citation
+  render_docs.py             # Auto-renders & checks README.md / CORRECTIONS.md / REPRODUCE.md from `results/*.json`
 REPRODUCE.md                 # Step-by-step reproduction and official verification guide
 CORRECTIONS.md               # Transparent log of historical corrections and rejected candidates
 ```
@@ -155,7 +205,9 @@ lake exe trlaw golden > ../results/golden_vectors.json
 ### 2. Verify axioms, golden parity, external legal benchmarks, anchors, and doc sync
 
 ```bash
-python3 tools/audit_axioms.py
+python3 tools/audit_axioms.py --check
+python3 tools/run_negative_controls.py --check
+python3 tools/check_blueprint.py --check
 node tools/verify_golden.mjs
 node tools/verify_external_cases.mjs
 python3 tools/verify_statute_anchors.py
@@ -181,6 +233,6 @@ Bu depo, Türk mevzuatı üzerinde Lean 4 (v4.36.0) ile yürütülen iki ayrı k
 
 <!-- AUTO:TR_SUMMARY:START -->
 - **Metin taraması ve atıf linter'ı (Düzey 1):** 949 temel mevzuat (35,025 madde) ile 9,451 ikincil düzenlemedeki **38,147** atıf (15,029 birincil + 23,118 ikincil) incelendi; **991** değişiklik maddesi kenarı ile **535** yürürlük/yürütme/ilga kenarı kusur grafından ayrı tutuldu. Bulgular açıkça ayrıştırıldı: **8** çekirdek-kanıtlı vitrin ihlali (`TrLaw.ExactFaultLists`), **1,141** birincil + **1,443** ikincil derlenmiş çalışma-zamanı linter bulgusu, resmi metinden tek tek doğrulanmış **72** gerçek vaka (20 birincil + 20 ikincil + 32 yapısal/mantıksal vaka), yalnız okumayla bulunan **4** vaka ve **0** doğrulanmamış LLM okuması. Sabit tohumlu (`seed=20261209`) 35 maddelik birincil ölçümde v2 iyileştirmesiyle kesinlik **%100.0**, duyarlılık **%93.8** (v1 başlangıç: %85,7 / %37,5) ölçüldü; ayrıca ikincil mevzuatta 25 kenarlık kör örneklemde kesinlik **%100** (işaretli kenarlarda gerçek risk **8/10**) ve kurul kararlarında 20 pasajlık kör örneklemde kesinlik **%100** elde edildi (`results/extractor_eval.json`).
-- **Çalıştırılabilir hesap çekirdekleri ve Düzey 3 hukuki muhakeme (Düzey 1.5, 2 ve 3):** **10** birleşik hesap çekirdeği ile **7** Düzey 3 hukuki muhakeme modülünde (`TrLaw.Reasoning.Verdict`, `Kvkk5651Readings`, `NormHierarchyTemporal`, `DefeasibleDeontic`, `LaborTerminationDefeasible`, `ContractsObligationsDefeasible`, `AdminJudicialReviewDefeasible`: dört değerli karar tipi ve açık doku, KVKK m. 7 × 5651/VUK **256** hücreli yorum uzayı, AY m. 11/90-5/104-17/152-153 ve TCK m. 7/1–4 + 5275 m. 98, yönlü Hohfeld ve sonlu Dung temel uzantı sabit noktası, 4857/7036 iş güvencesi, 6098 TBK/6502 TKHK sözleşme geçerliliği, 2577 İYUK/AY m. 125 idari yargı) toplam **463** açık teoremin tamamı (**463/463**) `#print axioms` ile aksiyom-temiz doğrulandı (**155** hesap + **250** muhakeme [**198** evrensel + **29** sonlu tüketici + **23** `decide`] + **58** graf/denetim teoremi; ayrıca **56** derleme-zamanı `example` kaydı ayrı tutulur). Bilerek yanlış kurulan **27/27** negatif kontrol (`lean/NegativeControls/`) Lean 4 çekirdeği tarafından reddedildi. **323** Lean–TypeScript parite vektörü (**40** muhakeme vektörü dahil), **23** bağımsız dış hukuki referans vakası, **87** SHA-256 destekli güncel kanun/yönetmelik metni kontrolü ve 1921–2011 arası **15/15** ilk Resmi Gazete/TBMM baskısı SHA-256 doğrulaması (tarihsel yürürlük kapsamı: **172/176** AYM iptal, **3,285/3,323** mülga düğüm, **558** tarihli kırık atıf, **16** bilinmeyen dayanak tarihi) GitHub Actions CI hattında sıfır açık kanıt ve sıfır uyarıyla derlendi.
+- **Çalıştırılabilir hesap çekirdekleri ve Düzey 3 hukuki muhakeme (Düzey 1.5, 2 ve 3):** **10** birleşik hesap çekirdeği ile **19** Düzey 3 hukuki muhakeme modülünde (`Verdict`, `Kvkk5651Readings`, `NormHierarchyTemporal`, `DefeasibleDeontic`, iş güvencesi, sözleşmeler/GİK/TKHK, idari yargı/YD, temel haklar/AYM bireysel başvuru, kanun boşluğu/içtihat bağlayıcılığı, ticaret/genel kurul/VUK/KDV, tüketici/kira/zamanaşımı/FSEK, icra şikayet/itiraz/haczedilmezlik, HMK dava şartları/istinaf-temyiz/tahkim, konkordato mühleti, kısmi dava/7589/ıslah, tasarrufun iptali/7571, kefalet/eş rızası/aval, ihtiyati haciz ve MÖHUK tanıma/tenfiz) toplam **1523** açık teoremin tamamı (**1523/1523**) `#print axioms` ile aksiyom-temiz doğrulandı (**155** hesap + **1310** muhakeme [**948** evrensel + **109** sonlu tüketici + **253** `decide`] + **58** graf/denetim teoremi; ayrıca **119** derleme-zamanı `example` kaydı ayrı tutulur). Bilerek yanlış kurulan **51/51** negatif kontrol (`lean/NegativeControls/`) Lean 4 çekirdeği tarafından reddedildi. **31/31** düğümlük mevzuat Blueprint matrisi (**40** modül, **68** doğrulanmış kilit teorem bağlantısı), **323** Lean–TypeScript parite vektörü (**40** muhakeme vektörü dahil), **23** bağımsız dış hukuki referans vakası, **111** SHA-256 destekli güncel kanun/yönetmelik metni kontrolü ve 1921–2011 arası **15/15** ilk Resmi Gazete/TBMM baskısı SHA-256 doğrulaması (tarihsel yürürlük kapsamı: **172/176** AYM iptal, **3,285/3,323** mülga düğüm, **558** tarihli kırık atıf, **16** bilinmeyen dayanak tarihi) GitHub Actions CI hattında sıfır açık kanıt ve sıfır uyarıyla derlendi.
 <!-- AUTO:TR_SUMMARY:END -->
 - **Sınırlar ve şeffaflık:** Düzeltilen önceki hatalar ve elenen adaylar `CORRECTIONS.md` dosyasında kayıtlıdır. Etkileşimli web arayüzü [derleme.mfurkan.dev](https://derleme.mfurkan.dev) (Türkçe) ve [derleme.mfurkan.dev/en/](https://derleme.mfurkan.dev/en/) (İngilizce) adreslerindedir ([5275 İnfaz](https://derleme.mfurkan.dev/infaz-hesabi/), [5510 Emeklilik ve EYT](https://derleme.mfurkan.dev/emeklilik-eyt/), [4721 Miras ve Tenkis](https://derleme.mfurkan.dev/miras-tenkis/), [İstisnalar ve kalıplar](https://derleme.mfurkan.dev/istisna-ve-islecler/)).

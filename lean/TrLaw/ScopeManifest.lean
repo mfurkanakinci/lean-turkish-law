@@ -326,6 +326,210 @@ def allReasoningScopes : List EngineScope := [
       "Expedited procedure (Art. 20/A), central exam procedure (Art. 20/B), and specialized tax-collection stay rules",
       "Fact-specific judicial evaluation of irreparable harm, manifest illegality, public-interest purpose, or service fault"
     ]
+  },
+  {
+    engineId := "reasoning-human-rights-individual-app"
+    statute := "2709 AY m. 15, 90/5, 148 + 6216 m. 45-51, Gecici m. 1/8 + CMK m. 311, Gecici m. 2 + HMK m. 375, 377 (AYM K.2022/79), 443 + IYUK m. 53"
+    leanModules := ["TrLaw.Reasoning.HumanRightsIndividualAppDefeasible"]
+    labelTr := "Temel haklar, AY m. 15 cekirdek alan, AY m. 90/5 ve AYM bireysel basvuru modeli"
+    labelEn := "Fundamental rights, Art. 15 core zone, Art. 90/5 treaty primacy, and AYM individual application model"
+    modeledScopeTr := "AY m. 15/2 ve AIHS m. 15/2 OHAL'de dahi dokunulamaz cekirdek haklar, AY m. 90/5 kanun ustulugu, 6216 m. 45-51 bireysel basvuru kabul edilebilirlik/30 gun sure/eksiklik/tedbir/ihlal sonuclari, AYM K.2022/79 sonrasi HMK m. 377/1-e siniri, CMK Gecici m. 2 ve 16-okumali yorum uzayi."
+    modeledScopeEn := "Art. 15/2 & ECHR Art. 15/2 non-derogable core rights, Art. 90/5 treaty primacy, Law 6216 Arts. 45-51 admissibility/30-day deadline/defect cure/interim measure/remedies, post-AYM K.2022/79 HMK Art. 377/1-e, CMK Prov. Art. 2, and 16-reading space."
+    excludedRulesTr := [
+      "Somut olayda anayasal onem, acikca dayanaktan yoksunluk veya olcululuk dengesinin yargisal takdiri",
+      "AIHM pilot karar ve dostane cozum/tek tarafli deklarasyon surecleri"
+    ]
+    excludedRulesEn := [
+      "Fact-specific judicial assessment of constitutional significance, manifest ill-foundedness, or proportionality",
+      "ECtHR pilot-judgment, friendly-settlement, and unilateral-declaration procedures"
+    ]
+  },
+  {
+    engineId := "reasoning-statutory-gaps-precedent"
+    statute := "4721 TMK m. 1-4 + 6102 TTK m. 1/2 + 2709 AY m. 73/4, 153/6 + 2797 m. 45/5 + 2575 m. 40/4 + 5237 TCK m. 2 + 5326 m. 4"
+    leanModules := ["TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible"]
+    labelTr := "Kanun boslugu, kiyas yasaklari, vergi/kabahat kanuniligi ve ictihat baglayiciligi modeli"
+    labelEn := "Statutory gaps, analogy bans, tax/misdemeanor legality, and precedent bindingness model"
+    modeledScopeTr := "TMK m. 1-4 bosluk doldurma/orf-adet/hakimin hukuk yaratmasi ve hakkin kotuye kullanilmasi, TCK m. 2 ceza kiyas yasagi, AY m. 73/4 vergi kanuniligi, 5326 m. 4 kabahat cerceve/yaptirim kanuniligi, AYM/Yargitay IBK/Danistay IBK/HGK/IDDK/VDDK baglayicilik ve catisma matrisi ile 4-okumali yorum uzayi."
+    modeledScopeEn := "TMK Arts. 1-4 gap filling/custom/judicial lawmaking and abuse of right, TCK Art. 2 criminal analogy bar, AY Art. 73/4 tax legality, Law 5326 Art. 4 misdemeanor legality, AYM/IBK/HGK/IDDK/VDDK precedent bindingness & conflict matrix, and 4-reading space."
+    excludedRulesTr := [
+      "Somut olayda gercek bosluk ile kanun koyucunun bilincli susmasi (olumsuz cozum) ayriminin yorum takdiri",
+      "Uluslararasi tahkim veya yabanci hukuk kurallarinin bosluk doldurma yontemleri"
+    ]
+    excludedRulesEn := [
+      "Interpretive judgment distinguishing a true statutory gap from deliberate legislative silence",
+      "Gap-filling methods under international arbitration or foreign legal systems"
+    ]
+  },
+  {
+    engineId := "reasoning-commercial-corporate-tax"
+    statute := "6102 TTK m. 18/3, 82, 418, 421, 445-447, 479, 1186-1188 + 6362 SPKn m. 29/6 + 213 VUK m. 15, 114, 253, 344, 359 + 3065 KDV m. 28, 29/3"
+    leanModules := ["TrLaw.Reasoning.CommercialCorporateTaxDefeasible"]
+    labelTr := "Ticari bildirim, defter saklama, anonim sirket genel kurul nisaplari, deniz ticareti ve VUK/KDV modeli"
+    labelEn := "Commercial notice, book retention, joint-stock meeting quorums, maritime liability, and VUK/KDV model"
+    modeledScopeTr := "TTK m. 18/3 nitelikli kanal, TTK m. 82 (10 yil) ve VUK m. 253 (5 yil) saklama ve m. 82/7 zayi belgesi, TTK m. 418/421/445-447/479 ve SPKn m. 29/6 genel kurul nisap/iptal/butlan, TTK m. 1186-1188 deniz ticareti, VUK m. 114 tarh zamanasimi, m. 344/359 vergi ziyai/kacakcilik, KDV m. 28/29/3 ve 4-okumali uzay."
+    modeledScopeEn := "TTK Art. 18/3 qualified channels, TTK Art. 82 (10y) & VUK Art. 253 (5y) retention & loss certificate, TTK Arts. 418/421/445-447/479 & SPKn Art. 29/6 quorums/annulment/nullity, maritime Arts. 1186-1188, VUK Arts. 114/344/359, KDV Arts. 28 & 29/3, and 4-reading space."
+    excludedRulesTr := [
+      "Limited sirket ve kooperatiflere ozgu ayrik genel kurul nisap kurallari",
+      "Transfer fiyatlandirmasi, ortulu sermaye ve cifte vergilendirmeyi onleme anlasmasi hesaplamalari"
+    ]
+    excludedRulesEn := [
+      "Separate general-assembly quorum rules for limited liability companies and cooperatives",
+      "Transfer pricing, disguised capital, and double-taxation treaty calculations"
+    ]
+  },
+  {
+    engineId := "reasoning-consumer-lease-prescription-ip"
+    statute := "6502 TKHK m. 8, 10-12, 48 + Mesafeli Yon. m. 9, 10/2, 15 + 6098 TBK m. 72, 92, 138, 151-166, 344 + 5846 FSEK m. 27, 31, 35, 38"
+    leanModules := ["TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible"]
+    labelTr := "Tuketici cayma/ayip, kira artis siniri, zamanasimi/muteselsil borcluluk ve FSEK telif istisnalari modeli"
+    labelEn := "Consumer withdrawal/defect, lease renewal cap, prescription/joint debtors, and copyright exceptions model"
+    modeledScopeTr := "6502 TKHK m. 8-12 ayip karinesi/onarm sure/zamanasimi, m. 48 ve Mesafeli Yonetmelik 14 gun/1 yil cayma ve m. 15 istisnalari, TBK m. 344 TUFE kira siniri, TBK m. 72/151-166 durma/kesilme/yeni 10 yil/muteselsil borc defileri, FSEK m. 27 (70 yil), m. 31, m. 35, m. 38 ve 8-okumali yorum uzayi."
+    modeledScopeEn := "Law 6502 Arts. 8-12 defect/repair/limitation, Art. 48 & Distance Reg. 14d/1y withdrawal & Art. 15 carve-outs, TBK Art. 344 CPI rent cap, TBK Arts. 72 & 151-166 suspension/interruption/joint defenses, FSEK Arts. 27/31/35/38, and 8-reading space."
+    excludedRulesTr := [
+      "Konut kiralarinda bes yil sonrasi TBK m. 344/3 rayic kira tespiti ve tahliye sebepleri (m. 350-352)",
+      "FSEK kapsaminda eser sahipliginin olgusal hususiyet degerlendirmesi ve komsu haklar"
+    ]
+    excludedRulesEn := [
+      "Post-five-year market rent determination under TBK Art. 344/3 and eviction grounds (Arts. 350-352)",
+      "Fact-specific originality assessment under FSEK and neighboring rights"
+    ]
+  },
+  {
+    engineId := "reasoning-execution-enforcement"
+    statute := "2004 IIK m. 16, 19 (7499/1), 62, 65, 66, 67, 68, 68/a, 69, 72, 82, 83/a"
+    leanModules := ["TrLaw.Reasoning.ExecutionEnforcementDefeasible"]
+    labelTr := "Icra sikayeti, odeme emrine itiraz, itirazin iptali/kaldirilmasi, menfi tespit ve haczedilmezlik modeli"
+    labelEn := "Enforcement complaint, payment-order objection, cancellation/removal, negative declaratory, and exemption model"
+    modeledScopeTr := "IIK m. 19 tatil-uzamali sure motoru, m. 16 yedi gunluk/suresiz sikayet, m. 62/65 itiraz (cihet/miktar/imza/gecikmis itiraz), m. 67/68/68a/69 itirazin iptali/kaldirilmasi/borctan kurtulma, m. 72 menfi tespit tedbiri/tazminat, m. 82/83a haczedilmezlik ve onceden feragat yasagi ile 2-okumali uzay."
+    modeledScopeEn := "IIK Art. 19 holiday-rolled deadline engine, Art. 16 7-day/unlimited complaints, Arts. 62/65 objections (ground/amount/signature/belated), Arts. 67-69 cancellation/removal/release, Art. 72 negative declaratory, Arts. 82/83a prior-waiver bar, and 2-reading space."
+    excludedRulesTr := [
+      "Kambiyo senetlerine ozgu haciz yolu (m. 167-176) ve ilamli icra ozel itiraz sebepleri (m. 33)",
+      "Somut olayda borclunun haline munasip ev deger tespiti (m. 82/1-12)"
+    ]
+    excludedRulesEn := [
+      "Negotiable-instrument enforcement (Arts. 167-176) and judgment-enforcement objections (Art. 33)",
+      "Fact-specific valuation of a debtor's suitable homestead (Art. 82/1-12)"
+    ]
+  },
+  {
+    engineId := "reasoning-civil-procedure-remedies"
+    statute := "6100 HMK m. 77, 103, 114-115, 120, 303, 341, 347-348, 362 (7589/25, AYM K.2026/48), 366, 394, 397, 439 + 6325 m. 18/A + 4686 MTK m. 15/A"
+    leanModules := ["TrLaw.Reasoning.CivilProcedureRemediesDefeasible"]
+    labelTr := "HMK dava sartlari, kesin hukum, istinaf/temyiz parasal sinirlari, ihtiyati tedbir ve tahkim iptali modeli"
+    labelEn := "Civil procedure action conditions, res judicata, appeal thresholds, interim injunctions, and arbitration annulment model"
+    modeledScopeTr := "HMK m. 114-115 dava sartlari ve m. 303 kesin hukum/derdestlik uclu ozdesligi, m. 341/347-348/362 (7589/25 ve AYM K.2026/48 zaman ayrimi)/366 istinaf/temyiz/aleyhe bozma yasagi, m. 394/397 tedbir itirazi ve 2 hafta tamamlayici dava dusumu, m. 439 ve MTK m. 15/A tahkim iptali ve 16-okumali uzay."
+    modeledScopeEn := "HMK Arts. 114-115 action conditions & Art. 303 triple-identity res judicata, Arts. 341/347-348/362 (Law 7589/25 & AYM K.2026/48 temporal split)/366 appeals & reformatio in peius bar, Arts. 394/397 injunctions & 2-week lapse, Art. 439 & MTK Art. 15/A arbitration annulment, and 16-reading space."
+    excludedRulesTr := [
+      "HMK m. 375 yargilamanin iadesinin tum bentleri (ayri insan haklari/yenileme modulunde islenir)",
+      "Somut olayda kamu duzenine aykirilik veya hakem kararinin esasina iliskin olgusal degerlendirme"
+    ]
+    excludedRulesEn := [
+      "Full list of HMK Art. 375 reopening grounds (covered in the dedicated human-rights/reopening module)",
+      "Fact-specific public-order evaluation in arbitral annulment proceedings"
+    ]
+  },
+  {
+    engineId := "reasoning-concordat-stay"
+    statute := "2004 IIK m. 206, 288-289, 293, 294, 295, 297 (AYM K.2024/97), 308/c/son + 6098 TBK m. 585-586"
+    leanModules := ["TrLaw.Reasoning.ConcordatStayDefeasible"]
+    labelTr := "Konkordato muhleti, takip yasagi, rehinli alacak siniri, tasarruf izni ve kefil basvuru modeli"
+    labelEn := "Concordat moratorium, enforcement stay, pledged-claim boundary, debtor restrictions, and surety recourse model"
+    modeledScopeTr := "IIK m. 288 gecici/kesin muhlet esdegerligi ve 7 gun itiraz, m. 294 takip yasagi/zamanasimi durmasi/faiz/m. 206 1. sira istisnasi/temlik yasagi, m. 295 rehinli takipte muhafaza ve satis yasagi, m. 297 (AYM E.2024/10 K.2024/97 sonrasi) mahkeme izni, TBK m. 585 adi kefil basvurusu ve 4-okumali uzay."
+    modeledScopeEn := "IIK Art. 288 temporary/definitive moratorium equivalence & 7-day objection, Art. 294 stay/suspension/interest/Art. 206 rank-1 carve-out/future assignment, Art. 295 pledge custody & sale bars, Art. 297 (post-AYM K.2024/97) court permission, TBK Art. 585 simple-surety recourse, and 4-reading space."
+    excludedRulesTr := [
+      "Konkordato projesinin alacaklilar toplantisindaki nisap hesabi ve tasdik sartlari (m. 302-305)",
+      "Konkordato komiserinin ic denetim takdirleri ve malvarliginin terki suretiyle konkordato"
+    ]
+    excludedRulesEn := [
+      "Creditors' meeting approval quorums and concordat confirmation requirements (Arts. 302-305)",
+      "Day-to-day commissioner oversight discretion and concordat by asset abandonment"
+    ]
+  },
+  {
+    engineId := "reasoning-partial-claim-amendment"
+    statute := "6100 HMK m. 107 (7251/7), 109 (7589/19-20), 176, 177 (7251/18), 448/1 + 7589 Gecici m. 1/10 (31.07.2026)"
+    leanModules := ["TrLaw.Reasoning.PartialClaimAmendmentDefeasible"]
+    labelTr := "Kismi dava, belirsiz alacak artirimi, islah (bozma sonrasi dahil) ve 7589 gecis hukuku modeli"
+    labelEn := "Partial action, unquantified claim increase, islah amendment (incl. post-remand), and Law 7589 transition model"
+    modeledScopeTr := "HMK m. 109 (7589/19-20 ile feragat disi bir kez artirim ve Gecici m. 1/10 31.07.2026 gecis siniri), m. 107/2 belirsiz alacak artiriminin islah hakkini tuketmemesi, m. 176/177 tek islah hakki ve 7251/18 bozma sonrasi tahkikat sarti, m. 448 derhal uygulama ve 2-okumali yorum uzayi."
+    modeledScopeEn := "HMK Art. 109 (Law 7589/19-20 non-waiver & one-time increase plus Prov. Art. 1/10 31.07.2026 cutoff), Art. 107/2 quantification without consuming islah, Arts. 176-177 single-islah & Law 7251/18 post-remand investigation gate, Art. 448 immediate effect, and 2-reading space."
+    excludedRulesTr := [
+      "Kismi islah ile tamamen islahin yargilama gideri ve teminat (m. 178) hesaplamalari",
+      "Somut olayda alacagin dava tarihinde belirlenebilir olup olmadiginin olgusal takdiri"
+    ]
+    excludedRulesEn := [
+      "Litigation-cost and security deposit accounting under HMK Art. 178 for partial vs full islah",
+      "Fact-specific determination of whether a claim was objectively quantifiable at filing"
+    ]
+  },
+  {
+    engineId := "reasoning-fraudulent-conveyance"
+    statute := "2004 IIK m. 277, 278 (7571/2, 25.12.2025), 279, 280, 283, 284"
+    leanModules := ["TrLaw.Reasoning.FraudulentConveyanceDefeasible"]
+    labelTr := "Tasarrufun iptali davasi, 7571/2 m. 278 sinirlari, aciz/kasit karineleri, m. 283 ve 5 yil hak dusumu modeli"
+    labelEn := "Fraudulent conveyance action, Law 7571/2 Art. 278 bounds, insolvency/intent rules, Art. 283, and 5-year forfeiture model"
+    modeledScopeTr := "IIK m. 277 aktif/pasif husumet ve aciz vesikasi, m. 278 (7571/2 25.12.2025 1 yil geriye donuk ve hisim/ivazsizlik kurallari), m. 279 aciz halinde tasarruflar, m. 280 zarar verme kasti ve ticari isletme devri karinesi, m. 283 cebri icra/nakdi tazminat tavani, m. 284 bes yil hak dusumu ve 8-okumali uzay."
+    modeledScopeEn := "IIK Art. 277 standing & insolvency certificate, Art. 278 (Law 7571/2 25.12.2025 1-year lookback & gratuitous/relative rules), Art. 279 insolvency transfers, Art. 280 intent to harm & commercial-enterprise presumption, Art. 283 execution/cash-cap restitution, Art. 284 5-year forfeiture, and 8-reading space."
+    excludedRulesTr := [
+      "6183 sayili AATUHK m. 24-31 kamu alacaklarina ozgu tasarrufun iptali rejimi",
+      "Muvazaa (TBK m. 19) nedeniyle tapu iptali ve tescil davasinin ayrik sonuclari"
+    ]
+    excludedRulesEn := [
+      "Public-receivable avoidance actions under Law No. 6183 Arts. 24-31",
+      "Separate title-cancellation effects of simulation claims under TBK Art. 19"
+    ]
+  },
+  {
+    engineId := "reasoning-surety-spousal-consent-aval"
+    statute := "6098 TBK m. 582-585, 590/1, 603 + 4721 TMK m. 9-15 + 6102 TTK m. 670, 700-702, 794/2 + Yargitay IBBGK 2018/5"
+    leanModules := ["TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible"]
+    labelTr := "Kefalet nitelikli sekli, es rizasi istisnalari, gercek kisi garantisi ve aval ayrimi modeli"
+    labelEn := "Surety qualified form, spousal-consent exemptions, personal guarantee, and aval distinction model"
+    modeledScopeTr := "TBK m. 583 el yazisi azami miktar/tarih/muteselsil ibaresi ve sonraki degisiklikler, m. 584 es rizasi zamanlamasi ve m. 584/3 ticari istisnalar, m. 603 gercek kisi garanti genislemesi, TTK m. 700-702 aval ve Yargitay IBBGK 2018/5 baglayici siniri, m. 585/590 adi kefalet basvurusu ve 16-okumali uzay."
+    modeledScopeEn := "TBK Art. 583 handwritten max-amount/date/joint-surety clauses & amendments, Art. 584 spousal-consent timing & Art. 584/3 commercial carve-outs, Art. 603 personal-guarantee extension, TTK Arts. 700-702 aval & binding Yargitay IBBGK 2018/5 boundary, Arts. 585/590 simple surety, and 16-reading space."
+    excludedRulesTr := [
+      "Tuzel kisilerin verdigi garanti sozlesmeleri (TBK m. 603 yalniz gercek kisilere uygulanir)",
+      "Kambiyo senedinde ciranta/kesideci sorumlulugu ve munferit rucu hesaplamalari"
+    ]
+    excludedRulesEn := [
+      "Corporate guarantee contracts (TBK Art. 603 applies solely to natural-person personal securities)",
+      "Endorser/drawer recourse chains and granular contribution accounting on negotiable instruments"
+    ]
+  },
+  {
+    engineId := "reasoning-provisional-attachment"
+    statute := "2004 IIK m. 19, 257, 258/1, 261, 264, 265"
+    leanModules := ["TrLaw.Reasoning.ProvisionalAttachmentDefeasible"]
+    labelTr := "Ihtiyati haciz kosullari, vadesi gelmemis alacak, 10/7 gun tamamlayici islem dusumu ve itiraz modeli"
+    labelEn := "Provisional attachment eligibility, unmatured debt, 10/7-day complementary lapse, and objection model"
+    modeledScopeTr := "IIK m. 257 para alacagi/rehin engeli/vadesi gelmemis alacak sebepleri ve m. 257/3 yalniz borcluya ozgu muacceliyet, m. 258/1 yaklasik ispat, m. 261 on gun infaz istemi, m. 264 yedi gun tamamlayici takip/dava ve dusme halleri, m. 265 yedi gun itiraz/yetki ve 8-okumali yorum uzayi."
+    modeledScopeEn := "IIK Art. 257 monetary claim/pledge bar/unmatured grounds & Art. 257/3 debtor-only acceleration, Art. 258/1 approximate proof, Art. 261 10-day execution request, Art. 264 7-day complementary filing & lapse triggers, Art. 265 7-day objection/competence, and 8-reading space."
+    excludedRulesTr := [
+      "Ihtiyati hacizde teminat tutari ve haksiz ihtiyati haciz tazminati (m. 259) miktari",
+      "6183 sayili AATUHK m. 13 kamu alacaklarina ozgu idari ihtiyati haciz rejimi"
+    ]
+    excludedRulesEn := [
+      "Security deposit sizing and wrongful-attachment damages quantification under Art. 259",
+      "Administrative provisional attachment for public claims under Law No. 6183 Art. 13"
+    ]
+  },
+  {
+    engineId := "reasoning-foreign-judgment-recognition"
+    statute := "5718 MOHUK m. 50, 54, 55, 56, 58, 59 + 5490 m. 27/A-3 + Yargitay IBBGK 2012/1"
+    leanModules := ["TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible"]
+    labelTr := "Yabanci mahkeme kararlarinin taninmasi ve tenfizi, m. 58 karsiliklilik istisnasi ve m. 59 etki ani modeli"
+    labelEn := "Recognition and enforcement of foreign judgments, Art. 58 reciprocity carve-out, and Art. 59 temporal effect model"
+    modeledScopeTr := "MOHUK m. 50/54/58 tenfiz ile tanima ayrimi (m. 58/1 c.2 tanimada karsiliklilik aranmamasi), munhasir yetki/askin yetki/savunma hakki/kamu duzeni ve Yargitay IBBGK 2012/1 gerekcesiz karar siniri, revision au fond yasagi, 5490 m. 27/A-3 idari tanima, m. 59 kesinlesme anina geriye yurume ve 4-okumali uzay."
+    modeledScopeEn := "MOHUK Arts. 50/54/58 enforcement vs recognition split (no reciprocity under Art. 58/1 s.2), exclusive/exorbitant jurisdiction/defense/public order & binding Yargitay IBBGK 2012/1 unreasoned-judgment rule, revision au fond bar, Law 5490 Art. 27/A-3, Art. 59 retroactive finality, and 4-reading space."
+    excludedRulesTr := [
+      "Yabanci hakem kararlarinin taninmasi ve tenfizi (MOHUK m. 60-63 ve 1958 New York Sozlesmesi)",
+      "Ikili adli yardimlasma sozlesmelerindeki ozel istisnalar"
+    ]
+    excludedRulesEn := [
+      "Recognition and enforcement of foreign arbitral awards (MOHUK Arts. 60-63 and 1958 New York Convention)",
+      "Specialized bilateral judicial-assistance treaty derogations"
+    ]
   }
 ]
 

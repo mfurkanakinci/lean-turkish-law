@@ -63,6 +63,10 @@ jobs:
         run: |
           python3 tools/run_negative_controls.py --check
 
+      - name: Verify statutory Blueprint & theorem coverage matrix (zero-drift)
+        run: |
+          python3 tools/check_blueprint.py --check
+
       - name: Verify Lean golden binary output matches results/golden_vectors.json
         run: |
           cd lean
@@ -89,8 +93,8 @@ jobs:
           assert a == b, 'Mismatch between compiled Lean reasoning output and results/reasoning.json'
           keys = {c['key'] for c in a['matrix']}
           assert len(a['matrix']) == 256 and len(keys) == 256, f'Expected 256 unique matrix cells, got {len(a[\"matrix\"])}/{len(keys)}'
-          assert len(a.get('expandedRouteCModules', [])) == 4, f'Expected 4 expanded Route C modules, got {len(a.get(\"expandedRouteCModules\", []))}'
-          print(f'OK: Lean reasoning export matches results/reasoning.json ({len(keys)} unique 16x4x4 cells, 4 expanded Route C modules).')
+          assert len(a.get('expandedRouteCModules', [])) == 16, f'Expected 16 expanded Route C modules, got {len(a.get(\"expandedRouteCModules\", []))}'
+          print(f'OK: Lean reasoning export matches results/reasoning.json ({len(keys)} unique 16x4x4 cells, 16 expanded Route C modules).')
           "
 
       - name: Verify Lean-to-TypeScript parity (golden vectors)

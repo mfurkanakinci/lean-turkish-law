@@ -11,6 +11,18 @@ import TrLaw.Reasoning.DefeasibleDeontic
 import TrLaw.Reasoning.LaborTerminationDefeasible
 import TrLaw.Reasoning.ContractsObligationsDefeasible
 import TrLaw.Reasoning.AdminJudicialReviewDefeasible
+import TrLaw.Reasoning.HumanRightsIndividualAppDefeasible
+import TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible
+import TrLaw.Reasoning.CommercialCorporateTaxDefeasible
+import TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible
+import TrLaw.Reasoning.ExecutionEnforcementDefeasible
+import TrLaw.Reasoning.CivilProcedureRemediesDefeasible
+import TrLaw.Reasoning.ConcordatStayDefeasible
+import TrLaw.Reasoning.PartialClaimAmendmentDefeasible
+import TrLaw.Reasoning.FraudulentConveyanceDefeasible
+import TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible
+import TrLaw.Reasoning.ProvisionalAttachmentDefeasible
+import TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible
 
 namespace TrLaw.Reasoning.Export
 
@@ -359,6 +371,257 @@ def renderReasoningExportJson : String :=
       { irreparableOrHardToRepairHarm := .yes, manifestIllegality := .yes,
         defenseReceivedOrExpired := false, effectExhaustedUponExecution := .notUrgent }
 
+    -- Module E: HumanRightsIndividualAppDefeasible
+    let hrCoreOhal := TrLaw.Reasoning.HumanRightsIndividualAppDefeasible.evalCoreRightMeasure
+      TrLaw.Reasoning.HumanRightsIndividualAppDefeasible.r_orthodox {
+        rightKind := .freedomOfConscienceAndOpinionForumInternum
+        regime := .stateOfEmergency
+        isDerogationOrUnlawfulInterference := true
+        emergencyProportionality := .yes
+        internationalLawObligationsMet := .yes
+      }
+    let hrUnexhausted := TrLaw.Reasoning.HumanRightsIndividualAppDefeasible.evalAymAdmissibility
+      TrLaw.Reasoning.HumanRightsIndividualAppDefeasible.r_orthodox {
+        ordinaryRemediesExhausted := false
+        finalDomesticDecisionDate := some ⟨2026, 1, 5⟩
+        remedyExhaustionNotificationOrLearningDate := ⟨2026, 1, 10⟩
+        filingDate := ⟨2026, 1, 20⟩
+        constitutionalImportance := .yes
+        manifestlyIllFounded := .no
+        abuseOfApplicationRightM51 := .no
+      }
+    let hrTimely := TrLaw.Reasoning.HumanRightsIndividualAppDefeasible.evalAymAdmissibility
+      TrLaw.Reasoning.HumanRightsIndividualAppDefeasible.r_orthodox {
+        ordinaryRemediesExhausted := true
+        finalDomesticDecisionDate := some ⟨2026, 1, 5⟩
+        remedyExhaustionNotificationOrLearningDate := ⟨2026, 1, 10⟩
+        filingDate := ⟨2026, 1, 20⟩
+        constitutionalImportance := .yes
+        manifestlyIllFounded := .no
+        abuseOfApplicationRightM51 := .no
+      }
+
+    -- Module F: StatutoryGapsPrecedentDefeasible
+    let gapCrimAnalogy := TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible.evalGapMethodology
+      TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible.r_teleologicalWithinWording {
+        field := .criminalSubstantiveLaw
+        situation := .trueStatutoryGap
+        action := .applyAnalogy
+        customaryLawExists := .no
+        criminalProvisionScope := some .crimeOrPenaltyNorm
+      }
+    let gapCivilJudge := TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible.evalGapMethodology
+      TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible.r_teleologicalWithinWording {
+        field := .civilPrivateLaw
+        situation := .trueStatutoryGap
+        action := .createJudgeMadeRule
+        customaryLawExists := .no
+      }
+    let gapHgkClaim := TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible.evalPrecedentCompliance {
+        source := .yargitayHgkOrCgkGeneral
+        target := .judicialCourtAdliye
+        sameLegalIssue := .yes
+        organFollowedPrecedent := .no
+        claimedAsGenerallyBinding := true
+      }
+
+    -- Module G: CommercialCorporateTaxDefeasible
+    let comQuorum := TrLaw.Reasoning.CommercialCorporateTaxDefeasible.evalGeneralAssemblyQuorum
+      TrLaw.Reasoning.CommercialCorporateTaxDefeasible.witnessTtkM421LoweredQuorum
+    let comVuk114 := TrLaw.Reasoning.CommercialCorporateTaxDefeasible.evalTaxAssessmentPrescriptionM114
+      TrLaw.Reasoning.CommercialCorporateTaxDefeasible.r_dominant
+      TrLaw.Reasoning.CommercialCorporateTaxDefeasible.witnessVukM114PrescribedAssessment
+    let comM18_3 := TrLaw.Reasoning.CommercialCorporateTaxDefeasible.evalMerchantNoticeM18_3
+      TrLaw.Reasoning.CommercialCorporateTaxDefeasible.r_dominant
+      TrLaw.Reasoning.CommercialCorporateTaxDefeasible.witnessMerchantEmailTerminationWithProof
+
+    -- Module H: ConsumerLeasePrescriptionIpDefeasible
+    let clpWithdraw := TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible.evalDistanceWithdrawalM48_4
+      TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible.witnessMissingNoticeDay30Withdrawal
+    let clpLease := TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible.evalLeaseRenewalM344
+      TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible.witnessLeaseExceedingCpiM344
+    let clpFsek := TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible.evalCopyrightUse
+      TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible.r_mainstream
+      TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible.witnessOfficialStatuteUseM31
+
+    -- Module I: ExecutionEnforcementDefeasible
+    let exeLateObj := TrLaw.Reasoning.ExecutionEnforcementDefeasible.evalPaymentOrderObjection
+      TrLaw.Reasoning.ExecutionEnforcementDefeasible.r_currentYargitay {
+        noticeStatus := .formalService ⟨2026, 4, 1⟩
+        filingDate := ⟨2026, 4, 10⟩
+        forum := .trackingEnforcementOffice
+        scope := .fullDebt
+      }
+    let exeTimelyObj := TrLaw.Reasoning.ExecutionEnforcementDefeasible.evalPaymentOrderObjection
+      TrLaw.Reasoning.ExecutionEnforcementDefeasible.r_currentYargitay {
+        noticeStatus := .formalService ⟨2026, 4, 1⟩
+        filingDate := ⟨2026, 4, 8⟩
+        forum := .trackingEnforcementOffice
+        scope := .fullDebt
+      }
+    let exeWaiver := TrLaw.Reasoning.ExecutionEnforcementDefeasible.evalExemptionWaiverM83a
+      TrLaw.Reasoning.ExecutionEnforcementDefeasible.r_currentYargitay {
+        assetCategory := .m82FullExemption true
+        timing := .beforeSeizure
+        explicitPostSeizureConsent := .yes
+      }
+
+    -- Module J: CivilProcedureRemediesDefeasible
+    let civResJud := TrLaw.Reasoning.CivilProcedureRemediesDefeasible.evalActionConditions
+      TrLaw.Reasoning.CivilProcedureRemediesDefeasible.r_orthodox {
+        priorProceeding := .priorFinalJudgment
+        tripleIdentity := {
+          partyIdentity := .sameOriginalParties
+          sameOperativePartAndClaimResult := true
+          claimActuallyAdjudicatedM303_2 := .yes
+          causeOfAction := .identicalMaterialFacts
+        }
+      }
+    let civM397Lapse := TrLaw.Reasoning.CivilProcedureRemediesDefeasible.evalM397ComplementaryAction {
+        isPreSuitMeasure := true
+        executionRequestDate := ⟨2026, 3, 2⟩
+        evalDate := ⟨2026, 3, 20⟩
+        mainLawsuitFiled := false
+        proofSubmittedToExecutingOfficer := false
+      }
+    let civArbMerits := TrLaw.Reasoning.CivilProcedureRemediesDefeasible.evalArbitrationAnnulment
+      TrLaw.Reasoning.CivilProcedureRemediesDefeasible.r_orthodox {
+        regime := .domesticHmkM439
+        notifyDate := ⟨2026, 3, 2⟩
+        filingDate := ⟨2026, 3, 20⟩
+        meritsErrorOnly := true
+        nonArbitrableSubject := .no
+        publicOrderViolation := .no
+      }
+
+    -- Module K: ConcordatStayDefeasible
+    let cncPledgeCustody := TrLaw.Reasoning.ConcordatStayDefeasible.evalPledgedClaimM295
+      TrLaw.Reasoning.ConcordatStayDefeasible.r_canonical2026 {
+        moratoriumStage := some .definitive
+        action := some .takeCustodyMeasure
+        isValidPledgedClaim := .yes
+      }
+    let cncPledgeSale := TrLaw.Reasoning.ConcordatStayDefeasible.evalPledgedClaimM295
+      TrLaw.Reasoning.ConcordatStayDefeasible.r_canonical2026 {
+        moratoriumStage := some .temporary
+        action := some .sellPledgedAsset
+        isValidPledgedClaim := .yes
+        assetDepreciatingInValue := .yes
+        commissionerOpinionObtained := .yes
+        courtPermissionGranted := .no
+      }
+    let cncSurety := TrLaw.Reasoning.ConcordatStayDefeasible.evalSuretyRecourseM585 {
+        suretyType := some .simpleSurety
+        principalMoratoriumStage := some .temporary
+        principalDebtorBankrupt := .no
+        principalActuallyPursued := .no
+        otherM585_1DirectGround := .no
+        claimAlsoSecuredByPledgeBeforeOrAtSurety := .yes
+        pledgeAlreadyRealized := .no
+      }
+
+    -- Module L: PartialClaimAmendmentDefeasible
+    let pcaRemand := TrLaw.Reasoning.PartialClaimAmendmentDefeasible.evalIslah
+      TrLaw.Reasoning.PartialClaimAmendmentDefeasible.r_separateRights
+      TrLaw.Reasoning.PartialClaimAmendmentDefeasible.witnessPostRemandIslahWithoutInvestigation
+    let pcaFiling := TrLaw.Reasoning.PartialClaimAmendmentDefeasible.evalPartialActionFilingM109
+      TrLaw.Reasoning.PartialClaimAmendmentDefeasible.witnessPost7589PartialFilingNoWaiver
+    let pcaSecond := TrLaw.Reasoning.PartialClaimAmendmentDefeasible.evalM109_4ClaimIncrease
+      TrLaw.Reasoning.PartialClaimAmendmentDefeasible.r_separateRights
+      TrLaw.Reasoning.PartialClaimAmendmentDefeasible.witnessPost7589SecondM109_4Increase
+
+    -- Module M: FraudulentConveyanceDefeasible
+    let fcvLookback := TrLaw.Reasoning.FraudulentConveyanceDefeasible.evalFraudulentConveyance
+      TrLaw.Reasoning.FraudulentConveyanceDefeasible.r_orthodox
+      TrLaw.Reasoning.FraudulentConveyanceDefeasible.witnessM278OutsideOneYearWithinM284FiveYear
+    let fcvCashCap := TrLaw.Reasoning.FraudulentConveyanceDefeasible.evalRestitutionM283
+      TrLaw.Reasoning.FraudulentConveyanceDefeasible.witnessM283CashExceedsClaim
+    let fcvTitle := TrLaw.Reasoning.FraudulentConveyanceDefeasible.evalRestitutionM283
+      TrLaw.Reasoning.FraudulentConveyanceDefeasible.witnessM283RequiresTitleChange
+
+    -- Module N: SuretySpousalConsentAvalDefeasible
+    let surValid := TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible.evalPersonalSecurity
+      TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible.r_bindingIbbgk2018
+      TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible.witnessValidMarriedSimpleSurety
+    let surNoConsent := TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible.evalPersonalSecurity
+      TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible.r_bindingIbbgk2018
+      TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible.witnessSuretyMissingSpousalConsent
+    let surAval := TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible.evalPersonalSecurity
+      TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible.r_bindingIbbgk2018
+      TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible.witnessMarriedAvalWithoutSpousalConsent
+
+    -- Module O: ProvisionalAttachmentDefeasible
+    let paPledged := TrLaw.Reasoning.ProvisionalAttachmentDefeasible.evalEligibility
+      TrLaw.Reasoning.ProvisionalAttachmentDefeasible.r_orthodox {
+        isMonetaryClaim := .yes
+        securedByPledge := .yes
+        pledgeClearlyInsufficientForBalance := .no
+        debtMatured := .yes
+        approxProofOfClaim := .yes
+      }
+    let paUnmatured := TrLaw.Reasoning.ProvisionalAttachmentDefeasible.evalEligibility
+      TrLaw.Reasoning.ProvisionalAttachmentDefeasible.r_orthodox {
+        isMonetaryClaim := .yes
+        securedByPledge := .no
+        debtMatured := .no
+        approxProofOfClaim := .yes
+        noFixedDomicile := .no
+        evasionPurposeToEscapeObligations := .yes
+        concealmentFlightOrCreditorRightsFraudAct := .yes
+        attachmentActuallyLevied := .yes
+      }
+    let paAccelSurety := TrLaw.Reasoning.ProvisionalAttachmentDefeasible.evalAccelerationClaim paUnmatured .surety
+    let paLapse261 := TrLaw.Reasoning.ProvisionalAttachmentDefeasible.evalComplementaryLifecycle {
+        context := .beforeSuitOrTracking
+        orderDate := ⟨2026, 6, 1⟩
+        executionRequest := .filedOn ⟨2026, 6, 12⟩
+        filedAtCompetentEnforcementOfficeM261_1 := .yes
+        executedInCreditorPresence := .yes
+        executionDate := some ⟨2026, 6, 13⟩
+        complementaryAction := .trackingRequest
+        complementaryFiling := .filedOn ⟨2026, 6, 15⟩
+        debtorObjectedToPaymentOrder := .no
+        objectionPeriodExpiredWithoutObjectionM264_5 := .yes
+        lapseTriggers := TrLaw.Reasoning.ProvisionalAttachmentDefeasible.noLapseTriggers
+      }
+
+    -- Module P: ForeignJudgmentRecognitionDefeasible
+    let fjrRecogNoRecip := TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible.evalForeignJudgmentRequest
+      TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible.r_orthodox {
+        requestKind := .recognitionTanima
+        decisionKind := .civilCourtJudgment
+        finalUnderForeignLaw := .yes
+        treatyOrStatutoryReciprocity := .no
+        deFactoReciprocityStatus := .absent
+        inTurkishExclusiveJurisdiction := .no
+        exorbitantJurisdiction := .no
+        defendantObjectedExorbitantJurisdiction := .no
+        manifestlyContraryToPublicOrder := .no
+        defenseRightsViolatedUnderForeignLaw := .no
+        defendantObjectedDefenseRights := .no
+      }
+    let fjrEnfNoRecip := TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible.evalForeignJudgmentRequest
+      TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible.r_orthodox {
+        requestKind := .enforcementTenfiz
+        decisionKind := .civilCourtJudgment
+        finalUnderForeignLaw := .yes
+        containsExecutableOrder := .yes
+        treatyOrStatutoryReciprocity := .no
+        deFactoReciprocityStatus := .absent
+        inTurkishExclusiveJurisdiction := .no
+        exorbitantJurisdiction := .no
+        defendantObjectedExorbitantJurisdiction := .no
+        manifestlyContraryToPublicOrder := .no
+        defenseRightsViolatedUnderForeignLaw := .no
+        defendantObjectedDefenseRights := .no
+      }
+    let fjrRetro := TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible.evalResJudicataTemporalEffect {
+        foreignFinalizationDate := ⟨2024, 3, 15⟩
+        turkishDecisionDate := ⟨2026, 6, 20⟩
+        queryDate := ⟨2025, 1, 10⟩
+        recognitionOrEnforcementGranted := .yes
+      }
+
     let optStatusStr : Option StatusTag → String
       | some s => statusTagStr s
       | none   => "outside_scope"
@@ -367,7 +630,19 @@ def renderReasoningExportJson : String :=
       s!"    \{\"moduleId\": \"TrLaw.Reasoning.DefeasibleDeontic\", \"statute\": \"Deontic / Hohfeld / Dung Grounded Fixpoint\", \"readingSpaceSize\": 1, \"cases\": [\{\"id\": \"DD-REINST\", \"labelTr\": \"Yeniden canlanma (A -> B -> C)\", \"labelEn\": \"Reinstatement chain (A -> B -> C)\", \"status\": \"{statusTagStr ddReinst.status}\", \"detail\": \"violations={ddReinst.violations.length}\"}, \{\"id\": \"DD-CYCLE4\", \"labelTr\": \"4lu yenme dongusu (A->B->C->D->A)\", \"labelEn\": \"4-rule defeat cycle (A->B->C->D->A)\", \"status\": \"{statusTagStr ddCyc.status}\", \"detail\": \"collisions={ddCyc.collisions.length}\"}, \{\"id\": \"DD-UNCRT-DEF\", \"labelTr\": \"Kesin kabul edilen kuralin yendigi belirsiz ara kural (X -> U -> A)\", \"labelEn\": \"Uncertain intermediary defeated by accepted rule (X -> U -> A)\", \"status\": \"{statusTagStr ddDefeatedUnc.status}\", \"detail\": \"violations={ddDefeatedUnc.violations.length}, uncertain={ddDefeatedUnc.uncertain.length}\"}]}",
       s!"    \{\"moduleId\": \"TrLaw.Reasoning.LaborTerminationDefeasible\", \"statute\": \"4857 m. 18-26 + 7036 m. 3\", \"readingSpaceSize\": {TrLaw.Reasoning.LaborTerminationDefeasible.allReadings.length}, \"cases\": [\{\"id\": \"LAB-M26-6D\", \"labelTr\": \"4857 m. 26/1 alti is gunu hak dusumu (maddi cikar olsa bile)\", \"labelEn\": \"Law 4857 Art. 26/1 6-workday forfeiture (even with material benefit)\", \"status\": \"{optStatusStr labM26.status?}\", \"detail\": \"workingDays=7\"}, \{\"id\": \"LAB-M18-OT\", \"labelTr\": \"4857 m. 18/1 gecerli neden acik doku korunumu\", \"labelEn\": \"Law 4857 Art. 18/1 valid-cause open-texture boundary\", \"status\": \"{optStatusStr labOpen.status?}\", \"detail\": \"substantiveCause=unknown\"}, \{\"id\": \"LAB-M20-HOL\", \"labelTr\": \"4857 m. 20/1 + HMK m. 93 tatil uzamali 2 hafta (23 Nisan -> 24 Nisan)\", \"labelEn\": \"Law 4857 Art. 20/1 + HMK Art. 93 holiday rollover (Apr 23 -> Apr 24)\", \"status\": \"{statusTagStr labMed.status}\", \"detail\": \"deadline=2026-04-24\"}]}",
       s!"    \{\"moduleId\": \"TrLaw.Reasoning.ContractsObligationsDefeasible\", \"statute\": \"6098 TBK m. 20-28, 92-93, 115, 138 + 6502 TKHK m. 5 + 6102 TTK m. 18/2\", \"readingSpaceSize\": {TrLaw.Reasoning.ContractsObligationsDefeasible.allContractReadings.length}, \"cases\": [\{\"id\": \"CON-M115-1\", \"labelTr\": \"TBK m. 115/1 tacirler arasi agir kusur sorumsuzluk yasagi\", \"labelEn\": \"TBK Art. 115/1 gross-negligence waiver bar between merchants\", \"status\": \"{statusTagStr conM115.status}\", \"detail\": \"all 16 readings\"}, \{\"id\": \"CON-TKHK-M5\", \"labelTr\": \"6502 TKHK m. 5/1 tekil sozlesmede tuketici haksiz sarti\", \"labelEn\": \"Law 6502 Art. 5/1 single-contract unfair consumer term\", \"status\": \"{statusTagStr conM5.status}\", \"detail\": \"consumerNonGikM5Track\"}, \{\"id\": \"CON-M28-93\", \"labelTr\": \"TBK m. 28/2 + m. 93 23 Nisan tatil uzamasi\", \"labelEn\": \"TBK Art. 28/2 + Art. 93 Apr 23 holiday rollover\", \"status\": \"{statusTagStr conM28Holiday.status}\", \"detail\": \"2024-04-23 -> 2025-04-24\"}]}",
-      s!"    \{\"moduleId\": \"TrLaw.Reasoning.AdminJudicialReviewDefeasible\", \"statute\": \"2577 IYUK m. 2, 11-15, 27 + 2709 AY m. 125/4-6\", \"readingSpaceSize\": {TrLaw.Reasoning.AdminJudicialReviewDefeasible.allAdminReadings.length}, \"cases\": [\{\"id\": \"ADM-AY125-4\", \"labelTr\": \"AY m. 125/4 ve IYUK m. 2/2 yerindelik denetimi yasagi\", \"labelEn\": \"Const. Art. 125/4 & IYUK Art. 2/2 expediency review bar\", \"status\": \"{statusTagStr admMerit.verdict.status}\", \"detail\": \"merit substitution barred\"}, \{\"id\": \"ADM-M27-1PR\", \"labelTr\": \"IYUK m. 27/2 tek kosulla YD verilemez\", \"labelEn\": \"IYUK Art. 27/2 single-prong stay denied\", \"status\": \"{statusTagStr admStaySingle.verdict.status}\", \"detail\": \"harm=no, illegality=yes\"}, \{\"id\": \"ADM-M27-DEF\", \"labelTr\": \"IYUK m. 27/2 savunma alinmadan ret degil savunma bekleme\", \"labelEn\": \"IYUK Art. 27/2 awaiting defense (not denial) when prongs hold\", \"status\": \"{statusTagStr admStayWait.verdict.status}\", \"detail\": \"awaitingDefenseBeforeStayDecision\"}]}"
+      s!"    \{\"moduleId\": \"TrLaw.Reasoning.AdminJudicialReviewDefeasible\", \"statute\": \"2577 IYUK m. 2, 11-15, 27 + 2709 AY m. 125/4-6\", \"readingSpaceSize\": {TrLaw.Reasoning.AdminJudicialReviewDefeasible.allAdminReadings.length}, \"cases\": [\{\"id\": \"ADM-AY125-4\", \"labelTr\": \"AY m. 125/4 ve IYUK m. 2/2 yerindelik denetimi yasagi\", \"labelEn\": \"Const. Art. 125/4 & IYUK Art. 2/2 expediency review bar\", \"status\": \"{statusTagStr admMerit.verdict.status}\", \"detail\": \"merit substitution barred\"}, \{\"id\": \"ADM-M27-1PR\", \"labelTr\": \"IYUK m. 27/2 tek kosulla YD verilemez\", \"labelEn\": \"IYUK Art. 27/2 single-prong stay denied\", \"status\": \"{statusTagStr admStaySingle.verdict.status}\", \"detail\": \"harm=no, illegality=yes\"}, \{\"id\": \"ADM-M27-DEF\", \"labelTr\": \"IYUK m. 27/2 savunma alinmadan ret degil savunma bekleme\", \"labelEn\": \"IYUK Art. 27/2 awaiting defense (not denial) when prongs hold\", \"status\": \"{statusTagStr admStayWait.verdict.status}\", \"detail\": \"awaitingDefenseBeforeStayDecision\"}]}",
+      s!"    \{\"moduleId\": \"TrLaw.Reasoning.HumanRightsIndividualAppDefeasible\", \"statute\": \"2709 AY m. 15, 90/5, 148 + 6216 m. 45-51 + CMK m. 311 + HMK m. 377\", \"readingSpaceSize\": {TrLaw.Reasoning.HumanRightsIndividualAppDefeasible.allHrReadings.length}, \"cases\": [\{\"id\": \"HR-AY15-CORE\", \"labelTr\": \"AY m. 15/2 OHAL'de dahi dokunulamaz cekirdek hak ihlali\", \"labelEn\": \"Const. Art. 15/2 non-derogable core right even in OHAL\", \"status\": \"{statusTagStr hrCoreOhal.status}\", \"detail\": \"forumInternum in stateOfEmergency\"}, \{\"id\": \"HR-6216-EXH\", \"labelTr\": \"6216 m. 45/2 olagan basvuru yollari tuketilmeden bireysel basvuru\", \"labelEn\": \"Law 6216 Art. 45/2 domestic remedies not exhausted\", \"status\": \"{statusTagStr hrUnexhausted.status}\", \"detail\": \"ordinaryRemediesExhausted=false\"}, \{\"id\": \"HR-6216-ADM\", \"labelTr\": \"6216 m. 45-48 suresinde ve kosullari tamam bireysel basvuru\", \"labelEn\": \"Law 6216 Arts. 45-48 timely and admissible application\", \"status\": \"{statusTagStr hrTimely.status}\", \"detail\": \"10d filing, all gates met\"}]}",
+      s!"    \{\"moduleId\": \"TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible\", \"statute\": \"4721 TMK m. 1-4 + 6102 TTK m. 1/2 + 5237 TCK m. 2 + 5326 m. 4 + 2797 m. 45/5 + 2575 m. 40/4\", \"readingSpaceSize\": {TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible.allMethodologyReadings.length}, \"cases\": [\{\"id\": \"GAP-TCK2\", \"labelTr\": \"TCK m. 2/3 ceza hukukunda kiyas yasagi\", \"labelEn\": \"TCK Art. 2/3 prohibition of criminal analogy\", \"status\": \"{statusTagStr gapCrimAnalogy.verdict.status}\", \"detail\": \"crimeOrPenaltyNorm analogy barred\"}, \{\"id\": \"GAP-TMK1\", \"labelTr\": \"TMK m. 1/2 kanun ve orf-adet boslugunda hakimin hukuk yaratmasi\", \"labelEn\": \"TMK Art. 1/2 judicial lawmaking in true civil gap\", \"status\": \"{statusTagStr gapCivilJudge.verdict.status}\", \"detail\": \"customaryLawExists=no\"}, \{\"id\": \"GAP-HGK\", \"labelTr\": \"2797 m. 45/5 genel HGK karari IBK gibi genel baglayici sayilamaz\", \"labelEn\": \"Law 2797 Art. 45/5 general HGK ruling is not IBK-binding\", \"status\": \"{statusTagStr gapHgkClaim.verdict.status}\", \"detail\": \"falseGeneralBindingClaim\"}]}",
+      s!"    \{\"moduleId\": \"TrLaw.Reasoning.CommercialCorporateTaxDefeasible\", \"statute\": \"6102 TTK m. 18/3, 82, 418-447, 1186-1188 + 213 VUK m. 114, 253, 344 + 3065 KDV m. 28-29\", \"readingSpaceSize\": 4, \"cases\": [\{\"id\": \"COM-TTK421\", \"labelTr\": \"TTK m. 421/1 esas sozlesme degisikliginde nisap dusurulemez\", \"labelEn\": \"TTK Art. 421/1 charter amendment quorum cannot be lowered\", \"status\": \"{statusTagStr comQuorum.resolutionQuorumValidity.status}\", \"detail\": \"30% present vs 50% statutory floor\"}, \{\"id\": \"COM-VUK114\", \"labelTr\": \"VUK m. 114 bes yillik tarh zamanasimi asimi\", \"labelEn\": \"VUK Art. 114 five-year tax assessment prescription\", \"status\": \"{statusTagStr comVuk114.status}\", \"detail\": \"2020 event notified 2026-01-05\"}, \{\"id\": \"COM-TTK18\", \"labelTr\": \"TTK m. 18/3 baskin ispat sarti okumasinda e-posta fesih bildirimi\", \"labelEn\": \"TTK Art. 18/3 email notice under dominant proof-condition reading\", \"status\": \"{statusTagStr comM18_3.status}\", \"detail\": \"r_dominant proofConditionOnly\"}]}",
+      s!"    \{\"moduleId\": \"TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible\", \"statute\": \"6502 TKHK m. 8-12, 48 + 6098 TBK m. 72, 151-166, 344 + 5846 FSEK m. 27, 31, 35, 38\", \"readingSpaceSize\": {TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible.allPrivateLawReadings.length}, \"cases\": [\{\"id\": \"CLP-TKHK48\", \"labelTr\": \"6502 m. 48 on bilgilendirme eksikse 30. gunde cayma hakki surer\", \"labelEn\": \"Law 6502 Art. 48 day-30 withdrawal valid if notice omitted\", \"status\": \"{statusTagStr clpWithdraw.status}\", \"detail\": \"1-year extended withdrawal window\"}, \{\"id\": \"CLP-TBK344\", \"labelTr\": \"TBK m. 344 TUFE 12 aylik ortalama tavanini asan kira artisi\", \"labelEn\": \"TBK Art. 344 rent renewal exceeding 12-month CPI cap\", \"status\": \"{statusTagStr clpLease.status}\", \"detail\": \"cap breach blocked\"}, \{\"id\": \"CLP-FSEK31\", \"labelTr\": \"5846 FSEK m. 31 resmi mevzuat ve karar metinlerinin serbest kullanimi\", \"labelEn\": \"FSEK Art. 31 free use of official statutes and court decisions\", \"status\": \"{statusTagStr clpFsek.status}\", \"detail\": \"officialLegislation exception\"}]}",
+      s!"    \{\"moduleId\": \"TrLaw.Reasoning.ExecutionEnforcementDefeasible\", \"statute\": \"2004 IIK m. 16, 19, 62-72, 82-83/a\", \"readingSpaceSize\": {TrLaw.Reasoning.ExecutionEnforcementDefeasible.allExecutionReadings.length}, \"cases\": [\{\"id\": \"EXE-M62-LATE\", \"labelTr\": \"IIK m. 62 yedi gunu asan odeme emri itirazi takibi durdurmaz\", \"labelEn\": \"IIK Art. 62 late payment-order objection does not stay enforcement\", \"status\": \"{statusTagStr exeLateObj.verdict.status}\", \"detail\": \"2026-04-01 -> 2026-04-10 (9d)\"}, \{\"id\": \"EXE-M62-OK\", \"labelTr\": \"IIK m. 62 yedi gun icinde borca itiraz takibi tamamen durdurur\", \"labelEn\": \"IIK Art. 62 timely full-debt objection stays enforcement\", \"status\": \"{statusTagStr exeTimelyObj.verdict.status}\", \"detail\": \"2026-04-01 -> 2026-04-08 (7d)\"}, \{\"id\": \"EXE-M83A\", \"labelTr\": \"IIK m. 83/a hacizden once haczedilmezlikten feragat gecersizdir\", \"labelEn\": \"IIK Art. 83/a prior waiver of homestead exemption is void\", \"status\": \"{statusTagStr exeWaiver.verdict.status}\", \"detail\": \"timing=beforeSeizure\"}]}",
+      s!"    \{\"moduleId\": \"TrLaw.Reasoning.CivilProcedureRemediesDefeasible\", \"statute\": \"6100 HMK m. 114-115, 303, 341-366 (7589/25), 394-397, 439 + 4686 MTK m. 15/A\", \"readingSpaceSize\": {TrLaw.Reasoning.CivilProcedureRemediesDefeasible.allCivilReadings.length}, \"cases\": [\{\"id\": \"CIV-M303\", \"labelTr\": \"HMK m. 114/1-i ve m. 303 uclu ozdeslikte kesin hukum engeli\", \"labelEn\": \"HMK Arts. 114/1-i & 303 triple-identity res judicata bar\", \"status\": \"{statusTagStr civResJud.verdict.status}\", \"detail\": \"priorFinalJudgment\"}, \{\"id\": \"CIV-M397\", \"labelTr\": \"HMK m. 397 iki haftada esas dava acilmazsa tedbir kendiliginden kalkar\", \"labelEn\": \"HMK Art. 397 interim injunction lapses after 2 weeks without main suit\", \"status\": \"{statusTagStr civM397Lapse.verdict.status}\", \"detail\": \"2026-03-02 -> 2026-03-20\"}, \{\"id\": \"CIV-M439\", \"labelTr\": \"HMK m. 439 hakem karari salt esasa iliskin hata ile iptal edilemez\", \"labelEn\": \"HMK Art. 439 arbitral award cannot be annulled on pure merits error\", \"status\": \"{statusTagStr civArbMerits.verdict.status}\", \"detail\": \"meritsErrorOnly=true\"}]}",
+      s!"    \{\"moduleId\": \"TrLaw.Reasoning.ConcordatStayDefeasible\", \"statute\": \"2004 IIK m. 206, 288-297 (AYM K.2024/97), 308/c + 6098 TBK m. 585\", \"readingSpaceSize\": {TrLaw.Reasoning.ConcordatStayDefeasible.allConcordatReadings.length}, \"cases\": [\{\"id\": \"CNC-M295-C\", \"labelTr\": \"IIK m. 295 konkordato muhletinde rehinli malda muhafaza yasagi\", \"labelEn\": \"IIK Art. 295 custody measure barred on pledged asset during moratorium\", \"status\": \"{statusTagStr cncPledgeCustody.verdict.status}\", \"detail\": \"definitive moratorium\"}, \{\"id\": \"CNC-M295-S\", \"labelTr\": \"IIK m. 295 mahkeme izni olmadan rehinli mal satisi yasagi\", \"labelEn\": \"IIK Art. 295 sale of pledged asset barred without court leave\", \"status\": \"{statusTagStr cncPledgeSale.verdict.status}\", \"detail\": \"courtPermissionGranted=no\"}, \{\"id\": \"CNC-TBK585\", \"labelTr\": \"TBK m. 585/1-4 konkordato muhleti adi kefile dogrudan basvuruyu acar\", \"labelEn\": \"TBK Art. 585/1-4 moratorium opens direct recourse against simple surety\", \"status\": \"{statusTagStr cncSurety.verdict.status}\", \"detail\": \"temporary moratorium lifts defenses\"}]}",
+      s!"    \{\"moduleId\": \"TrLaw.Reasoning.PartialClaimAmendmentDefeasible\", \"statute\": \"6100 HMK m. 107, 109 (7589/19-20), 176-177, 448 + 7589 Gecici m. 1/10\", \"readingSpaceSize\": {TrLaw.Reasoning.PartialClaimAmendmentDefeasible.allPartialAmendmentReadings.length}, \"cases\": [\{\"id\": \"PCA-M177\", \"labelTr\": \"HMK m. 177/2 bozma sonrasi tahkikat yapilmadan islah yasagi\", \"labelEn\": \"HMK Art. 177/2 post-remand islah barred without investigation step\", \"status\": \"{statusTagStr pcaRemand.verdict.status}\", \"detail\": \"witnessPostRemandIslahWithoutInvestigation\"}, \{\"id\": \"PCA-M109-1\", \"labelTr\": \"7589 sonrasi HMK m. 109 kismi dava kalan alacaktan feragat sayilmaz\", \"labelEn\": \"Post-Law 7589 HMK Art. 109 partial action does not waive remainder\", \"status\": \"{statusTagStr pcaFiling.verdict.status}\", \"detail\": \"remainderWaived={pcaFiling.remainderWaived}\"}, \{\"id\": \"PCA-M109-4\", \"labelTr\": \"7589 sonrasi HMK m. 109/4 ikinci kismi talep artirimi yasagi\", \"labelEn\": \"Post-Law 7589 HMK Art. 109/4 second partial-claim increase barred\", \"status\": \"{statusTagStr pcaSecond.verdict.status}\", \"detail\": \"one-time increase limit\"}]}",
+      s!"    \{\"moduleId\": \"TrLaw.Reasoning.FraudulentConveyanceDefeasible\", \"statute\": \"2004 IIK m. 277, 278 (7571/2), 279, 280, 283, 284\", \"readingSpaceSize\": {TrLaw.Reasoning.FraudulentConveyanceDefeasible.allConveyanceReadings.length}, \"cases\": [\{\"id\": \"FCV-M278\", \"labelTr\": \"7571/2 sonrasi IIK m. 278 bir yillik geriye donuk sinir asimi (m. 284 icinde olsa bile)\", \"labelEn\": \"Post-Law 7571/2 IIK Art. 278 1-year lookback exceeded despite Art. 284\", \"status\": \"{statusTagStr fcvLookback.overallVerdict.status}\", \"detail\": \"m. 278 vs m. 284 separation\"}, \{\"id\": \"FCV-M283-C\", \"labelTr\": \"IIK m. 283/2 nakdi tazminat alacaklinin alacagini asamaz\", \"labelEn\": \"IIK Art. 283/2 cash restitution cannot exceed creditor claim\", \"status\": \"{statusTagStr fcvCashCap.status}\", \"detail\": \"claim cap enforced\"}, \{\"id\": \"FCV-M283-T\", \"labelTr\": \"IIK m. 283/1 tasarrufun iptali tapu tashihi olmadan cebri icra verir\", \"labelEn\": \"IIK Art. 283/1 avoidance grants execution without title transfer\", \"status\": \"{statusTagStr fcvTitle.status}\", \"detail\": \"title rectification prohibited\"}]}",
+      s!"    \{\"moduleId\": \"TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible\", \"statute\": \"6098 TBK m. 582-585, 590/1, 603 + 6102 TTK m. 700-702 + Yargitay IBBGK 2018/5\", \"readingSpaceSize\": {TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible.allSuretyAvalReadings.length}, \"cases\": [\{\"id\": \"SUR-M583-OK\", \"labelTr\": \"TBK m. 583-584 el yazisi ve es rizasi tam evli adi kefalet\", \"labelEn\": \"TBK Arts. 583-584 valid married simple surety with consent\", \"status\": \"{statusTagStr surValid.verdict.status}\", \"detail\": \"all formal & consent gates met\"}, \{\"id\": \"SUR-M584-NO\", \"labelTr\": \"TBK m. 584 istisna disinda es rizasi olmadan kefalet gecersizdir\", \"labelEn\": \"TBK Art. 584 surety void without non-exempt spousal consent\", \"status\": \"{statusTagStr surNoConsent.verdict.status}\", \"detail\": \"missing spousal consent\"}, \{\"id\": \"SUR-AVAL\", \"labelTr\": \"Yargitay IBBGK 2018/5 avalde TBK m. 584 es rizasi aranmaz\", \"labelEn\": \"Yargitay IBBGK 2018/5 aval does not require TBK Art. 584 consent\", \"status\": \"{statusTagStr surAval.verdict.status}\", \"detail\": \"binding IBBGK 2018/5\"}]}",
+      s!"    \{\"moduleId\": \"TrLaw.Reasoning.ProvisionalAttachmentDefeasible\", \"statute\": \"2004 IIK m. 19, 257, 258/1, 261, 264, 265\", \"readingSpaceSize\": {TrLaw.Reasoning.ProvisionalAttachmentDefeasible.allAttachmentReadings.length}, \"cases\": [\{\"id\": \"PA-M257-PLG\", \"labelTr\": \"IIK m. 257/1 rehinle temin edilmis alacakta ihtiyati haciz engeli\", \"labelEn\": \"IIK Art. 257/1 pledged monetary debt barred from provisional attachment\", \"status\": \"{statusTagStr paPledged.verdict.status}\", \"detail\": \"securedByPledge=yes\"}, \{\"id\": \"PA-M257-ACC\", \"labelTr\": \"IIK m. 257/3 vadesi gelmemis alacakta muacceliyet kefile sirayet etmez\", \"labelEn\": \"IIK Art. 257/3 unmatured acceleration does not extend to surety\", \"status\": \"{statusTagStr paAccelSurety.status}\", \"detail\": \"debtor-only acceleration\"}, \{\"id\": \"PA-M261-10D\", \"labelTr\": \"IIK m. 261 on gun icinde infaz istenmezse karar kendiliginden kalkar\", \"labelEn\": \"IIK Art. 261 order lapses if execution not requested within 10 days\", \"status\": \"{statusTagStr paLapse261.overallVerdict.status}\", \"detail\": \"2026-06-01 -> 2026-06-12 (11d)\"}]}",
+      s!"    \{\"moduleId\": \"TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible\", \"statute\": \"5718 MOHUK m. 50, 54-56, 58-59 + 5490 m. 27/A-3 + Yargitay IBBGK 2012/1\", \"readingSpaceSize\": {TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible.allMohukReadings.length}, \"cases\": [\{\"id\": \"FJR-M58-REC\", \"labelTr\": \"MOHUK m. 58/1 c.2 tanimada karsiliklilik sarti aranmaz\", \"labelEn\": \"MOHUK Art. 58/1 s.2 reciprocity not required for recognition\", \"status\": \"{statusTagStr fjrRecogNoRecip.verdict.status}\", \"detail\": \"recognitionTanima, reciprocity=no\"}, \{\"id\": \"FJR-M54-ENF\", \"labelTr\": \"MOHUK m. 54/1-a karsiliklilik yoksa tenfiz reddedilir\", \"labelEn\": \"MOHUK Art. 54/1-a enforcement denied without reciprocity\", \"status\": \"{statusTagStr fjrEnfNoRecip.verdict.status}\", \"detail\": \"enforcementTenfiz, reciprocity=no\"}, \{\"id\": \"FJR-M59-RET\", \"labelTr\": \"MOHUK m. 59 kesin hukum etkisi yabanci karar kesinlesme anindan baslar\", \"labelEn\": \"MOHUK Art. 59 res judicata operates retroactively from foreign finality\", \"status\": \"{statusTagStr fjrRetro.verdict.status}\", \"detail\": \"effectiveStart=2024-03-15\"}]}"
     ]
 
   "{\n" ++

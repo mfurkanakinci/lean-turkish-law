@@ -1,18 +1,18 @@
 {
   "auditedDate": "2026-12-12",
   "leanVersion": "4.36.0",
-  "totalPublicTheorems": 463,
-  "axiomCleanTheorems": 463,
-  "zeroAxiomTheorems": 56,
+  "totalPublicTheorems": 1523,
+  "axiomCleanTheorems": 1523,
+  "zeroAxiomTheorems": 101,
   "allowedAxioms": [
     "Classical.choice",
     "Quot.sound",
     "propext"
   ],
   "axiomUsageCounts": {
-    "propext": 407,
-    "Classical.choice": 94,
-    "Quot.sound": 161
+    "propext": 1422,
+    "Classical.choice": 206,
+    "Quot.sound": 375
   },
   "sorryCount": 0,
   "nativeDecideCount": 0,
@@ -21,14 +21,14 @@
     "executableUniversalInvariants": 106,
     "executableConcreteDecideChecks": 49,
     "executableTotal": 155,
-    "reasoningUniversalInvariants": 198,
-    "reasoningFiniteExhaustive": 29,
-    "reasoningConcreteDecideChecks": 23,
-    "reasoningTotal": 250,
+    "reasoningUniversalInvariants": 948,
+    "reasoningFiniteExhaustive": 109,
+    "reasoningConcreteDecideChecks": 253,
+    "reasoningTotal": 1310,
     "graphAuditUniversalInvariants": 28,
     "graphAuditConcreteDecideChecks": 30,
     "graphAuditTotal": 58,
-    "compileTimeExamples": 56,
+    "compileTimeExamples": 119,
     "fullCorpusRuntimeLinterNote": "TrLaw.FullCorpus (35,025 nodes) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems."
   },
   "modules": [
@@ -177,6 +177,38 @@
       "exampleCount": 4
     },
     {
+      "module": "TrLaw.Reasoning.CivilProcedureRemediesDefeasible",
+      "theoremCount": 72,
+      "universalCount": 52,
+      "finiteExhaustiveCount": 1,
+      "concreteDecideCount": 19,
+      "exampleCount": 4
+    },
+    {
+      "module": "TrLaw.Reasoning.CommercialCorporateTaxDefeasible",
+      "theoremCount": 91,
+      "universalCount": 70,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 21,
+      "exampleCount": 10
+    },
+    {
+      "module": "TrLaw.Reasoning.ConcordatStayDefeasible",
+      "theoremCount": 122,
+      "universalCount": 93,
+      "finiteExhaustiveCount": 3,
+      "concreteDecideCount": 26,
+      "exampleCount": 6
+    },
+    {
+      "module": "TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible",
+      "theoremCount": 94,
+      "universalCount": 66,
+      "finiteExhaustiveCount": 7,
+      "concreteDecideCount": 21,
+      "exampleCount": 4
+    },
+    {
       "module": "TrLaw.Reasoning.ContractsObligationsDefeasible",
       "theoremCount": 56,
       "universalCount": 47,
@@ -191,6 +223,38 @@
       "finiteExhaustiveCount": 9,
       "concreteDecideCount": 0,
       "exampleCount": 13
+    },
+    {
+      "module": "TrLaw.Reasoning.ExecutionEnforcementDefeasible",
+      "theoremCount": 91,
+      "universalCount": 68,
+      "finiteExhaustiveCount": 3,
+      "concreteDecideCount": 20,
+      "exampleCount": 6
+    },
+    {
+      "module": "TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible",
+      "theoremCount": 83,
+      "universalCount": 58,
+      "finiteExhaustiveCount": 10,
+      "concreteDecideCount": 15,
+      "exampleCount": 6
+    },
+    {
+      "module": "TrLaw.Reasoning.FraudulentConveyanceDefeasible",
+      "theoremCount": 82,
+      "universalCount": 67,
+      "finiteExhaustiveCount": 2,
+      "concreteDecideCount": 13,
+      "exampleCount": 5
+    },
+    {
+      "module": "TrLaw.Reasoning.HumanRightsIndividualAppDefeasible",
+      "theoremCount": 79,
+      "universalCount": 34,
+      "finiteExhaustiveCount": 23,
+      "concreteDecideCount": 22,
+      "exampleCount": 3
     },
     {
       "module": "TrLaw.Reasoning.Kvkk5651Readings",
@@ -215,6 +279,38 @@
       "finiteExhaustiveCount": 0,
       "concreteDecideCount": 2,
       "exampleCount": 3
+    },
+    {
+      "module": "TrLaw.Reasoning.PartialClaimAmendmentDefeasible",
+      "theoremCount": 105,
+      "universalCount": 82,
+      "finiteExhaustiveCount": 3,
+      "concreteDecideCount": 20,
+      "exampleCount": 7
+    },
+    {
+      "module": "TrLaw.Reasoning.ProvisionalAttachmentDefeasible",
+      "theoremCount": 83,
+      "universalCount": 56,
+      "finiteExhaustiveCount": 8,
+      "concreteDecideCount": 19,
+      "exampleCount": 3
+    },
+    {
+      "module": "TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible",
+      "theoremCount": 76,
+      "universalCount": 45,
+      "finiteExhaustiveCount": 16,
+      "concreteDecideCount": 15,
+      "exampleCount": 4
+    },
+    {
+      "module": "TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible",
+      "theoremCount": 82,
+      "universalCount": 59,
+      "finiteExhaustiveCount": 4,
+      "concreteDecideCount": 19,
+      "exampleCount": 5
     },
     {
       "module": "TrLaw.Reasoning.Verdict",

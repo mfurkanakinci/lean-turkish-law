@@ -1,8 +1,8 @@
 {
   "verifiedDate": "2026-12-12",
   "leanVersion": "4.36.0",
-  "totalNegativeControls": 27,
-  "rejectedByKernel": 27,
+  "totalNegativeControls": 51,
+  "rejectedByKernel": 51,
   "allRejectedAsExpected": true,
   "cases": [
     {
@@ -274,6 +274,246 @@
       "exitCode": 1,
       "kernelRejected": true,
       "errorExcerpt": "NegativeControls/NC27_AyM125MeritReviewAllowed.lean:14:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC28",
+      "file": "lean/NegativeControls/NC28_HrCoreRightDerogatedInOhal.lean",
+      "statute": "2709 AY m. 15/2, AIHS m. 15/2, ICCPR m. 4/2 & m. 19/1, UN HRC GC No. 34",
+      "falseClaim": "Deliberately FALSE legal claim: during a declared state of emergency (OHAL), derogating a non-derogable core right (`freedomOfConscienceAndOpinionForumInternum`) is lawful (`.sat`) when emergency proportionality and international obligations are asserted as `.yes`.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC28_HrCoreRightDerogatedInOhal.lean:20:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC29",
+      "file": "lean/NegativeControls/NC29_HrAymUnexhaustedOrUntimelyAdmitted.lean",
+      "statute": "6216 m. 45/2",
+      "falseClaim": "Deliberately FALSE single-defect legal claim: an AYM individual application that is timely filed (10 days after notification, all other gates satisfied) but has NOT exhausted ordinary domestic remedies (`ordinaryRemediesExhausted := false`) satisfies admissibility (`.sat`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC29_HrAymUnexhaustedOrUntimelyAdmitted.lean:23:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC30",
+      "file": "lean/NegativeControls/NC30_TckM2CriminalAnalogyAllowed.lean",
+      "statute": "5237 TCK m. 2/3 & 2709 AY m. 38",
+      "falseClaim": "Deliberately FALSE legal claim: criminal analogy (`applyAnalogy`) to establish or aggravate a crime/penalty passes (`Verdict.status = .sat`) under the most permissive teleological reading (`r_teleologicalWithinWording`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC30_TckM2CriminalAnalogyAllowed.lean:21:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC31",
+      "file": "lean/NegativeControls/NC31_HgkPersuasiveTreatedAsIbkBinding.lean",
+      "statute": "2797 Yargitay Kanunu m. 45/5 & 4721 TMK m. 1/3",
+      "falseClaim": "Deliberately FALSE legal claim: a general Yargitay HGK/CGK decision outside same-case remand (`yargitayHgkOrCgkGeneral`) is generally binding on adliye courts (`bindsTarget = true`) like a Yargitay IBK.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC31_HgkPersuasiveTreatedAsIbkBinding.lean:14:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC32",
+      "file": "lean/NegativeControls/NC32_TtkM421LoweredQuorumValid.lean",
+      "statute": "6102 TTK m. 421/1 c. 4",
+      "falseClaim": "Deliberately FALSE legal claim: a joint-stock company charter amendment resolution passed at a first meeting with 30% capital present under an articles clause attempting to lower the statutory 50% quorum is valid (`.sat`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC32_TtkM421LoweredQuorumValid.lean:15:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC33",
+      "file": "lean/NegativeControls/NC33_VukM114PrescribedAssessmentValid.lean",
+      "statute": "213 VUK m. 114",
+      "falseClaim": "Deliberately FALSE legal claim: a tax assessment for the 2020 taxable year with no tolling notified on 2026-01-05 (after the 5-year prescription ended on 2025-12-31) is timely and valid (`.sat`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC33_VukM114PrescribedAssessmentValid.lean:15:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC34",
+      "file": "lean/NegativeControls/NC34_TkhkM48MissingNoticeBarredAt14Days.lean",
+      "statute": "6502 TKHK m. 48/4",
+      "falseClaim": "Deliberately FALSE legal claim: a consumer who was not given statutory withdrawal notice in a distance goods contract is barred from withdrawing after 14 days (`.viol` on day 30).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC34_TkhkM48MissingNoticeBarredAt14Days.lean:14:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC35",
+      "file": "lean/NegativeControls/NC35_TbkM344LeaseCapExceededOrFsekM31Blocked.lean",
+      "statute": "6098 TBK m. 344/1 & 5846 FSEK m. 31",
+      "falseClaim": "Deliberately FALSE legal claim: either a TRY residential lease renewal in years 1-5 exceeding the 12-month CPI average is valid (`.sat`), or reproducing an officially published statute under 5846 FSEK m. 31 is blocked (`.viol`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC35_TbkM344LeaseCapExceededOrFsekM31Blocked.lean:16:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC36",
+      "file": "lean/NegativeControls/NC36_IikM62LateObjectionStaysExecution.lean",
+      "statute": "2004 IIK m. 62/1 & m. 66/1",
+      "falseClaim": "Deliberately FALSE legal claim: a payment-order objection filed after the 7-day statutory deadline stays execution (`stayEffect = .stayedEntirely`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC36_IikM62LateObjectionStaysExecution.lean:18:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC37",
+      "file": "lean/NegativeControls/NC37_IikM83aPriorWaiverOfHomesteadValid.lean",
+      "statute": "2004 IIK m. 83/a & m. 82/1-12",
+      "falseClaim": "Deliberately FALSE legal claim: a prior waiver of homestead non-seizability signed before seizure (`timing = .beforeSeizure`) is valid (`.sat`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC37_IikM83aPriorWaiverOfHomesteadValid.lean:18:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC38",
+      "file": "lean/NegativeControls/NC38_HmkM303ResJudicataOrM397LapsedMeasureIgnored.lean",
+      "statute": "6100 HMK m. 114/1-i, m. 303 & m. 397/1",
+      "falseClaim": "Deliberately FALSE legal claim: a second suit with triple identity and adjudicated prior claim despite a prior final judgment proceeds to merits (`.sat`), or a pre-suit interim injunction after expiration of the 2-week complementary window without a main lawsuit remains active (`.sat`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC38_HmkM303ResJudicataOrM397LapsedMeasureIgnored.lean:31:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC39",
+      "file": "lean/NegativeControls/NC39_HmkM439MeritsReviewOrReformatioInPeiusAllowed.lean",
+      "statute": "6100 HMK m. 439, 4686 MTK m. 15 & Aleyhe Bozma Yasagi",
+      "falseClaim": "Deliberately FALSE legal claim: pure merits review (`revision au fond`) without any statutory annulment ground justifies arbitration award annulment (`.sat`), or worsening a sole appellant's judgment with no cross-appeal and no public order implication is lawful (`.sat`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC39_HmkM439MeritsReviewOrReformatioInPeiusAllowed.lean:29:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC40",
+      "file": "lean/NegativeControls/NC40_IikM295PledgeAllowsSaleOrCustody.lean",
+      "statute": "2004 IIK m. 295/1 & m. 295/2",
+      "falseClaim": "Deliberately FALSE legal claim: during a concordat moratorium, a valid pledged claim permits taking a custody measure (`takeCustodyMeasure`) or selling the pledged asset without court permission (`courtPermissionGranted = .no`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC40_IikM295PledgeAllowsSaleOrCustody.lean:27:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC41",
+      "file": "lean/NegativeControls/NC41_TbkM585ConcordatBlocksSimpleSurety.lean",
+      "statute": "6098 TBK m. 585/1-4 & m. 585/2",
+      "falseClaim": "Deliberately FALSE legal claim: granting a concordat moratorium to the principal debtor shields a simple surety (`simpleSurety`) and blocks direct recourse (`.viol`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC41_TbkM585ConcordatBlocksSimpleSurety.lean:22:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC42",
+      "file": "lean/NegativeControls/NC42_HmkM177PostRemandIslahWithoutInvestigation.lean",
+      "statute": "6100 HMK m. 177/2 & 7251/18",
+      "falseClaim": "Deliberately FALSE legal claim: post-remand procedural amendment (islah) after Yargitay reversal succeeds (`.sat`) even though the first-instance court performed no investigation act after remand (`firstInstancePerformedInvestigationActAfterRemand = .no`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC42_HmkM177PostRemandIslahWithoutInvestigation.lean:15:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC43",
+      "file": "lean/NegativeControls/NC43_HmkM109Post7589NoWaiverOrSecondIncrease.lean",
+      "statute": "6100 HMK m. 109/3-4 & 7589/20",
+      "falseClaim": "Deliberately FALSE legal claim: in a post-7589 partial action (`filingDate = 2026-08-10`), either filing without express waiver implies waiver of the remainder (`remainderWaived = true`), or a second `HMK m. 109/4` claim increase (`priorM109_4IncreaseUsed = .yes`) succeeds (`.sat`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC43_HmkM109Post7589NoWaiverOrSecondIncrease.lean:16:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC44",
+      "file": "lean/NegativeControls/NC44_IikM278OneYearVsM284FiveYearConflated.lean",
+      "statute": "2004 IIK m. 278/1 & m. 284",
+      "falseClaim": "Deliberately FALSE legal claim: a post-25/12/2025 gratuitous disposition (Law No. 7571/2, effective 25/12/2025 under Law No. 7571 m. 39; witness dated 2026-01-10) executed more than 1 year before the insolvency/seizure reference date (2027-06-15, outside m. 278/1 1-year lookback) still succeeds (`.sat`) merely because the annulment action is filed (2028-02-10) within m. 284's 5-year forfeiture period.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC44_IikM278OneYearVsM284FiveYearConflated.lean:17:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC45",
+      "file": "lean/NegativeControls/NC45_IikM283CashCompensationExceedsClaimOrRequiresTitleChange.lean",
+      "statute": "2004 IIK m. 283/1 & m. 283/2",
+      "falseClaim": "Deliberately FALSE legal claim: under 2004 IIK m. 283, either cash compensation exceeding the plaintiff's claim amount (`m. 283/2`) or a decree requiring land-registry title cancellation and transfer back to the debtor (`m. 283/1`) is lawful (`.sat`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC45_IikM283CashCompensationExceedsClaimOrRequiresTitleChange.lean:16:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC46",
+      "file": "lean/NegativeControls/NC46_TbkM583HandwrittenOrSpousalConsentOmitted.lean",
+      "statute": "6098 TBK m. 583/1 & m. 584/1",
+      "falseClaim": "Deliberately FALSE legal claim: a suretyship contract lacking guarantor's own handwritten maximum amount or missing timely written spousal consent is valid (`.sat`) under binding positive law (`r_bindingIbbgk2018`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC46_TbkM583HandwrittenOrSpousalConsentOmitted.lean:16:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC47",
+      "file": "lean/NegativeControls/NC47_TbkM603ForcesSpousalConsentOnAval.lean",
+      "statute": "6098 TBK m. 603, 6102 TTK m. 700-702 & Yargitay IBBGK 20.4.2018 E.2017/4 K.2018/5",
+      "falseClaim": "Deliberately FALSE legal claim: under binding positive law (`r_bindingIbbgk2018`, binding via 2797 m. 45/5), TBK m. 603 forces TBK m. 584 spousal consent onto a negotiable-instrument aval, rendering a married natural person's valid aval without spousal consent void (`.viol`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC47_TbkM603ForcesSpousalConsentOnAval.lean:16:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC48",
+      "file": "lean/NegativeControls/NC48_IikM261TenDayOrM264SevenDayLapseIgnored.lean",
+      "statute": "2004 IIK m. 261/1 & m. 264/1",
+      "falseClaim": "Deliberately FALSE legal claim: a provisional attachment whose 10-day execution-request deadline (m. 261/1) or 7-day complementary filing deadline (m. 264/1) has lapsed in verified 2020-2035 calendar coverage remains valid (`.sat`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC48_IikM261TenDayOrM264SevenDayLapseIgnored.lean:41:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC49",
+      "file": "lean/NegativeControls/NC49_IikM257PledgedDebtOrThirdPartyAccelerationAllowed.lean",
+      "statute": "2004 IIK m. 257/1 & m. 257/3",
+      "falseClaim": "Deliberately FALSE legal claim: a fully pledged monetary debt is eligible for provisional attachment (`.sat`), or an unmatured-debt provisional attachment accelerates maturity against a surety/co-debtor.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC49_IikM257PledgedDebtOrThirdPartyAccelerationAllowed.lean:33:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC50",
+      "file": "lean/NegativeControls/NC50_MohukM58ReciprocityBarsRecognition.lean",
+      "statute": "5718 MOHUK m. 58/1 c. 2 & m. 54/1-a",
+      "falseClaim": "Deliberately FALSE legal claim: lack of reciprocity (`treatyOrStatutoryReciprocity = .no`, `deFactoReciprocityStatus = .absent`) bars recognition (`requestKind = .recognitionTanima`) by yielding `.viol` when all other statutory conditions are satisfied.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC50_MohukM58ReciprocityBarsRecognition.lean:27:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC51",
+      "file": "lean/NegativeControls/NC51_MohukM59ResJudicataStartsAtTurkishDecisionDate.lean",
+      "statute": "5718 MOHUK m. 59/1",
+      "falseClaim": "Deliberately FALSE legal claim: res judicata and conclusive evidence effect of a recognized foreign judgment starts at the later Turkish recognition decision date (`2026-06-20`) rather than the foreign judgment finalization date (`2024-03-15`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC51_MohukM59ResJudicataStartsAtTurkishDecisionDate.lean:20:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

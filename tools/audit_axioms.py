@@ -54,6 +54,42 @@ INFINITE_PARAM_TYPES = (
     "HardshipInputM138", "ExcessiveExploitationInputM28", "PreliminaryExamInput",
     "FiveElementsInput", "SuitMeritsInput", "StayOfExecutionInput",
     "Ay125_6StatutoryLimitation", "StayReasonedOrderRequirement",
+    # Modules E-P infinite/record parameter types
+    "CoreRightMeasureFacts", "AyM90_5ConflictFacts", "EcthrApplicationFacts",
+    "AymIndividualAppFacts", "AymStandingFacts", "AymSubjectMatterFacts",
+    "DefectCureFacts", "AymInterimMeasureFacts", "AymRemedyRequest", "AymM50Context",
+    "CivilRetrialFacts", "CriminalRetrialFacts", "AdminRetrialFacts", "ExcuseFacts",
+    "GapMethodologyInput", "PrecedentComplianceInput", "PrecedentConflictInput",
+    "MerchantNoticeInput", "BookRetentionInput", "ZayiCertificateInput",
+    "GeneralAssemblyQuorumInput", "ArticlesQuorumClause", "NullityClaimInputM447",
+    "AnnulmentClaimInputM445", "MaritimeLiabilityInput", "MaritimeDeadlineInputM1188",
+    "TaxAssessmentPrescriptionInputM114", "TaxLossPenaltyInput", "VatDeductionInputM29_3",
+    "DefectiveGoodInputM8", "DistanceDeliveryInput", "DistanceWithdrawalInput",
+    "DefectPresumptionInputM10", "ConsumerDefectPrescriptionInput", "LeaseRenewalInputM344",
+    "PrescriptionCaseInput", "JointLiabilityCreationInputM162", "CopyrightUseRequest",
+    "QuotationInputM35", "PersonalUseInputM38", "SoftwareExceptionInputM38",
+    "EnforcementComplaintInput", "PaymentOrderObjectionInput", "BelatedObjectionInputM65",
+    "AnnulmentOfObjectionInputM67", "ObjectionRemovalInput", "ReleaseFromDebtSuitInputM69",
+    "NegativeDeclaratoryInjunctionInputM72", "NegativeDeclaratoryDebtorJudgmentInputM72_5",
+    "RestitutionSuitInputM72", "ModestHomeExemptionInputM82", "ExemptionWaiverInputM83a",
+    "TripleIdentityInput", "ActionConditionsInput", "IstinafAdmissibilityInput",
+    "TemyizAdmissibilityInput", "ReformatioInPeiusInput", "InterimInjunctionGrantInput",
+    "PreSuitMeasureComplementaryInput", "InterimMeasureObjectionM394Input",
+    "ArbitrationAnnulmentInput", "BamNewMeritsM362_3Input",
+    "CreditorObjectionInputM288", "GeneralEnforcementInputM294", "LimitationPeriodInputM294_1",
+    "InterestAccrualInputM294_3", "FutureReceivableAssignmentInputM294_6",
+    "PledgedClaimInputM295", "DebtorTransactionInputM297", "SuretyRecourseInputM585",
+    "TemporalRegimeInput", "HmkM448ActInput", "PartialActionFilingInput",
+    "M109_4IncreaseInput", "M107_2QuantificationInput", "IslahInput",
+    "StandingInputM277", "ForfeitureInputM284", "GratuitousInputM278",
+    "InsolvencyInputM279", "IntentToHarmInputM280", "RestitutionInputM283",
+    "FraudulentConveyanceCase",
+    "SuretyFormInputM583", "SpousalConsentInputM584", "AvalInputTtkM700",
+    "PersonalSecurityCase", "SimpleSuretyPursuitInputM585",
+    "EligibilityInput", "EligibilityOutcome", "ComplementaryLifecycleInput",
+    "LapseTriggersM264_4", "ObjectionInputM265",
+    "ThresholdEligibilityInput", "ForeignJudgmentRequestInput",
+    "RevisionAuFondInput", "ResJudicataTemporalInput",
 )
 
 FINITE_ONLY_TYPES = (
@@ -68,6 +104,15 @@ FINITE_ONLY_TYPES = (
     "M25SurvivalDoctrine", "ExploitationCause", "ClauseInvaliditySource",
     "AdminReviewReading", "SuitType", "ReviewAttempt",
     "StandingStatus", "EffectExhaustionStatus", "Ay125_6ConstitutionalGround",
+    # Modules E-P finite reading spaces and enums
+    "HrReading", "MethodologyReading", "CommercialTaxReading", "PrivateLawReading",
+    "ExecutionReading", "CivilProcedureReading", "ConcordatReading",
+    "PartialAmendmentReading", "ConveyanceReading", "SuretyAvalReading",
+    "ProvisionalAttachmentReading", "MohukReading",
+    "EmergencyRegime", "PrecedentSource", "TargetOrgan", "LegalField",
+    "ProposedJudicialAction", "ConcordatRegime", "SuretyType",
+    "PersonalSecurityInstrument", "AccelerationTarget", "ArbitrationRegime",
+    "TemyizCategory", "WithdrawalExemptionM15", "CloseRelationCategoryM278",
 )
 
 
@@ -146,7 +191,7 @@ def parse_module_decls(lean_path: Path, module_name: str) -> dict[str, Any]:
     example_count = 0
 
     decl_head_re = re.compile(
-        r"^\s*(?:@\[[^\]]*\]\s*)*(?:(private|protected)\s+)?theorem\s+([A-Za-z0-9_.']+)\b"
+        r"^\s*(?:@\[[^\]]*\]\s*)*(?:(private|protected)\s+)?theorem\s+([\w.']+)\b"
     )
     next_top_re = re.compile(
         r"^(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|partial)\s+)*"

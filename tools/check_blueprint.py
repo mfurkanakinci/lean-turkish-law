@@ -1,0 +1,787 @@
+#!/usr/bin/env python3
+"""Türk Mevzuatı Biçimsel Blueprint & Madde-Teorem Kapsama Matrisi doğrulayıcı.
+
+Her biçimselleştirilmiş hukuk alanını (Düzey 1 graf/zamansal linter, Düzey 2
+çalıştırılabilir 10 hesap çekirdeği ve Düzey 3 19 aşılabilir hukuki muhakeme modülü)
+kanun maddeleri, Lean 4 teorem adları, çekirdek-reddedilen negatif kontroller
+(`NC01`-`NC51`), kanun metni kontrolleri ve modüller arası bağımlılıklarla eşler.
+
+Otomatik sıfır-sapma (zero-drift) denetimleri:
+  1. Blueprint'te adı geçen her Lean modülünün `axiom_audit.json` içinde yer aldığını,
+     sıfır `sorry`, sıfır `native_decide` ve sıfır özel aksiyoma sahip olduğunu doğrular.
+  2. `axiom_audit.json` içindeki TÜM teorem taşıyan `TrLaw.*` modüllerinin Blueprint'te
+     eksiksiz eşlendiğini doğrular (%100 modül kapsaması).
+  3. Blueprint'te referans verilen her `keyTheorem` adının ilgili `.lean` dosyasında
+     (yorumlar ayıklandıktan sonra) gerçekten açık `theorem` olarak bulunduğunu doğrular.
+  4. Blueprint'te listelenen her negatif kontrolün (`NC01`-`NC51`) `negative_controls.json`
+     içinde Lean 4 çekirdeği tarafından reddedildiğini ve tüm NC'lerin %100 eşlendiğini doğrular.
+  5. `--check` modunda üretilen Blueprint yapısını (`generatedDate` hariç) kayıtlı
+     `blueprint.json` ile birebir karşılaştırır; sapma varsa çıkış kodu 1 ile durur.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if (SCRIPT_DIR / "lean").exists():
+    REPO_ROOT = SCRIPT_DIR
+    OUT_DIR = REPO_ROOT / "out"
+else:
+    REPO_ROOT = SCRIPT_DIR.parent
+    OUT_DIR = REPO_ROOT / "results"
+
+LEAN_DIR = REPO_ROOT / "lean"
+
+
+def strip_lean_comments(src: str) -> str:
+    out: list[str] = []
+    i = 0
+    n = len(src)
+    block = 0
+    in_str = False
+    while i < n:
+        if block > 0:
+            if src[i : i + 2] == "/-":
+                block += 1
+                i += 2
+            elif src[i : i + 2] == "-/":
+                block -= 1
+                i += 2
+            else:
+                if src[i] == "\n":
+                    out.append("\n")
+                i += 1
+            continue
+        if in_str:
+            out.append(src[i])
+            if src[i] == "\\" and i + 1 < n:
+                out.append(src[i + 1])
+                i += 2
+            elif src[i] == '"':
+                in_str = False
+                i += 1
+            else:
+                i += 1
+            continue
+        if src[i : i + 2] == "/-":
+            block = 1
+            i += 2
+            continue
+        if src[i : i + 2] == "--":
+            while i < n and src[i] != "\n":
+                i += 1
+            continue
+        if src[i] == '"':
+            in_str = True
+        out.append(src[i])
+        i += 1
+    return "".join(out)
+
+
+def extract_public_theorems(module_name: str) -> set[str]:
+    rel_path = Path(*module_name.split(".")).with_suffix(".lean")
+    lean_path = LEAN_DIR / rel_path
+    if not lean_path.exists():
+        return set()
+    code = strip_lean_comments(lean_path.read_text(encoding="utf-8"))
+    found: set[str] = set()
+    pat = re.compile(
+        r"^\s*(?:@\[[^\]]*\]\s*)*(?:(private|protected)\s+)?theorem\s+([\w.']+)\b",
+        re.M,
+    )
+    for m in pat.finditer(code):
+        if m.group(1) == "private":
+            continue
+        found.add(m.group(2))
+    return found
+
+
+BLUEPRINT_NODES: list[dict[str, Any]] = [
+    # --- LEVEL 1: Statutory Graph, Temporal Validity, Secondary Audit & Citation Linter ---
+    {
+        "id": "bp-l1-graph-temporal",
+        "level": "L1",
+        "category": "graph_and_audit",
+        "titleTr": "Birincil Mevzuat Grafı, Zamansal Yürürlük ve AYM İptal Sınırları",
+        "titleEn": "Primary Statutory Graph, Temporal Validity, and AYM Annulment Boundaries",
+        "statutes": ["1921-2026 Temel Mevzuat Korpusu", "AYM İptal Rejimi", "KHK/CBK"],
+        "leanModules": ["TrLaw.Schema", "TrLaw.Temporal", "TrLaw.CoreCodes", "TrLaw.Linter", "TrLaw.ParagraphImpact"],
+        "keyTheorems": [
+            ("TrLaw.Schema", "noCycle_implies_noTwoCycle"),
+            ("TrLaw.Temporal", "effective_annulment_monotone"),
+            ("TrLaw.Linter", "repeal_orphans_sound"),
+            ("TrLaw.ParagraphImpact", "direct_fikra_always_flagged"),
+        ],
+        "negativeControls": [],
+        "dependsOn": [],
+    },
+    {
+        "id": "bp-l1-secondary-faults",
+        "level": "L1",
+        "category": "graph_and_audit",
+        "titleTr": "İkincil Mevzuat Dayanak Denetimi, Metin Okuyucu ve Kesin Kusur Listeleri",
+        "titleEn": "Secondary Legislation Enabling Audit, Text Reader, and Exact Fault Lists",
+        "statutes": ["Yönetmelik / Tebliğ / Tüzük", "7201 m. 7/a", "2935 OHAL", "5846 Ek m. 8"],
+        "leanModules": ["TrLaw.Secondary", "TrLaw.LogicalErrors", "TrLaw.EnhancementsAudit", "TrLaw.TextReader", "TrLaw.ExactFaultLists"],
+        "keyTheorems": [
+            ("TrLaw.Secondary", "secondary_dayanak_subset_affected"),
+            ("TrLaw.LogicalErrors", "bentMissingFromTarget_iff"),
+            ("TrLaw.TextReader", "tebligat7201_text_matches_calculator"),
+            ("TrLaw.ExactFaultLists", "exact_repealed_list_spotlight_all"),
+        ],
+        "negativeControls": ["NC11"],
+        "dependsOn": ["bp-l1-graph-temporal"],
+    },
+    # --- LEVEL 2: 10 Unified Executable Statutory Calculation Engines ---
+    {
+        "id": "bp-l2-tatiller-2429",
+        "level": "L2",
+        "category": "executable_rules",
+        "titleTr": "2429 Ulusal Bayram, Genel Tatil ve Arefe Takvim Çekirdeği",
+        "titleEn": "Law No. 2429 Public Holidays, Religious Calendar, and Half-Day Eve Core",
+        "statutes": ["2429 m. 1-2", "2020-2035 Dini Bayram Takvimi"],
+        "leanModules": ["TrLaw.Codes.Tatiller2429"],
+        "keyTheorems": [
+            ("TrLaw.Codes.Tatiller2429", "fixed_holiday_is_resmi_tatil"),
+            ("TrLaw.Codes.Tatiller2429", "religious_holiday_is_resmi_tatil"),
+        ],
+        "negativeControls": ["NC01"],
+        "dependsOn": ["bp-l1-graph-temporal"],
+    },
+    {
+        "id": "bp-l2-iyuk-2577",
+        "level": "L2",
+        "category": "executable_rules",
+        "titleTr": "2577 İYUK Dava Süresi, Çalışmaya Ara Verme ve m. 10/11 Akışı",
+        "titleEn": "Law No. 2577 IYUK Deadlines, Judicial Recess, and Arts. 10-11 Petition Flow",
+        "statutes": ["2577 İYUK m. 7, 8, 10, 11, 61"],
+        "leanModules": ["TrLaw.ExecutablePilot"],
+        "keyTheorems": [
+            ("TrLaw.ExecutablePilot", "iyukM11_preserves_remaining_days"),
+            ("TrLaw.ExecutablePilot", "iyukRecess_extends_at_least_7_days"),
+        ],
+        "negativeControls": [],
+        "dependsOn": ["bp-l2-tatiller-2429"],
+    },
+    {
+        "id": "bp-l2-hmk-6100",
+        "level": "L2",
+        "category": "executable_rules",
+        "titleTr": "6100 HMK Süreleri, Adli Tatil ve 7201 m. 7/a e-Tebligat",
+        "titleEn": "Law No. 6100 HMK Deadlines, Judicial Recess, and Law 7201 Art. 7/a e-Service",
+        "statutes": ["6100 HMK m. 90-94, 102-104", "7201 m. 7/a"],
+        "leanModules": ["TrLaw.Codes.Hmk6100"],
+        "keyTheorems": [
+            ("TrLaw.Codes.Hmk6100", "rollForward_fixed_on_workday"),
+            ("TrLaw.Codes.Hmk6100", "rollForward_is_working_day"),
+        ],
+        "negativeControls": ["NC02"],
+        "dependsOn": ["bp-l2-tatiller-2429"],
+    },
+    {
+        "id": "bp-l2-is-4857",
+        "level": "L2",
+        "category": "executable_rules",
+        "titleTr": "4857 İş Kanunu İhbar, Yıllık İzin ve 1475 m. 14 Kıdem Tavanı",
+        "titleEn": "Law No. 4857 Notice/Leave Floors and Law No. 1475 Art. 14 Severance Cap",
+        "statutes": ["4857 m. 17, 41, 53", "1475 m. 14"],
+        "leanModules": ["TrLaw.Codes.IsKanunu4857"],
+        "keyTheorems": [
+            ("TrLaw.Codes.IsKanunu4857", "noticeWeeks_monotone"),
+            ("TrLaw.Codes.IsKanunu4857", "noticeWeeks_bounds"),
+        ],
+        "negativeControls": ["NC07"],
+        "dependsOn": [],
+    },
+    {
+        "id": "bp-l2-is-m31",
+        "level": "L2",
+        "category": "executable_rules",
+        "titleTr": "4857 İş Kanunu m. 31 Çoklu Hüküm Kalıbı ve İstisna Çekirdeği",
+        "titleEn": "Law No. 4857 Art. 31 Multi-Pattern Statutory Carve-Out Core",
+        "statutes": ["4857 m. 31/1-4"],
+        "leanModules": ["TrLaw.Codes.IsKanunuM31Istisna"],
+        "keyTheorems": [
+            ("TrLaw.Codes.IsKanunuM31Istisna", "m31_waiting_days_bounds_and_cap"),
+            ("TrLaw.Codes.IsKanunuM31Istisna", "m31_calendar_two_month_feb_vs_jul"),
+        ],
+        "negativeControls": [],
+        "dependsOn": ["bp-l2-hmk-6100"],
+    },
+    {
+        "id": "bp-l2-tck-5237",
+        "level": "L2",
+        "category": "executable_rules",
+        "titleTr": "5237 TCK Yaş Küçüklüğü (m. 31, 7593/2), Zaman (m. 7/2) ve Zamanaşımı",
+        "titleEn": "Law No. 5237 Penal Code Juvenile Caps (Art. 31, Law 7593/2), Art. 7/2, and Limitation",
+        "statutes": ["5237 TCK m. 7/2, 31, 35, 39, 62, 66", "7593/2"],
+        "leanModules": ["TrLaw.Codes.Tck5237"],
+        "keyTheorems": [
+            ("TrLaw.Codes.Tck5237", "tck62_never_increases"),
+            ("TrLaw.Codes.Tck5237", "tck31_under12_immune"),
+        ],
+        "negativeControls": ["NC03", "NC04", "NC12"],
+        "dependsOn": ["bp-l1-graph-temporal"],
+    },
+    {
+        "id": "bp-l2-gvk-193",
+        "level": "L2",
+        "category": "executable_rules",
+        "titleTr": "193 GVK m. 103 Artan Oranlı Tarife ve m. 23/18 Asgari Ücret İstisnası",
+        "titleEn": "Law No. 193 Income Tax Art. 103 Progressive Tariff and Art. 23/18 Exemption",
+        "statutes": ["193 GVK m. 23/18, 103 (2025-2026)"],
+        "leanModules": ["TrLaw.Codes.Gvk193"],
+        "keyTheorems": [
+            ("TrLaw.Codes.Gvk193", "taxBasisPoints_eq_excess"),
+            ("TrLaw.Codes.Gvk193", "tax_le_forty_percent"),
+        ],
+        "negativeControls": ["NC05", "NC06"],
+        "dependsOn": [],
+    },
+    {
+        "id": "bp-l2-tmk-4721-miras",
+        "level": "L2",
+        "category": "executable_rules",
+        "titleTr": "4721 TMK Zümre Miras Payları, Saklı Pay, Red ve Dört Kademeli Tenkis",
+        "titleEn": "Law No. 4721 Civil Code Root-Level Succession, Reserved Shares, and Four-Tier Abatement",
+        "statutes": ["4721 TMK m. 495-508, 519, 560-570, 611-613"],
+        "leanModules": ["TrLaw.Codes.Tmk4721", "TrLaw.Codes.MirasTenkis4721"],
+        "keyTheorems": [
+            ("TrLaw.Codes.Tmk4721", "legal_shares_sum_to_one"),
+            ("TrLaw.Codes.MirasTenkis4721", "succession_tree_shares_sum_to_one"),
+            ("TrLaw.Codes.MirasTenkis4721", "succession_reserved_plus_disposable_eq_one"),
+        ],
+        "negativeControls": ["NC08"],
+        "dependsOn": [],
+    },
+    {
+        "id": "bp-l2-infaz-5275",
+        "level": "L2",
+        "category": "executable_rules",
+        "titleTr": "5275 İnfaz Kanunu Koşullu Salıverme, Denetimli Serbestlik, İçtima ve Tekerrür",
+        "titleEn": "Law No. 5275 Sentence Execution, Conditional Release, Aggregation, and Recidivism",
+        "statutes": ["5275 m. 99, 105/A, 106, 107, 108, Geçici m. 6/9/10/11"],
+        "leanModules": ["TrLaw.Codes.Infaz5275"],
+        "keyTheorems": [
+            ("TrLaw.Codes.Infaz5275", "cr_le_imposed_determinate"),
+            ("TrLaw.Codes.Infaz5275", "converted_fine_full_sentence_no_cr_no_ds"),
+        ],
+        "negativeControls": ["NC09"],
+        "dependsOn": ["bp-l2-tck-5237"],
+    },
+    {
+        "id": "bp-l2-emeklilik-5510",
+        "level": "L2",
+        "category": "executable_rules",
+        "titleTr": "5510 Sosyal Sigortalar, EYT (7438/1) ve 2829 Son 7 Yıl Emeklilik Matrisi",
+        "titleEn": "Law No. 5510 Social Security, EYT Cutoff (Law 7438/1), and Law 2829 Status Matrix",
+        "statutes": ["5510 Geçici m. 95", "7438/1", "2829 m. 8", "7538/14"],
+        "leanModules": ["TrLaw.Codes.Emeklilik5510"],
+        "keyTheorems": [
+            ("TrLaw.Codes.Emeklilik5510", "status_strict_majority_wins"),
+            ("TrLaw.Codes.Emeklilik5510", "law2829_1261_and_three_way_tie"),
+        ],
+        "negativeControls": ["NC10"],
+        "dependsOn": ["bp-l1-graph-temporal"],
+    },
+    # --- LEVEL 3: 19 Defeasible Legal Reasoning & Parametric Interpretation Modules ---
+    {
+        "id": "bp-l3-verdict",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "Dört Değerli Karar Tipi (sat/viol/undet/conf), Açık Doku ve Hukuki Köprü",
+        "titleEn": "Four-Valued Verdict Kernel (sat/viol/undet/conf), Open Texture, and Legal Bridges",
+        "statutes": ["6698 m. 5-6 (7499/33)", "1475 m. 14", "4857 m. 24-25", "5237 m. 31/2"],
+        "leanModules": ["TrLaw.Reasoning.Verdict"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.Verdict", "and_preserves_wellFormed"),
+            ("TrLaw.Reasoning.Verdict", "or_preserves_wellFormed"),
+        ],
+        "negativeControls": ["NC13"],
+        "dependsOn": ["bp-l2-is-4857", "bp-l2-tck-5237"],
+    },
+    {
+        "id": "bp-l3-kvkk-5651",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "KVKK m. 7 × 5651/VUK 256 Hücreli Parametrik Yorum Uzayı",
+        "titleEn": "KVKK Art. 7 x Law 5651/VUK 256-Cell Parametric Interpretation Space",
+        "statutes": ["6698 KVKK m. 3-13", "Silme Yön.", "5651 m. 5/3, 6/1-b", "213 VUK m. 253"],
+        "leanModules": ["TrLaw.Reasoning.Kvkk5651Readings"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.Kvkk5651Readings", "vuk_m253_dec31_active_jan1_expired"),
+            ("TrLaw.Reasoning.Kvkk5651Readings", "vuk_m253_excludes_app_log"),
+        ],
+        "negativeControls": ["NC14", "NC15", "NC16"],
+        "dependsOn": ["bp-l3-verdict"],
+    },
+    {
+        "id": "bp-l3-norm-hierarchy",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "Anayasal Öncelik, AYM m. 152/153 ve Ceza Zaman Kuralları",
+        "titleEn": "Constitutional Hierarchy, AYM Arts. 152-153, and Criminal Temporal Rules",
+        "statutes": ["2709 AY m. 11, 90/5, 104/17, 152-153", "5237 TCK m. 7/1-4", "5275 m. 98-101"],
+        "leanModules": ["TrLaw.Reasoning.NormHierarchyTemporal"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.NormHierarchyTemporal", "aym_m153_5_finalized_civil_non_retroactive"),
+            ("TrLaw.Reasoning.NormHierarchyTemporal", "tck_m7_4_temporary_law_retained"),
+        ],
+        "negativeControls": ["NC17", "NC18", "NC19"],
+        "dependsOn": ["bp-l3-verdict", "bp-l1-graph-temporal"],
+    },
+    {
+        "id": "bp-l3-defeasible-deontic",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "Aşılabilir Deontik Mantık, Yönlü Hohfeld ve Sonlu Dung Temel Uzantısı",
+        "titleEn": "Defeasible Deontic Logic, Directional Hohfeldian Positions, and Dung Grounded Fixpoint",
+        "statutes": ["Genel Deontik / Hohfeld / Dung Çekirdeği"],
+        "leanModules": ["TrLaw.Reasoning.DefeasibleDeontic"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.DefeasibleDeontic", "hohfeld_correlative_involution"),
+            ("TrLaw.Reasoning.DefeasibleDeontic", "undercutting_exception_blocks_violation"),
+            ("TrLaw.Reasoning.DefeasibleDeontic", "accepted_defeats_uncertain_intermediary_restores_downstream"),
+        ],
+        "negativeControls": ["NC20", "NC21"],
+        "dependsOn": ["bp-l3-verdict"],
+    },
+    {
+        "id": "bp-l3-labor-termination",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "İş Güvencesi, Fesih Usulü, m. 26 Hak Düşümü ve Zorunlu Arabuluculuk",
+        "titleEn": "Job Security, Termination Procedure, Art. 26 Forfeiture, and Mandatory Mediation",
+        "statutes": ["4857 İşK m. 18-26", "7036 İMK m. 3"],
+        "leanModules": ["TrLaw.Reasoning.LaborTerminationDefeasible"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.LaborTerminationDefeasible", "imk7036_m3_2_wage_claim_requires_non_agreement_minutes_and_attachment"),
+            ("TrLaw.Reasoning.LaborTerminationDefeasible", "sensitivity_R4_ultimaRatioRequired"),
+        ],
+        "negativeControls": ["NC22", "NC23"],
+        "dependsOn": ["bp-l3-verdict", "bp-l2-hmk-6100", "bp-l2-is-4857"],
+    },
+    {
+        "id": "bp-l3-contracts-obligations",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "Sözleşme Hükümsüzlüğü, GİK, Tüketici Haksız Şartı, Gabin ve Uyarlama",
+        "titleEn": "Contract Nullity, Standard Terms (GIK), Consumer Unfair Terms, Exploitation, and Hardship",
+        "statutes": ["6098 TBK m. 20-28, 92-93, 115, 138", "6502 TKHK m. 5", "6102 TTK m. 18/2"],
+        "leanModules": ["TrLaw.Reasoning.ContractsObligationsDefeasible"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.ContractsObligationsDefeasible", "evalContractClause_never_conf"),
+            ("TrLaw.Reasoning.ContractsObligationsDefeasible", "tkhk_m5_3_consumer_unknown_negotiation_unfair_term_viol"),
+        ],
+        "negativeControls": ["NC24", "NC25"],
+        "dependsOn": ["bp-l3-verdict", "bp-l2-tatiller-2429"],
+    },
+    {
+        "id": "bp-l3-admin-judicial-review",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "İdari Yargı İlk İnceleme Sırası, Yerindelik Yasağı ve Yürütmenin Durdurulması",
+        "titleEn": "Administrative Review Preliminary Order, Expediency Bar, and Stay of Execution",
+        "statutes": ["2577 İYUK m. 2, 11-15, 27", "2709 AY m. 125/4-6"],
+        "leanModules": ["TrLaw.Reasoning.AdminJudicialReviewDefeasible"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.AdminJudicialReviewDefeasible", "m14_3_a_civil_jurisdiction_precedes_all_later_gates"),
+            ("TrLaw.Reasoning.AdminJudicialReviewDefeasible", "iyuk_m2_1_a_hard_defect_dominates_unknown_maksat"),
+        ],
+        "negativeControls": ["NC26", "NC27"],
+        "dependsOn": ["bp-l3-verdict", "bp-l2-iyuk-2577"],
+    },
+    {
+        "id": "bp-l3-human-rights",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "Temel Haklar, AY m. 15 Çekirdek Alan ve AYM Bireysel Başvuru",
+        "titleEn": "Fundamental Rights, Art. 15 Core Zone, Art. 90/5 Primacy, and AYM Individual Application",
+        "statutes": ["2709 AY m. 15, 90/5, 148", "6216 m. 45-51", "CMK m. 311", "HMK m. 377 (AYM K.2022/79)"],
+        "leanModules": ["TrLaw.Reasoning.HumanRightsIndividualAppDefeasible"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.HumanRightsIndividualAppDefeasible", "aym_public_legal_entity_always_barred"),
+            ("TrLaw.Reasoning.HumanRightsIndividualAppDefeasible", "holiday_guarded_deadline_never_false_viol_out_of_range"),
+        ],
+        "negativeControls": ["NC28", "NC29"],
+        "dependsOn": ["bp-l3-verdict", "bp-l3-norm-hierarchy", "bp-l2-tatiller-2429"],
+    },
+    {
+        "id": "bp-l3-statutory-gaps",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "Kanun Boşluğu, Ceza/Vergi/Kabahat Kanuniliği ve İçtihat Bağlayıcılığı",
+        "titleEn": "Statutory Gaps, Criminal/Tax/Misdemeanor Legality, and Precedent Bindingness",
+        "statutes": ["4721 TMK m. 1-4", "6102 TTK m. 1/2", "5237 TCK m. 2", "5326 m. 4", "2797 m. 45/5", "2575 m. 40/4"],
+        "leanModules": ["TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible", "tmk_m1_qualified_silence_reject_claim_is_sat"),
+            ("TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible", "combined_pipeline_simultaneous_compliance_conf_independent_of_comp_same_issue"),
+        ],
+        "negativeControls": ["NC30", "NC31"],
+        "dependsOn": ["bp-l3-verdict"],
+    },
+    {
+        "id": "bp-l3-commercial-tax",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "Ticari Bildirim, Defter Saklama, Genel Kurul Nisapları, Deniz Ticareti ve VUK/KDV",
+        "titleEn": "Commercial Notice, Book Retention, Joint-Stock Quorums, Maritime Liability, and VUK/KDV",
+        "statutes": ["6102 TTK m. 18/3, 82, 418-447, 1186-1188", "6362 SPKn m. 29/6", "213 VUK m. 114, 253, 344", "3065 KDV m. 28-29"],
+        "leanModules": ["TrLaw.Reasoning.CommercialCorporateTaxDefeasible"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.CommercialCorporateTaxDefeasible", "ga_spkn_m29_6_significant_tx_no_meeting_quorum_two_thirds_sat"),
+            ("TrLaw.Reasoning.CommercialCorporateTaxDefeasible", "m12_kdv_m29_3_vat_deduction_regressions"),
+        ],
+        "negativeControls": ["NC32", "NC33"],
+        "dependsOn": ["bp-l3-verdict", "bp-l2-tatiller-2429"],
+    },
+    {
+        "id": "bp-l3-consumer-lease-ip",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "Tüketici Cayma/Ayıp, Kira Artış Tavanı, Zamanaşımı ve FSEK Telif İstisnaları",
+        "titleEn": "Consumer Withdrawal/Defect, Lease CPI Cap, Prescription/Joint Debtors, and Copyright Carve-Outs",
+        "statutes": ["6502 TKHK m. 8-12, 48", "6098 TBK m. 72, 151-166, 344", "5846 FSEK m. 27, 31, 35, 38"],
+        "leanModules": ["TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible", "tbk_m344_2_unagreed_unknown_equity_stays_undet"),
+            ("TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible", "sensitivity_fsekM38ThirdPartyPersonalCopyAllowed"),
+        ],
+        "negativeControls": ["NC34", "NC35"],
+        "dependsOn": ["bp-l3-verdict", "bp-l2-tatiller-2429"],
+    },
+    {
+        "id": "bp-l3-execution-enforcement",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "İcra Şikayeti, Ödeme Emrine İtiraz, İptal/Kaldırma, Menfi Tespit ve Haczedilmezlik",
+        "titleEn": "Enforcement Complaints, Payment-Order Objections, Cancellation/Removal, and Homestead Exemptions",
+        "statutes": ["2004 İİK m. 16, 19 (7499/1), 62, 65-72, 82-83/a"],
+        "leanModules": ["TrLaw.Reasoning.ExecutionEnforcementDefeasible"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.ExecutionEnforcementDefeasible", "m65_2_all_mandatory_elements_yes_timely_sat"),
+            ("TrLaw.Reasoning.ExecutionEnforcementDefeasible", "m68_1_statutorily_qualified_official_doc_sat_without_separate_debt_ack"),
+        ],
+        "negativeControls": ["NC36", "NC37"],
+        "dependsOn": ["bp-l3-verdict", "bp-l2-hmk-6100", "bp-l2-tatiller-2429"],
+    },
+    {
+        "id": "bp-l3-civil-procedure",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "HMK Dava Şartları, Kesin Hüküm, İstinaf/Temyiz (7589/25), Tedbir ve Tahkim İptali",
+        "titleEn": "HMK Action Conditions, Res Judicata, Appeals (Law 7589/25), Injunctions, and Arbitral Annulment",
+        "statutes": ["6100 HMK m. 114-115, 303, 341-366, 394-397, 439", "4686 MTK m. 15/A", "6325 m. 18/A"],
+        "leanModules": ["TrLaw.Reasoning.CivilProcedureRemediesDefeasible"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.CivilProcedureRemediesDefeasible", "jurisdiction_evaluated_before_res_judicata_and_lis_pendens"),
+            ("TrLaw.Reasoning.CivilProcedureRemediesDefeasible", "temyiz_m362_3_law7589_blocked_when_delta_le_or_costs_only"),
+        ],
+        "negativeControls": ["NC38", "NC39"],
+        "dependsOn": ["bp-l3-verdict", "bp-l2-hmk-6100"],
+    },
+    {
+        "id": "bp-l3-concordat-stay",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "Konkordato Mühleti, Takip Yasağı, Rehin Sınırı, Tasarruf İzni ve Kefil Başvurusu",
+        "titleEn": "Concordat Moratorium, Enforcement Stay, Pledge Boundaries, and Surety Recourse",
+        "statutes": ["2004 İİK m. 206, 288-297 (AYM K.2024/97), 308/c", "6098 TBK m. 585-586"],
+        "leanModules": ["TrLaw.Reasoning.ConcordatStayDefeasible"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.ConcordatStayDefeasible", "m295_temporary_definitive_equivalence"),
+            ("TrLaw.Reasoning.ConcordatStayDefeasible", "tbk_m585_no_moratorium_unknown_facts_undet"),
+        ],
+        "negativeControls": ["NC40", "NC41"],
+        "dependsOn": ["bp-l3-verdict", "bp-l2-tatiller-2429"],
+    },
+    {
+        "id": "bp-l3-partial-claim",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "Kısmi Dava (7589/19-20), Belirsiz Alacak ve Bozma Sonrası Islah",
+        "titleEn": "Partial Actions (Law 7589/19-20), Unquantified Claims, and Post-Remand Islah",
+        "statutes": ["6100 HMK m. 107, 109 (7589/19-20), 176-177, 448", "7589 Geçici m. 1/10"],
+        "leanModules": ["TrLaw.Reasoning.PartialClaimAmendmentDefeasible"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.PartialClaimAmendmentDefeasible", "budgetMode_iff_independent"),
+            ("TrLaw.Reasoning.PartialClaimAmendmentDefeasible", "islah_unknown_increases_claim_amount_never_sat"),
+        ],
+        "negativeControls": ["NC42", "NC43"],
+        "dependsOn": ["bp-l3-verdict", "bp-l2-hmk-6100"],
+    },
+    {
+        "id": "bp-l3-fraudulent-conveyance",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "Tasarrufun İptali Davası, 7571/2 m. 278 Sınırları, m. 283 ve 5 Yıl Hak Düşümü",
+        "titleEn": "Fraudulent Conveyance Actions, Law 7571/2 Art. 278 Bounds, Art. 283, and 5-Year Forfeiture",
+        "statutes": ["2004 İİK m. 277, 278 (7571/2), 279, 280, 283, 284"],
+        "leanModules": ["TrLaw.Reasoning.FraudulentConveyanceDefeasible"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.FraudulentConveyanceDefeasible", "m279_1_1_prior_security_undertaking_exempt_viol"),
+            ("TrLaw.Reasoning.FraudulentConveyanceDefeasible", "overall_missing_standing_always_viol"),
+        ],
+        "negativeControls": ["NC44", "NC45"],
+        "dependsOn": ["bp-l3-verdict", "bp-l2-hmk-6100", "bp-l2-tatiller-2429"],
+    },
+    {
+        "id": "bp-l3-surety-aval",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "Kefalet Nitelikli Şekli, Eş Rızası İstisnaları, Kişisel Güvence ve Aval Ayrımı",
+        "titleEn": "Surety Formalities, Spousal-Consent Carve-Outs, Personal Guarantees, and Aval Separation",
+        "statutes": ["6098 TBK m. 582-585, 590/1, 603", "6102 TTK m. 700-702", "Yargıtay İBBGK 2018/5"],
+        "leanModules": ["TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible", "m584_3_definite_exemption_sat_even_when_marital_status_unknown"),
+            ("TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible", "ttk_m701_3_b6_bill_drawee_bare_face_signature_never_sat"),
+        ],
+        "negativeControls": ["NC46", "NC47"],
+        "dependsOn": ["bp-l3-verdict", "bp-l3-statutory-gaps"],
+    },
+    {
+        "id": "bp-l3-provisional-attachment",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "İhtiyati Haciz Koşulları, Vadesi Gelmemiş Alacak ve 10/7 Gün Tamamlayıcı Düşüm",
+        "titleEn": "Provisional Attachment Eligibility, Unmatured Acceleration, and 10/7-Day Lapse Gates",
+        "statutes": ["2004 İİK m. 19, 257, 258/1, 261, 264, 265"],
+        "leanModules": ["TrLaw.Reasoning.ProvisionalAttachmentDefeasible"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.ProvisionalAttachmentDefeasible", "m264_2_objection_response_lapse_voids_lifecycle"),
+            ("TrLaw.Reasoning.ProvisionalAttachmentDefeasible", "m265_5_istinaf_admissibility_vs_stay_regression"),
+        ],
+        "negativeControls": ["NC48", "NC49"],
+        "dependsOn": ["bp-l3-verdict", "bp-l2-hmk-6100", "bp-l2-tatiller-2429"],
+    },
+    {
+        "id": "bp-l3-foreign-judgment",
+        "level": "L3",
+        "category": "reasoning",
+        "titleTr": "Yabancı Mahkeme Kararlarının Tanınması/Tenfizi, m. 58 İstisnası ve m. 59 Etki Anı",
+        "titleEn": "Foreign Judgment Recognition/Enforcement, Art. 58 Reciprocity Carve-Out, and Art. 59 Retroactivity",
+        "statutes": ["5718 MÖHUK m. 50, 54-56, 58-59", "5490 m. 27/A-3", "Yargıtay İBBGK 2012/1"],
+        "leanModules": ["TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible"],
+        "keyTheorems": [
+            ("TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible", "mohuk_m50_civil_judgment_final_eligible"),
+            ("TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible", "mohuk_m54_1_c_unknown_public_order_never_sat"),
+        ],
+        "negativeControls": ["NC50", "NC51"],
+        "dependsOn": ["bp-l3-verdict", "bp-l3-statutory-gaps"],
+    },
+]
+
+
+def build_and_verify() -> tuple[dict[str, Any], list[str]]:
+    errors: list[str] = []
+
+    axiom_path = OUT_DIR / "axiom_audit.json"
+    nc_path = OUT_DIR / "negative_controls.json"
+    anchors_path = OUT_DIR / "statute_anchors.json"
+    reasoning_path = OUT_DIR / "reasoning.json"
+
+    for p in (axiom_path, nc_path, anchors_path, reasoning_path):
+        if not p.exists():
+            errors.append(f"Missing required artifact: {p}")
+    if errors:
+        return {}, errors
+
+    axiom = json.loads(axiom_path.read_text(encoding="utf-8"))
+    nc_data = json.loads(nc_path.read_text(encoding="utf-8"))
+    anchors = json.loads(anchors_path.read_text(encoding="utf-8"))
+    reasoning = json.loads(reasoning_path.read_text(encoding="utf-8"))
+
+    if axiom.get("sorryCount", 1) != 0 or axiom.get("nativeDecideCount", 1) != 0 or axiom.get("customAxiomCount", 1) != 0:
+        errors.append("axiom_audit.json reports non-zero sorry, native_decide, or custom axiom count.")
+    if axiom.get("axiomCleanTheorems") != axiom.get("totalPublicTheorems"):
+        errors.append("axiom_audit.json reports non-clean theorems.")
+
+    mod_map = {m["module"]: m for m in axiom.get("modules", [])}
+    nc_map = {c["id"]: c for c in nc_data.get("cases", [])}
+    anchors_by_mod: dict[str, list[str]] = {}
+    for a in anchors.get("anchors", []):
+        anchors_by_mod.setdefault(a["leanModule"], []).append(a["id"])
+    reading_sizes = {
+        m["moduleId"]: m.get("readingSpaceSize", 1)
+        for m in reasoning.get("expandedRouteCModules", [])
+    }
+    reading_sizes["TrLaw.Reasoning.Kvkk5651Readings"] = reasoning.get("dimensions", {}).get("readings", 16)
+
+    seen_modules: set[str] = set()
+    seen_ncs: set[str] = set()
+    node_ids = {n["id"] for n in BLUEPRINT_NODES}
+    theorem_cache: dict[str, set[str]] = {}
+
+    enriched_nodes: list[dict[str, Any]] = []
+    verified_key_theorems = 0
+
+    for node in BLUEPRINT_NODES:
+        for dep in node["dependsOn"]:
+            if dep not in node_ids:
+                errors.append(f"Blueprint node {node['id']} depends on unknown node {dep}")
+
+        t_total = 0
+        t_univ = 0
+        t_fin = 0
+        t_dec = 0
+        t_ex = 0
+        node_anchors: list[str] = []
+
+        for mod in node["leanModules"]:
+            if mod not in mod_map:
+                errors.append(f"Blueprint module {mod} not found in axiom_audit.json")
+                continue
+            seen_modules.add(mod)
+            m = mod_map[mod]
+            t_total += m["theoremCount"]
+            t_univ += m["universalCount"]
+            t_fin += m["finiteExhaustiveCount"]
+            t_dec += m["concreteDecideCount"]
+            t_ex += m["exampleCount"]
+            node_anchors.extend(anchors_by_mod.get(mod, []))
+
+        key_thm_entries: list[dict[str, str]] = []
+        for mod, thm in node["keyTheorems"]:
+            if mod not in theorem_cache:
+                theorem_cache[mod] = extract_public_theorems(mod)
+            if thm not in theorem_cache[mod]:
+                errors.append(f"Blueprint keyTheorem not found in {mod}: {thm}")
+            else:
+                verified_key_theorems += 1
+            key_thm_entries.append({"module": mod, "theorem": thm})
+
+        for nc_id in node["negativeControls"]:
+            if nc_id not in nc_map:
+                errors.append(f"Blueprint NC {nc_id} not found in negative_controls.json")
+            elif not nc_map[nc_id].get("kernelRejected"):
+                errors.append(f"Blueprint NC {nc_id} was NOT kernel-rejected")
+            seen_ncs.add(nc_id)
+
+        r_size = None
+        for mod in node["leanModules"]:
+            if mod in reading_sizes:
+                r_size = reading_sizes[mod]
+
+        enriched_nodes.append(
+            {
+                "id": node["id"],
+                "level": node["level"],
+                "category": node["category"],
+                "titleTr": node["titleTr"],
+                "titleEn": node["titleEn"],
+                "statutes": node["statutes"],
+                "leanModules": node["leanModules"],
+                "theoremCount": t_total,
+                "universalCount": t_univ,
+                "finiteExhaustiveCount": t_fin,
+                "concreteDecideCount": t_dec,
+                "exampleCount": t_ex,
+                "readingSpaceSize": r_size,
+                "keyTheorems": key_thm_entries,
+                "negativeControls": node["negativeControls"],
+                "statuteAnchorCount": len(node_anchors),
+                "dependsOn": node["dependsOn"],
+                "status": "proved",
+                "axiomClean": True,
+            }
+        )
+
+    # Check 100% coverage of all theorem-bearing modules in axiom_audit.json
+    unmapped_mods = sorted(set(mod_map.keys()) - seen_modules)
+    if unmapped_mods:
+        errors.append(f"Unmapped theorem-bearing modules in axiom_audit.json: {unmapped_mods}")
+
+    # Check 100% coverage of all negative controls
+    unmapped_ncs = sorted(set(nc_map.keys()) - seen_ncs)
+    if unmapped_ncs:
+        errors.append(f"Unmapped negative controls in negative_controls.json: {unmapped_ncs}")
+
+    level_counts = {
+        lvl: {
+            "nodes": sum(1 for n in enriched_nodes if n["level"] == lvl),
+            "modules": sum(len(n["leanModules"]) for n in enriched_nodes if n["level"] == lvl),
+            "theorems": sum(n["theoremCount"] for n in enriched_nodes if n["level"] == lvl),
+            "negativeControls": sum(len(n["negativeControls"]) for n in enriched_nodes if n["level"] == lvl),
+        }
+        for lvl in ("L1", "L2", "L3")
+    }
+
+    payload: dict[str, Any] = {
+        "generatedDate": date.today().isoformat(),
+        "leanVersion": axiom.get("leanVersion", "4.36.0"),
+        "mathlibFree": True,
+        "summary": {
+            "totalNodes": len(enriched_nodes),
+            "provedNodes": sum(1 for n in enriched_nodes if n["status"] == "proved"),
+            "totalLeanModulesMapped": len(seen_modules),
+            "moduleCoveragePercent": 100.0 if not unmapped_mods else 0.0,
+            "totalPublicTheorems": axiom["totalPublicTheorems"],
+            "axiomCleanTheorems": axiom["axiomCleanTheorems"],
+            "verifiedKeyTheorems": verified_key_theorems,
+            "totalNegativeControlsMapped": len(seen_ncs),
+            "negativeControlCoveragePercent": 100.0 if not unmapped_ncs else 0.0,
+            "totalStatuteAnchors": anchors["totalAnchors"],
+            "historicalFirstPrintVerified": anchors.get("historicalFirstPrint", {}).get("verifiedCount", 0),
+            "byLevel": level_counts,
+        },
+        "nodes": enriched_nodes,
+    }
+    return payload, errors
+
+
+def strip_volatile(obj: dict[str, Any]) -> dict[str, Any]:
+    out = dict(obj)
+    out.pop("generatedDate", None)
+    return out
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true", help="Verify blueprint against committed JSON without rewriting.")
+    args = parser.parse_args()
+
+    payload, errors = build_and_verify()
+    if errors:
+        print("FAILED blueprint verification:", file=sys.stderr)
+        for e in errors:
+            print(f"  - {e}", file=sys.stderr)
+        return 1
+
+    out_path = OUT_DIR / "blueprint.json"
+    if args.check:
+        if not out_path.exists():
+            print(f"ERROR: Missing committed blueprint {out_path}", file=sys.stderr)
+            return 1
+        committed = json.loads(out_path.read_text(encoding="utf-8"))
+        if strip_volatile(committed) != strip_volatile(payload):
+            print(
+                f"DRIFT: {out_path} is out of sync with Lean sources/audits. Re-run build_blueprint.py.",
+                file=sys.stderr,
+            )
+            return 1
+    else:
+        OUT_DIR.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    s = payload["summary"]
+    print(
+        f"✓ Blueprint doğrulaması geçti: {s['provedNodes']}/{s['totalNodes']} düğüm, "
+        f"{s['totalLeanModulesMapped']} Lean modülü (%100 kapsam), "
+        f"{s['axiomCleanTheorems']}/{s['totalPublicTheorems']} temiz teorem, "
+        f"{s['verifiedKeyTheorems']} kilit teorem bağlantısı, "
+        f"{s['totalNegativeControlsMapped']}/{s['totalNegativeControlsMapped']} negatif kontrol."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -25,3 +25,7 @@ import TrLaw.ScopeManifest
 import TrLaw.Reasoning.Verdict
 import TrLaw.Reasoning.Kvkk5651Readings
 import TrLaw.Reasoning.NormHierarchyTemporal
+import TrLaw.Reasoning.DefeasibleDeontic
+import TrLaw.Reasoning.LaborTerminationDefeasible
+import TrLaw.Reasoning.ContractsObligationsDefeasible
+import TrLaw.Reasoning.AdminJudicialReviewDefeasible

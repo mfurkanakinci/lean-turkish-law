@@ -1,18 +1,18 @@
 {
-  "auditedDate": "2026-12-11",
+  "auditedDate": "2026-12-12",
   "leanVersion": "4.36.0",
-  "totalPublicTheorems": 252,
-  "axiomCleanTheorems": 252,
-  "zeroAxiomTheorems": 42,
+  "totalPublicTheorems": 463,
+  "axiomCleanTheorems": 463,
+  "zeroAxiomTheorems": 56,
   "allowedAxioms": [
     "Classical.choice",
     "Quot.sound",
     "propext"
   ],
   "axiomUsageCounts": {
-    "propext": 210,
-    "Classical.choice": 33,
-    "Quot.sound": 91
+    "propext": 407,
+    "Classical.choice": 94,
+    "Quot.sound": 161
   },
   "sorryCount": 0,
   "nativeDecideCount": 0,
@@ -21,14 +21,14 @@
     "executableUniversalInvariants": 106,
     "executableConcreteDecideChecks": 49,
     "executableTotal": 155,
-    "reasoningUniversalInvariants": 21,
-    "reasoningFiniteExhaustive": 10,
-    "reasoningConcreteDecideChecks": 8,
-    "reasoningTotal": 39,
+    "reasoningUniversalInvariants": 198,
+    "reasoningFiniteExhaustive": 29,
+    "reasoningConcreteDecideChecks": 23,
+    "reasoningTotal": 250,
     "graphAuditUniversalInvariants": 28,
     "graphAuditConcreteDecideChecks": 30,
     "graphAuditTotal": 58,
-    "compileTimeExamples": 29,
+    "compileTimeExamples": 56,
     "fullCorpusRuntimeLinterNote": "TrLaw.FullCorpus (35,025 nodes) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems."
   },
   "modules": [
@@ -169,11 +169,43 @@
       "exampleCount": 0
     },
     {
+      "module": "TrLaw.Reasoning.AdminJudicialReviewDefeasible",
+      "theoremCount": 47,
+      "universalCount": 41,
+      "finiteExhaustiveCount": 3,
+      "concreteDecideCount": 3,
+      "exampleCount": 4
+    },
+    {
+      "module": "TrLaw.Reasoning.ContractsObligationsDefeasible",
+      "theoremCount": 56,
+      "universalCount": 47,
+      "finiteExhaustiveCount": 5,
+      "concreteDecideCount": 4,
+      "exampleCount": 5
+    },
+    {
+      "module": "TrLaw.Reasoning.DefeasibleDeontic",
+      "theoremCount": 55,
+      "universalCount": 46,
+      "finiteExhaustiveCount": 9,
+      "concreteDecideCount": 0,
+      "exampleCount": 13
+    },
+    {
       "module": "TrLaw.Reasoning.Kvkk5651Readings",
       "theoremCount": 11,
       "universalCount": 2,
       "finiteExhaustiveCount": 3,
       "concreteDecideCount": 6,
+      "exampleCount": 5
+    },
+    {
+      "module": "TrLaw.Reasoning.LaborTerminationDefeasible",
+      "theoremCount": 53,
+      "universalCount": 43,
+      "finiteExhaustiveCount": 2,
+      "concreteDecideCount": 8,
       "exampleCount": 5
     },
     {

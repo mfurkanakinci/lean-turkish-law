@@ -89,7 +89,8 @@ jobs:
           assert a == b, 'Mismatch between compiled Lean reasoning output and results/reasoning.json'
           keys = {c['key'] for c in a['matrix']}
           assert len(a['matrix']) == 256 and len(keys) == 256, f'Expected 256 unique matrix cells, got {len(a[\"matrix\"])}/{len(keys)}'
-          print(f'OK: Lean reasoning export matches results/reasoning.json ({len(keys)} unique 16x4x4 cells).')
+          assert len(a.get('expandedRouteCModules', [])) == 4, f'Expected 4 expanded Route C modules, got {len(a.get(\"expandedRouteCModules\", []))}'
+          print(f'OK: Lean reasoning export matches results/reasoning.json ({len(keys)} unique 16x4x4 cells, 4 expanded Route C modules).')
           "
 
       - name: Verify Lean-to-TypeScript parity (golden vectors)

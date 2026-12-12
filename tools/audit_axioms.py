@@ -47,6 +47,13 @@ INFINITE_PARAM_TYPES = (
     "SimpleNorm", "CbkAssessmentInput", "Ay90_5Input", "M152Posture",
     "StatutoryGraph", "ArticleId", "ExecutionInput", "RetirementInput",
     "TaxTariff", "WageTaxInput", "EstateInput",
+    "DefeasibleRule", "UndercuttingDefeater", "NormContext", "RelationalPosition",
+    "JobSecurityFacts", "TerminationFacts", "ReinstatementProcedureFacts",
+    "M21PostJudgmentFacts", "ContractClauseCase", "StandardTermInput",
+    "NonLiabilityInputM115", "MandatoryNullityInputM27", "PartialInvalidityInput",
+    "HardshipInputM138", "ExcessiveExploitationInputM28", "PreliminaryExamInput",
+    "FiveElementsInput", "SuitMeritsInput", "StayOfExecutionInput",
+    "Ay125_6StatutoryLimitation", "StayReasonedOrderRequirement",
 )
 
 FINITE_ONLY_TYPES = (
@@ -54,6 +61,13 @@ FINITE_ONLY_TYPES = (
     "KvkkRetentionReading", "RecordFieldKind", "ObligorRole", "DeletionMethod",
     "NormTier", "LegalBranch", "ProceduralStage", "DeonticModality",
     "InfazLawVersion", "Tck31OffenseCategory", "SuitKind", "HmkDeadlineKind",
+    "HohfeldianPosition", "RuleStrength", "GroundedLabel",
+    "LaborReading", "ReadingCoordinate", "TerminationGroundKind",
+    "ProhibitedM18_3Reason", "LaborClaimKind",
+    "ContractReading", "CounterpartyRole", "FaultScopeM115",
+    "M25SurvivalDoctrine", "ExploitationCause", "ClauseInvaliditySource",
+    "AdminReviewReading", "SuitType", "ReviewAttempt",
+    "StandingStatus", "EffectExhaustionStatus", "Ay125_6ConstitutionalGround",
 )
 
 

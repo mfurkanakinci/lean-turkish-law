@@ -7,6 +7,10 @@
 import TrLaw.Reasoning.Verdict
 import TrLaw.Reasoning.Kvkk5651Readings
 import TrLaw.Reasoning.NormHierarchyTemporal
+import TrLaw.Reasoning.DefeasibleDeontic
+import TrLaw.Reasoning.LaborTerminationDefeasible
+import TrLaw.Reasoning.ContractsObligationsDefeasible
+import TrLaw.Reasoning.AdminJudicialReviewDefeasible
 
 namespace TrLaw.Reasoning.Export
 
@@ -289,6 +293,83 @@ def renderReasoningExportJson : String :=
     s!"    \{\"id\": \"INFAZ-98-1A\", \"statute\": \"5275 m. 98/1-a + m. 101\", \"result\": \"{crimOutcomeStr (evaluateCriminalChange { changeSource := .subsequentStatute "7600" ⟨2026, 5, 1⟩, finalizedConviction := true, offenseOutcome := .punishable 1095, postChangeOutcome := .punishable 730 })}\", \"note\": \"Kesinlesmis mahkumiyette TCK m. 7/2 lehe kanun uyarlamasi hukmu veren mahkemeye aittir\"}"
   ]
 
+  let expandedModules : List String :=
+    let dd := TrLaw.Reasoning.DefeasibleDeontic.evalComplianceWithDefeasibleRules
+    let ddCtx : NormContext := ⟨"kurum", "bildirim", "2026-06-15"⟩
+    let ddReinst :=
+      dd [
+        { ruleId := "SYN_A", ctx := ddCtx, modality := .obligatory, origin := { hierarchyRank := 4 } },
+        { ruleId := "SYN_B", ctx := ddCtx, modality := .prohibited, origin := { hierarchyRank := 3 } },
+        { ruleId := "SYN_C", ctx := ddCtx, modality := .obligatory, origin := { hierarchyRank := 2 } }
+      ] [("SYN_A", .yes), ("SYN_B", .yes), ("SYN_C", .yes)] [] .no
+    let ddCyc :=
+      dd [
+        { ruleId := "SYN_CYC_A", ctx := ddCtx, modality := .obligatory, origin := { hierarchyRank := 3, overrides := ["SYN_CYC_B"] } },
+        { ruleId := "SYN_CYC_B", ctx := ddCtx, modality := .prohibited, origin := { hierarchyRank := 3, overrides := ["SYN_CYC_C"] } },
+        { ruleId := "SYN_CYC_C", ctx := ddCtx, modality := .obligatory, origin := { hierarchyRank := 3, overrides := ["SYN_CYC_D"] } },
+        { ruleId := "SYN_CYC_D", ctx := ddCtx, modality := .prohibited, origin := { hierarchyRank := 3, overrides := ["SYN_CYC_A"] } }
+      ] [("SYN_CYC_A", .yes), ("SYN_CYC_B", .yes), ("SYN_CYC_C", .yes), ("SYN_CYC_D", .yes)] [] .yes
+    let ddDefeatedUnc :=
+      dd [
+        { ruleId := "SYN_X", ctx := ddCtx, modality := .permitted, explicitPermission := true, strength := .exception, origin := { hierarchyRank := 4 } },
+        { ruleId := "SYN_U", ctx := ddCtx, modality := .prohibited, origin := { hierarchyRank := 3 } },
+        { ruleId := "SYN_A", ctx := ddCtx, modality := .obligatory, origin := { hierarchyRank := 2 } }
+      ] [("SYN_X", .yes), ("SYN_U", .unknown), ("SYN_A", .yes)] [] .no
+
+    let labM26 := TrLaw.Reasoning.LaborTerminationDefeasible.evaluateTermination
+      TrLaw.Reasoning.LaborTerminationDefeasible.r_statutory
+      { scope := TrLaw.Reasoning.LaborTerminationDefeasible.baseProtectedScope
+        groundKind := .immediateEmployerM25_II
+        workingDaysSinceLearned := 7
+        actDate := ⟨2024, 1, 10⟩
+        terminationDate := ⟨2025, 3, 1⟩
+        workerGainedMaterialBenefit := true
+        substantiveCause := .yes }
+    let labOpen := TrLaw.Reasoning.LaborTerminationDefeasible.evaluateTermination
+      TrLaw.Reasoning.LaborTerminationDefeasible.r_organicTie
+      { scope := TrLaw.Reasoning.LaborTerminationDefeasible.baseProtectedScope
+        groundKind := .validCauseConductOrPerformance
+        writtenNotice := true
+        reasonClearAndPrecise := true
+        defenseTaken := true
+        substantiveCause := .unknown }
+    let labMed := TrLaw.Reasoning.LaborTerminationDefeasible.evalReinstatementProcedure
+      { mediationApplied := true, finalMinutesDate := ⟨2026, 4, 9⟩, lawsuitFilingDate := ⟨2026, 4, 24⟩ }
+
+    let conM115 := TrLaw.Reasoning.ContractsObligationsDefeasible.evalContractClause
+      TrLaw.Reasoning.ContractsObligationsDefeasible.r_prudentMerchant
+      TrLaw.Reasoning.ContractsObligationsDefeasible.witnessMerchantGrossNegligenceWaiver
+    let conM5 := TrLaw.Reasoning.ContractsObligationsDefeasible.evalContractClause
+      TrLaw.Reasoning.ContractsObligationsDefeasible.r_mainstream
+      TrLaw.Reasoning.ContractsObligationsDefeasible.witnessConsumerSingleContractUnfair
+    let conM28Holiday := TrLaw.Reasoning.ContractsObligationsDefeasible.evalExcessiveExploitationM28
+      { obviousDisproportion := .yes
+        exploitedDistressThoughtlessnessOrInexperience := .yes
+        cause := .thoughtlessnessOrInexperience
+        contractFormationDate := ⟨2024, 4, 1⟩
+        learningDate := some ⟨2024, 4, 23⟩
+        claimDate := ⟨2025, 4, 24⟩ }
+
+    let admMerit := TrLaw.Reasoning.AdminJudicialReviewDefeasible.evalJudicialReviewBoundary .expediencyMeritSubstitution
+    let admStaySingle := TrLaw.Reasoning.AdminJudicialReviewDefeasible.evalStayOfExecution
+      TrLaw.Reasoning.AdminJudicialReviewDefeasible.r_orthodox {}
+      { irreparableOrHardToRepairHarm := .no, manifestIllegality := .yes }
+    let admStayWait := TrLaw.Reasoning.AdminJudicialReviewDefeasible.evalStayOfExecution
+      TrLaw.Reasoning.AdminJudicialReviewDefeasible.r_orthodox {}
+      { irreparableOrHardToRepairHarm := .yes, manifestIllegality := .yes,
+        defenseReceivedOrExpired := false, effectExhaustedUponExecution := .notUrgent }
+
+    let optStatusStr : Option StatusTag → String
+      | some s => statusTagStr s
+      | none   => "outside_scope"
+
+    [
+      s!"    \{\"moduleId\": \"TrLaw.Reasoning.DefeasibleDeontic\", \"statute\": \"Deontic / Hohfeld / Dung Grounded Fixpoint\", \"readingSpaceSize\": 1, \"cases\": [\{\"id\": \"DD-REINST\", \"labelTr\": \"Yeniden canlanma (A -> B -> C)\", \"labelEn\": \"Reinstatement chain (A -> B -> C)\", \"status\": \"{statusTagStr ddReinst.status}\", \"detail\": \"violations={ddReinst.violations.length}\"}, \{\"id\": \"DD-CYCLE4\", \"labelTr\": \"4lu yenme dongusu (A->B->C->D->A)\", \"labelEn\": \"4-rule defeat cycle (A->B->C->D->A)\", \"status\": \"{statusTagStr ddCyc.status}\", \"detail\": \"collisions={ddCyc.collisions.length}\"}, \{\"id\": \"DD-UNCRT-DEF\", \"labelTr\": \"Kesin kabul edilen kuralin yendigi belirsiz ara kural (X -> U -> A)\", \"labelEn\": \"Uncertain intermediary defeated by accepted rule (X -> U -> A)\", \"status\": \"{statusTagStr ddDefeatedUnc.status}\", \"detail\": \"violations={ddDefeatedUnc.violations.length}, uncertain={ddDefeatedUnc.uncertain.length}\"}]}",
+      s!"    \{\"moduleId\": \"TrLaw.Reasoning.LaborTerminationDefeasible\", \"statute\": \"4857 m. 18-26 + 7036 m. 3\", \"readingSpaceSize\": {TrLaw.Reasoning.LaborTerminationDefeasible.allReadings.length}, \"cases\": [\{\"id\": \"LAB-M26-6D\", \"labelTr\": \"4857 m. 26/1 alti is gunu hak dusumu (maddi cikar olsa bile)\", \"labelEn\": \"Law 4857 Art. 26/1 6-workday forfeiture (even with material benefit)\", \"status\": \"{optStatusStr labM26.status?}\", \"detail\": \"workingDays=7\"}, \{\"id\": \"LAB-M18-OT\", \"labelTr\": \"4857 m. 18/1 gecerli neden acik doku korunumu\", \"labelEn\": \"Law 4857 Art. 18/1 valid-cause open-texture boundary\", \"status\": \"{optStatusStr labOpen.status?}\", \"detail\": \"substantiveCause=unknown\"}, \{\"id\": \"LAB-M20-HOL\", \"labelTr\": \"4857 m. 20/1 + HMK m. 93 tatil uzamali 2 hafta (23 Nisan -> 24 Nisan)\", \"labelEn\": \"Law 4857 Art. 20/1 + HMK Art. 93 holiday rollover (Apr 23 -> Apr 24)\", \"status\": \"{statusTagStr labMed.status}\", \"detail\": \"deadline=2026-04-24\"}]}",
+      s!"    \{\"moduleId\": \"TrLaw.Reasoning.ContractsObligationsDefeasible\", \"statute\": \"6098 TBK m. 20-28, 92-93, 115, 138 + 6502 TKHK m. 5 + 6102 TTK m. 18/2\", \"readingSpaceSize\": {TrLaw.Reasoning.ContractsObligationsDefeasible.allContractReadings.length}, \"cases\": [\{\"id\": \"CON-M115-1\", \"labelTr\": \"TBK m. 115/1 tacirler arasi agir kusur sorumsuzluk yasagi\", \"labelEn\": \"TBK Art. 115/1 gross-negligence waiver bar between merchants\", \"status\": \"{statusTagStr conM115.status}\", \"detail\": \"all 16 readings\"}, \{\"id\": \"CON-TKHK-M5\", \"labelTr\": \"6502 TKHK m. 5/1 tekil sozlesmede tuketici haksiz sarti\", \"labelEn\": \"Law 6502 Art. 5/1 single-contract unfair consumer term\", \"status\": \"{statusTagStr conM5.status}\", \"detail\": \"consumerNonGikM5Track\"}, \{\"id\": \"CON-M28-93\", \"labelTr\": \"TBK m. 28/2 + m. 93 23 Nisan tatil uzamasi\", \"labelEn\": \"TBK Art. 28/2 + Art. 93 Apr 23 holiday rollover\", \"status\": \"{statusTagStr conM28Holiday.status}\", \"detail\": \"2024-04-23 -> 2025-04-24\"}]}",
+      s!"    \{\"moduleId\": \"TrLaw.Reasoning.AdminJudicialReviewDefeasible\", \"statute\": \"2577 IYUK m. 2, 11-15, 27 + 2709 AY m. 125/4-6\", \"readingSpaceSize\": {TrLaw.Reasoning.AdminJudicialReviewDefeasible.allAdminReadings.length}, \"cases\": [\{\"id\": \"ADM-AY125-4\", \"labelTr\": \"AY m. 125/4 ve IYUK m. 2/2 yerindelik denetimi yasagi\", \"labelEn\": \"Const. Art. 125/4 & IYUK Art. 2/2 expediency review bar\", \"status\": \"{statusTagStr admMerit.verdict.status}\", \"detail\": \"merit substitution barred\"}, \{\"id\": \"ADM-M27-1PR\", \"labelTr\": \"IYUK m. 27/2 tek kosulla YD verilemez\", \"labelEn\": \"IYUK Art. 27/2 single-prong stay denied\", \"status\": \"{statusTagStr admStaySingle.verdict.status}\", \"detail\": \"harm=no, illegality=yes\"}, \{\"id\": \"ADM-M27-DEF\", \"labelTr\": \"IYUK m. 27/2 savunma alinmadan ret degil savunma bekleme\", \"labelEn\": \"IYUK Art. 27/2 awaiting defense (not denial) when prongs hold\", \"status\": \"{statusTagStr admStayWait.verdict.status}\", \"detail\": \"awaitingDefenseBeforeStayDecision\"}]}"
+    ]
+
   "{\n" ++
   "  \"source\": \"lake exe trlaw reasoning\",\n" ++
   "  \"leanVersion\": \"4.36.0\",\n" ++
@@ -297,6 +378,7 @@ def renderReasoningExportJson : String :=
   "  \"uniqueCompliantProfile\": \"p4\",\n" ++
   "  \"sensitivityWitnesses\": [\n" ++ String.intercalate ",\n" witnesses ++ "\n  ],\n" ++
   "  \"constitutionalAndCriminalCases\": [\n" ++ String.intercalate ",\n" constitutionalCases ++ "\n  ],\n" ++
+  "  \"expandedRouteCModules\": [\n" ++ String.intercalate ",\n" expandedModules ++ "\n  ],\n" ++
   "  \"matrix\": [\n" ++ String.intercalate ",\n" matrixRows ++ "\n  ]\n" ++
   "}"
 

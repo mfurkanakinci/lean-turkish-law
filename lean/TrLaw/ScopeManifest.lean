@@ -258,6 +258,74 @@ def allReasoningScopes : List EngineScope := [
       "State-of-emergency Presidential Decrees (Constitution Art. 119/6 duration, scope, and parliamentary approval)",
       "Judicial discretion regarding reopening finalized criminal judgments following Constitutional Court annulments"
     ]
+  },
+  {
+    engineId := "reasoning-defeasible-deontic"
+    statute := "Genel deontik, Hohfeld ve sonlu Dung temel uzanti cekirdegi"
+    leanModules := ["TrLaw.Reasoning.DefeasibleDeontic"]
+    labelTr := "Asilabilir (defeasible) deontik ve Hohfeld muhakeme cekirdegi"
+    labelEn := "Defeasible deontic, Hohfeldian, and finite Dung grounded-extension kernel"
+    modeledScopeTr := "Sekiz Hohfeld konumu (yonlu taraf iliskileriyle), acik izin istisnasi vs yasak, kesici ve karsi-arguman yenme kurallari, sonlu Dung temel uzanti sabit noktasi (yeniden canlanma ve yenme dongusu tespiti) ve belirsiz ustun kural blokaj yayilimi."
+    modeledScopeEn := "Eight directional Hohfeldian positions, explicit permissive exceptions vs prohibitions, undercutting and rebutting defeat, finite Dung grounded-extension fixpoint (reinstatement and cycle detection), and uncertain superior defeater propagation."
+    excludedRulesTr := [
+      "Sonsuz arguman graflari ve tercihli/kararli uzanti (preferred/stable semantics) secim stratejileri",
+      "Kanun metninden kural onceliklerinin otomatik cikarimi (oncelik ve koken alanlari yapilandirilmis girdi olarak verilir)"
+    ]
+    excludedRulesEn := [
+      "Infinite argumentation graphs and preferred/stable extension selection strategies",
+      "Automatic extraction of rule priorities from raw statute prose (origin and priority fields are structured inputs)"
+    ]
+  },
+  {
+    engineId := "reasoning-labor-termination"
+    statute := "4857 m. 18-26 + 7036 m. 3"
+    leanModules := ["TrLaw.Reasoning.LaborTerminationDefeasible"]
+    labelTr := "Is guvencesi, fesih usulu, m. 26 hak dusurucu sure ve zorunlu arabuluculuk modeli"
+    labelEn := "Job security, termination procedure, Art. 26 forfeiture, and mandatory mediation model"
+    modeledScopeTr := "4857 m. 18/1-5 kapsam ve isveren vekili istisnasi, m. 19 yazili bildirim ve savunma kapisi, m. 26/1 alti is gunu ve takvim-kesin bir yil hak dusurucu suresi, 7036 m. 3/1-3 arabuluculuk ve m. 20/1 tatil-uzamali 2 hafta dava suresi, m. 21/1-3-6 icra sonuclari, acik doku siniri ve 16-okumali yorum uzayi."
+    modeledScopeEn := "Law 4857 Arts. 18/1-5 job-security scope & executive carve-out, Art. 19 notice/defense gates, Art. 26/1 6-workday & exact calendar-year forfeiture, Law 7036 Art. 3 mediation & Art. 20/1 holiday-rolled 2-week filing window, Art. 21/1-3-6 post-judgment consequences, open-texture boundary, and 16-reading space."
+    excludedRulesTr := [
+      "Is guvencesi disindaki olagan fesihlerde 4857 m. 17/6 kotuniyet tazminati ve m. 5 esit davranma aykiriligi tespiti",
+      "Somut olayda gecerli neden, hakli neden veya son care (ultima ratio) takdirinin yargisal degerlendirmesi"
+    ]
+    excludedRulesEn := [
+      "Bad-faith compensation (Art. 17/6) and equal-treatment violations (Art. 5) for out-of-scope ordinary terminations",
+      "Fact-specific judicial determination of valid cause, just cause, or ultima ratio proportionality"
+    ]
+  },
+  {
+    engineId := "reasoning-contracts-obligations"
+    statute := "6098 TBK m. 20-28, 92-93, 115, 138 + 6502 TKHK m. 5 + 6102 TTK m. 18/2"
+    leanModules := ["TrLaw.Reasoning.ContractsObligationsDefeasible"]
+    labelTr := "Sozlesme hukumsuzlugu, GIK, tuketici haksiz sarti, sorumsuzluk, gabin ve uyarlama modeli"
+    labelEn := "Contract nullity, standard terms (GIK), consumer unfair terms, non-liability, exploitation, and hardship model"
+    modeledScopeTr := "TBK m. 27/1 kesin hukumsuzluk, m. 115/1-3 sorumsuzluk yasaklari, m. 20-21-22-25 GIK yururluk/icerik denetimi, 6502 TKHK m. 5/1-7 tekil ve standart tuketici haksiz sarti/yorum/ispat yuku, TTK m. 18/2 basiretli tacir doktrini, TBK m. 28 takvim-kesin (TBK m. 93 tatil uzamali ve 2020-2035 kapsam kontrollu) 1/5 yil sinirlari, TBK m. 138 uyarlama ve 16-okumali yorum uzayi."
+    modeledScopeEn := "TBK Art. 27/1 nullity, Art. 115/1-3 non-liability bars, Arts. 20-22 & 25 GIK incorporation/content control, Law 6502 Art. 5/1-7 consumer unfair terms/interpretation/burden of proof, TTK Art. 18/2 prudent-merchant doctrine, TBK Art. 28 calendar-exact (Art. 93 holiday-rolled & 2020-2035 coverage-checked) 1/5-year bars, TBK Art. 138 hardship, and 16-reading space."
+    excludedRulesTr := [
+      "2020-2035 dini tatil takvimi araligi disindaki yillarda dini bayram kaynakli TBK m. 93 uzamasi (kapsam disinda belirsiz birakilir)",
+      "Somut olayda ahlaka aykirilik, durustluk kuralina aykiri dengesizlik veya asiri ifa guclugunun olgusal takdiri"
+    ]
+    excludedRulesEn := [
+      "TBK Art. 93 religious-holiday rollovers outside the verified 2020-2035 calendar range (kept undetermined)",
+      "Fact-specific judicial evaluation of immorality, good-faith imbalance, or excessive hardship"
+    ]
+  },
+  {
+    engineId := "reasoning-admin-judicial-review"
+    statute := "2577 IYUK m. 2, 11, 12, 13, 14-15, 27 + 2709 AY m. 125/4-6"
+    leanModules := ["TrLaw.Reasoning.AdminJudicialReviewDefeasible"]
+    labelTr := "Idari yargi ilk inceleme sirasi, AY m. 125/4 siniri ve IYUK m. 27 yurutmenin durdurulmasi modeli"
+    labelEn := "Administrative judicial review preliminary gates, Art. 125/4 boundary, and IYUK Art. 27 stay model"
+    modeledScopeTr := "IYUK m. 14/3-a..g kesin kanuni ilk inceleme sirasi ve m. 15/1-a..e, m. 15/2, m. 15/5 sonuclari, m. 2/1-a-b-c dava turu ve ehliyet ayrimi, m. 11-12-13/1-2 on basvuru, AY m. 125/4 ve IYUK m. 2/2 yerindelik yasagi, bes unsur denetimi, IYUK m. 27/1-3-10 ve AY m. 125/5-6 kumulatif YD/savunma bekleme/gecici YD ayrimi ve 8-okumali yorum uzayi."
+    modeledScopeEn := "IYUK Art. 14/3-a..g strict preliminary order & Art. 15/1-a..e, 15/2, 15/5 dispositions, Art. 2/1-a-b-c suit-type & standing split, Arts. 11-13 pre-suit rules, AY Art. 125/4 & IYUK Art. 2/2 expediency bar, five-element review, IYUK Art. 27/1-3-10 & AY Art. 125/5-6 cumulative stay/awaiting-defense/provisional-stay split, and 8-reading space."
+    excludedRulesTr := [
+      "Ozel kanunlarda duzenlenen ivedi yargilama (m. 20/A), merkezi sinav (m. 20/B) ve vergi mahkemesi ozel tahsilat durdurma rejimleri",
+      "Somut olayda telafisi guc zarar, acikca hukuka aykirilik, kamu yarari maksadi veya hizmet kusurunun yargisal takdiri"
+    ]
+    excludedRulesEn := [
+      "Expedited procedure (Art. 20/A), central exam procedure (Art. 20/B), and specialized tax-collection stay rules",
+      "Fact-specific judicial evaluation of irreparable harm, manifest illegality, public-interest purpose, or service fault"
+    ]
   }
 ]
 

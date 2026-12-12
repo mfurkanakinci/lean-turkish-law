@@ -1,8 +1,8 @@
 {
-  "verifiedDate": "2026-12-11",
+  "verifiedDate": "2026-12-12",
   "leanVersion": "4.36.0",
-  "totalNegativeControls": 19,
-  "rejectedByKernel": 19,
+  "totalNegativeControls": 27,
+  "rejectedByKernel": 27,
   "allRejectedAsExpected": true,
   "cases": [
     {
@@ -194,6 +194,86 @@
       "exitCode": 1,
       "kernelRejected": true,
       "errorExcerpt": "NegativeControls/NC19_TempLawM7_4RetroactiveMilder.lean:12:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC20",
+      "file": "lean/NegativeControls/NC20_DefeasibleDefeatedRuleFires.lean",
+      "statute": "TrLaw.Reasoning.DefeasibleDeontic",
+      "falseClaim": "Deliberately FALSE legal claim: a rule defeated by an active undercutting exception still fires and yields `.viol`.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC20_DefeasibleDefeatedRuleFires.lean:20:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC21",
+      "file": "lean/NegativeControls/NC21_DeonticConflictIgnored.lean",
+      "statute": "TrLaw.Reasoning.DefeasibleDeontic",
+      "falseClaim": "Deliberately FALSE legal claim: two undefeated incomparable rules (`obligatory` and `prohibited`) on the same `NormContext` resolve to `.sat` instead of `.conf`.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC21_DeonticConflictIgnored.lean:23:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC22",
+      "file": "lean/NegativeControls/NC22_LaborM26SixDayBarIgnored.lean",
+      "statute": "4857 m. 26/1",
+      "falseClaim": "Deliberately FALSE legal claim: an employer m. 25/II immediate termination executed 7 working days after learning the act (even when the worker gained material benefit and actDate -> terminationDate exceeds one calendar year) yields `some .sat`.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC22_LaborM26SixDayBarIgnored.lean:23:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC23",
+      "file": "lean/NegativeControls/NC23_LaborOpenTextureForcedValid.lean",
+      "statute": "4857 m. 18/1 open-texture boundary",
+      "falseClaim": "Deliberately FALSE legal claim: a job-security valid-cause termination whose substantive cause is `.unknown` (open texture) silently coerces to `some .sat`.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC23_LaborOpenTextureForcedValid.lean:22:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC24",
+      "file": "lean/NegativeControls/NC24_TbkM115GrossNegligenceWaiverValid.lean",
+      "statute": "6098 TBK m. 115/1",
+      "falseClaim": "Deliberately FALSE legal claim: a prior gross-negligence non-liability waiver individually negotiated between merchants is valid (`.sat`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC24_TbkM115GrossNegligenceWaiverValid.lean:14:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC25",
+      "file": "lean/NegativeControls/NC25_TbkM21UnnotifiedGikValid.lean",
+      "statute": "6098 TBK m. 20/3 & m. 21/1",
+      "falseClaim": "Deliberately FALSE legal claim: an adverse standard contract term (GIK) not explicitly disclosed at contract formation is valid (`.sat`), even with a boilerplate negotiation recital.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC25_TbkM21UnnotifiedGikValid.lean:14:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC26",
+      "file": "lean/NegativeControls/NC26_IyukM27SingleProngStayGranted.lean",
+      "statute": "2577 IYUK m. 27/2 & 2709 AY m. 125/5",
+      "falseClaim": "Deliberately FALSE legal claim: stay of execution is granted (`.sat`) when `manifestIllegality = .yes` but `irreparableOrHardToRepairHarm = .no`.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC26_IyukM27SingleProngStayGranted.lean:17:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC27",
+      "file": "lean/NegativeControls/NC27_AyM125MeritReviewAllowed.lean",
+      "statute": "2709 AY m. 125/4 & 2577 IYUK m. 2/2",
+      "falseClaim": "Deliberately FALSE legal claim: an expediency / administrative-discretion substitution review attempt passes the constitutional judicial review boundary (`.sat`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC27_AyM125MeritReviewAllowed.lean:14:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

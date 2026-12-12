@@ -1,0 +1,516 @@
+{
+  "version": "1.0.0",
+  "generatedDate": "2026-12-13",
+  "description": "Tarihli, gorev kapsamli ve Resmi Gazete dayanakli Turk hukuku kurumsal halefiyet sicili (AY Gecici m. 21/E-F-G, 703 KHK m. 216/218, 7590 m. 27/2-ı, 6087 Ek m. 1, 5190 Gecici m. 2 ve 5).",
+  "generalBridges": [
+    {
+      "id": "ay-gecici-21-g",
+      "citation": "2709 sayili Anayasa Gecici m. 21/G",
+      "relationKind": "authority_exercise",
+      "effectiveFrom": "2018-07-09",
+      "summary": "Basbakanlik ve Bakanlar Kuruluna verilmis yetkilerin ilgili mevzuat degistirilinceye kadar Cumhurbaskaninca kullanilmasi."
+    },
+    {
+      "id": "ay-gecici-21-f",
+      "citation": "2709 sayili Anayasa Gecici m. 21/F",
+      "relationKind": "authority_exercise",
+      "effectiveFrom": "2018-07-09",
+      "summary": "Mevcut KHK, tuzuk ve diger duzenleyici islemlerin kaldirilincaya kadar gecerliligini surdurmesi."
+    },
+    {
+      "id": "ay-gecici-21-e",
+      "citation": "2709 sayili Anayasa Gecici m. 21/E",
+      "relationKind": "docket_transfer",
+      "effectiveFrom": "2017-04-27",
+      "summary": "Askeri Yargitay ve AYIM'in kaldirilmasi ile dosyalarin Yargitay, Danistay veya gorevli idari yargi mercilerine devri (YSK 663 sayili Karar, RG 27.04.2017/30050 Mukerrer)."
+    },
+    {
+      "id": "khk703-m216",
+      "citation": "703 sayili KHK m. 216 (RG 09.07.2018/30473 Muk. 3)",
+      "relationKind": "reference_redirection",
+      "effectiveFrom": "2018-07-09",
+      "summary": "Kanun ve KHK'lerdeki kurum atiflarinin CBK'lerdeki karsiliklarina yonlendirilmesi (AYM E.2018/117 K.2023/212 kapsaminda topluca iptal edilmedi)."
+    },
+    {
+      "id": "khk703-m218",
+      "citation": "703 sayili KHK m. 218 (RG 09.07.2018/30473 Muk. 3)",
+      "relationKind": "reference_redirection",
+      "effectiveFrom": "2018-07-09",
+      "summary": "Basbakanligin kapatilmasi ve mevzuattaki atiflarin gorev alanina gore Cumhurbaskanligi veya ilgili bakanlik/kurulusa yonlendirilmesi."
+    },
+    {
+      "id": "khk703-gecici-1-1",
+      "citation": "703 sayili KHK Gecici m. 1/1",
+      "relationKind": "asset_transfer",
+      "effectiveFrom": "2018-07-09",
+      "summary": "Malvarligi, hak, borc, belge ve benzeri unsurlarin devri (genel atif/yetki koprusu degildir)."
+    }
+  ],
+  "records": [
+    {
+      "institutionId": "bakanlar-kurulu",
+      "obsoleteName": "Bakanlar Kurulu",
+      "aliases": ["Bakanlar Kurulu", "Bakanlar Kurulunca", "Bakanlar Kurulunun", "Bakanlar Kuruluna", "Bakanlar Kurulundan", "İcra Vekilleri Heyeti"],
+      "entityKind": "organ",
+      "validFrom": "1924-04-20",
+      "validUntil": "2018-07-08",
+      "transitions": [
+        {
+          "relationKind": "authority_exercise",
+          "successorId": "cumhurbaskani",
+          "successorName": "Cumhurbaşkanı",
+          "subjectScope": "general_executive_authority",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "2709 sayılı Anayasa Geçici m. 21/G",
+          "effectiveFrom": "2018-07-09",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "basbakanlik",
+      "obsoleteName": "Başbakanlık",
+      "aliases": ["Başbakanlık", "Başbakanlığın", "Başbakanlığa", "Başbakanlıkça", "Başbakanlıkta", "Başbakan"],
+      "entityKind": "office",
+      "validFrom": "1923-10-29",
+      "validUntil": "2018-07-08",
+      "transitions": [
+        {
+          "relationKind": "reference_redirection",
+          "successorId": "cumhurbaskanligi-veya-ilgili-bakanlik",
+          "successorName": "Cumhurbaşkanlığı veya görev alanına göre ilgili bakanlık/kuruluş",
+          "subjectScope": "subject_dependent_redirection",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "703 sayılı KHK m. 218 ve 2709 AY Geçici m. 21/G",
+          "effectiveFrom": "2018-07-09",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "hsyk",
+      "obsoleteName": "Hakimler ve Savcılar Yüksek Kurulu",
+      "aliases": ["Hakimler ve Savcılar Yüksek Kurulu", "Hâkimler ve Savcılar Yüksek Kurulu", "HSYK"],
+      "entityKind": "organ",
+      "validFrom": "1982-11-09",
+      "validUntil": "2017-04-26",
+      "transitions": [
+        {
+          "relationKind": "authority_exercise",
+          "successorId": "hsk",
+          "successorName": "Hakimler ve Savcılar Kurulu (HSK)",
+          "subjectScope": "constitutional_rename",
+          "instrumentScope": "constitution_and_statutes",
+          "legalBasis": "6771 sayılı Kanun m. 14 ve m. 18 (YSK kesin halkoylaması ilanı RG 27.04.2017/30050 Mükerrer)",
+          "effectiveFrom": "2017-04-27",
+          "effectiveUntil": "2018-07-08",
+          "sourceVersion": "canonical_consolidated_2026"
+        },
+        {
+          "relationKind": "reference_redirection",
+          "successorId": "hsk",
+          "successorName": "Hakimler ve Savcılar Kurulu (HSK)",
+          "subjectScope": "all_hsyk_references",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "6087 sayılı Kanun Ek m. 1 (703 sayılı KHK m. 208 ile eklenen; RG 09.07.2018/30473 Mükerrer 3; AYM E.2018/117 K.2023/212 yalnız Ek m. 2'yi iptal etti)",
+          "effectiveFrom": "2018-07-09",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "tuzuk-norm-turu",
+      "obsoleteName": "Tüzük",
+      "aliases": ["tüzükle düzenlenir", "tüzük ile düzenlenir", "tüzük çıkarılır", "tüzükle belirlenir"],
+      "entityKind": "instrument_type",
+      "validFrom": "1924-04-20",
+      "validUntil": "2018-07-08",
+      "transitions": [
+        {
+          "relationKind": "authority_exercise",
+          "successorId": "cumhurbaskani-yonetmeligi",
+          "successorName": "Mevcut tüzükler kaldırılıncaya kadar geçerli (yeni tüzük çıkarılamaz)",
+          "subjectScope": "regulatory_instrument_continuity",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "2709 sayılı Anayasa Geçici m. 21/F ve m. 124 (6771/16 md.)",
+          "effectiveFrom": "2018-07-09",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "hazine-mustesarligi",
+      "obsoleteName": "Hazine Müsteşarlığı",
+      "aliases": ["Hazine Müsteşarlığı", "Hazine Müsteşarlığının", "Hazine Müsteşarlığına", "Hazine Müsteşarlığınca"],
+      "entityKind": "office",
+      "validFrom": "1994-12-20",
+      "validUntil": "2018-07-08",
+      "transitions": [
+        {
+          "relationKind": "reference_redirection",
+          "successorId": "hazine-ve-maliye-bakanligi",
+          "successorName": "Hazine ve Maliye Bakanlığı",
+          "subjectScope": "general_treasury_duties",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "703 sayılı KHK m. 16 ve 1 sayılı CBK m. 217",
+          "effectiveFrom": "2018-07-09",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        },
+        {
+          "relationKind": "split_multi_successor",
+          "successorId": "seddk",
+          "successorName": "Sigortacılık ve Özel Emeklilik Düzenleme ve Denetleme Kurumu (SEDDK)",
+          "subjectScope": "insurance_and_private_pension",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "47 sayılı CBK m. 19 (RG 18.10.2019/30922)",
+          "effectiveFrom": "2019-10-18",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "gumruk-ve-ticaret-bakanligi",
+      "obsoleteName": "Gümrük ve Ticaret Bakanlığı",
+      "aliases": ["Gümrük ve Ticaret Bakanlığı", "Gümrük ve Ticaret Bakanlığının", "Gümrük ve Ticaret Bakanlığına", "Gümrük ve Ticaret Bakanı"],
+      "entityKind": "organ",
+      "validFrom": "2011-06-08",
+      "validUntil": "2018-07-08",
+      "transitions": [
+        {
+          "relationKind": "reference_redirection",
+          "successorId": "ticaret-bakanligi",
+          "successorName": "Ticaret Bakanlığı",
+          "subjectScope": "customs_and_trade",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "703 sayılı KHK m. 29 ve 1 sayılı CBK m. 441",
+          "effectiveFrom": "2018-07-09",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "gida-tarim-hayvancilik-bakanligi",
+      "obsoleteName": "Gıda, Tarım ve Hayvancılık Bakanlığı",
+      "aliases": ["Gıda, Tarım ve Hayvancılık Bakanlığı", "Gıda, Tarım ve Hayvancılık Bakanlığının", "Gıda, Tarım ve Hayvancılık Bakanlığına", "Gıda, Tarım ve Hayvancılık Bakanı"],
+      "entityKind": "organ",
+      "validFrom": "2011-06-08",
+      "validUntil": "2018-07-08",
+      "transitions": [
+        {
+          "relationKind": "reference_redirection",
+          "successorId": "tarim-ve-orman-bakanligi",
+          "successorName": "Tarım ve Orman Bakanlığı",
+          "subjectScope": "food_agriculture_livestock",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "703 sayılı KHK m. 27 ve 1 sayılı CBK m. 410",
+          "effectiveFrom": "2018-07-09",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "bilim-sanayi-teknoloji-bakanligi",
+      "obsoleteName": "Bilim, Sanayi ve Teknoloji Bakanlığı",
+      "aliases": ["Bilim, Sanayi ve Teknoloji Bakanlığı", "Bilim, Sanayi ve Teknoloji Bakanlığının", "Bilim, Sanayi ve Teknoloji Bakanlığına", "Bilim, Sanayi ve Teknoloji Bakanı"],
+      "entityKind": "organ",
+      "validFrom": "2011-06-08",
+      "validUntil": "2018-07-08",
+      "transitions": [
+        {
+          "relationKind": "reference_redirection",
+          "successorId": "sanayi-ve-teknoloji-bakanligi",
+          "successorName": "Sanayi ve Teknoloji Bakanlığı",
+          "subjectScope": "science_industry_technology",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "703 sayılı KHK m. 26 ve 1 sayılı CBK m. 385",
+          "effectiveFrom": "2018-07-09",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "cevre-ve-sehircilik-bakanligi",
+      "obsoleteName": "Çevre ve Şehircilik Bakanlığı",
+      "aliases": ["Çevre ve Şehircilik Bakanlığı", "Çevre ve Şehircilik Bakanlığının", "Çevre ve Şehircilik Bakanlığına", "Çevre ve Şehircilik Bakanı"],
+      "entityKind": "organ",
+      "validFrom": "2011-07-04",
+      "validUntil": "2021-10-28",
+      "transitions": [
+        {
+          "relationKind": "reference_redirection",
+          "successorId": "cevre-sehircilik-iklim-bakanligi",
+          "successorName": "Çevre, Şehircilik ve İklim Değişikliği Bakanlığı",
+          "subjectScope": "environment_urbanization_climate",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "85 sayılı CBK m. 7 ile 1 sayılı CBK'ya eklenen Geçici m. 1 (RG 29.10.2021/31643)",
+          "effectiveFrom": "2021-10-29",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "aile-ve-sosyal-politikalar-bakanligi",
+      "obsoleteName": "Aile ve Sosyal Politikalar Bakanlığı",
+      "aliases": ["Aile ve Sosyal Politikalar Bakanlığı", "Aile ve Sosyal Politikalar Bakanlığının", "Aile ve Sosyal Politikalar Bakanlığına", "Aile, Çalışma ve Sosyal Hizmetler Bakanlığı"],
+      "entityKind": "organ",
+      "validFrom": "2011-06-08",
+      "validUntil": "2018-07-08",
+      "transitions": [
+        {
+          "relationKind": "reference_redirection",
+          "successorId": "aile-calisma-sosyal-hizmetler",
+          "successorName": "Aile, Çalışma ve Sosyal Hizmetler Bakanlığı",
+          "subjectScope": "merged_ministry_period",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "703 sayılı KHK ve 1 sayılı CBK (2018 birleşmesi)",
+          "effectiveFrom": "2018-07-09",
+          "effectiveUntil": "2021-04-20",
+          "sourceVersion": "canonical_consolidated_2026"
+        },
+        {
+          "relationKind": "split_multi_successor",
+          "successorId": "aile-veya-calisma-bakanligi",
+          "successorName": "Aile ve Sosyal Hizmetler Bakanlığı / Çalışma ve Sosyal Güvenlik Bakanlığı (görev alanına göre)",
+          "subjectScope": "split_family_vs_labor_duties",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "73 sayılı CBK ve 1 sayılı CBK m. 65 ile m. 86 (RG 21.04.2021/31461)",
+          "effectiveFrom": "2021-04-21",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "devlet-planlama-teskilati",
+      "obsoleteName": "Devlet Planlama Teşkilatı",
+      "aliases": ["Devlet Planlama Teşkilatı", "Devlet Planlama Teşkilatının", "Devlet Planlama Teşkilatına", "DPT Müsteşarlığı"],
+      "entityKind": "office",
+      "validFrom": "1960-09-30",
+      "validUntil": "2011-06-07",
+      "transitions": [
+        {
+          "relationKind": "reference_redirection",
+          "successorId": "kalkinma-bakanligi",
+          "successorName": "Kalkınma Bakanlığı",
+          "subjectScope": "development_planning",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "641 sayılı KHK m. 43/1-b (RG 08.06.2011/27958 Mük.)",
+          "effectiveFrom": "2011-06-08",
+          "effectiveUntil": "2018-07-08",
+          "sourceVersion": "canonical_consolidated_2026"
+        },
+        {
+          "relationKind": "split_multi_successor",
+          "successorId": "strateji-ve-butce-baskanligi",
+          "successorName": "Strateji ve Bütçe Başkanlığı (yalnız görev alanı ölçüsünde)",
+          "subjectScope": "strategy_and_budget_scope_only",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "703 sayılı KHK m. 17, m. 60 ve 13 sayılı CBK m. 26/A",
+          "effectiveFrom": "2018-07-09",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "tib",
+      "obsoleteName": "Telekomünikasyon İletişim Başkanlığı",
+      "aliases": ["Telekomünikasyon İletişim Başkanlığı", "Telekomünikasyon İletişim Başkanlığının", "Telekomünikasyon İletişim Başkanlığına"],
+      "entityKind": "office",
+      "validFrom": "2005-07-23",
+      "validUntil": "2016-08-16",
+      "transitions": [
+        {
+          "relationKind": "reference_redirection",
+          "successorId": "btk",
+          "successorName": "Bilgi Teknolojileri ve İletişim Kurumu (BTK)",
+          "subjectScope": "tib_agency_reference",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "671 sayılı KHK m. 22 ve 6757 sayılı Kanun m. 19 (5651 Ek m. 3/2 önceki metni)",
+          "effectiveFrom": "2016-08-17",
+          "effectiveUntil": "2026-07-30",
+          "sourceVersion": "canonical_consolidated_2026"
+        },
+        {
+          "relationKind": "reference_redirection",
+          "successorId": "siber-guvenlik-baskanligi",
+          "successorName": "Siber Güvenlik Başkanlığı",
+          "subjectScope": "tib_agency_reference",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "7590 sayılı Kanun m. 27/2-ı (5651 Ek m. 3/2) ve m. 26 (7545 Geçici m. 2 devredilen görev ve yetkiler; RG 31.07.2026/33326, m. 31/f)",
+          "effectiveFrom": "2026-07-31",
+          "effectiveUntil": null,
+          "sourceVersion": "rg_official_gazette_2024_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "tib-baskani",
+      "obsoleteName": "Telekomünikasyon İletişim Başkanı",
+      "aliases": ["Telekomünikasyon İletişim Başkanı", "Telekomünikasyon İletişim Başkanına", "Telekomünikasyon İletişim Başkanının"],
+      "entityKind": "office",
+      "validFrom": "2005-07-23",
+      "validUntil": "2016-08-16",
+      "transitions": [
+        {
+          "relationKind": "reference_redirection",
+          "successorId": "btk-baskani",
+          "successorName": "Bilgi Teknolojileri ve İletişim Kurumu Başkanı",
+          "subjectScope": "tib_head_reference",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "671 sayılı KHK m. 22 ve 6757 sayılı Kanun m. 19 (5651 Ek m. 3/2 önceki metni)",
+          "effectiveFrom": "2016-08-17",
+          "effectiveUntil": "2026-07-30",
+          "sourceVersion": "canonical_consolidated_2026"
+        },
+        {
+          "relationKind": "reference_redirection",
+          "successorId": "siber-guvenlik-baskani",
+          "successorName": "Siber Güvenlik Başkanı",
+          "subjectScope": "tib_head_reference",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "7590 sayılı Kanun m. 27/2-ı (5651 Ek m. 3/2) ve m. 26 (7545 Geçici m. 2 devredilen görev ve yetkiler; RG 31.07.2026/33326, m. 31/f)",
+          "effectiveFrom": "2026-07-31",
+          "effectiveUntil": null,
+          "sourceVersion": "rg_official_gazette_2024_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "dgm",
+      "obsoleteName": "Devlet Güvenlik Mahkemesi",
+      "aliases": ["Devlet Güvenlik Mahkemesi", "Devlet Güvenlik Mahkemeleri", "Devlet Güvenlik Mahkemelerinin", "Devlet Güvenlik Mahkemelerine", "Devlet Güvenlik Mahkemesince"],
+      "entityKind": "court",
+      "validFrom": "1983-06-16",
+      "validUntil": "2004-06-29",
+      "transitions": [
+        {
+          "relationKind": "docket_transfer",
+          "successorId": "agir-ceza-mahkemesi",
+          "successorName": "Görevli Ağır Ceza Mahkemesi",
+          "subjectScope": "criminal_dockets_and_cmuk_cmk_references",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "5190 sayılı Kanun m. 3, Geçici m. 2 ve Geçici m. 5 (RG 30.06.2004/25508)",
+          "effectiveFrom": "2004-06-30",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "askeri-yargitay",
+      "obsoleteName": "Askeri Yargıtay",
+      "aliases": ["Askeri Yargıtay", "Askerî Yargıtay", "Askeri Yargıtayın", "Askeri Yargıtaya"],
+      "entityKind": "court",
+      "validFrom": "1961-07-09",
+      "validUntil": "2017-04-26",
+      "transitions": [
+        {
+          "relationKind": "docket_transfer",
+          "successorId": "yargitay",
+          "successorName": "Yargıtay (kanun yolu dosyaları bakımından)",
+          "subjectScope": "appellate_military_criminal_dockets",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "2709 sayılı Anayasa Geçici m. 21/E ve 6771 m. 18 (YSK kesin halkoylaması ilanı RG 27.04.2017/30050 Mükerrer)",
+          "effectiveFrom": "2017-04-27",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "ayim",
+      "obsoleteName": "Askeri Yüksek İdare Mahkemesi",
+      "aliases": ["Askeri Yüksek İdare Mahkemesi", "Askerî Yüksek İdare Mahkemesi", "Askeri Yüksek İdare Mahkemesinin", "Askeri Yüksek İdare Mahkemesine"],
+      "entityKind": "court",
+      "validFrom": "1972-07-04",
+      "validUntil": "2017-04-26",
+      "transitions": [
+        {
+          "relationKind": "docket_transfer",
+          "successorId": "danistay-veya-idare-mahkemesi",
+          "successorName": "Danıştay veya görevli idari yargı mercii (dosya aşamasına göre)",
+          "subjectScope": "military_administrative_dockets",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "2709 sayılı Anayasa Geçici m. 21/E ve 6771 m. 18 (YSK kesin halkoylaması ilanı RG 27.04.2017/30050 Mükerrer)",
+          "effectiveFrom": "2017-04-27",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "sikiyonetim-mahkemeleri",
+      "obsoleteName": "Sıkıyönetim Mahkemeleri",
+      "aliases": ["Sıkıyönetim Askeri Mahkemesi", "Sıkıyönetim Askeri Mahkemeleri", "Sıkıyönetim Mahkemesi", "Sıkıyönetim Mahkemeleri"],
+      "entityKind": "court",
+      "validFrom": "1971-05-15",
+      "validUntil": "2018-07-30",
+      "transitions": [
+        {
+          "relationKind": "abolished_without_successor",
+          "successorId": null,
+          "successorName": "Kaldırıldı (tarihsel kararlar hariç aktif yetki mercii yok)",
+          "subjectScope": "martial_law_courts",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "7145 sayılı Kanun m. 3 (1402 sayılı Kanun ilgası) ve 2709 AY Geçici m. 21/E",
+          "effectiveFrom": "2018-07-31",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "devlet-bakanligi",
+      "obsoleteName": "Devlet Bakanlığı",
+      "aliases": ["Devlet Bakanlığı", "Devlet Bakanlığının", "Devlet Bakanlığına", "Devlet Bakanı"],
+      "entityKind": "office",
+      "validFrom": "1946-08-07",
+      "validUntil": "2011-06-07",
+      "transitions": [
+        {
+          "relationKind": "split_multi_successor",
+          "successorId": null,
+          "successorName": "Görev alanına göre ilgili bakanlık incelenir (sabit tekil halef atanamaz)",
+          "subjectScope": "portfolio_dependent",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "643 sayılı KHK m. 1 (3046 m. 4 değişikliği) ve 703 sayılı KHK m. 41 (3046 ilgası)",
+          "effectiveFrom": "2011-06-08",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        }
+      ]
+    },
+    {
+      "institutionId": "bakanlik-mustesari",
+      "obsoleteName": "Bakanlık Müsteşarı",
+      "aliases": ["Bakanlık Müsteşarı", "Bakanlık müsteşarlığı", "müsteşar yardımcısı"],
+      "entityKind": "cadre_title",
+      "validFrom": "1984-09-27",
+      "validUntil": "2018-07-08",
+      "transitions": [
+        {
+          "relationKind": "title_abolished",
+          "successorId": null,
+          "successorName": "Kadro/unvan kaldırıldı; her yetki kendiliğinden bakan yardımcısına dönüşmez",
+          "subjectScope": "cadre_and_title_mapping",
+          "instrumentScope": "kanun_khk_secondary",
+          "legalBasis": "375 sayılı KHK Geçici m. 32/1 (AYM E.2018/117 K.2023/212 yalnız m. 32/4'ü iptal etti), mülga 3046 m. 22 ve 1 CBK m. 504",
+          "effectiveFrom": "2018-07-09",
+          "effectiveUntil": null,
+          "sourceVersion": "canonical_consolidated_2026"
+        }
+      ]
+    }
+  ]
+}

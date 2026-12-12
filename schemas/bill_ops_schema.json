@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Turkish Legislative Bill Operation & Provision Identity Schema",
+  "version": "1.0.0",
+  "corpusVersionContract": {
+    "canonicalConsolidated": {
+      "sourceVersion": "canonical_consolidated_2026",
+      "description": "949 primary instruments (35,025 articles) + 9,451 secondary instruments consolidated snapshot"
+    },
+    "officialGazetteOverride": {
+      "sourceVersion": "rg_official_gazette_2024_2026",
+      "description": "Direct Official Gazette enactment texts (e.g., Law 7590 RG 31.07.2026) taking precedence over older consolidated snapshots when asOfDate >= rgEffectiveDate"
+    },
+    "historicalPreAmendment": {
+      "sourceVersion": "zaman_verified_period_texts",
+      "description": "Pre-amendment reconstructed period texts and 533 shift barriers from zaman.mfurkan.dev for leak-free bill backtesting"
+    }
+  },
+  "provisionIdFormat": {
+    "pattern": "^(?:t[1-5]-)?(?:cbk-|khk-)?[0-9]+:(?:madde|ek|gecici|ek-gecici):[0-9]+:[a-z0-9-]*$",
+    "optionalSubPath": "f<fikra>/b<bent>/s<subbent>",
+    "preserves": ["tertip", "instrumentPrefix", "articleKind", "articleNumber", "letterOrSectionSuffix", "provisionPath", "asOfDate"]
+  },
+  "billOpKinds": [
+    "amend_article",
+    "amend_fikra",
+    "amend_bent",
+    "amend_subbent",
+    "amend_sentence",
+    "amend_heading",
+    "amend_annex",
+    "replace_phrase",
+    "delete_phrase",
+    "insert_phrase",
+    "repeal_article",
+    "repeal_fikra",
+    "repeal_bent",
+    "repeal_subbent",
+    "add_article",
+    "add_provisional",
+    "reenact",
+    "insert_before",
+    "insert_after",
+    "append",
+    "renumber",
+    "transitional_rule",
+    "effective_date_rule",
+    "application_date_rule",
+    "execution_rule",
+    "unsupported_operation"
+  ],
+  "treeRelationKinds": [
+    "exact",
+    "ancestor",
+    "descendant",
+    "sibling",
+    "disjoint",
+    "unresolved"
+  ],
+  "institutionRelationKinds": [
+    "authority_exercise",
+    "reference_redirection",
+    "docket_transfer",
+    "asset_transfer",
+    "split_multi_successor",
+    "abolished_without_successor",
+    "title_abolished"
+  ],
+  "timelineWarningKinds": [
+    "potential_gap",
+    "potential_overlap",
+    "aym_deadline_missed",
+    "default_publication_effective_cbk10_m7",
+    "covered_by_transitional_regime"
+  ]
+}

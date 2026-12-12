@@ -33,18 +33,21 @@ In informal, interpretation-heavy domains like law, "formalizing legislation" ca
 
 | Layer | Metric | Value | Source |
 | --- | --- | ---: | --- |
-| **Axiom & build hygiene** | Public Lean 4 theorems audited by `#print axioms` | **1523 / 1523** (0 `sorry`, 0 `native_decide`, 0 custom axioms; 101 zero-axiom) | `results/axiom_audit.json` |
+| **Axiom & build hygiene** | Public Lean 4 theorems audited by `#print axioms` | **1585 / 1585** (0 `sorry`, 0 `native_decide`, 0 custom axioms; 106 zero-axiom) | `results/axiom_audit.json` |
 | **Proof split (Executable)** | Executable universal invariants (`∀`) / concrete `decide` checks | **106** universal + **49** `decide` (= **155**) | `results/axiom_audit.json` |
 | **Proof split (Level 3 Reasoning)** | Reasoning universal (`∀`) / finite exhaustive / concrete `decide` checks | **948** universal + **109** finite + **253** `decide` (= **1310**) | `results/axiom_audit.json` |
-| **Proof split (Graph & Audit)** | Graph/audit universal invariants (`∀`) / concrete `decide` checks | **28** universal + **30** `decide` (= **58**) | `results/axiom_audit.json` |
+| **Proof split (Graph & Audit)** | Graph/audit universal invariants (`∀`) / concrete `decide` checks | **77** universal + **43** `decide` (= **120**) | `results/axiom_audit.json` |
 | **Compile-time examples** | Hardcoded record/regression `example` checks (excluded from theorem count) | **119** | `results/axiom_audit.json` |
-| **Negative controls** | Deliberately false legal claims rejected by the Lean 4 kernel | **51 / 51** (`lean/NegativeControls/NC01..NC51.lean`) | `results/negative_controls.json` |
-| **Statutory Blueprint** | Automatically verified domain-to-theorem & NC coverage matrix | **31 / 31** nodes, **40** Lean modules (100%), **68** verified key theorems | `results/blueprint.json` |
+| **Negative controls** | Deliberately false legal claims rejected by the Lean 4 kernel | **59 / 59** (`lean/NegativeControls/NC01..NC59.lean`) | `results/negative_controls.json` |
+| **Statutory Blueprint** | Automatically verified domain-to-theorem & NC coverage matrix | **34 / 34** nodes, **43** Lean modules (100%), **80** verified key theorems | `results/blueprint.json` |
 | **Executable & reasoning scope** | Unified calculation engines + Level 3 reasoning modules (`TrLaw.ScopeManifest`) | **10** engines + **19** reasoning modules (16 expanded defeasible showcases) | `lean/TrLaw/ScopeManifest.lean` |
 | **Interpretation space (Level 3)** | KVKK m. 7 × 5651/VUK reading matrix + sensitivity witnesses + AY/TCK showcases | **256** cells (16×4×4; unique compliant `p4`, 4 witnesses, 8 AY/TCK cases) | `results/reasoning.json` |
 | **Golden parity & external oracle** | Lean golden vectors (`Lean–TS` parity + Lean temporal) / External legal benchmarks | **323** Lean vectors (**315** `Lean–TS` parity [40 reasoning] + **8** Lean temporal) / **47** external cases (23 direct-input + 24 compiled Lean showcase verdict/reason checks) | `results/golden_vectors.json`, `results/external_legal_cases.json` |
-| **Statute, reg & treaty checks** | Comment-stripped Lean + SHA-256 archived & excerpt-pinned checks | **152 / 152** (148 primary + 1 secondary reg + 2 treaties + 1 UN treaty-body comment; `152/152` `excerptSha256`, mode: `archive_sha256`) | `results/statute_anchors.json` |
-| **Historical first-print RG** | Original 1921–2011 Official Gazette / TBMM first-print SHA-256 checks | **15 / 15** (1921-04-04–2011-02-04; 7 unchanged, 6 amended/added, 1 repealed target) | `results/statute_anchors.json` |
+| **Statute, reg & treaty checks** | Comment-stripped Lean + SHA-256 archived & excerpt-pinned checks | **158 / 158** (154 primary + 1 secondary reg + 2 treaties + 1 UN treaty-body comment; `158/158` `excerptSha256`, mode: `archive_sha256`) | `results/statute_anchors.json` |
+| **Historical RG archive** | Original 1921–2026 Official Gazette / TBMM SHA-256 checks | **16 / 16** (1921-04-04–2026-07-31; 7 unchanged, 7 amended/added, 1 repealed target) | `results/statute_anchors.json` |
+| **Subclause tree & eval** | General `ProvisionNode` tree across all primary articles + 3-sample blind eval | **136,859** nodes (36,938 fıkra, 40,340 bent, 4,791 sub-bent); **8,778** refs (25.0% honest unresolved; Sample 1 frozen broad recall **4/14** [28.6%]; Sample 2 stratified offset consistency **40/40** & archive check **39/40**); **139** structural findings (Sample 3 unit-specific raw-text check: **76.7%**) | `results/subclause_audit.json`, `results/subclause_eval.json` |
+| **TBMM Bill Pre-Audit** | 5-layer bill parser (Python–TS 18/18 golden suite + trim-aware CSV guard + timeline parity) + 2024–2026 RG backtest | **14** enacted laws (438 frames, 696 ops, 89.1% defined), **12** teselsül shift hazards (linked to 533 `zaman` barriers), **26/26** leak-free exact-key pre-amendment matches (impact radius evaluated over 2026 consolidated graph) | `results/bill_preaudit.json`, `tools/billParser.ts` |
+| **Institution succession** | Dated & subject-scoped obsolete institution audit (incl. TİB dual-date witness) | **19** dated records across 29,204 active articles: **1,027** bridged (`.undet`), **302** ambiguous (`.undet`), **0** defunct risk (`.viol`), **14** historical (`.sat`) | `results/institutions_audit.json`, `schemas/institution_registry.json` |
 | **Historical date coverage** | Repeal/AYM dates & enabling-clause birth audit | **172/176** AYM (**97.7%**), **3,285/3,323** repealed (**98.9%**), **558** dated broken links, **16** unknown enabling dates | `results/summary.json` |
 | **Diachronic pattern scan** | 1921–2026 single-law first prints & same-law `v0 → 2026` creep | **991** laws (3,880,394 words, 19,361 matches); same **164** laws: **45.8 → 59.0** / 10k words (**+13.24**, all 8 families up) | `results/norm_grammar.json` |
 | **Level 1 citation linter** | Checked citations (949 primary + 9,451 secondary) | **38,147** (15,029 primary + 23,118 secondary; 991 amending + 535 boilerplate excluded) | `results/summary.json` |
@@ -62,7 +65,7 @@ In informal, interpretation-heavy domains like law, "formalizing legislation" ca
 | **Found by manual reading only** | **4** | Targeted manual corpus scan (`results/logical_errors_verified.json`), not Lean-proved. |
 | **Unverified LLM-as-judge readings** | **0** | None. No LLM judge is used to declare statutory faults. |
 
-> **Full-corpus runtime linter note:** `TrLaw.FullCorpus` (35,025 nodes, 15,029 active substantive primary edges) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems. Exact fault-list kernel theorems (`TrLaw.ExactFaultLists`) lock the spotlight subgraph. Note also that `tools/verify_statute_anchors.py` runs in `lean_and_excerpt_sha256_ci` mode on GitHub Actions (verifying comment-stripped Lean patterns, all **152/152** verbatim `excerptSha256` digests, and all **15/15** 1921–2011 RG first-print SHA-256 records), while `results/statute_anchors.json` records local `archive_sha256` verification hashes against full canonical statute files.
+> **Full-corpus runtime linter note:** `TrLaw.FullCorpus` (35,025 nodes, 15,029 active substantive primary edges) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems. Exact fault-list kernel theorems (`TrLaw.ExactFaultLists`) lock the spotlight subgraph. Note also that `tools/verify_statute_anchors.py` runs in `lean_and_excerpt_sha256_ci` mode on GitHub Actions (verifying comment-stripped Lean patterns, all **158/158** verbatim `excerptSha256` digests, and all **16/16** 1921–2026 RG archive SHA-256 records), while `results/statute_anchors.json` records local `archive_sha256` verification hashes against full canonical statute files.
 <!-- AUTO:METRICS_TABLE:END -->
 
 1. **Level 1 — Structural representation (broad coverage, compiled linter):** A deterministic citation graph extracted from **949 primary instruments** (Constitution, laws, KHKs, CBKs; **35,025 articles**) and **9,451 secondary regulations** (regulations, communiques, bylaws), totaling **38,147 checked substantive citations** and **8,309 direct enabling-authority (`dayanak`) edges** (amending clauses and effective-date/repeal boilerplate are excluded from fault totals and tracked separately). Used as a diagnostic linter for stale citations, repealed targets, Constitutional Court (AYM) deferred annulment cliffs, paragraph-level amendment impact, and structural drafting defects.
@@ -85,15 +88,18 @@ In informal, interpretation-heavy domains like law, "formalizing legislation" ca
 <!-- AUTO:BLUEPRINT_TABLE:START -->
 ### Independent Kernel Verification & Statutory Blueprint (`results/blueprint.json`)
 
-- **Zero-Mathlib Lean 4.36.0 kernel:** **1523/1523** public theorems audited by `#print axioms` (0 `sorry`, 0 `native_decide`, 0 custom axioms; 101 zero-axiom).
-- **Kernel rejection matrix:** **51/51** deliberately false statutory claims (`NC01`–`NC51`) rejected strictly by the Lean 4 kernel.
-- **Differential & text verification:** **323** Lean golden vectors (**315** Lean–TypeScript parity + **8** Lean temporal), **47** external legal benchmarks (23 direct-input + 24 compiled Lean showcase verdict/reason checks), **152** current statute/regulation/treaty checks (`152/152` `excerptSha256`), and **15/15** 1921–2011 Official Gazette first-print SHA-256 digests.
-- **Zero-drift Blueprint coverage:** **31/31** nodes across **40** theorem-bearing Lean modules (**100%** module & NC coverage, **68** key theorem citations checked in CI by `tools/check_blueprint.py --check`).
+- **Zero-Mathlib Lean 4.36.0 kernel:** **1585/1585** public theorems audited by `#print axioms` (0 `sorry`, 0 `native_decide`, 0 custom axioms; 106 zero-axiom).
+- **Kernel rejection matrix:** **59/59** deliberately false statutory claims (`NC01`–`NC59`) rejected strictly by the Lean 4 kernel.
+- **Differential & text verification:** **323** Lean golden vectors (**315** Lean–TypeScript parity + **8** Lean temporal), **47** external legal benchmarks (23 direct-input + 24 compiled Lean showcase verdict/reason checks), **158** current statute/regulation/treaty checks (`158/158` `excerptSha256`), and **16/16** 1921–2026 Official Gazette archive SHA-256 digests.
+- **Zero-drift Blueprint coverage:** **34/34** nodes across **43** theorem-bearing Lean modules (**100%** module & NC coverage, **80** key theorem citations checked in CI by `tools/check_blueprint.py --check`).
 
 | Level | Legal Domain & Statutes | Lean 4 Modules | Theorems | Negative Controls |
 | --- | --- | --- | ---: | --- |
 | **L1** | Primary Statutory Graph, Temporal Validity, and AYM Annulment Boundaries (`1921-2026 Temel Mevzuat Korpusu; AYM İptal Rejimi; KHK/CBK`) | `Schema`, `Temporal`, `CoreCodes`, `Linter`, `ParagraphImpact` | **34** | - |
 | **L1** | Secondary Legislation Enabling Audit, Text Reader, and Exact Fault Lists (`Yönetmelik / Tebliğ / Tüzük; 7201 m. 7/a; 2935 OHAL`) | `Secondary`, `LogicalErrors`, `EnhancementsAudit`, `TextReader`, `ExactFaultLists` | **24** | `NC11` |
+| **L1** | Subclause-Resolution ProvisionNode Tree and Impact Analysis (`35.025 Kanonik Madde; 136.859 ProvisionNode; Yönetmelik m. 13 Bent/Alt-Bent`) | `SubclauseImpact` | **19** | `NC52`, `NC53` |
+| **L1** | Five-Layer TBMM Bill Pre-Audit, Renumbering Shift, and Effective-Date Kernel (`10 CBK m. 7; 2709 AY m. 153/3-4; 2024-2026 14 Kanun Geriye Dönük Testi`) | `BillPreAudit` | **27** | `NC54`, `NC55`, `NC58`, `NC59` |
+| **L1** | Dated and Subject-Scoped Obsolete Institution Succession Registry and Audit (`2709 AY Geçici m. 21/G; 703 KHK m. 216-218; 7590 m. 27/2-ı (TİB)`) | `InstitutionSuccession` | **16** | `NC56`, `NC57` |
 | **L2** | Law No. 2429 Public Holidays, Religious Calendar, and Half-Day Eve Core (`2429 m. 1-2; 2020-2035 Dini Bayram Takvimi`) | `Codes.Tatiller2429` | **16** | `NC01` |
 | **L2** | Law No. 2577 IYUK Deadlines, Judicial Recess, and Arts. 10-11 Petition Flow (`2577 İYUK m. 7, 8, 10, 11, 61`) | `ExecutablePilot` | **8** | - |
 | **L2** | Law No. 6100 HMK Deadlines, Judicial Recess, and Law 7201 Art. 7/a e-Service (`6100 HMK m. 90-94, 102-104; 7201 m. 7/a`) | `Codes.Hmk6100` | **10** | `NC02` |
@@ -125,7 +131,7 @@ In informal, interpretation-heavy domains like law, "formalizing legislation" ca
 | **L3** | Foreign Judgment Recognition/Enforcement, Art. 58 Reciprocity Carve-Out, and Art. 59 Retroactivity (`5718 MÖHUK m. 50, 54-56, 58-59; 5490 m. 27/A-3; Yargıtay İBBGK 2012/1`) | `Reasoning.ForeignJudgmentRecognitionDefeasible` | **83** (4 readings) | `NC50`, `NC51` |
 <!-- AUTO:BLUEPRINT_TABLE:END -->
 
-In addition to the 155 executable calculator theorems and 1,310 Level 3 reasoning theorems, **58 graph, text-reader, and audit theorem declarations** (28 universal invariants + 30 concrete `decide` checks; **1,523/1,523** public theorems verified axiom-clean by `tools/audit_axioms.py`, plus **119** compile-time `example` regression checks excluded from theorem totals, **192** Lake build jobs, **323** Lean golden vectors [**315** Lean–TypeScript parity + **8** Lean temporal], **47** external legal benchmark cases [23 direct-input + 24 compiled Lean showcase verdict/reason checks], **51** kernel-rejected negative controls, and **152** statute/regulation/treaty/comment anchors with CI `excerptSha256` & metadata verification) compile with zero `sorry` and zero warnings, including:
+In addition to the 155 executable calculator theorems and 1,310 Level 3 reasoning theorems, **120 graph, subclause, bill pre-audit, institution-succession, text-reader, and audit theorem declarations** (**1,585/1,585** public theorems verified axiom-clean by `tools/audit_axioms.py`, plus **119** compile-time `example` regression checks excluded from theorem totals, **201** Lake build jobs, **323** Lean golden vectors [**315** Lean–TypeScript parity + **8** Lean temporal], **47** external legal benchmark cases [23 direct-input + 24 compiled Lean showcase verdict/reason checks], **59** kernel-rejected negative controls, **34** verified Blueprint nodes across **43** Lean modules, and **158** statute/constitution/KHK/CBK/RG/regulation/treaty/comment anchors with CI `excerptSha256` & metadata verification) compile with zero `sorry` and zero warnings, including:
 - `results/norm_grammar.json`: empirical taxonomy of **25 legal operator sub-functions** across **29,111 active substantive articles in 944 primary instruments** (**18,951** extracted matches; audited on **176** instrument-stratified evaluation-pool items -> **164/176 = 93.2%** unweighted, **136/147 = 92.5%** on strictly non-overlapping fresh items, and **92.4%** occurrence-weighted composite).
 - `TrLaw.TextReader`: pure Lean 4 kernel text-to-value pilot reading verbatim clauses of **7201 m. 7/a**, **2577 İYUK m. 7/1**, historical corrected **2004/8 Communique** `"bir (2)"`, and universal calendar-validity theorems (`isValidCalendarDate_rejects_*`) backed by compile-time `example` checks on 7 secondary-legislation and 5 board-decision impossible dates.
 - `TrLaw.ExactFaultLists`: exact sorted `(source, target)` equality theorems locking the spotlight subgraph against silent drift.
@@ -147,6 +153,9 @@ lean/
     Temporal.lean            # Paragraph- and date-aware AYM annulment evaluator
     Linter.lean              # Repeal impact & orphan analysis
     ParagraphImpact.lean     # Direct / general / neighbor paragraph impact classifier
+    SubclauseImpact.lean     # ProvisionNode subclause-tree impact & well-formed path kernel
+    BillPreAudit.lean        # TBMM bill teselsul shift, CBK 10 m.7 & AY m.153/3-4 timeline kernel
+    InstitutionSuccession.lean # Dated & subject-scoped obsolete-institution succession kernel
     LogicalErrors.lean       # 8 structural fault checkers & extracted record checks
     EnhancementsAudit.lean   # Birth-time validity, event ledger & orphan delegations
     TextReader.lean          # Verbatim Turkish text-to-value pilot (pure kernel)
@@ -155,18 +164,22 @@ lean/
     ExecutablePilot.lean     # 2577 IYUK deadline engine
     Codes/                   # Tatiller2429, Hmk6100, IsKanunu4857, IsKanunuM31Istisna, Tck5237, Gvk193, Tmk4721, Infaz5275, Emeklilik5510, MirasTenkis4721
     Reasoning/               # 19 Level 3 defeasible reasoning modules + Export.lean
-    NegativeControls/        # 51 deliberately false statutory claims (NC01..NC51) rejected by the Lean 4 kernel
+    NegativeControls/        # 59 deliberately false statutory claims (NC01..NC59) rejected by the Lean 4 kernel
     Corpus/Shard0..7.lean    # Compiled primary graph (35,025 nodes)
     Secondary/Shard0..7.lean # Compiled secondary graph (9,451 docs, 23,118 edges)
 results/
   summary.json               # Aggregate corpus and audit counts
-  axiom_audit.json           # Full `#print axioms` & 3-layer proof breakdown (1,523/1,523 clean)
-  blueprint.json             # Verified 31-node Turkish statutory Blueprint & theorem coverage matrix
-  negative_controls.json     # 51/51 kernel-rejected negative control audit results
+  axiom_audit.json           # Full `#print axioms` & 3-layer proof breakdown (1,585/1,585 clean)
+  blueprint.json             # Verified 34-node Turkish statutory Blueprint & theorem coverage matrix
+  negative_controls.json     # 59/59 kernel-rejected negative control audit results
   reasoning.json             # 256-cell KVKK x 5651/VUK matrix + 16 expanded Level 3 showcases
   golden_vectors.json        # 323 Lean golden vectors (315 Lean-TS parity + 8 Lean temporal)
   external_legal_cases.json  # 47 external legal benchmark cases (23 direct-input + 24 compiled Lean showcase verdict/reason checks)
-  statute_anchors.json       # 152 SHA-256 & excerptSha256 verified checks (148 statutes + 1 reg + 2 treaties + 1 UN comment) + 15 RG first prints
+  statute_anchors.json       # 158 SHA-256 & excerptSha256 verified checks (154 primary + 1 reg + 2 treaties + 1 UN comment) + 16 RG archive digests
+  subclause_audit.json       # 35,025-article ProvisionNode tree (136,859 nodes) & subclause audit
+  subclause_eval.json        # 3-sample deterministic evaluation (0 LLM judge)
+  bill_preaudit.json         # 14-law 2024-2026 RG bill pre-audit backtest (696 ops, 26/26 pre-amendment matches, 533 barriers)
+  institutions_audit.json    # 19-record dated obsolete-institution succession audit (incl. TIB dual-date witness)
   norm_grammar.json          # 25 legal operator sub-functions across 944 primary instruments & audit stats
   extractor_eval.json        # Primary (v1->v2, 15 regression tests), secondary (n=25), & board (n=20) eval
   provenance_corrections.json # TR-V01..TR-V20 provenance, corrections log & rejected candidates
@@ -175,15 +188,21 @@ results/
   logical_errors_verified.json # 32 verified structural/logical fault records (incl. 7 impossible dates)
   simplification.json        # Citation-chain depth, bulk-repair clusters & expired-window candidates
   boards_summary.json        # KVKK (382) & Competition Authority (10,358) tertiary board-decision stats
+schemas/
+  bill_ops_schema.json       # Versioned contract for 26 atomic bill ops, tree & institution relations
+  bill_parser_golden.json    # 18 shared bill parser golden vectors (incl. omnibus multi-target & compound frames)
+  institution_registry.json  # 19 dated & subject-scoped obsolete institution succession records
 tools/
   leanCalculators.ts         # Browser/Node TypeScript calculators verified against Lean golden vectors
-  draftingChecker.ts         # Document-type-aware drafting checker (Yonetmelik m.13 & m.1/3)
-  trlaw-tool.mjs             # Zero-dependency CLI JSON + stdio MCP server (Node 22+)
+  billParser.ts              # TBMM frame-article parser, Lean-parity timeline check & trim-aware CSV guard
+  draftingChecker.ts         # Document-type-aware drafting checker (Yonetmelik m.13 multi-letter bents & m.1/3)
+  trlaw-tool.mjs             # Zero-dependency CLI JSON + stdio MCP server (Node 22+, incl. trlaw_lint_bill)
   verify_golden.mjs          # Verifies 315/315 Lean-TS parity vectors (+ 8 Lean temporal vectors = 323 total)
   verify_external_cases.mjs  # Verifies 47 external legal benchmark cases (status, kernel reasons & computed details)
-  verify_statute_anchors.py  # Verifies all 152 anchors (Lean patterns, metadata parity, CI excerptSha256 & optional archiveSha256)
+  verify_bill_parser_parity.mjs # Verifies 18/18 TypeScript bill parser golden suite + trim-aware CSV guard + timeline parity
+  verify_statute_anchors.py  # Verifies all 158 anchors (Lean patterns, metadata parity, CI excerptSha256 & --archive-dir/--rg-dir)
   audit_axioms.py            # Runs `#print axioms` & zero-`sorry`/`native_decide` audit on all theorems
-  run_negative_controls.py   # Runs all 51 negative controls and asserts strict Lean 4 kernel rejection
+  run_negative_controls.py   # Runs all 59 negative controls and asserts strict Lean 4 kernel rejection
   check_blueprint.py         # Verifies 100% module/NC coverage and every Blueprint key theorem citation
   render_docs.py             # Auto-renders & checks README.md / CORRECTIONS.md / REPRODUCE.md from `results/*.json`
 REPRODUCE.md                 # Step-by-step reproduction and official verification guide
@@ -233,6 +252,7 @@ Bu depo, Türk mevzuatı üzerinde Lean 4 (v4.36.0) ile yürütülen iki ayrı k
 
 <!-- AUTO:TR_SUMMARY:START -->
 - **Metin taraması ve atıf linter'ı (Düzey 1):** 949 temel mevzuat (35,025 madde) ile 9,451 ikincil düzenlemedeki **38,147** atıf (15,029 birincil + 23,118 ikincil) incelendi; **991** değişiklik maddesi kenarı ile **535** yürürlük/yürütme/ilga kenarı kusur grafından ayrı tutuldu. Bulgular açıkça ayrıştırıldı: **8** çekirdek-kanıtlı vitrin ihlali (`TrLaw.ExactFaultLists`), **1,141** birincil + **1,443** ikincil derlenmiş çalışma-zamanı linter bulgusu, resmi metinden tek tek doğrulanmış **72** gerçek vaka (20 birincil + 20 ikincil + 32 yapısal/mantıksal vaka), yalnız okumayla bulunan **4** vaka ve **0** doğrulanmamış LLM okuması. Sabit tohumlu (`seed=20261209`) 35 maddelik birincil ölçümde v2 iyileştirmesiyle kesinlik **%100.0**, duyarlılık **%93.8** (v1 başlangıç: %85,7 / %37,5) ölçüldü; ayrıca ikincil mevzuatta 25 kenarlık kör örneklemde kesinlik **%100** (işaretli kenarlarda gerçek risk **8/10**) ve kurul kararlarında 20 pasajlık kör örneklemde kesinlik **%100** elde edildi (`results/extractor_eval.json`).
-- **Çalıştırılabilir hesap çekirdekleri ve Düzey 3 hukuki muhakeme (Düzey 1.5, 2 ve 3):** **10** birleşik hesap çekirdeği ile **19** Düzey 3 hukuki muhakeme modülünde (`Verdict`, `Kvkk5651Readings`, `NormHierarchyTemporal`, `DefeasibleDeontic`, iş güvencesi, sözleşmeler/GİK/TKHK, idari yargı/YD, temel haklar/AYM bireysel başvuru, kanun boşluğu/içtihat bağlayıcılığı, ticaret/genel kurul/VUK/KDV, tüketici/kira/zamanaşımı/FSEK, icra şikayet/itiraz/haczedilmezlik, HMK dava şartları/istinaf-temyiz/tahkim, konkordato mühleti, kısmi dava/7589/ıslah, tasarrufun iptali/7571, kefalet/eş rızası/aval, ihtiyati haciz ve MÖHUK tanıma/tenfiz) toplam **1523** açık teoremin tamamı (**1523/1523**) `#print axioms` ile aksiyom-temiz doğrulandı (**155** hesap + **1310** muhakeme [**948** evrensel + **109** sonlu tüketici + **253** `decide`] + **58** graf/denetim teoremi; ayrıca **119** derleme-zamanı `example` kaydı ayrı tutulur). Bilerek yanlış kurulan **51/51** negatif kontrol (`lean/NegativeControls/`) Lean 4 çekirdeği tarafından reddedildi. **31/31** düğümlük mevzuat Blueprint matrisi (**40** modül, **68** doğrulanmış kilit teorem bağlantısı), **323** Lean altın vektörü (**315** Lean–TypeScript parite [**40** muhakeme dahil] + **8** Lean zamansal), **47** dış hukuki referans vakası (23 doğrudan girdili + 24 derlenmiş Lean vitrin hüküm/gerekçe kodu kontrolü), **152** SHA-256 ve `excerptSha256` destekli güncel metin kontrolü (148 kanun + 1 yönetmelik + 2 uluslararası sözleşme + 1 BM komite genel yorumu) ve 1921–2011 arası **15/15** ilk Resmi Gazete/TBMM baskısı SHA-256 doğrulaması (tarihsel yürürlük kapsamı: **172/176** AYM iptal, **3,285/3,323** mülga düğüm, **558** tarihli kırık atıf, **16** bilinmeyen dayanak tarihi) GitHub Actions CI hattında sıfır açık kanıt ve sıfır uyarıyla derlendi.
+- **Çalıştırılabilir hesap çekirdekleri ve Düzey 3 hukuki muhakeme (Düzey 1.5, 2 ve 3):** **10** birleşik hesap çekirdeği ile **19** Düzey 3 hukuki muhakeme modülünde (`Verdict`, `Kvkk5651Readings`, `NormHierarchyTemporal`, `DefeasibleDeontic`, iş güvencesi, sözleşmeler/GİK/TKHK, idari yargı/YD, temel haklar/AYM bireysel başvuru, kanun boşluğu/içtihat bağlayıcılığı, ticaret/genel kurul/VUK/KDV, tüketici/kira/zamanaşımı/FSEK, icra şikayet/itiraz/haczedilmezlik, HMK dava şartları/istinaf-temyiz/tahkim, konkordato mühleti, kısmi dava/7589/ıslah, tasarrufun iptali/7571, kefalet/eş rızası/aval, ihtiyati haciz ve MÖHUK tanıma/tenfiz) toplam **1585** açık teoremin tamamı (**1585/1585**) `#print axioms` ile aksiyom-temiz doğrulandı (**155** hesap + **1310** muhakeme [**948** evrensel + **109** sonlu tüketici + **253** `decide`] + **120** graf/denetim teoremi; ayrıca **119** derleme-zamanı `example` kaydı ayrı tutulur). Bilerek yanlış kurulan **59/59** negatif kontrol (`lean/NegativeControls/`) Lean 4 çekirdeği tarafından reddedildi. **34/34** düğümlük mevzuat Blueprint matrisi (**43** modül, **80** doğrulanmış kilit teorem bağlantısı), **323** Lean altın vektörü (**315** Lean–TypeScript parite [**40** muhakeme dahil] + **8** Lean zamansal), **47** dış hukuki referans vakası (23 doğrudan girdili + 24 derlenmiş Lean vitrin hüküm/gerekçe kodu kontrolü), **158** SHA-256 ve `excerptSha256` destekli güncel metin kontrolü (154 kanun + 1 yönetmelik + 2 uluslararası sözleşme + 1 BM komite genel yorumu) ve 1921–2026 arası **16/16** Resmi Gazete/TBMM arşivi SHA-256 doğrulaması (tarihsel yürürlük kapsamı: **172/176** AYM iptal, **3,285/3,323** mülga düğüm, **558** tarihli kırık atıf, **16** bilinmeyen dayanak tarihi) GitHub Actions CI hattında sıfır açık kanıt ve sıfır uyarıyla derlendi.
+- **Düzey 1 bent çözünürlüğü, TBMM teklif ön-denetimi ve kurum halefiyeti:** 35.025 kanonik madde **136,859** `ProvisionNode` düğümüne ayrıştırıldı (**8,778** alt-birim atfı, **%25.0** belirsiz oranı, **139** yapısal bulgu; 3 örneklemli değerlendirmede Örneklem 1 geniş kapsama **4/14** [%28.6], Örneklem 2 ofset iç-tutarlılığı **40/40** ve arşiv varlık kontrolü **39/40**, Örneklem 3 birim-özgü ham metin teyidi **%76.7**). 5 katmanlı TBMM teklif ön-denetçisi (`tools/billParser.ts` + `trlaw_lint_bill`, **18/18** altın vektör + baştaki boşluk/satır-sonu dahil CSV formül koruması) 2024–2026 arası **14** gerçek RG kanunu üzerinde sınandı (**438** çerçeve madde, **696** işlem, **12** teselsül kayması, **533** `zaman` bariyeri, **26/26** sızıntısız değişiklik-öncesi kesin-anahtar eşleşmesi; etki yarıçapı güncel 2026 grafı üzerinden hesaplanır). Tarihli kurum halefiyeti denetimi (**19** sicil kaydı, 30.07.2026 BTK → 31.07.2026 7590 m. 27/2-ı Siber Güvenlik Başkanlığı TİB çift-tarih tanığı dahil) **1,027** geçişle köprülenen (`.undet`), **302** çoklu/görev-alanı halefi (`.undet`) ve **0** halefsiz yetki riski (`.viol`) ayırdı.
 <!-- AUTO:TR_SUMMARY:END -->
 - **Sınırlar ve şeffaflık:** Düzeltilen önceki hatalar ve elenen adaylar `CORRECTIONS.md` dosyasında kayıtlıdır. Etkileşimli web arayüzü [derleme.mfurkan.dev](https://derleme.mfurkan.dev) (Türkçe) ve [derleme.mfurkan.dev/en/](https://derleme.mfurkan.dev/en/) (İngilizce) adreslerindedir ([5275 İnfaz](https://derleme.mfurkan.dev/infaz-hesabi/), [5510 Emeklilik ve EYT](https://derleme.mfurkan.dev/emeklilik-eyt/), [4721 Miras ve Tenkis](https://derleme.mfurkan.dev/miras-tenkis/), [İstisnalar ve kalıplar](https://derleme.mfurkan.dev/istisna-ve-islecler/)).

@@ -1,13 +1,13 @@
 {
-  "verifiedDate": "2026-12-12",
-  "totalAnchors": 152,
-  "primaryStatuteAnchors": 148,
+  "verifiedDate": "2026-12-13",
+  "totalAnchors": 158,
+  "primaryStatuteAnchors": 154,
   "secondaryRegulationAnchors": 1,
   "internationalTreatyAnchors": 2,
   "unTreatyBodyCommentAnchors": 1,
-  "excerptSha256VerifiedCount": 152,
+  "excerptSha256VerifiedCount": 158,
   "archiveVerified": true,
-  "archiveVerifiedPrimaryCount": 148,
+  "archiveVerifiedPrimaryCount": 154,
   "verificationMode": "archive_sha256",
   "allPassed": true,
   "anchors": [
@@ -2099,6 +2099,91 @@
       "lastAmendmentDate": null
     },
     {
+      "id": "ay2709-gecici21-g-yetki",
+      "sourceType": "primary_statute",
+      "law": "2709",
+      "lawName": "2709 sayili Turkiye Cumhuriyeti Anayasasi",
+      "article": "Gecici Madde 21/G",
+      "leanModule": "TrLaw.InstitutionSuccession",
+      "ruleSummary": "Anayasa Gecici m. 21/G uyarinca Basbakanlik ve Bakanlar Kurulu yetkilerinin ilgili mevzuat degisinceye kadar Cumhurbaskani tarafindan kullanilmasi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "542bbf8bac0eecec32c09c1586f93f628a76596503ed7a4f18e6509c02804aa6",
+      "excerptSha256": "c726be493c8ca6c6363ee697cf6e38da7055286867e38ddd97d6fc47510a5283",
+      "lastAmendmentDate": "21/1/2017"
+    },
+    {
+      "id": "ay2709-m153-f3-4-erteleme",
+      "sourceType": "primary_statute",
+      "law": "2709",
+      "lawName": "2709 sayili Turkiye Cumhuriyeti Anayasasi",
+      "article": "Madde 153/3-4",
+      "leanModule": "TrLaw.BillPreAudit",
+      "ruleSummary": "Anayasa m. 153/3 uyarinca AYM iptal kararinin yayimda veya en cok bir yillik erteleme sonunda yururlukten kaldirma etkisi ve m. 153/4 hukuki boslugu oncelikle doldurma yukumlulugu",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "589c0212c950e92dac3af8f0261369f8dc0b72256b757302e918a35291df0ed6",
+      "excerptSha256": "0b0a6dcb3a7f1f5c9e14e4654cfbf378d008944f9ad56617828d4b2f659dbd07",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "cbk10-m7-yayim-yururluk",
+      "sourceType": "primary_statute",
+      "law": "cbk-10",
+      "lawName": "10 sayili Resmi Gazete Hakkinda Cumhurbaskanligi Kararnamesi",
+      "article": "Madde 7/1",
+      "leanModule": "TrLaw.BillPreAudit",
+      "ruleSummary": "10 sayili CBK m. 7/1 uyarinca ayri yururluk tarihi belirtilmeyen kanun ve duzenlemelerin Resmi Gazete'de yayimlandigi gun yururluge girmesi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "95bbacbdcb341a72d61f6221dfd2c17592b50680b12e94a55bd9598433062491",
+      "excerptSha256": "5e774e845f4db86134dd61b0beb998f3359f42b70ec132ea78a855748c0c6f98",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "khk703-m216-kurum-atif",
+      "sourceType": "primary_statute",
+      "law": "khk-703",
+      "lawName": "703 sayili Anayasada Yapilan Degisikliklere Uyum Saglanmasi Amaciyla KHK",
+      "article": "Madde 216",
+      "leanModule": "TrLaw.InstitutionSuccession",
+      "ruleSummary": "703 sayili KHK m. 216 uyarinca mulga bakanlik ve kurum atiflarinin CBK'larda karsilik gosterilen kurumlara yonlendirilmesi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "19a161162a133bad4e4aa6312d2efac6219150b218463d3cf3c47ad7bc5bee30",
+      "excerptSha256": "d5d7ae1dda2bd73157fe101d5012953bbc3449308b21448d122a45ba9c9c0e2b",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "khk703-m218-basbakanlik-atif",
+      "sourceType": "primary_statute",
+      "law": "khk-703",
+      "lawName": "703 sayili Anayasada Yapilan Degisikliklere Uyum Saglanmasi Amaciyla KHK",
+      "article": "Madde 218",
+      "leanModule": "TrLaw.InstitutionSuccession",
+      "ruleSummary": "703 sayili KHK m. 218 uyarinca Basbakanlik merkez teskilatinin kapatilmasi ve atiflarin gorev alanina gore yonlendirilmesi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "0bda336f9150272d18ad1b0bf59e705fd9c12a2640b39f042067d7ae186a0513",
+      "excerptSha256": "6419c78ce8eb61838377ad11aeef2590b8d132054bf15905098a4cda339497d1",
+      "lastAmendmentDate": null
+    },
+    {
+      "id": "law7590-m27-f2-i-tib-siber",
+      "sourceType": "primary_statute",
+      "law": "7590",
+      "lawName": "7590 sayili Bazi Kanun ve KHK'lerde Degisiklik Yapilmasina Dair Kanun",
+      "article": "Madde 27/2-ı ve Madde 26 (RG 31.07.2026/33326)",
+      "leanModule": "TrLaw.InstitutionSuccession",
+      "ruleSummary": "7590 sayili Kanun m. 27/2-ı ve m. 26 (7545 Gecici m. 2) ile 31.07.2026'da TIB atiflarinin BTK'dan Siber Guvenlik Baskanligina gecisi",
+      "leanMatched": true,
+      "statuteTextMatched": true,
+      "articleSha256": "72834b8447581a65e36ca2aa4c2c56417966bc384ab53afbbe95e535161fc673",
+      "excerptSha256": "4e33c93f5448014d04100b8910a8f97fa11240e3a38a74256a9f642dd896f99e",
+      "lastAmendmentDate": null,
+      "officialReference": "https://www.resmigazete.gov.tr/eskiler/2026/07/20260731-2.htm"
+    },
+    {
       "id": "echr-art15-f2-nonderogable",
       "sourceType": "international_treaty",
       "law": "ECHR",
@@ -2146,12 +2231,12 @@
   ],
   "historicalFirstPrint": {
     "archiveVerified": true,
-    "totalEntries": 15,
-    "verifiedCount": 15,
+    "totalEntries": 16,
+    "verifiedCount": 16,
     "earliestRgDate": "1921-04-04",
-    "latestRgDate": "2011-02-04",
+    "latestRgDate": "2026-07-31",
     "unchangedSinceFirstPrintCount": 7,
-    "amendedOrAddedSinceFirstPrintCount": 6,
+    "amendedOrAddedSinceFirstPrintCount": 7,
     "repealedSourceVerifiedCount": 1,
     "items": [
       {
@@ -2363,6 +2448,20 @@
         "firstPrintMatched": true,
         "archiveFileSha256": "6380512596c92a7bf25cdfaad37df12c78fe0fbe6109cab44d0fe58581ebfde8",
         "archiveFileBytes": 850700
+      },
+      {
+        "id": "hist-7590-2026-m27-tib",
+        "law": "7590",
+        "lawName": "7590 sayili Bazi Kanun ve KHK'lerde Degisiklik Yapilmasina Dair Kanun",
+        "article": "Madde 26 ve Madde 27/2-ı (TIB -> Siber Guvenlik Baskanligi)",
+        "rgDate": "2026-07-31",
+        "rgNumber": "33326",
+        "sourceKind": "official_gazette_archive_html",
+        "evolutionKind": "amended_since_first_print",
+        "comparisonSummary": "31.07.2026/33326 Resmi Gazete yayimi ile 5651 Ek m. 3/2 ve 7545 Gecici m. 2 uzerinden TIB atif halefiyeti BTK'dan Siber Guvenlik Baskanligina gecti",
+        "firstPrintMatched": true,
+        "archiveFileSha256": "72834b8447581a65e36ca2aa4c2c56417966bc384ab53afbbe95e535161fc673",
+        "archiveFileBytes": 131929
       }
     ]
   }

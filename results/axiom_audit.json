@@ -1,18 +1,18 @@
 {
-  "auditedDate": "2026-12-12",
+  "auditedDate": "2026-12-13",
   "leanVersion": "4.36.0",
-  "totalPublicTheorems": 1523,
-  "axiomCleanTheorems": 1523,
-  "zeroAxiomTheorems": 101,
+  "totalPublicTheorems": 1585,
+  "axiomCleanTheorems": 1585,
+  "zeroAxiomTheorems": 106,
   "allowedAxioms": [
     "Classical.choice",
     "Quot.sound",
     "propext"
   ],
   "axiomUsageCounts": {
-    "propext": 1422,
-    "Classical.choice": 206,
-    "Quot.sound": 375
+    "propext": 1479,
+    "Classical.choice": 241,
+    "Quot.sound": 414
   },
   "sorryCount": 0,
   "nativeDecideCount": 0,
@@ -25,13 +25,21 @@
     "reasoningFiniteExhaustive": 109,
     "reasoningConcreteDecideChecks": 253,
     "reasoningTotal": 1310,
-    "graphAuditUniversalInvariants": 28,
-    "graphAuditConcreteDecideChecks": 30,
-    "graphAuditTotal": 58,
+    "graphAuditUniversalInvariants": 77,
+    "graphAuditConcreteDecideChecks": 43,
+    "graphAuditTotal": 120,
     "compileTimeExamples": 119,
     "fullCorpusRuntimeLinterNote": "TrLaw.FullCorpus (35,025 nodes) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems."
   },
   "modules": [
+    {
+      "module": "TrLaw.BillPreAudit",
+      "theoremCount": 27,
+      "universalCount": 20,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 7,
+      "exampleCount": 0
+    },
     {
       "module": "TrLaw.Codes.Emeklilik5510",
       "theoremCount": 22,
@@ -143,6 +151,14 @@
       "finiteExhaustiveCount": 0,
       "concreteDecideCount": 3,
       "exampleCount": 6
+    },
+    {
+      "module": "TrLaw.InstitutionSuccession",
+      "theoremCount": 16,
+      "universalCount": 10,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 6,
+      "exampleCount": 0
     },
     {
       "module": "TrLaw.Linter",
@@ -334,6 +350,14 @@
       "universalCount": 4,
       "finiteExhaustiveCount": 0,
       "concreteDecideCount": 2,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.SubclauseImpact",
+      "theoremCount": 19,
+      "universalCount": 19,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 0,
       "exampleCount": 0
     },
     {

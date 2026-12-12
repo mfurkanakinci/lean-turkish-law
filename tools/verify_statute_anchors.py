@@ -1696,6 +1696,75 @@ ANCHORS: list[dict[str, Any]] = [{'id': 'tck5237-m31-f2-cap9',
   'leanPatterns': ['def\\s+evalResJudicataTemporalEffect'],
   'articleFile': 'madde-059.md',
   'statutePhrases': ['yabancı mahkeme kararının kesinleştiği andan itibaren hüküm ifade eder']},
+ {'id': 'ay2709-gecici21-g-yetki',
+  'sourceType': 'primary_statute',
+  'law': '2709',
+  'article': 'Gecici Madde 21/G',
+  'leanModule': 'TrLaw.InstitutionSuccession',
+  'leanFile': 'TrLaw/InstitutionSuccession.lean',
+  'leanPatterns': ['authorityExercise', 'def\\s+evalInstitutionMention'],
+  'articleFile': 'gecici-madde-021.md',
+  'statutePhrases': ['Başbakanlık ve Bakanlar Kuruluna verilen yetkiler, ilgili mevzuatta '
+                     'değişiklik yapılıncaya kadar Cumhurbaşkanı tarafından kullanılır']},
+ {'id': 'ay2709-m153-f3-4-erteleme',
+  'sourceType': 'primary_statute',
+  'law': '2709',
+  'article': 'Madde 153/3-4',
+  'leanModule': 'TrLaw.BillPreAudit',
+  'leanFile': 'TrLaw/BillPreAudit.lean',
+  'leanPatterns': ['def\\s+evalBillTimeline',
+                   'aymPostponementExceedsOneYear',
+                   'aymLegalVacuumRisk'],
+  'articleFile': 'madde-153.md',
+  'statutePhrases': ['iptal kararlarının Resmî Gazetede yayımlandığı tarihte yürürlükten kalkar',
+                     'yayımlandığı günden başlayarak bir yılı geçemez']},
+ {'id': 'cbk10-m7-yayim-yururluk',
+  'sourceType': 'primary_statute',
+  'law': 'cbk-10',
+  'article': 'Madde 7/1',
+  'leanModule': 'TrLaw.BillPreAudit',
+  'leanFile': 'TrLaw/BillPreAudit.lean',
+  'leanPatterns': ['def\\s+resolveEffectiveDate',
+                   'theorem\\s+cbk10_m7_default_effective_is_publication'],
+  'articleFile': 'madde-007.md',
+  'statutePhrases': ['ayrıca bir yürürlük tarihi belirtilmemiş ise Resmî Gazete’de yayımlandığı '
+                     'gün yürürlüğe girer']},
+ {'id': 'khk703-m216-kurum-atif',
+  'sourceType': 'primary_statute',
+  'law': 'khk-703',
+  'article': 'Madde 216',
+  'leanModule': 'TrLaw.InstitutionSuccession',
+  'leanFile': 'TrLaw/InstitutionSuccession.lean',
+  'leanPatterns': ['referenceRedirection', 'def\\s+evalInstitutionMention'],
+  'articleFile': 'madde-216.md',
+  'statutePhrases': ['bakanlıklar ile kamu kurum ve kuruluşlarına yapılan atıflar Cumhurbaşkanlığı '
+                     'kararnamelerinde bunlara karşılık olarak belirtilen']},
+ {'id': 'khk703-m218-basbakanlik-atif',
+  'sourceType': 'primary_statute',
+  'law': 'khk-703',
+  'article': 'Madde 218',
+  'leanModule': 'TrLaw.InstitutionSuccession',
+  'leanFile': 'TrLaw/InstitutionSuccession.lean',
+  'leanPatterns': ['theorem\\s+multiple_active_transitions_yield_undet', 'referenceRedirection'],
+  'articleFile': 'madde-218.md',
+  'statutePhrases': ['Başbakanlığa yapılan atıflar Cumhurbaşkanlığına veya görev ve faaliyet '
+                     'alanlarına göre ilgili bakanlıklara ve kuruluşlara yapılmış sayılır']},
+ {'id': 'law7590-m27-f2-i-tib-siber',
+  'sourceType': 'primary_statute',
+  'law': '7590',
+  'article': 'Madde 27/2-ı ve Madde 26 (RG 31.07.2026/33326)',
+  'leanModule': 'TrLaw.InstitutionSuccession',
+  'leanFile': 'TrLaw/InstitutionSuccession.lean',
+  'leanPatterns': ['def\\s+tibTransitions',
+                   'theorem\\s+tib_2026_07_30_resolves_btk',
+                   'theorem\\s+tib_2026_07_31_resolves_siber_guvenlik',
+                   'theorem\\s+tib_dual_date_distinct_successors'],
+  'rgRelFile': '2026/20260731-2.htm',
+  'officialReference': 'https://www.resmigazete.gov.tr/eskiler/2026/07/20260731-2.htm',
+  'statutePhrases': ['Ek 3 üncü maddesinin ikinci fıkrasında yer alan “Bilgi Teknolojileri ve '
+                     'İletişim Kurumuna” ibaresi “Siber Güvenlik Başkanlığına” şeklinde',
+                     'Telekomünikasyon İletişim Başkanlığına yapılan atıflar Siber Güvenlik '
+                     'Başkanlığına']},
  {'id': 'echr-art15-f2-nonderogable',
   'sourceType': 'international_treaty',
   'law': 'ECHR',
@@ -1736,6 +1805,23 @@ ANCHORS: list[dict[str, Any]] = [{'id': 'tck5237-m31-f2-cap9',
                      'to derogate from it during a state of emergency',
                      'this is a right to which the covenant permits no exception or restriction']}]
 
+HIST_REL_FILES: dict[str, tuple[str, str]] = {'hist-66-1921-rg9': ('wayback', 'u0003.pdf'),
+ 'hist-2004-1932-rg2128': ('wayback', 'u0089.pdf'),
+ 'hist-2644-1934-m6': ('wayback', 'u0126.pdf'),
+ 'hist-7201-1959-rg10139': ('wayback', 'u0545.pdf'),
+ 'hist-193-1961-m103': ('wayback', 'u0012.pdf'),
+ 'hist-1475-1971-m14': ('wayback', 'u0071.pdf'),
+ 'hist-2429-1981-m2': ('wayback', 'u0105.pdf'),
+ 'hist-2577-1982-m7': ('wayback', 'u0118.pdf'),
+ 'hist-4721-2001-m499-m506': ('wayback', 'u0348.json'),
+ 'hist-4857-2003-m53-g1': ('rollout', '2003/20030610.htm'),
+ 'hist-5237-2004-m7-m31': ('rollout', '2004/20041012.htm'),
+ 'hist-5252-2004-m9': ('wayback', 'u0415.json'),
+ 'hist-5275-2004-m107': ('wayback', 'u0422.json'),
+ 'hist-6098-2011-m146': ('rollout', '2011/20110204-1.htm'),
+ 'hist-6100-2011-m92-m93': ('rollout', '2011/20110204-2.htm'),
+ 'hist-7590-2026-m27-tib': ('rollout', '2026/20260731-2.htm')}
+
 def norm_ws(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip().lower()
 
@@ -1753,13 +1839,20 @@ def strip_lean_comments(src: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--archive-dir", type=Path, default=None, help="Opsiyonel yerel kanonik mevzuat klasoru.")
+    parser.add_argument("--rg-dir", type=Path, default=None, help="Opsiyonel Resmi Gazete HTML arsiv klasoru.")
+    parser.add_argument("--wayback-dir", type=Path, default=None, help="Opsiyonel tarihsel ilk baski PDF/HTML klasoru.")
     parser.add_argument("--require-archive", action="store_true", help="Arsiv klasoru yoksa veya eksikse hata dondur.")
     args = parser.parse_args()
 
     laws_dir = args.archive_dir if (args.archive_dir and args.archive_dir.exists()) else None
+    rg_dir = args.rg_dir if (args.rg_dir and args.rg_dir.exists()) else None
+    wayback_dir = args.wayback_dir if (args.wayback_dir and args.wayback_dir.exists()) else None
     if args.require_archive and laws_dir is None:
         print("HATA: --require-archive istendi ancak --archive-dir bulunamadi.", file=sys.stderr)
         return 1
+
+    def is_valid_sha256(val: Any) -> bool:
+        return isinstance(val, str) and bool(re.fullmatch(r"[0-9a-f]{64}", val)) and len(set(val)) > 1
 
     failures: list[str] = []
 
@@ -1843,9 +1936,15 @@ def main() -> int:
             else:
                 excerpt_verified += 1
 
-        # 5. Full archive text + articleSha256 verification when --archive-dir is supplied
+        # 5. Primary articleSha256 format & non-degeneracy check (always enforced, rejects 0000... tampering)
+        if anc.get("sourceType", "primary_statute") == "primary_statute":
+            if not is_valid_sha256(rec.get("articleSha256")):
+                failures.append(f"Gecersiz veya sifirlanmis articleSha256: {aid} ({rec.get('articleSha256')!r})")
+
+        # 6. Full archive text + articleSha256 verification when --archive-dir / --rg-dir is supplied
         if laws_dir is not None and anc.get("articleFile"):
-            dirs = [d for d in laws_dir.glob(f"{anc['law']}-*") if d.is_dir()]
+            search_roots = [laws_dir, laws_dir.parent / "constitution", laws_dir.parent / "decrees"]
+            dirs = [d for sr in search_roots if sr.exists() for d in sr.glob(f"{anc['law']}-*") if d.is_dir()]
             if not dirs:
                 failures.append(f"Kanun klasoru bulunamadi: {aid}")
                 continue
@@ -1865,6 +1964,30 @@ def main() -> int:
             missing_ph = [ph for ph in phrases if norm_ws(ph) not in art_text]
             if missing_ph:
                 failures.append(f"Kanun metni uyusmazligi: {aid}: {missing_ph}")
+        elif rg_dir is not None and anc.get("rgRelFile"):
+            rg_path = rg_dir / anc["rgRelFile"]
+            if not rg_path.exists():
+                failures.append(f"RG dosyasi bulunamadi: {aid} ({anc['rgRelFile']})")
+                continue
+            raw_bytes = rg_path.read_bytes()
+            actual_file_sha = hashlib.sha256(raw_bytes).hexdigest()
+            if rec.get("articleSha256") != actual_file_sha:
+                failures.append(
+                    f"RG articleSha256 uyusmazligi: {aid} actual={actual_file_sha} stored={rec.get('articleSha256')}"
+                )
+            else:
+                archive_sha_verified += 1
+            import html as _html
+            for enc in ("utf-8", "windows-1254", "iso-8859-9"):
+                try:
+                    raw_txt = raw_bytes.decode(enc)
+                    break
+                except UnicodeDecodeError:
+                    raw_txt = raw_bytes.decode("utf-8", errors="replace")
+            art_text = norm_ws(_html.unescape(re.sub(r"<[^>]+>", " ", raw_txt)))
+            missing_ph = [ph for ph in phrases if norm_ws(ph) not in art_text]
+            if missing_ph:
+                failures.append(f"RG metni uyusmazligi: {aid}: {missing_ph}")
 
     if int(stored.get("excerptSha256VerifiedCount", -1)) != excerpt_verified:
         failures.append(
@@ -1873,6 +1996,7 @@ def main() -> int:
 
     hist_verified = 0
     hist_total = 0
+    hist_disk_checked = 0
     hfp = stored.get("historicalFirstPrint")
     if not isinstance(hfp, dict) or hfp.get("archiveVerified") is not True:
         failures.append("results/statute_anchors.json historicalFirstPrint.archiveVerified true olmali")
@@ -1880,26 +2004,47 @@ def main() -> int:
         items = hfp.get("items", [])
         hist_total = len(items)
         hist_verified = int(hfp.get("verifiedCount", 0))
-        if hist_total < 15 or hist_verified != hist_total:
+        if hist_total < 16 or hist_verified != hist_total:
             failures.append(f"historicalFirstPrint sayisi uyumsuz: {hist_verified}/{hist_total}")
         if hfp.get("earliestRgDate") != "1921-04-04":
             failures.append(f"historicalFirstPrint.earliestRgDate 1921-04-04 olmali: {hfp.get('earliestRgDate')}")
         for it in items:
             sha = it.get("archiveFileSha256") or ""
-            if it.get("firstPrintMatched") is not True or not re.fullmatch(r"[0-9a-f]{64}", sha):
-                failures.append(f"historicalFirstPrint gecersiz kayit: {it.get('id')}")
+            if it.get("firstPrintMatched") is not True or not is_valid_sha256(sha):
+                failures.append(f"historicalFirstPrint gecersiz veya sifirlanmis kayit: {it.get('id')}")
+                continue
+            rel_info = HIST_REL_FILES.get(it.get("id", ""))
+            if rel_info:
+                src_kind, rel_file = rel_info
+                base_dir = rg_dir if src_kind == "rollout" else wayback_dir
+                if base_dir is not None:
+                    fpath = base_dir / rel_file
+                    if not fpath.exists():
+                        failures.append(f"historicalFirstPrint arsiv dosyasi eksik: {it.get('id')} ({rel_file})")
+                    else:
+                        actual_hsha = hashlib.sha256(fpath.read_bytes()).hexdigest()
+                        if actual_hsha != sha:
+                            failures.append(
+                                f"historicalFirstPrint SHA-256 uyusmazligi: {it.get('id')} actual={actual_hsha} stored={sha}"
+                            )
+                        else:
+                            hist_disk_checked += 1
 
     if failures:
         for f in failures:
             print(f"HATA: {f}", file=sys.stderr)
         return 1
 
-    mode = "archive_sha256" if laws_dir is not None else "lean_and_excerpt_sha256_ci"
-    extra = f"; articleSha256={archive_sha_verified}/{expected_counts['primaryStatuteAnchors']}" if laws_dir is not None else ""
+    expected_disk_primary = (
+        sum(1 for a in ANCHORS if a.get("articleFile")) if laws_dir is not None else 0
+    ) + (sum(1 for a in ANCHORS if a.get("rgRelFile")) if rg_dir is not None else 0)
+    mode = "archive_sha256" if (laws_dir is not None or rg_dir is not None) else "lean_and_excerpt_sha256_ci"
+    extra = f"; articleSha256={archive_sha_verified}/{expected_disk_primary}" if expected_disk_primary > 0 else ""
+    hist_extra = f" (disk={hist_disk_checked})" if hist_disk_checked > 0 else ""
     print(
         f"OK: {len(ANCHORS)}/{len(ANCHORS)} kanun, yonetmelik, sozlesme ve genel yorum metni kontrolu gecti "
         f"(mode={mode}; excerptSha256={excerpt_verified}/{len(ANCHORS)}{extra}; "
-        f"1921-2011 ilk baski SHA-256={hist_verified}/{hist_total})."
+        f"1921-2026 RG SHA-256={hist_verified}/{hist_total}{hist_extra})."
     )
     return 0
 

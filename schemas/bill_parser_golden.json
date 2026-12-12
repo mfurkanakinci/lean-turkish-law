@@ -1,0 +1,169 @@
+{
+  "version": "1.0.0",
+  "description": "Shared Python and TypeScript golden test vectors for Turkish legislative frame-article parsing and operation extraction.",
+  "vectors": [
+    {
+      "id": "BP-01-amend-article",
+      "billText": "MADDE 1 - 12/1/2011 tarihli ve 6100 sayılı Hukuk Muhakemeleri Kanununun 109 uncu maddesi aşağıdaki şekilde değiştirilmiştir.\n\"MADDE 109 - (1) Talep konusunun niteliği itibarıyla bölünebilir olduğu durumlarda, sadece bir kısmı da dava yoluyla ileri sürülebilir.\"",
+      "expectedFrameCount": 1,
+      "expectedOps": [
+        { "frameArticle": "1", "opKind": "amend_article", "targetLaw": "6100", "targetArticle": "109", "renumbersFollowing": false }
+      ]
+    },
+    {
+      "id": "BP-02-repeal-article",
+      "billText": "MADDE 19 - 12/1/2011 tarihli ve 6100 sayılı Hukuk Muhakemeleri Kanununun 107 nci maddesi yürürlükten kaldırılmıştır.",
+      "expectedFrameCount": 1,
+      "expectedOps": [
+        { "frameArticle": "19", "opKind": "repeal_article", "targetLaw": "6100", "targetArticle": "107", "renumbersFollowing": false }
+      ]
+    },
+    {
+      "id": "BP-03-insert-after-with-teselsul",
+      "billText": "MADDE 4 - 24/3/2016 tarihli ve 6698 sayılı Kişisel Verilerin Korunması Kanununun 9 uncu maddesinin ikinci fıkrasından sonra gelmek üzere aşağıdaki fıkra eklenmiş ve diğer fıkralar buna göre teselsül ettirilmiştir.\n\"(3) Standart sözleşme imzalanmasından itibaren beş iş günü içinde Kuruma bildirilir.\"",
+      "expectedFrameCount": 1,
+      "expectedOps": [
+        { "frameArticle": "4", "opKind": "insert_after", "targetLaw": "6698", "targetArticle": "9", "targetFikra": 2, "renumbersFollowing": true }
+      ]
+    },
+    {
+      "id": "BP-04-append-no-shift",
+      "billText": "MADDE 2 - 26/9/2004 tarihli ve 5237 sayılı Türk Ceza Kanununun 31 inci maddesine aşağıdaki fıkra eklenmiştir.\n\"(4) Kasten öldürme suçlarında yaş küçüklüğü indirimi sınırlandırılabilir.\"",
+      "expectedFrameCount": 1,
+      "expectedOps": [
+        { "frameArticle": "2", "opKind": "append", "targetLaw": "5237", "targetArticle": "31", "renumbersFollowing": false }
+      ]
+    },
+    {
+      "id": "BP-05-repeal-fikra-preserves-slot",
+      "billText": "MADDE 33 - 24/3/2016 tarihli ve 6698 sayılı Kişisel Verilerin Korunması Kanununun 6 ncı maddesinin ikinci fıkrası yürürlükten kaldırılmıştır.",
+      "expectedFrameCount": 1,
+      "expectedOps": [
+        { "frameArticle": "33", "opKind": "repeal_fikra", "targetLaw": "6698", "targetArticle": "6", "targetFikra": 2, "renumbersFollowing": false }
+      ]
+    },
+    {
+      "id": "BP-06-replace-phrase-in-ek-madde",
+      "billText": "MADDE 27 - 4/5/2007 tarihli ve 5651 sayılı İnternet Ortamında Yapılan Yayınların Düzenlenmesi ve Bu Yayınlar Yoluyla İşlenen Suçlarla Mücadele Edilmesi Hakkında Kanunun ek 3 üncü maddesinin ikinci fıkrasında yer alan \"Bilgi Teknolojileri ve İletişim Kurumuna\" ibaresi \"Siber Güvenlik Başkanlığına\" şeklinde değiştirilmiştir.",
+      "expectedFrameCount": 1,
+      "expectedOps": [
+        { "frameArticle": "27", "opKind": "replace_phrase", "targetLaw": "5651", "targetKind": "ek", "targetArticle": "3", "targetFikra": 2, "oldPhrase": "Bilgi Teknolojileri ve İletişim Kurumuna", "newPhrase": "Siber Güvenlik Başkanlığına", "renumbersFollowing": false }
+      ]
+    },
+    {
+      "id": "BP-07-delete-phrase-and-bent-repeal",
+      "billText": "MADDE 5 - 11/1/2011 tarihli ve 6098 sayılı Türk Borçlar Kanununun 344 üncü maddesinin birinci fıkrasında yer alan \"yüzde yirmi beş\" ibaresi madde metninden çıkarılmıştır.",
+      "expectedFrameCount": 1,
+      "expectedOps": [
+        { "frameArticle": "5", "opKind": "delete_phrase", "targetLaw": "6098", "targetArticle": "344", "targetFikra": 1, "oldPhrase": "yüzde yirmi beş", "renumbersFollowing": false }
+      ]
+    },
+    {
+      "id": "BP-08-amend-bent",
+      "billText": "MADDE 6 - 31/5/2006 tarihli ve 5510 sayılı Sosyal Sigortalar ve Genel Sağlık Sigortası Kanununun 4 üncü maddesinin birinci fıkrasının (a) bendi aşağıdaki şekilde değiştirilmiştir.\n\"a) Hizmet akdi ile bir veya birden fazla işveren tarafından çalıştırılanlar,\"",
+      "expectedFrameCount": 1,
+      "expectedOps": [
+        { "frameArticle": "6", "opKind": "amend_bent", "targetLaw": "5510", "targetArticle": "4", "targetFikra": 1, "targetBent": "a", "renumbersFollowing": false }
+      ]
+    },
+    {
+      "id": "BP-09-repeal-bent",
+      "billText": "MADDE 7 - 31/12/1960 tarihli ve 193 sayılı Gelir Vergisi Kanununun 23 üncü maddesinin birinci fıkrasının (4) numaralı bendi yürürlükten kaldırılmıştır.",
+      "expectedFrameCount": 1,
+      "expectedOps": [
+        { "frameArticle": "7", "opKind": "repeal_bent", "targetLaw": "193", "targetArticle": "23", "targetFikra": 1, "targetBent": "4", "renumbersFollowing": false }
+      ]
+    },
+    {
+      "id": "BP-10-add-provisional-article",
+      "billText": "MADDE 36 - 24/3/2016 tarihli ve 6698 sayılı Kişisel Verilerin Korunması Kanununa aşağıdaki geçici madde eklenmiştir.\n\"GEÇİCİ MADDE 3 - (1) 9 uncu maddenin birinci fıkrasının değişiklik öncesi hali 1/9/2024 tarihine kadar uygulanmaya devam olunur.\"",
+      "expectedFrameCount": 1,
+      "expectedOps": [
+        { "frameArticle": "36", "opKind": "add_provisional", "targetLaw": "6698", "targetKind": "gecici", "targetArticle": "3", "renumbersFollowing": false }
+      ]
+    },
+    {
+      "id": "BP-11-reenact-repealed",
+      "billText": "MADDE 8 - 9/6/1932 tarihli ve 2004 sayılı İcra ve İflas Kanununun mülga 278 inci maddesi başlığıyla birlikte aşağıdaki şekilde yeniden düzenlenmiştir.\n\"İvazsız tasarrufların butlanı\nMADDE 278 - (1) Mütat hediyeler müstesna olmak üzere hacizden veya haczedilecek mal bulunamaması sebebiyle acizden yahut iflasın açılmasından haczin veya aciz vesikası verilmesinin sebebi olan yahut masaya kabul olunan alacaklardan en eskisinin tesis edilmiş olduğu tarihe kadar geriye doğru olan müddet içinde yapılan bütün bağışlamalar ve ivazsız tasarruflar batıldır.\"",
+      "expectedFrameCount": 1,
+      "expectedOps": [
+        { "frameArticle": "8", "opKind": "reenact", "targetLaw": "2004", "targetArticle": "278", "renumbersFollowing": false }
+      ]
+    },
+    {
+      "id": "BP-12-effective-date-and-split-execution",
+      "billText": "MADDE 31 - Bu Kanunun;\na) 19 uncu ve 20 nci maddeleri yayımı tarihinden üç ay sonra,\nb) Diğer maddeleri yayımı tarihinde,\nyürürlüğe girer.\nMADDE 32 - Bu Kanun hükümlerini Türkiye Büyük Millet Meclisi Başkanı ve Cumhurbaşkanı yürütür.",
+      "expectedFrameCount": 2,
+      "expectedOps": [
+        { "frameArticle": "31", "opKind": "effective_date_rule", "renumbersFollowing": false },
+        { "frameArticle": "32", "opKind": "execution_rule", "renumbersFollowing": false }
+      ]
+    },
+    {
+      "id": "BP-13-multi-op-existing-ordinal-reference",
+      "billText": "MADDE 10 - 22/5/2003 tarihli ve 4857 sayılı İş Kanununun 25 inci maddesinin birinci fıkrasından sonra gelmek üzere aşağıdaki fıkra eklenmiş, diğer fıkralar buna göre teselsül ettirilmiş ve mevcut ikinci fıkrasında yer alan \"altı iş günü\" ibaresi \"on iş günü\" şeklinde değiştirilmiştir.\n\"(2) Yeni eklenen fıkra metni.\"",
+      "expectedFrameCount": 1,
+      "expectedOps": [
+        { "frameArticle": "10", "opKind": "insert_after", "targetLaw": "4857", "targetArticle": "25", "targetFikra": 1, "renumbersFollowing": true },
+        { "frameArticle": "10", "opKind": "replace_phrase", "targetLaw": "4857", "targetArticle": "25", "targetFikra": 2, "oldPhrase": "altı iş günü", "newPhrase": "on iş günü", "refersToPreRenumberOrdinal": true, "renumbersFollowing": false }
+      ]
+    },
+    {
+      "id": "BP-14-quoted-madde-not-split-as-frame",
+      "billText": "MADDE 1 - 12/1/2011 tarihli ve 6100 sayılı Hukuk Muhakemeleri Kanununa aşağıdaki ek madde eklenmiştir.\n\"EK MADDE 2 - (1) Bu maddede yer alan parasal sınırlar her yıl yeniden değerleme oranında artırılır.\nMADDE 999 - Bu alıntı içindeki satır ayrı çerçeve madde sayılmamalıdır.\"\nMADDE 2 - Bu Kanun yayımı tarihinde yürürlüğe girer.",
+      "expectedFrameCount": 2,
+      "expectedOps": [
+        { "frameArticle": "1", "opKind": "add_article", "targetLaw": "6100", "targetKind": "ek", "targetArticle": "2", "renumbersFollowing": false },
+        { "frameArticle": "2", "opKind": "effective_date_rule", "renumbersFollowing": false }
+      ]
+    },
+    {
+      "id": "BP-15-multi-bent-amendment",
+      "billText": "MADDE 12 - 20/7/1965 tarihli ve 657 sayılı Devlet Memurları Kanununun 48 inci maddesinin birinci fıkrasının (A) bendinin (5) numaralı alt bendi aşağıdaki şekilde değiştirilmiştir.\n\"5. Türk Ceza Kanununun 53 üncü maddesinde belirtilen süreler geçmiş olsa bile...\"",
+      "expectedFrameCount": 1,
+      "expectedOps": [
+        { "frameArticle": "12", "opKind": "amend_subbent", "targetLaw": "657", "targetArticle": "48", "targetFikra": 1, "targetBent": "A", "targetSubBent": "5", "renumbersFollowing": false }
+      ]
+    },
+    {
+      "id": "BP-16-multi-target-omnibus-frame-7590-m27",
+      "billText": "MADDE 27- (1) 4/7/1934 tarihli ve 2559 sayılı Polis Vazife ve Salahiyet Kanununun ek 7 nci maddesinin onuncu fıkrasında yer alan \"Bilgi Teknolojileri ve İletişim Kurumu\" ibaresi \"Siber Güvenlik Başkanlığı\" şeklinde değiştirilmiştir. (2) 4/5/2007 tarihli ve 5651 sayılı İnternet Ortamında Yapılan Yayınların Düzenlenmesi ve Bu Yayınlar Yoluyla İşlenen Suçlarla Mücadele Edilmesi Hakkında Kanunun; a) 3 üncü maddesinin beşinci fıkrasında yer alan \"Kurum\" ibaresi \"Başkanlık\" şeklinde değiştirilmiştir. ı) Ek 3 üncü maddesinin ikinci fıkrasında yer alan \"Bilgi Teknolojileri ve İletişim Kurumuna\" ibaresi \"Siber Güvenlik Başkanlığına\" şeklinde değiştirilmiştir.",
+      "expectedFrameCount": 1,
+      "expectedOps": [
+        { "frameArticle": "27", "opKind": "replace_phrase", "targetLaw": "2559", "targetKind": "ek", "targetArticle": "7", "targetFikra": 10, "oldPhrase": "Bilgi Teknolojileri ve İletişim Kurumu", "newPhrase": "Siber Güvenlik Başkanlığı", "renumbersFollowing": false },
+        { "frameArticle": "27", "opKind": "replace_phrase", "targetLaw": "5651", "targetKind": "madde", "targetArticle": "3", "targetFikra": 5, "oldPhrase": "Kurum", "newPhrase": "Başkanlık", "renumbersFollowing": false },
+        { "frameArticle": "27", "opKind": "replace_phrase", "targetLaw": "5651", "targetKind": "ek", "targetArticle": "3", "targetFikra": 2, "oldPhrase": "Bilgi Teknolojileri ve İletişim Kurumuna", "newPhrase": "Siber Güvenlik Başkanlığına", "renumbersFollowing": false }
+      ]
+    },
+    {
+      "id": "BP-17-7589-m8-multi-ordinal-insert-and-replace",
+      "billText": "MADDE 8- 24/2/1983 tarihli ve 2802 sayılı Hâkimler ve Savcılar Kanununun 10 uncu maddesine mevcut üçüncü, ondördüncü ve onbeşinci fıkralarından sonra gelmek üzere sırasıyla aşağıdaki fıkralar eklenmiş, maddenin mevcut onikinci fıkrasında yer alan “ onaltıncı ” ibaresi “ ondokuzuncu ” şeklinde ve mevcut onsekizinci fıkrasında yer alan “sözlü sınavlara ilişkin hususlar” ibaresi “sözlü sınavlara ilişkin diğer hususlar” şeklinde değiştirilmiştir.",
+      "expectedFrameCount": 1,
+      "expectedOps": [
+        { "frameArticle": "8", "opKind": "insert_after", "targetLaw": "2802", "targetArticle": "10", "targetFikra": 3, "renumbersFollowing": false },
+        { "frameArticle": "8", "opKind": "insert_after", "targetLaw": "2802", "targetArticle": "10", "targetFikra": 14, "renumbersFollowing": false },
+        { "frameArticle": "8", "opKind": "insert_after", "targetLaw": "2802", "targetArticle": "10", "targetFikra": 15, "renumbersFollowing": false },
+        { "frameArticle": "8", "opKind": "replace_phrase", "targetLaw": "2802", "targetArticle": "10", "targetFikra": 12, "oldPhrase": "onaltıncı", "newPhrase": "ondokuzuncu", "refersToPreRenumberOrdinal": true, "renumbersFollowing": false },
+        { "frameArticle": "8", "opKind": "replace_phrase", "targetLaw": "2802", "targetArticle": "10", "targetFikra": 18, "oldPhrase": "sözlü sınavlara ilişkin hususlar", "newPhrase": "sözlü sınavlara ilişkin diğer hususlar", "refersToPreRenumberOrdinal": true, "renumbersFollowing": false }
+      ]
+    },
+    {
+      "id": "BP-18-7590-m27-compound-subclauses",
+      "billText": "MADDE 27- (2) 4/5/2007 tarihli ve 5651 sayılı İnternet Ortamında Yapılan Yayınların Düzenlenmesi ve Bu Yayınlar Yoluyla İşlenen Suçlarla Mücadele Edilmesi Hakkında Kanunun;\na) 2 nci maddesinin birinci fıkrasının (a) bendi yürürlükten kaldırılmış, (c) bendinde yer alan “Bilgi Teknolojileri ve İletişim Kurumu” ibaresi “Siber Güvenlik” şeklinde değiştirilmiş, (j) bendine “ port bilgisi” ibaresinden önce gelmek üzere “kaynak ve hedef” ibaresi eklenmiş ve fıkraya aşağıdaki bent eklenmiştir.\n“v) Başkanlık: Siber Güvenlik Başkanlığını,”\ng) 10 uncu maddesinin birinci fıkrasında yer alan “Kurum” ibareleri “Başkanlık” şeklinde, fıkranın (a) bendinde yer alan “Bakanlık” ibaresi “Bakanlıklar” ve “Kurumca” ibaresi “Başkanlık tarafından” şeklinde değiştirilmiş ve maddenin üçüncü ve beşinci fıkraları yürürlükten kaldırılmıştır.\nı) Ek 3 üncü maddesinin ikinci fıkrasında yer alan “Bilgi Teknolojileri ve İletişim Kurumuna” ibaresi “Siber Güvenlik Başkanlığına” şeklinde, “Bilgi Teknolojileri ve İletişim Kurumu Başkanına” ibaresi “Siber Güvenlik Başkanına” şeklinde değiştirilmiştir.",
+      "expectedFrameCount": 1,
+      "expectedOps": [
+        { "frameArticle": "27", "opKind": "replace_phrase", "targetLaw": "5651", "targetArticle": "2", "targetFikra": 1, "oldPhrase": "Bilgi Teknolojileri ve İletişim Kurumu", "newPhrase": "Siber Güvenlik", "renumbersFollowing": false },
+        { "frameArticle": "27", "opKind": "insert_phrase", "targetLaw": "5651", "targetArticle": "2", "targetFikra": 1, "anchorPhrase": "port bilgisi", "newPhrase": "kaynak ve hedef", "renumbersFollowing": false },
+        { "frameArticle": "27", "opKind": "repeal_bent", "targetLaw": "5651", "targetArticle": "2", "targetFikra": 1, "targetBent": "a", "renumbersFollowing": false },
+        { "frameArticle": "27", "opKind": "append", "targetLaw": "5651", "targetArticle": "2", "renumbersFollowing": false },
+        { "frameArticle": "27", "opKind": "replace_phrase", "targetLaw": "5651", "targetArticle": "10", "targetFikra": 1, "oldPhrase": "Kurum", "newPhrase": "Başkanlık", "renumbersFollowing": false },
+        { "frameArticle": "27", "opKind": "replace_phrase", "targetLaw": "5651", "targetArticle": "10", "targetFikra": 1, "oldPhrase": "Bakanlık", "newPhrase": "Bakanlıklar", "renumbersFollowing": false },
+        { "frameArticle": "27", "opKind": "replace_phrase", "targetLaw": "5651", "targetArticle": "10", "targetFikra": 1, "oldPhrase": "Kurumca", "newPhrase": "Başkanlık tarafından", "renumbersFollowing": false },
+        { "frameArticle": "27", "opKind": "repeal_fikra", "targetLaw": "5651", "targetArticle": "10", "targetFikra": 3, "renumbersFollowing": false },
+        { "frameArticle": "27", "opKind": "repeal_fikra", "targetLaw": "5651", "targetArticle": "10", "targetFikra": 5, "renumbersFollowing": false },
+        { "frameArticle": "27", "opKind": "replace_phrase", "targetLaw": "5651", "targetKind": "ek", "targetArticle": "3", "targetFikra": 2, "oldPhrase": "Bilgi Teknolojileri ve İletişim Kurumuna", "newPhrase": "Siber Güvenlik Başkanlığına", "renumbersFollowing": false },
+        { "frameArticle": "27", "opKind": "replace_phrase", "targetLaw": "5651", "targetKind": "ek", "targetArticle": "3", "targetFikra": 2, "oldPhrase": "Bilgi Teknolojileri ve İletişim Kurumu Başkanına", "newPhrase": "Siber Güvenlik Başkanına", "renumbersFollowing": false }
+      ]
+    }
+  ]
+}

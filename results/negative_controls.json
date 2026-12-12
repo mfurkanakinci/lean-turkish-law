@@ -1,8 +1,8 @@
 {
-  "verifiedDate": "2026-12-12",
+  "verifiedDate": "2026-12-13",
   "leanVersion": "4.36.0",
-  "totalNegativeControls": 51,
-  "rejectedByKernel": 51,
+  "totalNegativeControls": 59,
+  "rejectedByKernel": 59,
   "allRejectedAsExpected": true,
   "cases": [
     {
@@ -514,6 +514,86 @@
       "exitCode": 1,
       "kernelRejected": true,
       "errorExcerpt": "NegativeControls/NC51_MohukM59ResJudicataStartsAtTurkishDecisionDate.lean:20:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC52",
+      "file": "lean/NegativeControls/NC52_SubclauseDifferentSubBentExact.lean",
+      "statute": "Subclause Tree / Yonetmelik m. 13",
+      "falseClaim": "Changing sub-bent (1) inside bent (a) marks a citation to sibling sub-bent (2) of the same bent (a) as an .exact target match.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC52_SubclauseDifferentSubBentExact.lean:18:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC53",
+      "file": "lean/NegativeControls/NC53_LowConfidenceMissingSubclauseOrRepealedOk.lean",
+      "statute": "Subclause Tree / Low-Confidence Guard",
+      "falseClaim": "An unresolved low-confidence pre-2000 prose article structure produces a definitive .missingSubclause defect instead of .unresolvedStructure.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC53_LowConfidenceMissingSubclauseOrRepealedOk.lean:16:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC54",
+      "file": "lean/NegativeControls/NC54_TransitionalCoverageForcesGapViolation.lean",
+      "statute": "Bill Pre-Audit / Law 7499 Art. 36 & Law 6698 Prov. Art. 3",
+      "falseClaim": "A repeal/replacement date difference covered by an explicit transitional regime forces a .viol verdict.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC54_TransitionalCoverageForcesGapViolation.lean:18:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC55",
+      "file": "lean/NegativeControls/NC55_DayanakRepealTreatedAsSafeOrAutoVoid.lean",
+      "statute": "Secondary Legislation / Enabling Basis",
+      "falseClaim": "Repealing a regulation enabling article with unverified alternative statutory bases is automatically safe (.sat) or void (.viol) instead of .undet.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC55_DayanakRepealTreatedAsSafeOrAutoVoid.lean:13:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC56",
+      "file": "lean/NegativeControls/NC56_ActiveProvisionalTransferBlindlyExcluded.lean",
+      "statute": "Institution Succession / Provisional Transfer",
+      "falseClaim": "An active transfer mention inside a provisional article (activeProvisionalTransfer) is blindly excluded as .sat merely because it resides in a provisional clause.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC56_ActiveProvisionalTransferBlindlyExcluded.lean:12:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC57",
+      "file": "lean/NegativeControls/NC57_TibPost7590ForcedToBtk.lean",
+      "statute": "Law 7590 Art. 27/2-ı & Art. 26 / Law 7545 Prov. Art. 2",
+      "falseClaim": "After Law 7590 enters into force on 31 July 2026 (RG 33326), a TIB agency reference still resolves to BTK instead of Siber Guvenlik Baskanligi.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC57_TibPost7590ForcedToBtk.lean:13:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC58",
+      "file": "lean/NegativeControls/NC58_RepealedFikraAutoShiftsNeighbor.lean",
+      "statute": "Bill Pre-Audit / Law 6698 Art. 6/2 Slot Preservation",
+      "falseClaim": "Repealing paragraph 2 while preserving its slot automatically renumbers paragraph 3 down to paragraph 2.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC58_RepealedFikraAutoShiftsNeighbor.lean:12:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC59",
+      "file": "lean/NegativeControls/NC59_ReenactedProvisionRetainsOldAymAnnulment.lean",
+      "statute": "Bill Pre-Audit / Legislative Reenactment",
+      "falseClaim": "A reenacted provision retains its prior Constitutional Court annulment status (.aymAnnulled) after reenactment.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC59_ReenactedProvisionRetainsOldAymAnnulment.lean:13:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

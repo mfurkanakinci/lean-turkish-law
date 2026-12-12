@@ -8,9 +8,9 @@
  * (JSON-RPC 2.0 stdio) uzerinden disari acar.
  *
  * Kullanim:
- *   node tools/trlaw-tool.mjs list
- *   node tools/trlaw-tool.mjs call trlaw_tmk_inheritance '{"hasSpouse":true,"zumre":"second","heads":1,"motherSide":"alive","fatherSide":"descendantsOnly"}'
- *   node tools/trlaw-tool.mjs --mcp
+ *   node scripts/trlaw-tool.mjs list
+ *   node scripts/trlaw-tool.mjs call trlaw_tmk_inheritance '{"hasSpouse":true,"zumre":"second","heads":1,"motherSide":"alive","fatherSide":"descendantsOnly"}'
+ *   node scripts/trlaw-tool.mjs --mcp
  */
 
 import { createInterface } from 'node:readline';
@@ -34,6 +34,7 @@ import {
   toIsoDate,
 } from './leanCalculators.ts';
 import { checkDraftingTechnique } from './draftingChecker.ts';
+import { evalBillTimelineTs, parseBillText } from './billParser.ts';
 
 const TOOLS = [
   {
@@ -138,6 +139,26 @@ const TOOLS = [
       properties: {
         text: { type: 'string' },
         docKind: { type: 'string', enum: ['yonetmelik_cbk', 'kanun_teklifi', 'konsolide_kanun'] },
+      },
+    },
+  },
+  {
+    name: 'trlaw_lint_bill',
+    description:
+      'TBMM kanun teklifi veya degisiklik kanunu cerceve maddelerini ayristirir; hedef kanun/madde/fikra/bent, islem turu (26 atomik tur), teselsul kaymasi ve CBK 10 m.7 / AY m.153/3-4 yururluk zaman cizelgesini denetler.',
+    inputSchema: {
+      type: 'object',
+      required: ['text'],
+      properties: {
+        text: { type: 'string', description: 'Kanun teklifi veya degisiklik kanunu tam metni.' },
+        publicationDate: { type: 'string', description: 'Opsiyonel Resmi Gazete yayim tarihi (YYYY-MM-DD).' },
+        enactmentDate: { type: 'string', description: 'Opsiyonel TBMM kabul tarihi (YYYY-MM-DD).' },
+        explicitEffectiveDate: { type: 'string', description: 'Opsiyonel acik yururluk tarihi (YYYY-MM-DD); yoksa CBK 10 m.7 geregi publicationDate kullanilir.' },
+        repealDate: { type: 'string', description: 'Opsiyonel ilga yururluk tarihi (YYYY-MM-DD).' },
+        replacementDate: { type: 'string', description: 'Opsiyonel yeni ikame duzenleme yururluk tarihi (YYYY-MM-DD).' },
+        aymAnnulmentPublicationDate: { type: 'string', description: 'Opsiyonel AYM iptal karari Resmi Gazete yayim tarihi (YYYY-MM-DD).' },
+        aymAnnulmentEffectiveDate: { type: 'string', description: 'Opsiyonel AYM iptal karari ertelenmis yururluk tarihi (YYYY-MM-DD, AY m.153/3 ust siniri 1 yil).' },
+        coveredByTransitionalRule: { type: 'boolean', description: 'Yalniz somut ilga/iptal boslugunu acikca kapatan bir gecici madde dogrulandiysa true verilmelidir (varsayilan false).' },
       },
     },
   },
@@ -286,6 +307,45 @@ function executeTool(name, args = {}) {
       return checkDraftingTechnique(String(args.text ?? ''), args.docKind ?? 'yonetmelik_cbk');
     }
 
+    case 'trlaw_lint_bill': {
+      const parsed = parseBillText(String(args.text ?? ''));
+      const opKindCounts = {};
+      for (const op of parsed.ops) {
+        opKindCounts[op.opKind] = (opKindCounts[op.opKind] ?? 0) + 1;
+      }
+      const hasTransitional = parsed.ops.some(
+        (o) => o.opKind === 'transitional_rule' || o.opKind === 'add_provisional',
+      );
+      const timeline = args.publicationDate
+        ? evalBillTimelineTs({
+            publicationDate: String(args.publicationDate),
+            enactmentDate: args.enactmentDate ? String(args.enactmentDate) : undefined,
+            explicitEffectiveDate: args.explicitEffectiveDate ? String(args.explicitEffectiveDate) : undefined,
+            repealDate: args.repealDate ? String(args.repealDate) : undefined,
+            replacementDate: args.replacementDate ? String(args.replacementDate) : undefined,
+            aymAnnulmentPublicationDate: args.aymAnnulmentPublicationDate
+              ? String(args.aymAnnulmentPublicationDate)
+              : undefined,
+            aymAnnulmentEffectiveDate: args.aymAnnulmentEffectiveDate
+              ? String(args.aymAnnulmentEffectiveDate)
+              : undefined,
+            coveredByTransitionalRule: args.coveredByTransitionalRule === true,
+          })
+        : null;
+      return {
+        ...parsed,
+        timeline,
+        summary: {
+          frameArticleCount: parsed.frameCount,
+          operationCount: parsed.ops.length,
+          teselsulShiftHazardCount: parsed.ops.filter((o) => o.renumbersFollowing).length,
+          effectiveArticleCount: parsed.ops.filter((o) => o.opKind === 'effective_date_rule').length,
+          hasTransitionalClause: hasTransitional,
+          opKindCounts,
+        },
+      };
+    }
+
     default:
       throw new Error(`Bilinmeyen arac: ${name}`);
   }
@@ -359,6 +419,6 @@ if (argv[0] === '--mcp') {
   const payload = argv[2] ? JSON.parse(argv[2]) : {};
   console.log(JSON.stringify(executeTool(argv[1], payload), null, 2));
 } else {
-  console.error('Kullanim: node tools/trlaw-tool.mjs [list | call <arac> <json> | --mcp]');
+  console.error('Kullanim: node scripts/trlaw-tool.mjs [list | call <arac> <json> | --mcp]');
   process.exit(1);
 }

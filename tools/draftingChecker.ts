@@ -30,8 +30,14 @@ export const TURKISH_BENT_ALPHABET = [
   'r', 's', 'ş', 't', 'u', 'ü', 'v', 'y', 'z',
 ] as const;
 
+export const TURKISH_BENT_SEQUENCE: string[] = [
+  ...TURKISH_BENT_ALPHABET,
+  ...TURKISH_BENT_ALPHABET.map((l) => `${l}${l}`),
+  ...TURKISH_BENT_ALPHABET.map((l) => `${l}${l}${l}`),
+];
+
 const BENT_INDEX = new Map<string, number>(
-  TURKISH_BENT_ALPHABET.map((letter, idx) => [letter, idx]),
+  TURKISH_BENT_SEQUENCE.map((letter, idx) => [letter, idx]),
 );
 
 const REPEAL_NOTE_RE = /\(\s*(?:mülga|mulga|iptal|yürürlükten\s+kaldır)/i;
@@ -166,7 +172,7 @@ export function checkDraftingTechnique(text: string, docKind: DraftingDocKind): 
             message: `Türk alfabesi sırasına göre "${item.letter})" bendi "${prevLetter})" bendinden önce gelir.`,
           });
         } else if (item.idx > prevIdx + 1) {
-          const skipped = TURKISH_BENT_ALPHABET.slice(prevIdx + 1, item.idx).join(', ');
+          const skipped = TURKISH_BENT_SEQUENCE.slice(prevIdx + 1, item.idx).join(', ');
           if (docKind === 'konsolide_kanun' || item.repealed) {
             suppressedRepealGaps += 1;
           } else {
@@ -228,7 +234,7 @@ export function checkDraftingTechnique(text: string, docKind: DraftingDocKind): 
       continue;
     }
 
-    const bentMatch = trimmed.match(/^([a-zçğıöşü])\)\s*/);
+    const bentMatch = trimmed.match(/^([a-zçğıöşü]{1,3})\)\s*/);
     if (bentMatch) {
       flushSubBents();
       const letter = bentMatch[1];

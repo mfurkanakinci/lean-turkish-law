@@ -1,0 +1,691 @@
+{
+  "generatedDate": "2026-12-13",
+  "seed": 20261213,
+  "protocol": "Zero LLM judge. Sample 1 (n=30) frozen before coding reports both broad mention coverage and tree confidence; Sample 2 (n=40) stratifies across all 5 outcome buckets separating internal offset consistency from independent archive existence checks; Sample 3 (n=30) performs unit-specific raw-text checks (unrelated repealed bents are never accepted as confirmation).",
+  "sample1FrozenRecall": {
+    "sampleSize": 30,
+    "strata": {
+      "pre2000_classic_codes": 10,
+      "modern_post2000_codes": 10,
+      "khk": 5,
+      "cbk": 5
+    },
+    "numberingSchemeCounts": {
+      "unnumbered_prose": 13,
+      "unnumbered_fikra_with_bents": 4,
+      "modern_paren_fikra": 13
+    },
+    "parseConfidenceCounts": {
+      "medium": 17,
+      "high": 13
+    },
+    "broadSubclauseMentions": 14,
+    "coveredBroadMentions": 4,
+    "broadMentionCoverageRate": 0.2857,
+    "totalExtractedRefsInSample": 6,
+    "items": [
+      {
+        "articleId": "213:madde:4:",
+        "stratum": "pre2000_classic_codes",
+        "numberingScheme": "unnumbered_prose",
+        "parseConfidence": "medium",
+        "nodeCount": 3,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "213:madde:219:",
+        "stratum": "pre2000_classic_codes",
+        "numberingScheme": "unnumbered_fikra_with_bents",
+        "parseConfidence": "medium",
+        "nodeCount": 6,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "213:madde:8:",
+        "stratum": "pre2000_classic_codes",
+        "numberingScheme": "unnumbered_prose",
+        "parseConfidence": "medium",
+        "nodeCount": 3,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "657:madde:85:",
+        "stratum": "pre2000_classic_codes",
+        "numberingScheme": "unnumbered_prose",
+        "parseConfidence": "medium",
+        "nodeCount": 3,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "657:ek_gecici:14:",
+        "stratum": "pre2000_classic_codes",
+        "numberingScheme": "unnumbered_fikra_with_bents",
+        "parseConfidence": "medium",
+        "nodeCount": 5,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "2942:madde:30:",
+        "stratum": "pre2000_classic_codes",
+        "numberingScheme": "unnumbered_prose",
+        "parseConfidence": "medium",
+        "nodeCount": 3,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "2004:madde:69:",
+        "stratum": "pre2000_classic_codes",
+        "numberingScheme": "unnumbered_prose",
+        "parseConfidence": "medium",
+        "nodeCount": 4,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "193:gecici:57:",
+        "stratum": "pre2000_classic_codes",
+        "numberingScheme": "unnumbered_prose",
+        "parseConfidence": "medium",
+        "nodeCount": 3,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "213:madde:190:",
+        "stratum": "pre2000_classic_codes",
+        "numberingScheme": "unnumbered_prose",
+        "parseConfidence": "medium",
+        "nodeCount": 3,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "2004:madde:285:",
+        "stratum": "pre2000_classic_codes",
+        "numberingScheme": "unnumbered_prose",
+        "parseConfidence": "medium",
+        "nodeCount": 4,
+        "broadSubclauseMentions": 1,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "6100:madde:221:",
+        "stratum": "modern_post2000_codes",
+        "numberingScheme": "modern_paren_fikra",
+        "parseConfidence": "high",
+        "nodeCount": 4,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "6102:madde:779:",
+        "stratum": "modern_post2000_codes",
+        "numberingScheme": "modern_paren_fikra",
+        "parseConfidence": "high",
+        "nodeCount": 4,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "5275:madde:104:",
+        "stratum": "modern_post2000_codes",
+        "numberingScheme": "modern_paren_fikra",
+        "parseConfidence": "high",
+        "nodeCount": 4,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "5237:madde:136:",
+        "stratum": "modern_post2000_codes",
+        "numberingScheme": "modern_paren_fikra",
+        "parseConfidence": "high",
+        "nodeCount": 3,
+        "broadSubclauseMentions": 1,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "4857:madde:26:",
+        "stratum": "modern_post2000_codes",
+        "numberingScheme": "unnumbered_prose",
+        "parseConfidence": "medium",
+        "nodeCount": 3,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "5237:madde:175:",
+        "stratum": "modern_post2000_codes",
+        "numberingScheme": "modern_paren_fikra",
+        "parseConfidence": "high",
+        "nodeCount": 2,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "5275:madde:48:",
+        "stratum": "modern_post2000_codes",
+        "numberingScheme": "modern_paren_fikra",
+        "parseConfidence": "high",
+        "nodeCount": 25,
+        "broadSubclauseMentions": 7,
+        "extractedRefs": 5,
+        "coveredBroadMentions": 3
+      },
+      {
+        "articleId": "6098:madde:230:",
+        "stratum": "modern_post2000_codes",
+        "numberingScheme": "unnumbered_prose",
+        "parseConfidence": "medium",
+        "nodeCount": 3,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "6100:madde:409:",
+        "stratum": "modern_post2000_codes",
+        "numberingScheme": "modern_paren_fikra",
+        "parseConfidence": "high",
+        "nodeCount": 2,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "6102:madde:343:",
+        "stratum": "modern_post2000_codes",
+        "numberingScheme": "modern_paren_fikra",
+        "parseConfidence": "high",
+        "nodeCount": 2,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "khk-233:gecici:6:",
+        "stratum": "khk",
+        "numberingScheme": "unnumbered_prose",
+        "parseConfidence": "medium",
+        "nodeCount": 5,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "khk-399:madde:51:",
+        "stratum": "khk",
+        "numberingScheme": "unnumbered_prose",
+        "parseConfidence": "medium",
+        "nodeCount": 3,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "khk-233:madde:38:",
+        "stratum": "khk",
+        "numberingScheme": "unnumbered_prose",
+        "parseConfidence": "medium",
+        "nodeCount": 7,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "khk-375:ek:10:",
+        "stratum": "khk",
+        "numberingScheme": "unnumbered_fikra_with_bents",
+        "parseConfidence": "medium",
+        "nodeCount": 8,
+        "broadSubclauseMentions": 5,
+        "extractedRefs": 1,
+        "coveredBroadMentions": 1
+      },
+      {
+        "articleId": "khk-124:madde:26:",
+        "stratum": "khk",
+        "numberingScheme": "unnumbered_fikra_with_bents",
+        "parseConfidence": "medium",
+        "nodeCount": 14,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "cbk-4:madde:470:",
+        "stratum": "cbk",
+        "numberingScheme": "modern_paren_fikra",
+        "parseConfidence": "high",
+        "nodeCount": 12,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "cbk-4:madde:545:",
+        "stratum": "cbk",
+        "numberingScheme": "modern_paren_fikra",
+        "parseConfidence": "high",
+        "nodeCount": 4,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "cbk-5:madde:19:",
+        "stratum": "cbk",
+        "numberingScheme": "modern_paren_fikra",
+        "parseConfidence": "high",
+        "nodeCount": 5,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "cbk-4:madde:114:",
+        "stratum": "cbk",
+        "numberingScheme": "modern_paren_fikra",
+        "parseConfidence": "high",
+        "nodeCount": 8,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      },
+      {
+        "articleId": "cbk-1:madde:121:",
+        "stratum": "cbk",
+        "numberingScheme": "modern_paren_fikra",
+        "parseConfidence": "high",
+        "nodeCount": 2,
+        "broadSubclauseMentions": 0,
+        "extractedRefs": 0,
+        "coveredBroadMentions": 0
+      }
+    ]
+  },
+  "sample2ResolutionAndUnresolved": {
+    "corpusTotalRefs": 8778,
+    "corpusOutcomeCounts": {
+      "unresolved_owner": 228,
+      "ok": 6026,
+      "unresolved_structure": 1970,
+      "target_article_missing": 337,
+      "repealed_or_annulled_subclause": 45,
+      "missing_fikra": 16,
+      "missing_bent": 78
+    },
+    "corpusUnresolvedCount": 2198,
+    "corpusUnresolvedRate": 0.2504,
+    "stratifiedSampleSize": 40,
+    "strataCounts": {
+      "ok": 12,
+      "unresolved_structure": 10,
+      "unresolved_owner": 6,
+      "target_article_missing": 6,
+      "defect": 6
+    },
+    "offsetConsistencyCount": 40,
+    "targetArchiveCheckPassedCount": 39,
+    "resolutionStepCounts": {
+      "step2_current_article_implicit": 10,
+      "step2_local_article": 10,
+      "step1_explicit_genitive": 10,
+      "step4_preceding_genitive_scope": 1,
+      "step2_explicit_self": 2,
+      "step5_unresolved_named_statute": 3,
+      "step5_preceding_scope_ambiguous": 3,
+      "step2_anaphoric_local": 1
+    }
+  },
+  "sample3DefectValidity": {
+    "sampleSize": 30,
+    "verdictCounts": {
+      "needs_manual_check": 3,
+      "confirmed_in_raw_text": 7,
+      "confirmed_absent_in_raw_text": 16,
+      "parser_layout_artifact": 2,
+      "unnumbered_prose_ambiguity": 2
+    },
+    "confirmedTrueRate": 0.7667,
+    "byDefectKind": {
+      "repealed_or_annulled_subclause": {
+        "needs_manual_check": 3,
+        "confirmed_in_raw_text": 7
+      },
+      "missing_bent": {
+        "confirmed_absent_in_raw_text": 10,
+        "parser_layout_artifact": 2
+      },
+      "missing_subbent": {},
+      "missing_fikra": {
+        "confirmed_absent_in_raw_text": 6,
+        "unnumbered_prose_ambiguity": 2
+      }
+    },
+    "items": [
+      {
+        "sourceId": "5275:gecici:3:",
+        "targetArticleId": "5275:madde:105:",
+        "defectKind": "repealed_or_annulled_subclause",
+        "fikra": 4,
+        "bent": null,
+        "subBent": null,
+        "independentCheck": "needs_manual_check",
+        "note": "Hedef `(4)` fikrasinda dogrudan Mulga/Iptal gorulmedi"
+      },
+      {
+        "sourceId": "3713:madde:21:",
+        "targetArticleId": "3713:madde:21:",
+        "defectKind": "repealed_or_annulled_subclause",
+        "fikra": null,
+        "bent": "c",
+        "subBent": null,
+        "independentCheck": "confirmed_in_raw_text",
+        "note": "Hedef `c)` bendinin kendi satirinda Mulga/Iptal teyit edildi"
+      },
+      {
+        "sourceId": "3713:madde:21:",
+        "targetArticleId": "3713:madde:21:",
+        "defectKind": "repealed_or_annulled_subclause",
+        "fikra": null,
+        "bent": "c",
+        "subBent": null,
+        "independentCheck": "confirmed_in_raw_text",
+        "note": "Hedef `c)` bendinin kendi satirinda Mulga/Iptal teyit edildi"
+      },
+      {
+        "sourceId": "5411:gecici:14:",
+        "targetArticleId": "4208:madde:2:",
+        "defectKind": "repealed_or_annulled_subclause",
+        "fikra": null,
+        "bent": "a",
+        "subBent": null,
+        "independentCheck": "confirmed_in_raw_text",
+        "note": "Hedef `a)` bendinin kendi satirinda Mulga/Iptal teyit edildi"
+      },
+      {
+        "sourceId": "3713:madde:21:",
+        "targetArticleId": "3713:madde:21:",
+        "defectKind": "repealed_or_annulled_subclause",
+        "fikra": null,
+        "bent": "d",
+        "subBent": null,
+        "independentCheck": "confirmed_in_raw_text",
+        "note": "Hedef `d)` bendinin kendi satirinda Mulga/Iptal teyit edildi"
+      },
+      {
+        "sourceId": "1136:madde:4:",
+        "targetArticleId": "1136:madde:3:",
+        "defectKind": "repealed_or_annulled_subclause",
+        "fikra": null,
+        "bent": "d",
+        "subBent": null,
+        "independentCheck": "needs_manual_check",
+        "note": "Hedef `d)` bendinin kendi satirinda Mulga/Iptal yok"
+      },
+      {
+        "sourceId": "3294:ek:1:",
+        "targetArticleId": "3294:madde:4:",
+        "defectKind": "repealed_or_annulled_subclause",
+        "fikra": null,
+        "bent": "g",
+        "subBent": null,
+        "independentCheck": "confirmed_in_raw_text",
+        "note": "Hedef `g)` bendinin kendi satirinda Mulga/Iptal teyit edildi"
+      },
+      {
+        "sourceId": "t5-4760:madde:18:",
+        "targetArticleId": "4342:madde:30:",
+        "defectKind": "repealed_or_annulled_subclause",
+        "fikra": 1,
+        "bent": "a",
+        "subBent": null,
+        "independentCheck": "confirmed_in_raw_text",
+        "note": "Hedef `a)` bendinin kendi satirinda Mulga/Iptal teyit edildi"
+      },
+      {
+        "sourceId": "5957:madde:8:",
+        "targetArticleId": "5957:madde:4:",
+        "defectKind": "repealed_or_annulled_subclause",
+        "fikra": 1,
+        "bent": "e",
+        "subBent": null,
+        "independentCheck": "confirmed_in_raw_text",
+        "note": "Hedef `e)` bendinin kendi satirinda Mulga/Iptal teyit edildi"
+      },
+      {
+        "sourceId": "1136:madde:4:",
+        "targetArticleId": "1136:madde:3:",
+        "defectKind": "repealed_or_annulled_subclause",
+        "fikra": null,
+        "bent": "d",
+        "subBent": null,
+        "independentCheck": "needs_manual_check",
+        "note": "Hedef `d)` bendinin kendi satirinda Mulga/Iptal yok"
+      },
+      {
+        "sourceId": "6362:madde:35:b",
+        "targetArticleId": "6362:madde:35:b",
+        "defectKind": "missing_bent",
+        "fikra": null,
+        "bent": "a",
+        "subBent": null,
+        "independentCheck": "confirmed_absent_in_raw_text",
+        "note": "Ham hedef kapsamda `a)` bendi bulunmuyor"
+      },
+      {
+        "sourceId": "6087:madde:15:",
+        "targetArticleId": "6087:madde:15:",
+        "defectKind": "missing_bent",
+        "fikra": null,
+        "bent": "c",
+        "subBent": null,
+        "independentCheck": "confirmed_absent_in_raw_text",
+        "note": "Ham hedef kapsamda `c)` bendi bulunmuyor"
+      },
+      {
+        "sourceId": "7440:madde:10:",
+        "targetArticleId": "7440:madde:10:",
+        "defectKind": "missing_bent",
+        "fikra": null,
+        "bent": "e",
+        "subBent": null,
+        "independentCheck": "confirmed_absent_in_raw_text",
+        "note": "Ham hedef kapsamda `e)` bendi bulunmuyor"
+      },
+      {
+        "sourceId": "3065:madde:30:",
+        "targetArticleId": "3065:madde:30:",
+        "defectKind": "missing_bent",
+        "fikra": null,
+        "bent": "ı",
+        "subBent": null,
+        "independentCheck": "confirmed_absent_in_raw_text",
+        "note": "Ham hedef kapsamda `ı)` bendi bulunmuyor"
+      },
+      {
+        "sourceId": "7440:gecici:1:",
+        "targetArticleId": "7440:gecici:1:",
+        "defectKind": "missing_bent",
+        "fikra": null,
+        "bent": "1",
+        "subBent": null,
+        "independentCheck": "parser_layout_artifact",
+        "note": "Ham kapsamda `1)` etiketi var; ayristirma artigi olabilir"
+      },
+      {
+        "sourceId": "7440:gecici:1:",
+        "targetArticleId": "7440:gecici:1:",
+        "defectKind": "missing_bent",
+        "fikra": null,
+        "bent": "2",
+        "subBent": null,
+        "independentCheck": "parser_layout_artifact",
+        "note": "Ham kapsamda `2)` etiketi var; ayristirma artigi olabilir"
+      },
+      {
+        "sourceId": "6824:gecici:1:",
+        "targetArticleId": "6824:madde:2:",
+        "defectKind": "missing_bent",
+        "fikra": 1,
+        "bent": "a",
+        "subBent": null,
+        "independentCheck": "confirmed_absent_in_raw_text",
+        "note": "Ham hedef kapsamda `a)` bendi bulunmuyor"
+      },
+      {
+        "sourceId": "5684:ek:5:",
+        "targetArticleId": "5684:ek:5:",
+        "defectKind": "missing_bent",
+        "fikra": 3,
+        "bent": "b",
+        "subBent": null,
+        "independentCheck": "confirmed_absent_in_raw_text",
+        "note": "Ham hedef kapsamda `b)` bendi bulunmuyor"
+      },
+      {
+        "sourceId": "6824:gecici:1:",
+        "targetArticleId": "6824:madde:2:",
+        "defectKind": "missing_bent",
+        "fikra": 1,
+        "bent": "a",
+        "subBent": null,
+        "independentCheck": "confirmed_absent_in_raw_text",
+        "note": "Ham hedef kapsamda `a)` bendi bulunmuyor"
+      },
+      {
+        "sourceId": "5520:madde:32:c",
+        "targetArticleId": "5520:madde:32:c",
+        "defectKind": "missing_bent",
+        "fikra": null,
+        "bent": "j",
+        "subBent": null,
+        "independentCheck": "confirmed_absent_in_raw_text",
+        "note": "Ham hedef kapsamda `j)` bendi bulunmuyor"
+      },
+      {
+        "sourceId": "7440:madde:10:",
+        "targetArticleId": "7440:madde:10:",
+        "defectKind": "missing_bent",
+        "fikra": null,
+        "bent": "i",
+        "subBent": null,
+        "independentCheck": "confirmed_absent_in_raw_text",
+        "note": "Ham hedef kapsamda `i)` bendi bulunmuyor"
+      },
+      {
+        "sourceId": "7440:madde:10:",
+        "targetArticleId": "7440:madde:10:",
+        "defectKind": "missing_bent",
+        "fikra": null,
+        "bent": "d",
+        "subBent": null,
+        "independentCheck": "confirmed_absent_in_raw_text",
+        "note": "Ham hedef kapsamda `d)` bendi bulunmuyor"
+      },
+      {
+        "sourceId": "4502:gecici:2:",
+        "targetArticleId": "2813:madde:8:",
+        "defectKind": "missing_fikra",
+        "fikra": 3,
+        "bent": null,
+        "subBent": null,
+        "independentCheck": "confirmed_absent_in_raw_text",
+        "note": "Hedef madde numarali fikrali (en yuksek `(2)`) ve `3.` fikra yok"
+      },
+      {
+        "sourceId": "6102:madde:90:",
+        "targetArticleId": "6102:madde:143:",
+        "defectKind": "missing_fikra",
+        "fikra": 2,
+        "bent": null,
+        "subBent": null,
+        "independentCheck": "confirmed_absent_in_raw_text",
+        "note": "Hedef madde numarali fikrali (en yuksek `(1)`) ve `2.` fikra yok"
+      },
+      {
+        "sourceId": "cbk-1:madde:271:",
+        "targetArticleId": "cbk-1:madde:271:",
+        "defectKind": "missing_fikra",
+        "fikra": 2,
+        "bent": null,
+        "subBent": null,
+        "independentCheck": "unnumbered_prose_ambiguity",
+        "note": "Numarali `(2)` yok ancak 11 bos-satirli paragraf var"
+      },
+      {
+        "sourceId": "6111:madde:19:",
+        "targetArticleId": "6111:madde:19:",
+        "defectKind": "missing_fikra",
+        "fikra": 10,
+        "bent": "b",
+        "subBent": null,
+        "independentCheck": "confirmed_absent_in_raw_text",
+        "note": "Hedef madde numarali fikrali (en yuksek `(3)`) ve `10.` fikra yok"
+      },
+      {
+        "sourceId": "cbk-1:madde:271:",
+        "targetArticleId": "cbk-1:madde:271:",
+        "defectKind": "missing_fikra",
+        "fikra": 3,
+        "bent": null,
+        "subBent": null,
+        "independentCheck": "unnumbered_prose_ambiguity",
+        "note": "Numarali `(3)` yok ancak 11 bos-satirli paragraf var"
+      },
+      {
+        "sourceId": "1632:madde:56:",
+        "targetArticleId": "5237:madde:127:",
+        "defectKind": "missing_fikra",
+        "fikra": 3,
+        "bent": null,
+        "subBent": null,
+        "independentCheck": "confirmed_absent_in_raw_text",
+        "note": "Hedef madde numarali fikrali (en yuksek `(2)`) ve `3.` fikra yok"
+      },
+      {
+        "sourceId": "6824:gecici:3:",
+        "targetArticleId": "6824:gecici:3:",
+        "defectKind": "missing_fikra",
+        "fikra": 8,
+        "bent": "b",
+        "subBent": null,
+        "independentCheck": "confirmed_absent_in_raw_text",
+        "note": "Hedef madde numarali fikrali (en yuksek `(3)`) ve `8.` fikra yok"
+      },
+      {
+        "sourceId": "7075:gecici:1:",
+        "targetArticleId": "6749:madde:11:",
+        "defectKind": "missing_fikra",
+        "fikra": 2,
+        "bent": null,
+        "subBent": null,
+        "independentCheck": "confirmed_absent_in_raw_text",
+        "note": "Hedef madde numarali fikrali (en yuksek `(1)`) ve `2.` fikra yok"
+      }
+    ]
+  }
+}

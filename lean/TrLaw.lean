@@ -18,6 +18,9 @@ import TrLaw.Codes.Emeklilik5510
 import TrLaw.Codes.MirasTenkis4721
 import TrLaw.LogicalErrors
 import TrLaw.ParagraphImpact
+import TrLaw.SubclauseImpact
+import TrLaw.BillPreAudit
+import TrLaw.InstitutionSuccession
 import TrLaw.EnhancementsAudit
 import TrLaw.TextReader
 import TrLaw.ExactFaultLists

@@ -109,6 +109,11 @@ jobs:
         run: |
           python3 tools/verify_statute_anchors.py
 
+      - name: Verify TBMM bill parser golden parity (15/15) & CSV formula guard
+        run: |
+          node tools/verify_bill_parser_parity.mjs
+          node tools/trlaw-tool.mjs call trlaw_lint_bill '{"text":"MADDE 1- 6100 sayılı Kanunun 107 nci maddesi yürürlükten kaldırılmıştır.\nMADDE 2- Bu Kanun yayımı tarihinde yürürlüğe girer."}' > /dev/null
+
       - name: Verify public repository hygiene (generic path & proof checks)
         run: |
           python3 -c "

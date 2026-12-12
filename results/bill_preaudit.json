@@ -1,0 +1,844 @@
+{
+  "generatedDate": "2026-12-13",
+  "zamanShiftBarriersLoaded": 533,
+  "backtestMethodology": "Three-stage methodology with explicit leakage separation: (1) operation extraction over 2024-2026 Official Gazette HTMLs; (2) leak-free precondition phrase verification strictly against exact-key pre-amendment historical texts from zaman.mfurkan.dev (and 533 verified shift barriers from rg-events.json); (3) current-graph dependent citation radius computed over the 2026 consolidated linter-index.json snapshot (reported explicitly as current-graph impact, not a pre-amendment historical graph).",
+  "lawsBacktested": 14,
+  "totalFramesParsed": 438,
+  "totalAtomicOpsExtracted": 696,
+  "supportedOpsRate": 0.8908,
+  "preAmendmentPhraseChecked": 26,
+  "preAmendmentPhraseMatched": 26,
+  "totalShiftHazardsDetected": 12,
+  "laws": [
+    {
+      "billId": "7590",
+      "rgDate": "2026-07-31",
+      "frameCount": 32,
+      "totalOps": 80,
+      "opBreakdown": {
+        "append": 11,
+        "repeal_bent": 4,
+        "unsupported_operation": 4,
+        "amend_fikra": 2,
+        "insert_phrase": 8,
+        "amend_heading": 1,
+        "insert_after": 1,
+        "add_provisional": 5,
+        "replace_phrase": 33,
+        "add_article": 2,
+        "repeal_fikra": 4,
+        "reenact": 1,
+        "delete_phrase": 3,
+        "effective_date_rule": 1
+      },
+      "unsupportedOpsCount": 4,
+      "amendedTargetCount": 47,
+      "impactRadius": {
+        "primaryDependentArticles": 59,
+        "secondaryDependentInstruments": 352,
+        "dayanakReviewRequiredInstruments": 0,
+        "dayanakVerdictStatus": "sat"
+      },
+      "shiftHazards": [
+        {
+          "frameArticle": "3",
+          "opKind": "unsupported_operation",
+          "targetArticleId": "2252:madde:5:",
+          "shiftAnchorFikra": 1,
+          "oldToNewExample": "f2 -> f3",
+          "unrepairedExternalFikraRefs": 0,
+          "sameBillTouchedFikraRefs": 0,
+          "historicalZamanBarriers": 0
+        }
+      ],
+      "hasEffectiveClause": true,
+      "hasTransitionalClause": true,
+      "timelineWarnings": [],
+      "preAmendmentChecks": {
+        "checked": 7,
+        "matched": 7,
+        "samples": [
+          {
+            "frameArticle": "10",
+            "targetArticleId": "4447:gecici:35:",
+            "preAmendmentVersionDate": "2025-12-19",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "10",
+            "targetArticleId": "4447:gecici:35:",
+            "preAmendmentVersionDate": "2025-12-19",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "27",
+            "targetArticleId": "5651:madde:7:",
+            "preAmendmentVersionDate": "2014-02-19",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "27",
+            "targetArticleId": "5809:madde:5:",
+            "preAmendmentVersionDate": "2025-03-19",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "27",
+            "targetArticleId": "5809:madde:35:",
+            "preAmendmentVersionDate": "2008-11-10",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "27",
+            "targetArticleId": "5809:madde:64:",
+            "preAmendmentVersionDate": "2008-11-10",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "27",
+            "targetArticleId": "7545:madde:16:",
+            "preAmendmentVersionDate": "2025-03-19",
+            "oldPhraseMatchedPreAmendment": true
+          }
+        ]
+      },
+      "rgFile": "20260731-2.htm"
+    },
+    {
+      "billId": "7589",
+      "rgDate": "2026-07-31",
+      "frameCount": 28,
+      "totalOps": 41,
+      "opBreakdown": {
+        "amend_bent": 1,
+        "amend_article": 3,
+        "replace_phrase": 4,
+        "amend_fikra": 5,
+        "append": 8,
+        "reenact": 1,
+        "insert_after": 4,
+        "unsupported_operation": 12,
+        "insert_phrase": 1,
+        "repeal_article": 1,
+        "effective_date_rule": 1
+      },
+      "unsupportedOpsCount": 12,
+      "amendedTargetCount": 25,
+      "impactRadius": {
+        "primaryDependentArticles": 26,
+        "secondaryDependentInstruments": 18,
+        "dayanakReviewRequiredInstruments": 0,
+        "dayanakVerdictStatus": "sat"
+      },
+      "shiftHazards": [
+        {
+          "frameArticle": "9",
+          "opKind": "unsupported_operation",
+          "targetArticleId": "2802:madde:63:",
+          "shiftAnchorFikra": 2,
+          "oldToNewExample": "f3 -> f4",
+          "unrepairedExternalFikraRefs": 0,
+          "sameBillTouchedFikraRefs": 0,
+          "historicalZamanBarriers": 0
+        },
+        {
+          "frameArticle": "22",
+          "opKind": "insert_after",
+          "targetArticleId": "6100:madde:149:",
+          "shiftAnchorFikra": 3,
+          "oldToNewExample": "f4 -> f5",
+          "unrepairedExternalFikraRefs": 0,
+          "sameBillTouchedFikraRefs": 0,
+          "historicalZamanBarriers": 1
+        }
+      ],
+      "hasEffectiveClause": true,
+      "hasTransitionalClause": false,
+      "timelineWarnings": [],
+      "preAmendmentChecks": {
+        "checked": 0,
+        "matched": 0,
+        "samples": []
+      },
+      "rgFile": "20260731-1.htm"
+    },
+    {
+      "billId": "7578",
+      "rgDate": "2026-05-01",
+      "frameCount": 29,
+      "totalOps": 53,
+      "opBreakdown": {
+        "insert_phrase": 5,
+        "replace_phrase": 28,
+        "append": 5,
+        "insert_after": 2,
+        "amend_bent": 1,
+        "add_article": 5,
+        "add_provisional": 1,
+        "delete_phrase": 3,
+        "unsupported_operation": 1,
+        "effective_date_rule": 1,
+        "execution_rule": 1
+      },
+      "unsupportedOpsCount": 1,
+      "amendedTargetCount": 24,
+      "impactRadius": {
+        "primaryDependentArticles": 38,
+        "secondaryDependentInstruments": 76,
+        "dayanakReviewRequiredInstruments": 0,
+        "dayanakVerdictStatus": "sat"
+      },
+      "shiftHazards": [
+        {
+          "frameArticle": "22",
+          "opKind": "insert_after",
+          "targetArticleId": "5651:ek:4:",
+          "shiftAnchorFikra": 19,
+          "oldToNewExample": "f20 -> f21",
+          "unrepairedExternalFikraRefs": 0,
+          "sameBillTouchedFikraRefs": 0,
+          "historicalZamanBarriers": 2
+        }
+      ],
+      "hasEffectiveClause": true,
+      "hasTransitionalClause": true,
+      "timelineWarnings": [],
+      "preAmendmentChecks": {
+        "checked": 3,
+        "matched": 3,
+        "samples": [
+          {
+            "frameArticle": "16",
+            "targetArticleId": "4857:ek:2:",
+            "preAmendmentVersionDate": "2015-04-23",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "18",
+            "targetArticleId": "5510:madde:15:",
+            "preAmendmentVersionDate": "2013-05-03",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "18",
+            "targetArticleId": "5510:madde:15:",
+            "preAmendmentVersionDate": "2013-05-03",
+            "oldPhraseMatchedPreAmendment": true
+          }
+        ]
+      },
+      "rgFile": "20260501-1.htm"
+    },
+    {
+      "billId": "7573",
+      "rgDate": "2026-01-29",
+      "frameCount": 15,
+      "totalOps": 15,
+      "opBreakdown": {
+        "amend_article": 1,
+        "repeal_article": 1,
+        "amend_fikra": 1,
+        "insert_phrase": 3,
+        "replace_phrase": 4,
+        "add_provisional": 2,
+        "unsupported_operation": 3
+      },
+      "unsupportedOpsCount": 3,
+      "amendedTargetCount": 13,
+      "impactRadius": {
+        "primaryDependentArticles": 217,
+        "secondaryDependentInstruments": 99,
+        "dayanakReviewRequiredInstruments": 0,
+        "dayanakVerdictStatus": "sat"
+      },
+      "shiftHazards": [],
+      "hasEffectiveClause": false,
+      "hasTransitionalClause": true,
+      "timelineWarnings": [
+        {
+          "kind": "default_publication_effective_cbk10_m7",
+          "verdict": "sat",
+          "note": "Ayri yururluk maddesi yoksa 10 sayili CBK m. 7 geregi yayimi gunu yururluge girer."
+        }
+      ],
+      "preAmendmentChecks": {
+        "checked": 2,
+        "matched": 2,
+        "samples": [
+          {
+            "frameArticle": "9",
+            "targetArticleId": "6112:madde:33:",
+            "preAmendmentVersionDate": "2011-03-03",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "12",
+            "targetArticleId": "7412:madde:3:",
+            "preAmendmentVersionDate": "2022-06-28",
+            "oldPhraseMatchedPreAmendment": true
+          }
+        ]
+      },
+      "rgFile": "20260129-1.htm"
+    },
+    {
+      "billId": "7555",
+      "rgDate": "2025-07-24",
+      "frameCount": 28,
+      "totalOps": 37,
+      "opBreakdown": {
+        "amend_fikra": 2,
+        "replace_phrase": 9,
+        "unsupported_operation": 6,
+        "append": 10,
+        "insert_phrase": 4,
+        "add_provisional": 2,
+        "delete_phrase": 1,
+        "amend_article": 1,
+        "reenact": 1,
+        "amend_heading": 1
+      },
+      "unsupportedOpsCount": 6,
+      "amendedTargetCount": 23,
+      "impactRadius": {
+        "primaryDependentArticles": 34,
+        "secondaryDependentInstruments": 38,
+        "dayanakReviewRequiredInstruments": 0,
+        "dayanakVerdictStatus": "sat"
+      },
+      "shiftHazards": [],
+      "hasEffectiveClause": false,
+      "hasTransitionalClause": true,
+      "timelineWarnings": [
+        {
+          "kind": "default_publication_effective_cbk10_m7",
+          "verdict": "sat",
+          "note": "Ayri yururluk maddesi yoksa 10 sayili CBK m. 7 geregi yayimi gunu yururluge girer."
+        }
+      ],
+      "preAmendmentChecks": {
+        "checked": 0,
+        "matched": 0,
+        "samples": []
+      },
+      "rgFile": "20250724-2.htm"
+    },
+    {
+      "billId": "7553",
+      "rgDate": "2025-07-14",
+      "frameCount": 17,
+      "totalOps": 19,
+      "opBreakdown": {
+        "amend_bent": 1,
+        "replace_phrase": 4,
+        "add_provisional": 3,
+        "insert_phrase": 2,
+        "reenact": 3,
+        "add_article": 1,
+        "append": 1,
+        "amend_article": 1,
+        "unsupported_operation": 2,
+        "execution_rule": 1
+      },
+      "unsupportedOpsCount": 2,
+      "amendedTargetCount": 15,
+      "impactRadius": {
+        "primaryDependentArticles": 20,
+        "secondaryDependentInstruments": 9,
+        "dayanakReviewRequiredInstruments": 5,
+        "dayanakVerdictStatus": "undet"
+      },
+      "shiftHazards": [],
+      "hasEffectiveClause": false,
+      "hasTransitionalClause": true,
+      "timelineWarnings": [
+        {
+          "kind": "default_publication_effective_cbk10_m7",
+          "verdict": "sat",
+          "note": "Ayri yururluk maddesi yoksa 10 sayili CBK m. 7 geregi yayimi gunu yururluge girer."
+        }
+      ],
+      "preAmendmentChecks": {
+        "checked": 0,
+        "matched": 0,
+        "samples": []
+      },
+      "rgFile": "20250714-20.htm"
+    },
+    {
+      "billId": "7552",
+      "rgDate": "2025-07-09",
+      "frameCount": 22,
+      "totalOps": 28,
+      "opBreakdown": {
+        "unsupported_operation": 24,
+        "insert_phrase": 1,
+        "repeal_fikra": 1,
+        "append": 1,
+        "effective_date_rule": 1
+      },
+      "unsupportedOpsCount": 24,
+      "amendedTargetCount": 6,
+      "impactRadius": {
+        "primaryDependentArticles": 22,
+        "secondaryDependentInstruments": 99,
+        "dayanakReviewRequiredInstruments": 0,
+        "dayanakVerdictStatus": "sat"
+      },
+      "shiftHazards": [],
+      "hasEffectiveClause": true,
+      "hasTransitionalClause": false,
+      "timelineWarnings": [],
+      "preAmendmentChecks": {
+        "checked": 0,
+        "matched": 0,
+        "samples": []
+      },
+      "rgFile": "20250709-1.htm"
+    },
+    {
+      "billId": "7551",
+      "rgDate": "2025-07-01",
+      "frameCount": 31,
+      "totalOps": 33,
+      "opBreakdown": {
+        "replace_phrase": 8,
+        "delete_phrase": 1,
+        "insert_phrase": 1,
+        "reenact": 20,
+        "amend_sentence": 1,
+        "effective_date_rule": 1,
+        "execution_rule": 1
+      },
+      "unsupportedOpsCount": 0,
+      "amendedTargetCount": 25,
+      "impactRadius": {
+        "primaryDependentArticles": 8,
+        "secondaryDependentInstruments": 14,
+        "dayanakReviewRequiredInstruments": 2,
+        "dayanakVerdictStatus": "undet"
+      },
+      "shiftHazards": [],
+      "hasEffectiveClause": true,
+      "hasTransitionalClause": false,
+      "timelineWarnings": [],
+      "preAmendmentChecks": {
+        "checked": 1,
+        "matched": 1,
+        "samples": [
+          {
+            "frameArticle": "23",
+            "targetArticleId": "7315:madde:7:",
+            "preAmendmentVersionDate": "2021-04-17",
+            "oldPhraseMatchedPreAmendment": true
+          }
+        ]
+      },
+      "rgFile": "20250701-1.htm"
+    },
+    {
+      "billId": "7550",
+      "rgDate": "2025-06-04",
+      "frameCount": 22,
+      "totalOps": 37,
+      "opBreakdown": {
+        "replace_phrase": 21,
+        "repeal_fikra": 2,
+        "amend_article": 2,
+        "amend_heading": 1,
+        "repeal_article": 1,
+        "amend_fikra": 2,
+        "insert_phrase": 2,
+        "append": 2,
+        "delete_phrase": 1,
+        "add_provisional": 1,
+        "effective_date_rule": 1,
+        "unsupported_operation": 1
+      },
+      "unsupportedOpsCount": 1,
+      "amendedTargetCount": 20,
+      "impactRadius": {
+        "primaryDependentArticles": 16,
+        "secondaryDependentInstruments": 8,
+        "dayanakReviewRequiredInstruments": 0,
+        "dayanakVerdictStatus": "sat"
+      },
+      "shiftHazards": [],
+      "hasEffectiveClause": true,
+      "hasTransitionalClause": true,
+      "timelineWarnings": [],
+      "preAmendmentChecks": {
+        "checked": 5,
+        "matched": 5,
+        "samples": [
+          {
+            "frameArticle": "8",
+            "targetArticleId": "5237:madde:35:",
+            "preAmendmentVersionDate": "2005-06-01",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "8",
+            "targetArticleId": "5237:madde:35:",
+            "preAmendmentVersionDate": "2005-06-01",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "11",
+            "targetArticleId": "5237:madde:106:",
+            "preAmendmentVersionDate": "2022-05-27",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "11",
+            "targetArticleId": "5237:madde:106:",
+            "preAmendmentVersionDate": "2022-05-27",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "12",
+            "targetArticleId": "5237:madde:179:",
+            "preAmendmentVersionDate": "2016-12-02",
+            "oldPhraseMatchedPreAmendment": true
+          }
+        ]
+      },
+      "rgFile": "20250604M1-1.htm"
+    },
+    {
+      "billId": "7533",
+      "rgDate": "2024-11-30",
+      "frameCount": 48,
+      "totalOps": 71,
+      "opBreakdown": {
+        "reenact": 4,
+        "insert_phrase": 15,
+        "replace_phrase": 15,
+        "delete_phrase": 5,
+        "add_article": 2,
+        "insert_after": 8,
+        "append": 13,
+        "unsupported_operation": 1,
+        "repeal_fikra": 1,
+        "amend_fikra": 3,
+        "add_provisional": 1,
+        "amend_article": 1,
+        "effective_date_rule": 1,
+        "execution_rule": 1
+      },
+      "unsupportedOpsCount": 1,
+      "amendedTargetCount": 40,
+      "impactRadius": {
+        "primaryDependentArticles": 35,
+        "secondaryDependentInstruments": 20,
+        "dayanakReviewRequiredInstruments": 1,
+        "dayanakVerdictStatus": "undet"
+      },
+      "shiftHazards": [],
+      "hasEffectiveClause": true,
+      "hasTransitionalClause": true,
+      "timelineWarnings": [],
+      "preAmendmentChecks": {
+        "checked": 0,
+        "matched": 0,
+        "samples": []
+      },
+      "rgFile": "20241130-1.htm"
+    },
+    {
+      "billId": "7531",
+      "rgDate": "2024-11-14",
+      "frameCount": 31,
+      "totalOps": 45,
+      "opBreakdown": {
+        "replace_phrase": 14,
+        "append": 9,
+        "insert_phrase": 4,
+        "amend_heading": 3,
+        "amend_article": 1,
+        "amend_fikra": 2,
+        "reenact": 1,
+        "unsupported_operation": 8,
+        "add_provisional": 1,
+        "repeal_fikra": 1,
+        "effective_date_rule": 1
+      },
+      "unsupportedOpsCount": 8,
+      "amendedTargetCount": 27,
+      "impactRadius": {
+        "primaryDependentArticles": 20,
+        "secondaryDependentInstruments": 36,
+        "dayanakReviewRequiredInstruments": 0,
+        "dayanakVerdictStatus": "sat"
+      },
+      "shiftHazards": [
+        {
+          "frameArticle": "15",
+          "opKind": "unsupported_operation",
+          "targetArticleId": "5237:madde:75:",
+          "shiftAnchorFikra": 6,
+          "oldToNewExample": "f7 -> f8",
+          "unrepairedExternalFikraRefs": 0,
+          "sameBillTouchedFikraRefs": 0,
+          "historicalZamanBarriers": 0
+        }
+      ],
+      "hasEffectiveClause": true,
+      "hasTransitionalClause": true,
+      "timelineWarnings": [],
+      "preAmendmentChecks": {
+        "checked": 4,
+        "matched": 4,
+        "samples": [
+          {
+            "frameArticle": "10",
+            "targetArticleId": "4721:madde:289:",
+            "preAmendmentVersionDate": "2009-10-07",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "20",
+            "targetArticleId": "5737:madde:77:",
+            "preAmendmentVersionDate": "2008-02-27",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "20",
+            "targetArticleId": "5737:madde:77:",
+            "preAmendmentVersionDate": "2008-02-27",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "28",
+            "targetArticleId": "7036:madde:3:",
+            "preAmendmentVersionDate": "2023-09-01",
+            "oldPhraseMatchedPreAmendment": true
+          }
+        ]
+      },
+      "rgFile": "20241114-1.htm"
+    },
+    {
+      "billId": "7524",
+      "rgDate": "2024-08-02",
+      "frameCount": 62,
+      "totalOps": 108,
+      "opBreakdown": {
+        "replace_phrase": 45,
+        "unsupported_operation": 7,
+        "reenact": 4,
+        "append": 12,
+        "repeal_fikra": 4,
+        "insert_phrase": 4,
+        "insert_after": 1,
+        "repeal_bent": 1,
+        "delete_phrase": 8,
+        "add_provisional": 4,
+        "add_article": 13,
+        "amend_heading": 1,
+        "amend_fikra": 2,
+        "effective_date_rule": 1,
+        "execution_rule": 1
+      },
+      "unsupportedOpsCount": 7,
+      "amendedTargetCount": 53,
+      "impactRadius": {
+        "primaryDependentArticles": 133,
+        "secondaryDependentInstruments": 80,
+        "dayanakReviewRequiredInstruments": 3,
+        "dayanakVerdictStatus": "undet"
+      },
+      "shiftHazards": [
+        {
+          "frameArticle": "53",
+          "opKind": "unsupported_operation",
+          "targetArticleId": "2577:madde:46:",
+          "shiftAnchorFikra": 1,
+          "oldToNewExample": "f2 -> f3",
+          "unrepairedExternalFikraRefs": 0,
+          "sameBillTouchedFikraRefs": 0,
+          "historicalZamanBarriers": 0
+        }
+      ],
+      "hasEffectiveClause": true,
+      "hasTransitionalClause": true,
+      "timelineWarnings": [],
+      "preAmendmentChecks": {
+        "checked": 0,
+        "matched": 0,
+        "samples": []
+      },
+      "rgFile": "20240802-2.htm"
+    },
+    {
+      "billId": "7521",
+      "rgDate": "2024-07-26",
+      "frameCount": 31,
+      "totalOps": 35,
+      "opBreakdown": {
+        "append": 8,
+        "add_article": 3,
+        "unsupported_operation": 3,
+        "add_provisional": 7,
+        "amend_bent": 1,
+        "replace_phrase": 7,
+        "amend_fikra": 1,
+        "reenact": 1,
+        "insert_after": 1,
+        "amend_article": 1,
+        "effective_date_rule": 1,
+        "execution_rule": 1
+      },
+      "unsupportedOpsCount": 3,
+      "amendedTargetCount": 26,
+      "impactRadius": {
+        "primaryDependentArticles": 20,
+        "secondaryDependentInstruments": 138,
+        "dayanakReviewRequiredInstruments": 0,
+        "dayanakVerdictStatus": "sat"
+      },
+      "shiftHazards": [
+        {
+          "frameArticle": "21",
+          "opKind": "insert_after",
+          "targetArticleId": "5549:madde:13:",
+          "shiftAnchorFikra": 6,
+          "oldToNewExample": "f7 -> f8",
+          "unrepairedExternalFikraRefs": 0,
+          "sameBillTouchedFikraRefs": 0,
+          "historicalZamanBarriers": 2
+        }
+      ],
+      "hasEffectiveClause": true,
+      "hasTransitionalClause": true,
+      "timelineWarnings": [],
+      "preAmendmentChecks": {
+        "checked": 2,
+        "matched": 2,
+        "samples": [
+          {
+            "frameArticle": "24",
+            "targetArticleId": "6015:madde:13:",
+            "preAmendmentVersionDate": "2010-10-23",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "24",
+            "targetArticleId": "6015:madde:13:",
+            "preAmendmentVersionDate": "2010-10-23",
+            "oldPhraseMatchedPreAmendment": true
+          }
+        ]
+      },
+      "rgFile": "20240726-2.htm"
+    },
+    {
+      "billId": "7499",
+      "rgDate": "2024-03-12",
+      "frameCount": 42,
+      "totalOps": 94,
+      "opBreakdown": {
+        "append": 7,
+        "insert_phrase": 4,
+        "amend_fikra": 5,
+        "replace_phrase": 52,
+        "amend_article": 4,
+        "amend_bent": 1,
+        "insert_after": 5,
+        "reenact": 1,
+        "repeal_fikra": 3,
+        "add_provisional": 3,
+        "unsupported_operation": 4,
+        "delete_phrase": 5
+      },
+      "unsupportedOpsCount": 4,
+      "amendedTargetCount": 74,
+      "impactRadius": {
+        "primaryDependentArticles": 67,
+        "secondaryDependentInstruments": 36,
+        "dayanakReviewRequiredInstruments": 1,
+        "dayanakVerdictStatus": "undet"
+      },
+      "shiftHazards": [
+        {
+          "frameArticle": "11",
+          "opKind": "insert_after",
+          "targetArticleId": "5237:madde:314:",
+          "shiftAnchorFikra": 2,
+          "oldToNewExample": "f3 -> f4",
+          "unrepairedExternalFikraRefs": 0,
+          "sameBillTouchedFikraRefs": 1,
+          "historicalZamanBarriers": 1
+        },
+        {
+          "frameArticle": "24",
+          "opKind": "insert_after",
+          "targetArticleId": "6384:madde:2:",
+          "shiftAnchorFikra": 2,
+          "oldToNewExample": "f3 -> f4",
+          "unrepairedExternalFikraRefs": 2,
+          "sameBillTouchedFikraRefs": 1,
+          "historicalZamanBarriers": 1
+        },
+        {
+          "frameArticle": "27",
+          "opKind": "insert_after",
+          "targetArticleId": "6384:madde:5:",
+          "shiftAnchorFikra": 4,
+          "oldToNewExample": "f5 -> f6",
+          "unrepairedExternalFikraRefs": 0,
+          "sameBillTouchedFikraRefs": 0,
+          "historicalZamanBarriers": 1
+        },
+        {
+          "frameArticle": "30",
+          "opKind": "insert_after",
+          "targetArticleId": "6384:madde:7:",
+          "shiftAnchorFikra": 2,
+          "oldToNewExample": "f3 -> f4",
+          "unrepairedExternalFikraRefs": 0,
+          "sameBillTouchedFikraRefs": 0,
+          "historicalZamanBarriers": 1
+        },
+        {
+          "frameArticle": "35",
+          "opKind": "insert_after",
+          "targetArticleId": "6698:madde:18:",
+          "shiftAnchorFikra": 2,
+          "oldToNewExample": "f3 -> f4",
+          "unrepairedExternalFikraRefs": 0,
+          "sameBillTouchedFikraRefs": 0,
+          "historicalZamanBarriers": 1
+        }
+      ],
+      "hasEffectiveClause": false,
+      "hasTransitionalClause": true,
+      "timelineWarnings": [
+        {
+          "kind": "default_publication_effective_cbk10_m7",
+          "verdict": "sat",
+          "note": "Ayri yururluk maddesi yoksa 10 sayili CBK m. 7 geregi yayimi gunu yururluge girer."
+        }
+      ],
+      "preAmendmentChecks": {
+        "checked": 2,
+        "matched": 2,
+        "samples": [
+          {
+            "frameArticle": "9",
+            "targetArticleId": "5237:madde:52:",
+            "preAmendmentVersionDate": "2005-06-01",
+            "oldPhraseMatchedPreAmendment": true
+          },
+          {
+            "frameArticle": "25",
+            "targetArticleId": "6384:madde:3:",
+            "preAmendmentVersionDate": "2013-01-19",
+            "oldPhraseMatchedPreAmendment": true
+          }
+        ]
+      },
+      "rgFile": "20240312-1.htm"
+    }
+  ]
+}

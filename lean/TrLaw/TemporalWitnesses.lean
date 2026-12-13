@@ -21,6 +21,7 @@ open TrLaw.Codes.Emeklilik5510
 open TrLaw.Codes.Gvk193
 open TrLaw.Reasoning.Verdict
 open TrLaw.Reasoning.PartialClaimAmendmentDefeasible
+open TrLaw.InstitutionSuccession
 open TrLaw.TemporalDiff
 
 /-! ### 1. Evrensel Etki ve Degisimsizlik Sinifi Teoremleri (`∀ x, ...`) -/
@@ -206,13 +207,14 @@ theorem emeklilik_2024_gecici95_employer_subsidy_invariance (inp : RetirementInp
   simp only [hEytAug, hEytSep, h7538Aug, h7538Sep]
   exact ⟨rfl, rfl, rfl, rfl, rfl⟩
 
-/-- Evrensel etki sinifi 11 (193 GVK m. 23/18 2025 vs 2026): En yuksek ucretli isverenden alinan
-    yillik matrah 2025 asgari ucret matrahinin en az 100 TL ustunde (`>= 265356`) ve 2026 asgari
-    ucret matrahina kadar (`<= 336906`) ise 2026 tarifesinde odenecek vergi 0 TL'ye duser ve
-    2025'e gore kesin vergi tasarrufu olusur. -/
+/-- Evrensel etki sinifi 11 (193 GVK m. 23/18 2025 vs 2026 — kesin tam sayi alt siniri):
+    En yuksek ucretli isverenden alinan yillik matrah 2025 tam sayi bolme esigi olan `265.260 TL`
+    ve uzerinde, 2026 asgari ucret matrahina kadar (`<= 336.906 TL`) ise 2026 tarifesinde
+    odenecek vergi 0 TL olup 2025'ten KESIN olarak dusuktur (`265.256-265.259 TL` araliginda
+    2025 vergisi tam sayi bolmesiyle 0 TL kalir). -/
 theorem gvk193_2025_vs_2026_strict_saving_in_min_wage_band
     (income : Nat)
-    (hLo : minWageAnnualBase2025 + 100 ≤ income)
+    (hLo : 265260 ≤ income)
     (hHi : income ≤ minWageAnnualBase2026) :
     computeWageTaxPayable tariff2026Wage minWageAnnualBase2026 income true true = 0 ∧
     computeWageTaxPayable tariff2026Wage minWageAnnualBase2026 income true true <
@@ -224,12 +226,115 @@ theorem gvk193_2025_vs_2026_strict_saving_in_min_wage_band
   unfold computeWageTaxPayable wageTaxExemption wageExemptionBasisPoints computeTax
   simp only [Bool.and_self, ↓reduceIte]
   have hMin : income.min minWageAnnualBase2025 = minWageAnnualBase2025 := by
+    unfold minWageAnnualBase2025 at *
     simp only [Nat.min_def]
     split <;> omega
   rw [hMin, taxBasisPoints_eq_excess, taxBasisPoints_eq_excess]
   unfold tariff2025Wage minWageAnnualBase2025 at *
   dsimp only at *
   omega
+
+/-- Evrensel degisimsizlik 13 (193 GVK m. 23/18): 2025 asgari ucret matrahina kadar
+    (`<= 265.256 TL`) tek/en yuksek isverenden alinan ucretlerde hem 2025 hem 2026
+    odenecek vergisi 0 TL'dir (brut vergi/istisna 158.000 TL ustunde farklilassa da). -/
+theorem gvk193_wage_below_2025_min_wage_both_zero
+    (income : Nat) (hLe : income ≤ minWageAnnualBase2025) :
+    computeWageTaxPayable tariff2025Wage minWageAnnualBase2025 income true true = 0 ∧
+    computeWageTaxPayable tariff2026Wage minWageAnnualBase2026 income true true = 0 := by
+  have h2026 : income ≤ minWageAnnualBase2026 := by
+    unfold minWageAnnualBase2025 minWageAnnualBase2026 at *
+    omega
+  exact ⟨wage_tax_zero_up_to_min_wage tariff2025Wage minWageAnnualBase2025 income hLe,
+         wage_tax_zero_up_to_min_wage tariff2026Wage minWageAnnualBase2026 income h2026⟩
+
+/-- Evrensel degisimsizlik 14 (TCK m. 31/4 katalog siniri): Katalog disi suclarda (`.digerSuc`)
+    hakimin m. 31/4 takdir tercihi (`false` vs `true`) hicbir surumde ve hicbir yas/ceza
+    girdisinde sonucu degistirmez. -/
+theorem tck31_non_catalog_judge_f4_choice_invariant
+    (v : Tck31Version) (inp : TckSentencingInput)
+    (hNonCat : inp.offense = .digerSuc) :
+    evalTckOutcomeForVersion v { inp with judgeAppliesM31F4 := false } =
+      evalTckOutcomeForVersion v { inp with judgeAppliesM31F4 := true } := by
+  unfold evalTckOutcomeForVersion effectiveM31F4 isM31F4CatalogOffense
+  simp [hNonCat]
+
+/-- Evrensel gecis korumasi 15 (5275 m. 107/5 + 7593/7): 30.03.2020'den sonra ve
+    18.08.2026'dan once islenen her sucta cocuk kurum carpani (2, 1) korunur. -/
+theorem infaz7593_child_credit_pre_effective_protected
+    (c : OffenseClass) (offDate evalDate : SimpleDate)
+    (hAfterGec6 : toEpochDay dateGecici6Cutoff < toEpochDay offDate)
+    (hPre7593 : toEpochDay offDate < toEpochDay dateLaw7593Effective) :
+    childCreditMultipliers c offDate evalDate = (2, 1) := by
+  unfold childCreditMultipliers
+  have hNotGec6 : ¬ (toEpochDay offDate ≤ toEpochDay dateGecici6Cutoff) := by omega
+  simp [hNotGec6, hPre7593]
+
+/-- Evrensel etki sinifi 16 (5275 m. 107/5 + 7593/7): 7593/7 istisna katalogundaki
+    (TCK m. 81-83, 102-103, 188, 220) her suc 18.08.2026 ve sonrasinda islenip
+    degerlendirildiginde cocuk kurum carpani (2, 1)'den (1, 1)'e duser. -/
+theorem infaz7593_child_credit_post_effective_excluded
+    (c : OffenseClass) (offDate evalDate : SimpleDate)
+    (hExcl : isExcludedFromLaw7593ChildCredit c = true)
+    (hPostOff : toEpochDay dateLaw7593Effective ≤ toEpochDay offDate)
+    (hPostEval : toEpochDay dateLaw7593Effective ≤ toEpochDay evalDate) :
+    childCreditMultipliers c offDate evalDate = (1, 1) := by
+  unfold childCreditMultipliers
+  have hCut : toEpochDay dateGecici6Cutoff < toEpochDay dateLaw7593Effective := by decide
+  have hNotGec6 : ¬ (toEpochDay offDate ≤ toEpochDay dateGecici6Cutoff) := by omega
+  have hNotPre : ¬ (toEpochDay offDate < toEpochDay dateLaw7593Effective) := by omega
+  simp [hNotGec6, hNotPre, hPostEval, hExcl]
+
+/-- Evrensel degisimsizlik 17 (5275 m. 107/5 + 7593/7): 7593/7 istisna katalogu disindaki
+    suclarda (ornegin genel suclar ve TCK m. 104/2-3) 30.03.2020 sonrasi her tarihte
+    cocuk kurum carpani (2, 1) olarak degisimsiz kalir. -/
+theorem infaz7593_non_excluded_child_credit_invariant
+    (c : OffenseClass) (offDate evalDate : SimpleDate)
+    (hNotExcl : isExcludedFromLaw7593ChildCredit c = false)
+    (hAfterGec6 : toEpochDay dateGecici6Cutoff < toEpochDay offDate) :
+    childCreditMultipliers c offDate evalDate = (2, 1) := by
+  unfold childCreditMultipliers
+  have hNotGec6 : ¬ (toEpochDay offDate ≤ toEpochDay dateGecici6Cutoff) := by omega
+  by_cases hPre : toEpochDay offDate < toEpochDay dateLaw7593Effective
+  · simp [hNotGec6, hPre]
+  · by_cases hEv : toEpochDay evalDate ≥ toEpochDay dateLaw7593Effective
+    · simp [hNotGec6, hPre, hEv, hNotExcl]
+    · simp [hNotGec6, hPre, hEv]
+
+/-- Evrensel degisimsizlik 18 (5651 Ek m. 3/2 TIB + 7590 m. 27/2-ı): Acikca tarihsel/mulga
+    baglamda (`explicitHistoricalOrMulga`) 17.08.2016 sonrasi her gecerli sorgu tarihinde
+    eski, yeni ve uygulanabilir sonuclarin ucu de `.sat` / `none` olup degisimsizdir. -/
+theorem tib7590_historical_context_invariant_across_cutoff
+    (scope : TibScopeKind) (asOfDate : SimpleDate)
+    (hVal : isValidDiffDate asOfDate = true)
+    (hGe  : diffDateLe tibAbolitionDate asOfDate = true) :
+    evalTibTemporalDiff scope .explicitHistoricalOrMulga asOfDate =
+    some {
+      oldOutcome := { resolvedSuccessor := none, subjectScope := scope.toScopeString, verdictStatus := .sat }
+      newOutcome := { resolvedSuccessor := none, subjectScope := scope.toScopeString, verdictStatus := .sat }
+      applicableOutcome := { resolvedSuccessor := none, subjectScope := scope.toScopeString, verdictStatus := .sat }
+      diffClass := .unchanged
+    } := by
+  have hCalAsOf : TrLaw.BillPreAudit.isValidCalendarDate asOfDate = true := by
+    cases asOfDate with | mk y m d =>
+    unfold isValidDiffDate at hVal
+    unfold TrLaw.BillPreAudit.isValidCalendarDate
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at hVal ⊢
+    obtain ⟨⟨⟨⟨⟨hy1, hy2⟩, hm1⟩, hm2⟩, hd1⟩, hd2⟩ := hVal
+    have hDim : ∀ k, 1 ≤ k → k ≤ 12 →
+        TrLaw.BillPreAudit.daysInMonth y k = TrLaw.Iyuk.daysInMonth y k := by
+      intro k hk1 hk2
+      unfold TrLaw.BillPreAudit.daysInMonth TrLaw.Iyuk.daysInMonth
+        TrLaw.BillPreAudit.isLeapYear TrLaw.Iyuk.isLeapYear
+      match k with
+      | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 => rfl
+      | 0 => omega
+      | _ + 13 => omega
+    refine ⟨⟨⟨⟨by omega, hm1⟩, hm2⟩, hd1⟩, by rw [hDim m hm1 hm2]; exact hd2⟩
+  have hCalOld : TrLaw.BillPreAudit.isValidCalendarDate ⟨2026, 7, 30⟩ = true := by decide
+  have hCalNew : TrLaw.BillPreAudit.isValidCalendarDate ⟨2026, 7, 31⟩ = true := by decide
+  have hTrsValid : tibTransitions.any (fun tr => !isValidTransitionRecord tr) = false := by decide
+  unfold evalTibTemporalDiff
+  simp [hVal, hGe, evalInstitutionMention, hCalAsOf, hCalOld, hCalNew, hTrsValid, Verdict.mkSat, classifyTriple]
 
 /-- Evrensel degisimsizlik 12 (193 GVK m. 103): Ilk %15 dilim siniri (`<= 158000` TL) icindeki
     ucret disi gelirlerde 2025 ve 2026 tarifeleri birebir ayni gelir vergisini uretir. -/
@@ -385,6 +490,10 @@ theorem witness_infaz_01_law7242_gecici6_cutoff_included :
       applicableOutcome := {
         conditionalReleaseBarred := false, conditionalReleaseCreditDays := 1825,
         appliedDsDays := 1095, netPrisonDays := 730, gecici6Applied := true, law7550FloorApplied := false }
+      oldSnapshotOffense := ⟨2020, 3, 30⟩
+      oldSnapshotEval := ⟨2020, 4, 14⟩
+      newSnapshotOffense := ⟨2020, 4, 15⟩
+      newSnapshotEval := ⟨2020, 4, 15⟩
       diffClass := .outcomeChanged
     } := by decide
 
@@ -404,6 +513,10 @@ theorem witness_infaz_02_law7242_after_gecici6_cutoff :
       applicableOutcome := {
         conditionalReleaseBarred := false, conditionalReleaseCreditDays := 1825,
         appliedDsDays := 365, netPrisonDays := 1460, gecici6Applied := false, law7550FloorApplied := false }
+      oldSnapshotOffense := ⟨2020, 3, 31⟩
+      oldSnapshotEval := ⟨2020, 4, 14⟩
+      newSnapshotOffense := ⟨2020, 4, 15⟩
+      newSnapshotEval := ⟨2020, 4, 15⟩
       diffClass := .outcomeChanged
     } := by decide
 
@@ -423,6 +536,10 @@ theorem witness_infaz_03_law7242_terrorism_unchanged :
       applicableOutcome := {
         conditionalReleaseBarred := false, conditionalReleaseCreditDays := 2737,
         appliedDsDays := 365, netPrisonDays := 2372, gecici6Applied := false, law7550FloorApplied := false }
+      oldSnapshotOffense := ⟨2020, 3, 30⟩
+      oldSnapshotEval := ⟨2020, 4, 14⟩
+      newSnapshotOffense := ⟨2020, 4, 15⟩
+      newSnapshotEval := ⟨2020, 4, 15⟩
       diffClass := .unchanged
     } := by decide
 
@@ -443,6 +560,10 @@ theorem witness_infaz_04_law7550_second_recidivism_unlocked :
       applicableOutcome := {
         conditionalReleaseBarred := false, conditionalReleaseCreditDays := 2737,
         appliedDsDays := 365, netPrisonDays := 2372, gecici6Applied := false, law7550FloorApplied := false }
+      oldSnapshotOffense := ⟨2024, 1, 10⟩
+      oldSnapshotEval := ⟨2025, 6, 3⟩
+      newSnapshotOffense := ⟨2025, 6, 4⟩
+      newSnapshotEval := ⟨2025, 6, 4⟩
       diffClass := .outcomeChanged
     } := by decide
 
@@ -463,8 +584,46 @@ theorem witness_infaz_05_law7550_floor_transitional_protected :
       applicableOutcome := {
         conditionalReleaseBarred := false, conditionalReleaseCreditDays := 182,
         appliedDsDays := 182, netPrisonDays := 0, gecici6Applied := false, law7550FloorApplied := false }
+      oldSnapshotOffense := ⟨2025, 6, 3⟩
+      oldSnapshotEval := ⟨2025, 6, 3⟩
+      newSnapshotOffense := ⟨2025, 6, 4⟩
+      newSnapshotEval := ⟨2025, 6, 4⟩
       diffClass := .transitionalProtected
     } := by decide
+
+/-- WIT-INFAZ-06 (Gecis korumali — 7593/7 m. 107/5 cocuk 1=2): 17.08.2026'da (7593'ten 1 gun once)
+    islenen kasten oldurme sucunda 15 yas alti 500 gunluk kurum suresi 2:1 carpanla korunur
+    (eski net=1.568 gun, 7593 yeni net=2.068 gun, uygulanabilir=1.568 gun). -/
+theorem witness_infaz_06_law7593_child_credit_protected :
+    (evalInfazTemporalDiff .law7593
+      { sentence := .determinate (10 * 365), offense := .homicideSimple,
+        offenseDate := ⟨2026, 8, 17⟩, evaluationDate := ⟨2026, 8, 18⟩,
+        isChildAtOffense := true, daysCapUnder15 := 500 }).map
+      (fun r => (r.oldOutcome.netPrisonDays, r.newOutcome.netPrisonDays,
+                 r.applicableOutcome.netPrisonDays, r.diffClass)) =
+    some (1568, 2068, 1568, .transitionalProtected) := by decide
+
+/-- WIT-INFAZ-07 (Sonuc degisti — 7593/7 m. 107/5 cocuk 1=2 istisnasi): Ayni suc 18.08.2026'da
+    (7593 yururluk gunu) islendiginde 2:1 carpan kaldirilir ve net kurum suresi 2.068 gune cikar. -/
+theorem witness_infaz_07_law7593_child_credit_excluded :
+    (evalInfazTemporalDiff .law7593
+      { sentence := .determinate (10 * 365), offense := .homicideSimple,
+        offenseDate := ⟨2026, 8, 18⟩, evaluationDate := ⟨2026, 8, 18⟩,
+        isChildAtOffense := true, daysCapUnder15 := 500 }).map
+      (fun r => (r.oldOutcome.netPrisonDays, r.newOutcome.netPrisonDays,
+                 r.applicableOutcome.netPrisonDays, r.diffClass)) =
+    some (1568, 2068, 2068, .outcomeChanged) := by decide
+
+/-- WIT-INFAZ-08 (Degisimsiz kontrol — 7593/7 katalog disi TCK m. 104/2-3): Resit olmayanla
+    cinsel iliski (m. 104/2-3) 7593/7 istisna listesinde olmadigi icin 18.08.2026'da da 2:1
+    carpan korunur ve sonuc degismez. -/
+theorem witness_infaz_08_law7593_m104_non_excluded_invariant :
+    (evalInfazTemporalDiff .law7593
+      { sentence := .determinate (10 * 365), offense := .sexualMinorM104_2_3,
+        offenseDate := ⟨2026, 8, 18⟩, evaluationDate := ⟨2026, 8, 18⟩,
+        isChildAtOffense := true, daysCapUnder15 := 500 }).map
+      (fun r => (r.oldOutcome.netPrisonDays == r.newOutcome.netPrisonDays, r.diffClass)) =
+    some (true, .unchanged) := by decide
 
 /-- WIT-EMEK-01 (Sonuc degisti — 7438/1 EYT 03.03.2023): 08.09.1999 oncesi 4/a kadin sigortali
     02.03.2023'te 55 yas engeline takilirken 03.03.2023'te EYT ile yas sartsiz emekli olur. -/
@@ -587,5 +746,82 @@ theorem witness_emek_impossible_fulfillment_dates_rejected :
       { gender := .female, birthDate := ⟨1978, 5, 10⟩, firstInsuranceDate := ⟨1998, 6, 1⟩,
         firstEntryStatus := .s4a, path := .full, last7y4a := 2520, total4a := 6000,
         lastStatus := .s4a, premiumFulfillmentDate := ⟨2023, 3, 4⟩, claimDate := ⟨2023, 3, 3⟩ } = none := by decide
+
+/-- WIT-GVK-04 (Kesin tam sayi bolme sinirlari — n-1/n/n+1 tanigi): 2025'te `265.259 TL`
+    icin odenecek vergi 0 TL, `265.260 TL` icin ilk kez 1 TL; 2026'da `336.909 TL` icin
+    0 TL, `336.910 TL` icin ilk kez 1 TL olur. -/
+theorem witness_gvk_04_exact_rounding_boundaries :
+    computeWageTaxPayable tariff2025Wage minWageAnnualBase2025 265259 true true = 0 ∧
+    computeWageTaxPayable tariff2025Wage minWageAnnualBase2025 265260 true true = 1 ∧
+    computeWageTaxPayable tariff2026Wage minWageAnnualBase2026 336909 true true = 0 ∧
+    computeWageTaxPayable tariff2026Wage minWageAnnualBase2026 336910 true true = 1 := by decide
+
+/-- WIT-TIB-01 (Gecis korumali — 30.07.2026 kurum atfi): 7590 yururlugunden 1 gun once
+    `tib_agency_reference` BTK olarak cozulur. -/
+theorem witness_tib_01_agency_pre_7590_btk :
+    evalTibTemporalDiff .agencyReference .activeAuthorityGrant ⟨2026, 7, 30⟩ =
+    some {
+      oldOutcome := { resolvedSuccessor := some "btk", subjectScope := "tib_agency_reference", verdictStatus := .undet }
+      newOutcome := { resolvedSuccessor := some "siber-guvenlik-baskanligi", subjectScope := "tib_agency_reference", verdictStatus := .undet }
+      applicableOutcome := { resolvedSuccessor := some "btk", subjectScope := "tib_agency_reference", verdictStatus := .undet }
+      diffClass := .transitionalProtected
+    } := by decide
+
+/-- WIT-TIB-02 (Sonuc degisti — 31.07.2026 7590 m. 27/2-ı kurum atfi): Yayim gunu
+    `tib_agency_reference` Siber Guvenlik Baskanligina gecer. -/
+theorem witness_tib_02_agency_post_7590_siber :
+    evalTibTemporalDiff .agencyReference .activeAuthorityGrant ⟨2026, 7, 31⟩ =
+    some {
+      oldOutcome := { resolvedSuccessor := some "btk", subjectScope := "tib_agency_reference", verdictStatus := .undet }
+      newOutcome := { resolvedSuccessor := some "siber-guvenlik-baskanligi", subjectScope := "tib_agency_reference", verdictStatus := .undet }
+      applicableOutcome := { resolvedSuccessor := some "siber-guvenlik-baskanligi", subjectScope := "tib_agency_reference", verdictStatus := .undet }
+      diffClass := .outcomeChanged
+    } := by decide
+
+/-- WIT-TIB-03 (Gecis korumali — 30.07.2026 baskan atfi): 30.07.2026'da `tib_head_reference`
+    BTK Baskani olarak cozulur. -/
+theorem witness_tib_03_head_pre_7590_btk_baskani :
+    evalTibTemporalDiff .headReference .activeAuthorityGrant ⟨2026, 7, 30⟩ =
+    some {
+      oldOutcome := { resolvedSuccessor := some "btk-baskani", subjectScope := "tib_head_reference", verdictStatus := .undet }
+      newOutcome := { resolvedSuccessor := some "siber-guvenlik-baskani", subjectScope := "tib_head_reference", verdictStatus := .undet }
+      applicableOutcome := { resolvedSuccessor := some "btk-baskani", subjectScope := "tib_head_reference", verdictStatus := .undet }
+      diffClass := .transitionalProtected
+    } := by decide
+
+/-- WIT-TIB-04 (Sonuc degisti — 31.07.2026 7590 m. 27/2-ı baskan atfi): 31.07.2026'da
+    `tib_head_reference` Siber Guvenlik Baskanina gecer. -/
+theorem witness_tib_04_head_post_7590_siber_baskani :
+    evalTibTemporalDiff .headReference .activeAuthorityGrant ⟨2026, 7, 31⟩ =
+    some {
+      oldOutcome := { resolvedSuccessor := some "btk-baskani", subjectScope := "tib_head_reference", verdictStatus := .undet }
+      newOutcome := { resolvedSuccessor := some "siber-guvenlik-baskani", subjectScope := "tib_head_reference", verdictStatus := .undet }
+      applicableOutcome := { resolvedSuccessor := some "siber-guvenlik-baskani", subjectScope := "tib_head_reference", verdictStatus := .undet }
+      diffClass := .outcomeChanged
+    } := by decide
+
+/-- WIT-TIB-05 (Degisimsiz kontrol — tarihsel/mulga baglam): Tarihsel kullanimda TIB atfi
+    31.07.2026 sinirinda degismez (`.sat`, `resolvedSuccessor = none`). -/
+theorem witness_tib_05_historical_context_unchanged :
+    evalTibTemporalDiff .agencyReference .explicitHistoricalOrMulga ⟨2026, 7, 31⟩ =
+    some {
+      oldOutcome := { resolvedSuccessor := none, subjectScope := "tib_agency_reference", verdictStatus := .sat }
+      newOutcome := { resolvedSuccessor := none, subjectScope := "tib_agency_reference", verdictStatus := .sat }
+      applicableOutcome := { resolvedSuccessor := none, subjectScope := "tib_agency_reference", verdictStatus := .sat }
+      diffClass := .unchanged
+    } := by decide
+
+/-- Regresyon teoremi (M5): HMK m. 109/4 maddi kosullarindan `claimDivisible` belirsiz
+    (`.unknown`) verildiginde sonuc `.sat` varsayilmaz, `.undet` uretir. -/
+theorem witness_hmk_substantive_unknown_yields_undet :
+    (evalHmkTemporalDiff r_separateRights .partialM109 .m109_4Increase
+      ⟨2026, 5, 1⟩ ⟨2026, 8, 10⟩ ⟨2026, 8, 10⟩ .no (some 0)
+      { claimDivisible := .unknown }).map (fun r => r.applicableOutcome.verdictStatus) =
+    some .undet := by decide
+
+/-- Regresyon teoremi (M4): `old == new` iken `applicable != old` olursa `classifyTriple`
+    sonucu `.unchanged` olarak gizlemez, `.transitionalDivergent` olarak ayirir. -/
+theorem witness_classify_triple_divergent :
+    classifyTriple (10 : Nat) 10 20 = .transitionalDivergent := by decide
 
 end TrLaw.TemporalWitnesses

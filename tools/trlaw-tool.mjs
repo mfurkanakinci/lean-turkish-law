@@ -13,7 +13,11 @@
  *   node scripts/trlaw-tool.mjs --mcp
  */
 
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
 import {
   annualLeaveDays,
   calculateProceduralDeadline,
@@ -162,7 +166,185 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: 'trlaw_temporal_diff',
+    description:
+      '6 mevzuat rejiminde (TCK m.31 7593/2, HMK m.109/4 7589, 5275 CGTIK 7242/7550/7593, 5510 Gecici m.95 EYT ve 7538, GVK m.103+m.23/18 2025 vs 2026 ve 5651 Ek m.3 TIB->BTK/Siber Guvenlik Baskanligi 7590) eski/yeni/uygulanacak hukuk uclu zamansal farkini Lean 4 cekirdegi uzerinden calistirir.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        regime: {
+          type: 'string',
+          enum: [
+            'tck_31_law5377_and_7593',
+            'hmk_109_4_law7589',
+            'infaz_5275_law7242_and_7550',
+            'emeklilik_5510_law7438_eyt_and_7538',
+            'gvk_193_m23_18_2025_vs_2026',
+            'tib_5651_law7590',
+          ],
+          description: 'Tekil sorgu icin mevzuat rejimi kimligi (batch verilmediginde zorunludur).',
+        },
+        batch: {
+          type: 'array',
+          description: 'Bos olmayan toplu sorgu dizisi; her oge tekil zamansal fark sorgusu bicimindedir.',
+          items: { type: 'object' },
+        },
+        expected: {
+          type: 'object',
+          description: 'Opsiyonel beklenen old/new/applicable/classification parite denetimi nesnesi.',
+        },
+        transition: { type: 'string', description: 'Gecis kuralinin adi (orn. law7593_2026, law7242, law7550, law7593, law7438_eyt, law7538_disability).' },
+        offenseDate: { type: 'string', description: 'YYYY-MM-DD biciminde suc tarihi.' },
+        decisionDate: { type: 'string', description: 'YYYY-MM-DD biciminde karar tarihi.' },
+        evaluationDate: { type: 'string', description: 'YYYY-MM-DD biciminde degerlendirme tarihi.' },
+        filingDate: { type: 'string', description: 'YYYY-MM-DD biciminde dava acma tarihi (HMK).' },
+        actDate: { type: 'string', description: 'YYYY-MM-DD biciminde islem tarihi (HMK).' },
+        asOfDate: { type: 'string', description: 'YYYY-MM-DD biciminde halefiyet degerlendirme tarihi (TIB >= 2016-08-17).' },
+        subjectScope: { type: 'string', enum: ['tib_agency_reference', 'tib_head_reference'], description: 'TIB atif kapsami.' },
+        mentionContext: {
+          type: 'string',
+          enum: ['activeAuthorityGrant', 'activeProvisionalTransfer', 'explicitHistoricalOrMulga'],
+          description: 'TIB metin baglami.',
+        },
+        annualTaxBase: { type: 'integer', description: 'Yillik gelir vergisi matrahi (TL, GVK).' },
+        isWageIncome: { type: 'boolean', description: 'Ucret geliri ise true (GVK).' },
+        isHighestWageEmployer: { type: 'boolean', description: 'En yuksek ucret alinan isveren ise true (GVK).' },
+        taxYear: { type: 'integer', enum: [2025, 2026], description: 'Vergilendirme yili (GVK).' },
+      },
+    },
+  },
 ];
+
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
+const LEAN_TRLAW_BIN = resolve(SCRIPT_DIR, '../lean/.lake/build/bin/trlaw');
+
+function isValidIsoCalendarDate(raw) {
+  if (typeof raw !== 'string') return false;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+  if (!m) return false;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  if (year < 1 || month < 1 || month > 12 || day < 1) return false;
+  const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const dim = [0, 31, isLeap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month];
+  return day <= dim;
+}
+
+function runTemporalDiffFallback(args) {
+  if (!args || typeof args !== 'object' || Array.isArray(args)) {
+    throw new Error('temporal_diff_error:expected_json_object');
+  }
+  if ('batch' in args) {
+    throw new Error('temporal_diff_error:lean_binary_required_for_batch');
+  }
+  const regime = args.regime;
+  if (regime === 'tib_5651_law7590') {
+    const allowed = new Set(['regime', 'expected', 'subjectScope', 'mentionContext', 'asOfDate']);
+    for (const k of Object.keys(args)) {
+      if (!allowed.has(k)) throw new Error(`temporal_diff_error:unknown_or_unsupported_field:${k}`);
+    }
+    const { subjectScope, mentionContext, asOfDate } = args;
+    if (subjectScope !== 'tib_agency_reference' && subjectScope !== 'tib_head_reference') {
+      throw new Error(`temporal_diff_error:invalid_tib_scope:${String(subjectScope)}`);
+    }
+    if (
+      mentionContext !== 'activeAuthorityGrant' &&
+      mentionContext !== 'activeProvisionalTransfer' &&
+      mentionContext !== 'explicitHistoricalOrMulga'
+    ) {
+      throw new Error(`temporal_diff_error:invalid_mention_context:${String(mentionContext)}`);
+    }
+    if (!isValidIsoCalendarDate(asOfDate)) {
+      throw new Error(`temporal_diff_error:invalid_date:${String(asOfDate)}`);
+    }
+    if (asOfDate < '2016-08-17') {
+      throw new Error('temporal_diff_error:out_of_scope_pre_671khk_asof_date:requires_ge_2016_08_17');
+    }
+    const isAgency = subjectScope === 'tib_agency_reference';
+    const mkOutcome = (dateIso) => {
+      if (mentionContext === 'explicitHistoricalOrMulga') {
+        return { resolvedSuccessor: null, subjectScope, verdictStatus: 'sat' };
+      }
+      const successor =
+        dateIso >= '2026-07-31'
+          ? isAgency
+            ? 'siber-guvenlik-baskanligi'
+            : 'siber-guvenlik-baskani'
+          : isAgency
+            ? 'btk'
+            : 'btk-baskani';
+      return { resolvedSuccessor: successor, subjectScope, verdictStatus: 'undet' };
+    };
+    const oldOutcome = mkOutcome('2026-07-30');
+    const newOutcome = mkOutcome('2026-07-31');
+    const applicable = mkOutcome(asOfDate);
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const classification = same(oldOutcome, newOutcome)
+      ? same(applicable, oldOutcome)
+        ? 'unchanged'
+        : 'transitional_divergent'
+      : same(applicable, oldOutcome)
+        ? 'transitional_protected'
+        : same(applicable, newOutcome)
+          ? 'outcome_changed'
+          : 'transitional_divergent';
+    const result = { old: oldOutcome, new: newOutcome, applicable, classification };
+    const canonical = (v) => {
+      if (v === null || typeof v !== 'object') return JSON.stringify(v);
+      if (Array.isArray(v)) return `[${v.map(canonical).join(',')}]`;
+      const keys = Object.keys(v).sort();
+      return `{${keys.map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}`;
+    };
+    let parity = 'unverified_no_expected';
+    const mismatches = [];
+    if ('expected' in args && args.expected !== undefined) {
+      const exp = args.expected;
+      if (!exp || typeof exp !== 'object' || Array.isArray(exp)) {
+        throw new Error('temporal_diff_error:expected_must_be_json_object');
+      }
+      const expKeys = Object.keys(exp);
+      if (expKeys.length === 0) {
+        throw new Error('temporal_diff_error:empty_expected_object');
+      }
+      const allowedExp = new Set(['old', 'new', 'applicable', 'classification']);
+      for (const k of expKeys) {
+        if (!allowedExp.has(k)) {
+          throw new Error(`temporal_diff_error:unknown_expected_field:${k}`);
+        }
+        if (canonical(result[k]) !== canonical(exp[k])) {
+          mismatches.push(`${k}: expected ${canonical(exp[k])}, got ${canonical(result[k])}`);
+        }
+      }
+      if (mismatches.length > 0) {
+        const mismatchPayload = {
+          status: 'mismatch',
+          regime,
+          changeKind: 'statutory_institutional_succession',
+          parity: 'mismatch',
+          mismatches,
+          result,
+          engine: 'js_fallback',
+        };
+        const err = new Error(JSON.stringify(mismatchPayload));
+        err.exitCode = 2;
+        throw err;
+      }
+      parity = 'matched';
+    }
+    return {
+      status: 'ok',
+      regime,
+      changeKind: 'statutory_institutional_succession',
+      parity,
+      mismatches: [],
+      result,
+      engine: 'js_fallback',
+    };
+  }
+  throw new Error(`temporal_diff_error:lean_binary_required_for_regime:${String(regime ?? 'missing')}`);
+}
 
 function executeTool(name, args = {}) {
   switch (name) {
@@ -346,6 +528,36 @@ function executeTool(name, args = {}) {
       };
     }
 
+    case 'trlaw_temporal_diff': {
+      if (existsSync(LEAN_TRLAW_BIN)) {
+        const res = spawnSync(LEAN_TRLAW_BIN, ['temporal-diff', '--stdin'], {
+          input: JSON.stringify(args ?? {}),
+          encoding: 'utf8',
+          maxBuffer: 16 * 1024 * 1024,
+        });
+        const rawOut = (res.stdout || '').trim();
+        let parsedOut = null;
+        if (rawOut) {
+          try {
+            parsedOut = JSON.parse(rawOut);
+          } catch {
+            parsedOut = null;
+          }
+        }
+        if (res.status === 0 && parsedOut !== null) {
+          return parsedOut;
+        }
+        const errCode = typeof res.status === 'number' ? res.status : 1;
+        const errDetail = parsedOut
+          ? JSON.stringify(parsedOut)
+          : (res.stderr || rawOut || `lean_trlaw_exit_${errCode}`).trim();
+        const err = new Error(errDetail);
+        err.exitCode = errCode;
+        throw err;
+      }
+      return runTemporalDiffFallback(args);
+    }
+
     default:
       throw new Error(`Bilinmeyen arac: ${name}`);
   }
@@ -416,8 +628,13 @@ if (argv[0] === '--mcp') {
 } else if (argv[0] === 'list') {
   console.log(JSON.stringify(TOOLS.map((t) => ({ name: t.name, description: t.description })), null, 2));
 } else if (argv[0] === 'call' && argv[1]) {
-  const payload = argv[2] ? JSON.parse(argv[2]) : {};
-  console.log(JSON.stringify(executeTool(argv[1], payload), null, 2));
+  try {
+    const payload = argv[2] ? JSON.parse(argv[2]) : {};
+    console.log(JSON.stringify(executeTool(argv[1], payload), null, 2));
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(typeof err?.exitCode === 'number' && err.exitCode > 0 ? err.exitCode : 1);
+  }
 } else {
   console.error('Kullanim: node scripts/trlaw-tool.mjs [list | call <arac> <json> | --mcp]');
   process.exit(1);

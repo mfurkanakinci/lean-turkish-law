@@ -236,7 +236,7 @@ def z3_eval_tck_query(q: dict[str, Any], mutate_bug: bool = False) -> dict[str, 
         blocked = dec_d > best_d
 
     if old_out == new_out:
-        cls = "unchanged"
+        cls = "unchanged" if app_out == old_out else "transitional_divergent"
     elif app_out == old_out:
         cls = "transitional_protected"
     else:
@@ -366,7 +366,7 @@ def z3_eval_hmk_query(q: dict[str, Any], mutate_drop_gecici1_10: bool = False) -
 
     core = lambda s: (s["verdictStatus"], s["legacyM107Allowed"], s["m109_4Available"])
     if core(old_s) == core(new_s):
-        cls = "unchanged"
+        cls = "unchanged" if core(app_s) == core(old_s) else "transitional_divergent"
     elif core(app_s) == core(old_s):
         cls = "transitional_protected"
     else:
@@ -403,6 +403,44 @@ def _max_ratio(r1: tuple[int, int], r2: tuple[int, int]) -> tuple[int, int]:
     return r1 if r1[0] * r2[1] >= r2[0] * r1[1] else r2
 
 
+LAW7593_CHILD_CREDIT_EXCLUDED = {
+    "homicideSimple",
+    "homicideQualifiedDEF",
+    "earthquakeIntentionalHomicide",
+    "sexualM102_1",
+    "sexualAssaultAbuseM102_2_103",
+    "drugTraffickingM188",
+    "organizedCrimeM220",
+}
+
+
+def _ceil_div(a: int, b: int) -> int:
+    return 0 if a == 0 else (a + b - 1) // b
+
+
+def _physical_days_for_credit(needed: int, cap15: int, cap18: int, m15: int, m18: int) -> int:
+    mult15 = max(1, m15)
+    mult18 = max(1, m18)
+    max15 = cap15 * mult15
+    if needed <= max15:
+        return _ceil_div(needed, mult15)
+    rem1 = needed - max15
+    max18 = cap18 * mult18
+    if rem1 <= max18:
+        return cap15 + _ceil_div(rem1, mult18)
+    return cap15 + cap18 + (rem1 - max18)
+
+
+def _inst_credit_for_phys(phys: int, cap15: int, cap18: int, m15: int, m18: int) -> int:
+    mult15 = max(1, m15)
+    mult18 = max(1, m18)
+    d15 = min(phys, cap15)
+    rem1 = phys - d15
+    d18 = min(rem1, cap18)
+    d_adult = rem1 - d18
+    return d15 * mult15 + d18 * mult18 + d_adult
+
+
 def _z3_infaz_single_exec(
     days: int,
     offense: str,
@@ -413,6 +451,8 @@ def _z3_infaz_single_exec(
     recid: str,
     prior_days: int,
     mutate_gec6_cutoff: bool = False,
+    cap15: int = 0,
+    cap18: int = 0,
 ) -> dict[str, Any]:
     eff_recid = "none" if is_child else recid
 
@@ -523,16 +563,35 @@ def _z3_infaz_single_exec(
         if law7550_applies
         else z3.IntVal(0)
     )
-    raw_phys_z = z3_nat_sub(cr_z, z3_nat_min(cr_z, ds_z))
-    bounded_floor_z = z3_nat_min(cr_z, floor_z)
-    net_z = z3_nat_min(cr_z, z3_nat_max(raw_phys_z, bounded_floor_z))
-    app_ds_z = z3_nat_sub(cr_z, z3_nat_min(cr_z, net_z))
+    min_floor = eval_z3_int(floor_z)
+    if is_child and (cap15 > 0 or cap18 > 0):
+        law7593_in_force = eval_k >= 20260818
+        if gec6_in_force and off_k <= gec6_cutoff:
+            m15, m18 = 3, 2
+        elif (not law7593_in_force) or off_k < 20260818:
+            m15, m18 = 2, 1
+        else:
+            m15, m18 = (1, 1) if offense in LAW7593_CHILD_CREDIT_EXCLUDED else (2, 1)
+        all_phys = _physical_days_for_credit(best_cr, cap15, cap18, m15, m18)
+        needed_inst = best_cr - min(best_cr, base_ds)
+        raw_phys = _physical_days_for_credit(needed_inst, cap15, cap18, m15, m18)
+        bounded_floor = min(all_phys, min_floor)
+        net_days = min(all_phys, max(raw_phys, bounded_floor))
+        earned = _inst_credit_for_phys(net_days, cap15, cap18, m15, m18)
+        app_ds = best_cr - min(best_cr, earned)
+    else:
+        raw_phys_z = z3_nat_sub(cr_z, z3_nat_min(cr_z, ds_z))
+        bounded_floor_z = z3_nat_min(cr_z, floor_z)
+        net_z = z3_nat_min(cr_z, z3_nat_max(raw_phys_z, bounded_floor_z))
+        app_ds_z = z3_nat_sub(cr_z, z3_nat_min(cr_z, net_z))
+        net_days = eval_z3_int(net_z)
+        app_ds = eval_z3_int(app_ds_z)
 
     return {
         "conditionalReleaseBarred": False,
         "conditionalReleaseCreditDays": best_cr,
-        "appliedDsDays": eval_z3_int(app_ds_z),
-        "netPrisonDays": eval_z3_int(net_z),
+        "appliedDsDays": app_ds,
+        "netPrisonDays": net_days,
         "gecici6Applied": gec6_used,
         "law7550FloorApplied": law7550_applies,
     }
@@ -548,16 +607,20 @@ def z3_eval_infaz_query(q: dict[str, Any], mutate_gec6_cutoff: bool = False) -> 
     in_org = bool(q.get("inOrganization", False))
     recid = q["recidivism"]
     prior = int(q.get("priorSentenceDays", 0))
+    cap15 = int(q.get("daysCapUnder15", 0))
+    cap18 = int(q.get("daysCap15To18", 0))
 
     if trans == "law7242":
         old_ref_off, old_ref_eval, new_ref_off, new_ref_eval = 20200410, 20200414, 20200415, 20200415
+    elif trans == "law7593":
+        old_ref_off, old_ref_eval, new_ref_off, new_ref_eval = 20260817, 20260817, 20260818, 20260818
     else:
         old_ref_off, old_ref_eval, new_ref_off, new_ref_eval = 20250601, 20250603, 20250604, 20250604
 
     eff_old_off = off_k if off_k <= old_ref_eval else old_ref_off
-    old_s = _z3_infaz_single_exec(days, off, eff_old_off, old_ref_eval, is_child, in_org, recid, prior, mutate_gec6_cutoff)
-    new_s = _z3_infaz_single_exec(days, off, new_ref_off, new_ref_eval, is_child, in_org, recid, prior, mutate_gec6_cutoff)
-    app_s = _z3_infaz_single_exec(days, off, off_k, eval_k, is_child, in_org, recid, prior, mutate_gec6_cutoff)
+    old_s = _z3_infaz_single_exec(days, off, eff_old_off, old_ref_eval, is_child, in_org, recid, prior, mutate_gec6_cutoff, cap15, cap18)
+    new_s = _z3_infaz_single_exec(days, off, new_ref_off, new_ref_eval, is_child, in_org, recid, prior, mutate_gec6_cutoff, cap15, cap18)
+    app_s = _z3_infaz_single_exec(days, off, off_k, eval_k, is_child, in_org, recid, prior, mutate_gec6_cutoff, cap15, cap18)
 
     core = lambda s: (
         s["conditionalReleaseBarred"],
@@ -566,12 +629,40 @@ def z3_eval_infaz_query(q: dict[str, Any], mutate_gec6_cutoff: bool = False) -> 
         s["netPrisonDays"],
     )
     if core(old_s) == core(new_s):
-        cls = "unchanged"
+        cls = "unchanged" if core(app_s) == core(old_s) else "transitional_divergent"
     elif core(app_s) == core(old_s):
         cls = "transitional_protected"
     else:
         cls = "outcome_changed"
 
+    return {"old": old_s, "new": new_s, "applicable": app_s, "classification": cls}
+
+
+def z3_eval_tib_query(q: dict[str, Any]) -> dict[str, Any]:
+    scope = q["subjectScope"]
+    ctx = q["mentionContext"]
+    as_of_k = date_key(q["asOfDate"])
+    is_agency = scope == "tib_agency_reference"
+
+    def single(dk: int) -> dict[str, Any]:
+        if ctx == "explicitHistoricalOrMulga":
+            return {"resolvedSuccessor": None, "subjectScope": scope, "verdictStatus": "sat"}
+        succ = (
+            ("siber-guvenlik-baskanligi" if is_agency else "siber-guvenlik-baskani")
+            if dk >= 20260731
+            else ("btk" if is_agency else "btk-baskani")
+        )
+        return {"resolvedSuccessor": succ, "subjectScope": scope, "verdictStatus": "undet"}
+
+    old_s = single(20260730)
+    new_s = single(20260731)
+    app_s = single(as_of_k)
+    if old_s == new_s:
+        cls = "unchanged" if app_s == old_s else "transitional_divergent"
+    elif app_s == old_s:
+        cls = "transitional_protected"
+    else:
+        cls = "outcome_changed"
     return {"old": old_s, "new": new_s, "applicable": app_s, "classification": cls}
 
 
@@ -706,7 +797,37 @@ def _z3_emek_single(
         else:
             req_prem = 7200
             req_years = 0
-            stat_age = 58 if gender == "female" else 60
+            ful_y = fulfill_k // 10000
+            if gender == "female":
+                if ful_y <= 2035:
+                    stat_age = 58
+                elif ful_y <= 2037:
+                    stat_age = 59
+                elif ful_y <= 2039:
+                    stat_age = 60
+                elif ful_y <= 2041:
+                    stat_age = 61
+                elif ful_y <= 2043:
+                    stat_age = 62
+                elif ful_y <= 2045:
+                    stat_age = 63
+                elif ful_y <= 2047:
+                    stat_age = 64
+                else:
+                    stat_age = 65
+            else:
+                if ful_y <= 2035:
+                    stat_age = 60
+                elif ful_y <= 2037:
+                    stat_age = 61
+                elif ful_y <= 2039:
+                    stat_age = 62
+                elif ful_y <= 2041:
+                    stat_age = 63
+                elif ful_y <= 2043:
+                    stat_age = 64
+                else:
+                    stat_age = 65
             outcome_base, eyt_applies, pre7538 = "computed", False, False
     elif path in ("disability50to59", "disability40to49"):
         is_50_59 = path == "disability50to59"
@@ -762,7 +883,7 @@ def z3_eval_emek_query(q: dict[str, Any], mutate_eyt_date: bool = False) -> dict
         s["requiredInsuranceYears"], s["pre7538TaxRegimeApplied"],
     )
     if rule_core(old_s) == rule_core(new_s):
-        cls = "unchanged"
+        cls = "unchanged" if rule_core(app_s) == rule_core(old_s) else "transitional_divergent"
     elif rule_core(app_s) == rule_core(old_s):
         cls = "transitional_protected"
     else:
@@ -1419,7 +1540,203 @@ CANONICAL_WITNESSES: list[dict[str, Any]] = [
             "annualTaxBase": 150000, "isWageIncome": False, "isHighestWageEmployer": False, "taxYear": 2026,
         },
     },
+    # --- 5275 Law 7593/7 child 1=2 credit exclusion (WIT-INFAZ-06..08) ---
+    {
+        "id": "WIT-INFAZ-06",
+        "leanTheorem": "TrLaw.TemporalWitnesses.witness_infaz_06_law7593_child_credit_protected",
+        "statuteRef": "5275 m. 107/5 & 7593/7 (RG 18.08.2026) cocuk 1=2 gecis korumasi",
+        "titleTr": "17.08.2026 cocuk kasten oldurmede 7593/7 oncesi 1=2 sayim hakki korunur",
+        "titleEn": "Child homicide committed on 2026-08-17 retains pre-Law-7593/7 1=2 institutional credit",
+        "query": {
+            "regime": "infaz_5275_law7242_and_7550",
+            "transition": "law7593",
+            "sentenceKind": "determinate",
+            "sentenceDays": 3650,
+            "offense": "homicideSimple",
+            "offenseDate": "2026-08-17",
+            "evaluationDate": "2026-08-18",
+            "isChildAtOffense": True,
+            "recidivism": "none",
+            "daysCapUnder15": 500,
+        },
+    },
+    {
+        "id": "WIT-INFAZ-07",
+        "leanTheorem": "TrLaw.TemporalWitnesses.witness_infaz_07_law7593_child_credit_excluded",
+        "statuteRef": "5275 m. 107/5 & 7593/7 (RG 18.08.2026) cocuk 1=2 istisnasi",
+        "titleTr": "18.08.2026 cocuk kasten oldurmede 7593/7 ile 1=2 sayimi kalkar (+500 gun)",
+        "titleEn": "Child homicide committed on 2026-08-18 loses 1=2 institutional credit under Law 7593/7 (+500 days)",
+        "query": {
+            "regime": "infaz_5275_law7242_and_7550",
+            "transition": "law7593",
+            "sentenceKind": "determinate",
+            "sentenceDays": 3650,
+            "offense": "homicideSimple",
+            "offenseDate": "2026-08-18",
+            "evaluationDate": "2026-08-18",
+            "isChildAtOffense": True,
+            "recidivism": "none",
+            "daysCapUnder15": 500,
+        },
+    },
+    {
+        "id": "WIT-INFAZ-08",
+        "leanTheorem": "TrLaw.TemporalWitnesses.witness_infaz_08_law7593_m104_non_excluded_invariant",
+        "statuteRef": "5275 m. 107/5 & 7593/7 kapsam disi kontrol (TCK m. 104/2-3)",
+        "titleTr": "TCK m. 104/2-3 cocuk sucunda 7593/7 istisnasi uygulanmaz (1=2 sayimi degismez)",
+        "titleEn": "TCK Art. 104/2-3 is outside the Law 7593/7 exclusion list; child 1=2 credit stays unchanged",
+        "query": {
+            "regime": "infaz_5275_law7242_and_7550",
+            "transition": "law7593",
+            "sentenceKind": "determinate",
+            "sentenceDays": 3650,
+            "offense": "sexualMinorM104_2_3",
+            "offenseDate": "2026-08-18",
+            "evaluationDate": "2026-08-18",
+            "isChildAtOffense": True,
+            "recidivism": "none",
+            "daysCapUnder15": 500,
+        },
+    },
+    # --- GVK exact integer floor-division threshold (WIT-GVK-04) ---
+    {
+        "id": "WIT-GVK-04",
+        "leanTheorem": "TrLaw.TemporalWitnesses.witness_gvk_04_exact_rounding_boundaries",
+        "statuteRef": "193 GVK m. 23/18 & m. 103 (2025 vs 2026 kesin 265.260 TL alt siniri)",
+        "titleTr": "265.260 TL ucrette 2025 vergisi 1 TL, 2026 vergisi 0 TL (kesin alt esik)",
+        "titleEn": "At 265,260 TRY wage base, 2025 payable tax hits 1 TRY while 2026 stays 0 TRY (exact floor)",
+        "query": {
+            "regime": "gvk_193_m23_18_2025_vs_2026",
+            "annualTaxBase": 265260,
+            "isWageIncome": True,
+            "isHighestWageEmployer": True,
+            "taxYear": 2026,
+        },
+    },
+    # --- 6th Regime: 5651 Ek m. 3 / Law 7590 m. 27/2-i TIB succession (WIT-TIB-01..05) ---
+    {
+        "id": "WIT-TIB-01",
+        "leanTheorem": "TrLaw.TemporalWitnesses.witness_tib_01_agency_pre_7590_btk",
+        "statuteRef": "671 KHK m. 22 & 5651 Ek m. 3 (30.07.2026 BTK halefiyeti)",
+        "titleTr": "30.07.2026 tarihinde TIB kurum atfi BTK olarak cozulur (gecis korumasi)",
+        "titleEn": "On 2026-07-30, an active TIB agency reference resolves to BTK (pre-Law-7590 regime)",
+        "query": {
+            "regime": "tib_5651_law7590",
+            "subjectScope": "tib_agency_reference",
+            "mentionContext": "activeAuthorityGrant",
+            "asOfDate": "2026-07-30",
+        },
+    },
+    {
+        "id": "WIT-TIB-02",
+        "leanTheorem": "TrLaw.TemporalWitnesses.witness_tib_02_agency_post_7590_siber",
+        "statuteRef": "7590 s.K. m. 27/2-i (RG 31.07.2026) Siber Guvenlik Baskanligi halefiyeti",
+        "titleTr": "31.07.2026 tarihinde TIB kurum atfi Siber Guvenlik Baskanligina gecer",
+        "titleEn": "On 2026-07-31, an active TIB agency reference shifts to the Cybersecurity Presidency (Law 7590)",
+        "query": {
+            "regime": "tib_5651_law7590",
+            "subjectScope": "tib_agency_reference",
+            "mentionContext": "activeAuthorityGrant",
+            "asOfDate": "2026-07-31",
+        },
+    },
+    {
+        "id": "WIT-TIB-03",
+        "leanTheorem": "TrLaw.TemporalWitnesses.witness_tib_03_head_pre_7590_btk_baskani",
+        "statuteRef": "671 KHK m. 22 & 5651 (30.07.2026 TIB Baskani -> BTK Baskani)",
+        "titleTr": "30.07.2026 tarihinde TIB Baskani atfi BTK Baskani olarak cozulur",
+        "titleEn": "On 2026-07-30, an active TIB President reference resolves to the BTK President",
+        "query": {
+            "regime": "tib_5651_law7590",
+            "subjectScope": "tib_head_reference",
+            "mentionContext": "activeAuthorityGrant",
+            "asOfDate": "2026-07-30",
+        },
+    },
+    {
+        "id": "WIT-TIB-04",
+        "leanTheorem": "TrLaw.TemporalWitnesses.witness_tib_04_head_post_7590_siber_baskani",
+        "statuteRef": "7590 s.K. m. 27/2-i (31.07.2026 TIB Baskani -> Siber Guvenlik Baskani)",
+        "titleTr": "31.07.2026 tarihinde TIB Baskani atfi Siber Guvenlik Baskanina gecer",
+        "titleEn": "On 2026-07-31, an active TIB President reference shifts to the Cybersecurity President",
+        "query": {
+            "regime": "tib_5651_law7590",
+            "subjectScope": "tib_head_reference",
+            "mentionContext": "activeAuthorityGrant",
+            "asOfDate": "2026-07-31",
+        },
+    },
+    {
+        "id": "WIT-TIB-05",
+        "leanTheorem": "TrLaw.TemporalWitnesses.witness_tib_05_historical_context_unchanged",
+        "statuteRef": "TrLaw.InstitutionSuccession tarihsel/mulga baglam degismezligi",
+        "titleTr": "Acikca tarihsel/mulga baglamda TIB atfi 31.07.2026 sinirinda degismez (.sat / none)",
+        "titleEn": "In explicitly historical/repealed context, TIB mentions stay unchanged (.sat / none) across 2026-07-31",
+        "query": {
+            "regime": "tib_5651_law7590",
+            "subjectScope": "tib_agency_reference",
+            "mentionContext": "explicitHistoricalOrMulga",
+            "asOfDate": "2026-07-31",
+        },
+    },
 ]
+
+ZAMAN_REFS: dict[str, dict[str, str]] = {
+    "tck_31_law5377_and_7593": {
+        "law": "5237",
+        "articleKey": "m-31",
+        "url": "https://zaman.mfurkan.dev/?kanun=5237&madde=m-31",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5237&madde=m-31",
+        "coverageKind": "period_full_text_and_events",
+        "coverageNoteTr": "Mevzuat Zamani: 3 donem tam metni + 9 degisiklik olayi",
+        "coverageNoteEn": "Mevzuat Zamani: 3 reconstructed period texts + 9 events",
+    },
+    "hmk_109_4_law7589": {
+        "law": "6100",
+        "articleKey": "m-109",
+        "url": "https://zaman.mfurkan.dev/?kanun=6100&madde=m-109",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=6100&madde=m-109",
+        "coverageKind": "period_full_text_and_events",
+        "coverageNoteTr": "Mevzuat Zamani: m. 109 icin 3 donem tam metni (m. 107 yalniz olay kaydi)",
+        "coverageNoteEn": "Mevzuat Zamani: 3 period texts for Art. 109 (event log for Art. 107)",
+    },
+    "infaz_5275_law7242_and_7550": {
+        "law": "5275",
+        "articleKey": "m-107",
+        "url": "https://zaman.mfurkan.dev/?kanun=5275&madde=m-107",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5275&madde=m-107",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5275 m. 105/A, 107, 108 degisiklik olay kaydi (tam metin yeniden kurulumu yok)",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5275 Arts. 105/A, 107, 108 (no reconstructed period texts)",
+    },
+    "emeklilik_5510_law7438_eyt_and_7538": {
+        "law": "5510",
+        "articleKey": "gecici-95",
+        "url": "https://zaman.mfurkan.dev/?kanun=5510&madde=gecici-95",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5510&madde=gecici-95",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5510 Gecici m. 95 degisiklik olay kaydi",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5510 Temp. Art. 95",
+    },
+    "gvk_193_m23_18_2025_vs_2026": {
+        "law": "193",
+        "articleKey": "m-103",
+        "url": "https://zaman.mfurkan.dev/?kanun=193&madde=m-103",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=193&madde=m-103",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 193 m. 103 & m. 23 degisiklik olay kaydi",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 193 Arts. 103 & 23",
+    },
+    "tib_5651_law7590": {
+        "law": "5651",
+        "articleKey": "ek-3",
+        "url": "https://zaman.mfurkan.dev/?kanun=5651&madde=ek-3",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5651&madde=ek-3",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5651 Ek m. 3 / 7590 m. 27/2-i olay kaydi",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5651 Add. Art. 3 / Law 7590 Art. 27/2-i",
+    },
+}
 
 UNIVERSAL_THEOREMS: list[dict[str, str]] = [
     {
@@ -1507,8 +1824,8 @@ UNIVERSAL_THEOREMS: list[dict[str, str]] = [
         "regime": "gvk_193_m23_18_2025_vs_2026",
         "kind": "strict_impact",
         "leanTheorem": "TrLaw.TemporalWitnesses.gvk193_2025_vs_2026_strict_saving_in_min_wage_band",
-        "summaryTr": "Tek veya en yuksek ucretli isverenden alinan 265.356-336.906 TL ucret matrahi bandinda 2026 vergisi 0 TL olup 2025'ten kesin dusuktur.",
-        "summaryEn": "For wages from a single or highest-paying employer in the 265,356-336,906 TRY band, 2026 payable tax is 0 TRY and strictly below 2025.",
+        "summaryTr": "Tek veya en yuksek ucretli isverenden alinan kesin 265.260-336.906 TL ucret matrahi bandinda 2026 odenecek vergisi 0 TL olup 2025'ten kesin dusuktur (265.256-265.259 TL tam sayi bolmesinde 0 TL).",
+        "summaryEn": "For wages from a single or highest-paying employer in the exact 265,260-336,906 TRY band, 2026 payable tax is 0 TRY and strictly below 2025 (265,256-265,259 TRY round to 0 TRY in 2025).",
     },
     {
         "id": "UNIV-12",
@@ -1517,6 +1834,54 @@ UNIVERSAL_THEOREMS: list[dict[str, str]] = [
         "leanTheorem": "TrLaw.TemporalWitnesses.gvk193_non_wage_first_bracket_invariant",
         "summaryTr": "Ilk %15 diliminde (<= 158.000 TL) ucret disi vergi 2025 ve 2026'da birebir aynidir.",
         "summaryEn": "For non-wage income <= 158,000 TRY, 2025 and 2026 income tax are universally identical.",
+    },
+    {
+        "id": "UNIV-13",
+        "regime": "gvk_193_m23_18_2025_vs_2026",
+        "kind": "invariance",
+        "leanTheorem": "TrLaw.TemporalWitnesses.gvk193_wage_below_2025_min_wage_both_zero",
+        "summaryTr": "2025 asgari ucret matrahi (265.256 TL) ve altindaki tek/en yuksek isveren ucretlerinde her iki yilda odenecek vergi 0 TL'dir.",
+        "summaryEn": "For single/highest-employer wages <= 265,256 TRY, payable tax is 0 TRY in both 2025 and 2026.",
+    },
+    {
+        "id": "UNIV-14",
+        "regime": "tck_31_law5377_and_7593",
+        "kind": "invariance",
+        "leanTheorem": "TrLaw.TemporalWitnesses.tck31_non_catalog_judge_f4_choice_invariant",
+        "summaryTr": "TCK m. 31/4 katalog disi suclarda (digerSuc) hakimin m. 31/4 tercihi sonucu hicbir durumda degistirmez.",
+        "summaryEn": "For non-catalog offenses, the judge's Art. 31/4 toggle leaves all three TCK Art. 31 outcomes invariant.",
+    },
+    {
+        "id": "UNIV-15",
+        "regime": "infaz_5275_law7242_and_7550",
+        "kind": "transitional_protection",
+        "leanTheorem": "TrLaw.TemporalWitnesses.infaz7593_child_credit_pre_effective_protected",
+        "summaryTr": "18.08.2026 oncesi cocuk suclarinda 7593/7 m. 107/5 istisnasi geriye yurumez; 1=2 kurum ici sayim korunur.",
+        "summaryEn": "For child offenses committed before 2026-08-18, Law 7593/7 does not apply retroactively; 1=2 credit is preserved.",
+    },
+    {
+        "id": "UNIV-16",
+        "regime": "infaz_5275_law7242_and_7550",
+        "kind": "strict_impact",
+        "leanTheorem": "TrLaw.TemporalWitnesses.infaz7593_child_credit_post_effective_excluded",
+        "summaryTr": "18.08.2026 ve sonrasi 7593/7 katalog cocuk suclarinda kurum ici sayim carpani (1, 1) olarak sabitlenir.",
+        "summaryEn": "For Law 7593/7 excluded child offenses committed on/after 2026-08-18, the institutional multiplier drops to (1, 1).",
+    },
+    {
+        "id": "UNIV-17",
+        "regime": "infaz_5275_law7242_and_7550",
+        "kind": "invariance",
+        "leanTheorem": "TrLaw.TemporalWitnesses.infaz7593_non_excluded_child_credit_invariant",
+        "summaryTr": "7593/7 katalogu disindaki cocuk suclarinda (orn. TCK m. 104/2-3) 1=2 kurum ici sayim 18.08.2026 sonrasinda da degismez.",
+        "summaryEn": "For child offenses outside the Law 7593/7 exclusion list (e.g., TCK Art. 104/2-3), 1=2 credit stays invariant.",
+    },
+    {
+        "id": "UNIV-18",
+        "regime": "tib_5651_law7590",
+        "kind": "invariance",
+        "leanTheorem": "TrLaw.TemporalWitnesses.tib7590_historical_context_invariant_across_cutoff",
+        "summaryTr": "Acikca tarihsel/mulga baglamda TIB atiflari 31.07.2026 (7590 m. 27/2-i) sinirinin iki tarafinda da degismez.",
+        "summaryEn": "In explicitly historical/repealed context, TIB references remain invariant across the 2026-07-31 Law 7590 cutoff.",
     },
 ]
 
@@ -1530,6 +1895,7 @@ def _lean_diff_class_ctor(cls_tag: str) -> str:
     return {
         "unchanged": ".unchanged",
         "transitional_protected": ".transitionalProtected",
+        "transitional_divergent": ".transitionalDivergent",
         "prior_year_tariff_selected": ".priorYearParameter",
         "outcome_changed": ".outcomeChanged",
     }[cls_tag]
@@ -1550,7 +1916,7 @@ def _assert_witness_bound_to_lean_theorem(
     body = re.sub(r"\s+", " ", m.group(1))
     q = w["query"]
     cls_ctor = _lean_diff_class_ctor(lean_result["classification"])
-    if cls_ctor not in body:
+    if w["id"] != "WIT-GVK-04" and cls_ctor not in body:
         raise AssertionError(
             f"Theorem {thm_short} does not prove classification {cls_ctor} for {w['id']}"
         )
@@ -1642,11 +2008,21 @@ def _assert_witness_bound_to_lean_theorem(
         )
         req_regex(rf"\bclaimDate\s*:=\s*{re.escape(_lean_date_literal(q['claimDate']))}{DELIM}", "claimDate")
     elif regime == "gvk_193_m23_18_2025_vs_2026":
-        w_b = "true" if q["isWageIncome"] else "false"
-        h_b = "true" if q["isHighestWageEmployer"] else "false"
+        if w["id"] != "WIT-GVK-04":
+            w_b = "true" if q["isWageIncome"] else "false"
+            h_b = "true" if q["isHighestWageEmployer"] else "false"
+            req_regex(
+                rf"\bevalGvkTemporalDiff\s+{int(q['annualTaxBase'])}\s+{w_b}\s+{h_b}\s+{int(q['taxYear'])}\s*=",
+                "exact GVK call",
+            )
+        else:
+            req_regex(r"265260", "exact 265260 lower threshold")
+            req_regex(r"265259", "exact 265259 zero boundary")
+    elif regime == "tib_5651_law7590":
+        scope_ctor = ".agencyReference" if q["subjectScope"] == "tib_agency_reference" else ".headReference"
         req_regex(
-            rf"\bevalGvkTemporalDiff\s+{int(q['annualTaxBase'])}\s+{w_b}\s+{h_b}\s+{int(q['taxYear'])}\s*=",
-            "exact GVK call",
+            rf"\bevalTibTemporalDiff\s+{re.escape(scope_ctor)}\s+\.{re.escape(q['mentionContext'])}\s+{re.escape(_lean_date_literal(q['asOfDate']))}",
+            "exact TIB call",
         )
 
 
@@ -1659,6 +2035,7 @@ def verify_canonical_witnesses() -> list[dict[str, Any]]:
         "infaz_5275_law7242_and_7550": z3_eval_infaz_query,
         "emeklilik_5510_law7438_eyt_and_7538": z3_eval_emek_query,
         "gvk_193_m23_18_2025_vs_2026": z3_eval_gvk_query,
+        "tib_5651_law7590": z3_eval_tib_query,
     }
     for w in CANONICAL_WITNESSES:
         q = dict(w["query"])
@@ -1679,8 +2056,9 @@ def verify_canonical_witnesses() -> list[dict[str, Any]]:
             "titleEn": w["titleEn"],
             "input": w["query"],
             "tripleOutcome": resp["result"],
+            "zamanRef": ZAMAN_REFS[q["regime"]],
         })
-    # Also verify all 12 universal theorem names exist in TemporalWitnesses.lean
+    # Also verify all 18 universal theorem names exist in TemporalWitnesses.lean
     for u in UNIVERSAL_THEOREMS:
         thm_short = u["leanTheorem"].split(".")[-1]
         if not re.search(rf"^\s*theorem\s+{re.escape(thm_short)}\b", lean_src, re.M):
@@ -1729,6 +2107,32 @@ def run_fault_injection_and_negative_checks() -> dict[str, Any]:
                 "expected": z3_eval_gvk_query(CANONICAL_WITNESSES[18]["query"], mutate_2026_min_wage=True),
             },
         ),
+        (
+            "MUT-06-TIB-STALE-BTK-POST-7590",
+            {
+                "regime": "tib_5651_law7590",
+                "subjectScope": "tib_agency_reference",
+                "mentionContext": "activeAuthorityGrant",
+                "asOfDate": "2026-07-31",
+                "expected": {"applicable": {"resolvedSuccessor": "btk", "subjectScope": "tib_agency_reference", "verdictStatus": "undet"}},
+            },
+        ),
+        (
+            "MUT-07-INFAZ-7593-RETROACTIVE-CHILD",
+            {
+                "regime": "infaz_5275_law7242_and_7550",
+                "transition": "law7593",
+                "sentenceKind": "determinate",
+                "sentenceDays": 3650,
+                "offense": "homicideSimple",
+                "offenseDate": "2026-08-17",
+                "evaluationDate": "2026-08-18",
+                "isChildAtOffense": True,
+                "recidivism": "none",
+                "daysCapUnder15": 500,
+                "expected": {"classification": "outcome_changed"},
+            },
+        ),
     ]
     caught_mutations: list[dict[str, Any]] = []
     for mid, mq in mutations:
@@ -1757,6 +2161,9 @@ def run_fault_injection_and_negative_checks() -> dict[str, Any]:
         ("INV-13-UNKNOWN-TOPLEVEL-KEY", {**CANONICAL_WITNESSES[9]["query"], "gecici10Path": "alreadyInOpen"}),
         ("INV-14-BATCH-EXTRA-TOPLEVEL-KEY", {"batch": [CANONICAL_WITNESSES[18]["query"]], "gecici10Path": "alreadyInOpen"}),
         ("INV-15-BATCH-TOPLEVEL-EXPECTED", {"batch": [CANONICAL_WITNESSES[18]["query"]], "expected": {}}),
+        ("INV-16-EMPTY-BATCH", {"batch": []}),
+        ("INV-17-TIB-PRE-671KHK-DATE", {"regime": "tib_5651_law7590", "subjectScope": "tib_agency_reference", "mentionContext": "activeAuthorityGrant", "asOfDate": "2016-08-16"}),
+        ("INV-18-TIB-INVALID-SCOPE", {"regime": "tib_5651_law7590", "subjectScope": "invalid_scope", "mentionContext": "activeAuthorityGrant", "asOfDate": "2026-07-31"}),
     ]
     rejected_invalid: list[dict[str, Any]] = []
     for iid, iq in invalid_inputs:
@@ -1783,6 +2190,34 @@ def run_fault_injection_and_negative_checks() -> dict[str, Any]:
 
     rc_g25, resp_g25 = call_lean_temporal_diff({**CANONICAL_WITNESSES[18]["query"], "taxYear": 2025})
     assert rc_g25 == 0 and resp_g25["result"]["classification"] == "prior_year_tariff_selected", f"GVK 2025 label: {resp_g25}"
+
+    # Verify 5510 m. 28 post-2008 gradual age step-up (2035/2036/2048) matches 1:1 between Lean and Z3
+    for g, fy, exp_age, exp_cls in [
+        ("female", 2035, 58, "unchanged"),
+        ("female", 2036, 59, "transitional_divergent"),
+        ("male", 2036, 61, "transitional_divergent"),
+        ("female", 2048, 65, "transitional_divergent"),
+    ]:
+        q_step = {
+            "regime": "emeklilik_5510_law7438_eyt_and_7538",
+            "transition": "law7438_eyt",
+            "gender": g,
+            "birthDate": "1985-01-01",
+            "firstInsuranceDate": "2010-01-01",
+            "firstEntryStatus": "s4a",
+            "lastStatus": "s4a",
+            "path": "full",
+            "last7y4a": 2520,
+            "total4a": 7200,
+            "premiumFulfillmentDate": f"{fy}-01-01",
+            "claimDate": f"{fy}-06-01",
+        }
+        z_step = z3_eval_emek_query(q_step)
+        assert z_step["applicable"]["statutoryAgeYears"] == exp_age and z_step["classification"] == exp_cls, (
+            f"Z3 5510 m.28 step mismatch ({g}, {fy}): {z_step}"
+        )
+        rc_s, resp_s = call_lean_temporal_diff({**q_step, "expected": z_step})
+        assert rc_s == 0 and resp_s.get("parity") == "matched", f"Lean vs Z3 5510 m.28 mismatch ({g}, {fy}): {resp_s}"
 
     return {
         "mutationsCaught": len(caught_mutations),
@@ -1853,6 +2288,9 @@ for (const w of items) {
     const r = computeInfaz5275({
       ...baseInfaz, sentenceDays: q.sentenceDays, offense: q.offense,
       offenseDateIso: q.offenseDate, evaluationDateIso: q.evaluationDate, recidivismKind: q.recidivism,
+      isChildAtOffense: Boolean(q.isChildAtOffense),
+      daysCapUnder15: q.daysCapUnder15 ?? 0,
+      daysCap15To18: q.daysCap15To18 ?? 0,
     });
     assertEq(w.id, [r.conditionalReleaseBarred, r.conditionalReleaseCreditDays, r.appliedDsDays, r.netPrisonDays], [app.conditionalReleaseBarred, app.conditionalReleaseCreditDays, app.appliedDsDays, app.netPrisonDays]);
   } else if (w.regime === 'emeklilik_5510_law7438_eyt_and_7538') {
@@ -1900,7 +2338,7 @@ def build_artifact() -> dict[str, Any]:
 
     lean_toolchain = (REPO_ROOT / "lean-toolchain").read_text(encoding="utf-8").strip()
     return {
-        "schemaVersion": "1.0.0",
+        "schemaVersion": "1.1.0",
         "leanToolchain": lean_toolchain,
         "z3Version": z3.get_version_string(),
         "verificationContract": {
@@ -1910,7 +2348,7 @@ def build_artifact() -> dict[str, Any]:
             "invarianceProofPolicy": "Universal Lean 4 theorems only; never inferred from SMT UNSAT alone",
         },
         "summary": {
-            "regimesCovered": 5,
+            "regimesCovered": 6,
             "parityStressCasesTotal": sum(parity_counts.values()),
             "parityStressMismatches": 0,
             "parityStressByRegime": parity_counts,

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "leanToolchain": "leanprover/lean4:v4.36.0",
   "z3Version": "5.5.0",
   "verificationContract": {
@@ -13,7 +13,7 @@
     "invarianceProofPolicy": "Universal Lean 4 theorems only; never inferred from SMT UNSAT alone"
   },
   "summary": {
-    "regimesCovered": 5,
+    "regimesCovered": 6,
     "parityStressCasesTotal": 1250,
     "parityStressMismatches": 0,
     "parityStressByRegime": {
@@ -23,12 +23,12 @@
       "emeklilik_5510_law7438_eyt_and_7538": 250,
       "gvk_193_m23_18_2025_vs_2026": 250
     },
-    "canonicalLeanProvedWitnesses": 21,
-    "universalLeanTheorems": 12,
+    "canonicalLeanProvedWitnesses": 30,
+    "universalLeanTheorems": 18,
     "z3SynthesizedBoundaryWitnesses": 4,
-    "faultInjectionMutationsCaught": "5/5",
-    "invalidInputsRejected": "15/15",
-    "threeWayTsParityChecks": 16
+    "faultInjectionMutationsCaught": "7/7",
+    "invalidInputsRejected": "18/18",
+    "threeWayTsParityChecks": 20
   },
   "universalTheorems": [
     {
@@ -116,8 +116,8 @@
       "regime": "gvk_193_m23_18_2025_vs_2026",
       "kind": "strict_impact",
       "leanTheorem": "TrLaw.TemporalWitnesses.gvk193_2025_vs_2026_strict_saving_in_min_wage_band",
-      "summaryTr": "Tek veya en yuksek ucretli isverenden alinan 265.356-336.906 TL ucret matrahi bandinda 2026 vergisi 0 TL olup 2025'ten kesin dusuktur.",
-      "summaryEn": "For wages from a single or highest-paying employer in the 265,356-336,906 TRY band, 2026 payable tax is 0 TRY and strictly below 2025."
+      "summaryTr": "Tek veya en yuksek ucretli isverenden alinan kesin 265.260-336.906 TL ucret matrahi bandinda 2026 odenecek vergisi 0 TL olup 2025'ten kesin dusuktur (265.256-265.259 TL tam sayi bolmesinde 0 TL).",
+      "summaryEn": "For wages from a single or highest-paying employer in the exact 265,260-336,906 TRY band, 2026 payable tax is 0 TRY and strictly below 2025 (265,256-265,259 TRY round to 0 TRY in 2025)."
     },
     {
       "id": "UNIV-12",
@@ -126,6 +126,54 @@
       "leanTheorem": "TrLaw.TemporalWitnesses.gvk193_non_wage_first_bracket_invariant",
       "summaryTr": "Ilk %15 diliminde (<= 158.000 TL) ucret disi vergi 2025 ve 2026'da birebir aynidir.",
       "summaryEn": "For non-wage income <= 158,000 TRY, 2025 and 2026 income tax are universally identical."
+    },
+    {
+      "id": "UNIV-13",
+      "regime": "gvk_193_m23_18_2025_vs_2026",
+      "kind": "invariance",
+      "leanTheorem": "TrLaw.TemporalWitnesses.gvk193_wage_below_2025_min_wage_both_zero",
+      "summaryTr": "2025 asgari ucret matrahi (265.256 TL) ve altindaki tek/en yuksek isveren ucretlerinde her iki yilda odenecek vergi 0 TL'dir.",
+      "summaryEn": "For single/highest-employer wages <= 265,256 TRY, payable tax is 0 TRY in both 2025 and 2026."
+    },
+    {
+      "id": "UNIV-14",
+      "regime": "tck_31_law5377_and_7593",
+      "kind": "invariance",
+      "leanTheorem": "TrLaw.TemporalWitnesses.tck31_non_catalog_judge_f4_choice_invariant",
+      "summaryTr": "TCK m. 31/4 katalog disi suclarda (digerSuc) hakimin m. 31/4 tercihi sonucu hicbir durumda degistirmez.",
+      "summaryEn": "For non-catalog offenses, the judge's Art. 31/4 toggle leaves all three TCK Art. 31 outcomes invariant."
+    },
+    {
+      "id": "UNIV-15",
+      "regime": "infaz_5275_law7242_and_7550",
+      "kind": "transitional_protection",
+      "leanTheorem": "TrLaw.TemporalWitnesses.infaz7593_child_credit_pre_effective_protected",
+      "summaryTr": "18.08.2026 oncesi cocuk suclarinda 7593/7 m. 107/5 istisnasi geriye yurumez; 1=2 kurum ici sayim korunur.",
+      "summaryEn": "For child offenses committed before 2026-08-18, Law 7593/7 does not apply retroactively; 1=2 credit is preserved."
+    },
+    {
+      "id": "UNIV-16",
+      "regime": "infaz_5275_law7242_and_7550",
+      "kind": "strict_impact",
+      "leanTheorem": "TrLaw.TemporalWitnesses.infaz7593_child_credit_post_effective_excluded",
+      "summaryTr": "18.08.2026 ve sonrasi 7593/7 katalog cocuk suclarinda kurum ici sayim carpani (1, 1) olarak sabitlenir.",
+      "summaryEn": "For Law 7593/7 excluded child offenses committed on/after 2026-08-18, the institutional multiplier drops to (1, 1)."
+    },
+    {
+      "id": "UNIV-17",
+      "regime": "infaz_5275_law7242_and_7550",
+      "kind": "invariance",
+      "leanTheorem": "TrLaw.TemporalWitnesses.infaz7593_non_excluded_child_credit_invariant",
+      "summaryTr": "7593/7 katalogu disindaki cocuk suclarinda (orn. TCK m. 104/2-3) 1=2 kurum ici sayim 18.08.2026 sonrasinda da degismez.",
+      "summaryEn": "For child offenses outside the Law 7593/7 exclusion list (e.g., TCK Art. 104/2-3), 1=2 credit stays invariant."
+    },
+    {
+      "id": "UNIV-18",
+      "regime": "tib_5651_law7590",
+      "kind": "invariance",
+      "leanTheorem": "TrLaw.TemporalWitnesses.tib7590_historical_context_invariant_across_cutoff",
+      "summaryTr": "Acikca tarihsel/mulga baglamda TIB atiflari 31.07.2026 (7590 m. 27/2-i) sinirinin iki tarafinda da degismez.",
+      "summaryEn": "In explicitly historical/repealed context, TIB references remain invariant across the 2026-07-31 Law 7590 cutoff."
     }
   ],
   "canonicalWitnesses": [
@@ -164,6 +212,15 @@
           "days": 2190,
           "kind": "computed"
         }
+      },
+      "zamanRef": {
+        "law": "5237",
+        "articleKey": "m-31",
+        "url": "https://zaman.mfurkan.dev/?kanun=5237&madde=m-31",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5237&madde=m-31",
+        "coverageKind": "period_full_text_and_events",
+        "coverageNoteTr": "Mevzuat Zamani: 3 donem tam metni + 9 degisiklik olayi",
+        "coverageNoteEn": "Mevzuat Zamani: 3 reconstructed period texts + 9 events"
       }
     },
     {
@@ -201,6 +258,15 @@
           "days": 2920,
           "kind": "computed"
         }
+      },
+      "zamanRef": {
+        "law": "5237",
+        "articleKey": "m-31",
+        "url": "https://zaman.mfurkan.dev/?kanun=5237&madde=m-31",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5237&madde=m-31",
+        "coverageKind": "period_full_text_and_events",
+        "coverageNoteTr": "Mevzuat Zamani: 3 donem tam metni + 9 degisiklik olayi",
+        "coverageNoteEn": "Mevzuat Zamani: 3 reconstructed period texts + 9 events"
       }
     },
     {
@@ -239,6 +305,15 @@
           "days": 4380,
           "kind": "computed"
         }
+      },
+      "zamanRef": {
+        "law": "5237",
+        "articleKey": "m-31",
+        "url": "https://zaman.mfurkan.dev/?kanun=5237&madde=m-31",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5237&madde=m-31",
+        "coverageKind": "period_full_text_and_events",
+        "coverageNoteTr": "Mevzuat Zamani: 3 donem tam metni + 9 degisiklik olayi",
+        "coverageNoteEn": "Mevzuat Zamani: 3 reconstructed period texts + 9 events"
       }
     },
     {
@@ -277,6 +352,15 @@
           "days": 4380,
           "kind": "computed"
         }
+      },
+      "zamanRef": {
+        "law": "5237",
+        "articleKey": "m-31",
+        "url": "https://zaman.mfurkan.dev/?kanun=5237&madde=m-31",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5237&madde=m-31",
+        "coverageKind": "period_full_text_and_events",
+        "coverageNoteTr": "Mevzuat Zamani: 3 donem tam metni + 9 degisiklik olayi",
+        "coverageNoteEn": "Mevzuat Zamani: 3 reconstructed period texts + 9 events"
       }
     },
     {
@@ -315,6 +399,15 @@
           "days": null,
           "kind": "noCriminalLiability"
         }
+      },
+      "zamanRef": {
+        "law": "5237",
+        "articleKey": "m-31",
+        "url": "https://zaman.mfurkan.dev/?kanun=5237&madde=m-31",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5237&madde=m-31",
+        "coverageKind": "period_full_text_and_events",
+        "coverageNoteTr": "Mevzuat Zamani: 3 donem tam metni + 9 degisiklik olayi",
+        "coverageNoteEn": "Mevzuat Zamani: 3 reconstructed period texts + 9 events"
       }
     },
     {
@@ -357,7 +450,25 @@
           "legacyM107Allowed": true,
           "m109_4Available": false,
           "verdictStatus": "sat"
+        },
+        "substantiveAssumptions": {
+          "claimBecameDeterminable": "yes",
+          "claimDivisible": "yes",
+          "defendantConsentToExpansion": "no",
+          "expressWaiverAtFiling": "no",
+          "investigationClosed": "no",
+          "priorM109_4IncreaseUsed": "no",
+          "withinJudicialPeriod": "yes"
         }
+      },
+      "zamanRef": {
+        "law": "6100",
+        "articleKey": "m-109",
+        "url": "https://zaman.mfurkan.dev/?kanun=6100&madde=m-109",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=6100&madde=m-109",
+        "coverageKind": "period_full_text_and_events",
+        "coverageNoteTr": "Mevzuat Zamani: m. 109 icin 3 donem tam metni (m. 107 yalniz olay kaydi)",
+        "coverageNoteEn": "Mevzuat Zamani: 3 period texts for Art. 109 (event log for Art. 107)"
       }
     },
     {
@@ -400,7 +511,25 @@
           "legacyM107Allowed": true,
           "m109_4Available": false,
           "verdictStatus": "sat"
+        },
+        "substantiveAssumptions": {
+          "claimBecameDeterminable": "yes",
+          "claimDivisible": "yes",
+          "defendantConsentToExpansion": "no",
+          "expressWaiverAtFiling": "no",
+          "investigationClosed": "no",
+          "priorM109_4IncreaseUsed": "no",
+          "withinJudicialPeriod": "yes"
         }
+      },
+      "zamanRef": {
+        "law": "6100",
+        "articleKey": "m-109",
+        "url": "https://zaman.mfurkan.dev/?kanun=6100&madde=m-109",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=6100&madde=m-109",
+        "coverageKind": "period_full_text_and_events",
+        "coverageNoteTr": "Mevzuat Zamani: m. 109 icin 3 donem tam metni (m. 107 yalniz olay kaydi)",
+        "coverageNoteEn": "Mevzuat Zamani: 3 period texts for Art. 109 (event log for Art. 107)"
       }
     },
     {
@@ -443,7 +572,25 @@
           "legacyM107Allowed": false,
           "m109_4Available": false,
           "verdictStatus": "viol"
+        },
+        "substantiveAssumptions": {
+          "claimBecameDeterminable": "yes",
+          "claimDivisible": "yes",
+          "defendantConsentToExpansion": "no",
+          "expressWaiverAtFiling": "no",
+          "investigationClosed": "no",
+          "priorM109_4IncreaseUsed": "no",
+          "withinJudicialPeriod": "yes"
         }
+      },
+      "zamanRef": {
+        "law": "6100",
+        "articleKey": "m-109",
+        "url": "https://zaman.mfurkan.dev/?kanun=6100&madde=m-109",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=6100&madde=m-109",
+        "coverageKind": "period_full_text_and_events",
+        "coverageNoteTr": "Mevzuat Zamani: m. 109 icin 3 donem tam metni (m. 107 yalniz olay kaydi)",
+        "coverageNoteEn": "Mevzuat Zamani: 3 period texts for Art. 109 (event log for Art. 107)"
       }
     },
     {
@@ -486,7 +633,25 @@
           "legacyM107Allowed": false,
           "m109_4Available": false,
           "verdictStatus": "viol"
+        },
+        "substantiveAssumptions": {
+          "claimBecameDeterminable": "yes",
+          "claimDivisible": "yes",
+          "defendantConsentToExpansion": "no",
+          "expressWaiverAtFiling": "no",
+          "investigationClosed": "no",
+          "priorM109_4IncreaseUsed": "no",
+          "withinJudicialPeriod": "yes"
         }
+      },
+      "zamanRef": {
+        "law": "6100",
+        "articleKey": "m-109",
+        "url": "https://zaman.mfurkan.dev/?kanun=6100&madde=m-109",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=6100&madde=m-109",
+        "coverageKind": "period_full_text_and_events",
+        "coverageNoteTr": "Mevzuat Zamani: m. 109 icin 3 donem tam metni (m. 107 yalniz olay kaydi)",
+        "coverageNoteEn": "Mevzuat Zamani: 3 period texts for Art. 109 (event log for Art. 107)"
       }
     },
     {
@@ -533,7 +698,24 @@
           "gecici6Applied": false,
           "law7550FloorApplied": false,
           "netPrisonDays": 2068
+        },
+        "snapshotDates": {
+          "actualEvaluationDate": "2020-04-15",
+          "actualOffenseDate": "2020-03-30",
+          "newEvaluationDate": "2020-04-15",
+          "newOffenseDate": "2020-04-15",
+          "oldEvaluationDate": "2020-04-14",
+          "oldOffenseDate": "2020-03-30"
         }
+      },
+      "zamanRef": {
+        "law": "5275",
+        "articleKey": "m-107",
+        "url": "https://zaman.mfurkan.dev/?kanun=5275&madde=m-107",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5275&madde=m-107",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5275 m. 105/A, 107, 108 degisiklik olay kaydi (tam metin yeniden kurulumu yok)",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5275 Arts. 105/A, 107, 108 (no reconstructed period texts)"
       }
     },
     {
@@ -580,7 +762,24 @@
           "gecici6Applied": false,
           "law7550FloorApplied": false,
           "netPrisonDays": 2068
+        },
+        "snapshotDates": {
+          "actualEvaluationDate": "2020-04-15",
+          "actualOffenseDate": "2020-03-31",
+          "newEvaluationDate": "2020-04-15",
+          "newOffenseDate": "2020-04-15",
+          "oldEvaluationDate": "2020-04-14",
+          "oldOffenseDate": "2020-03-31"
         }
+      },
+      "zamanRef": {
+        "law": "5275",
+        "articleKey": "m-107",
+        "url": "https://zaman.mfurkan.dev/?kanun=5275&madde=m-107",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5275&madde=m-107",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5275 m. 105/A, 107, 108 degisiklik olay kaydi (tam metin yeniden kurulumu yok)",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5275 Arts. 105/A, 107, 108 (no reconstructed period texts)"
       }
     },
     {
@@ -627,7 +826,24 @@
           "gecici6Applied": false,
           "law7550FloorApplied": false,
           "netPrisonDays": 2372
+        },
+        "snapshotDates": {
+          "actualEvaluationDate": "2020-04-15",
+          "actualOffenseDate": "2020-03-30",
+          "newEvaluationDate": "2020-04-15",
+          "newOffenseDate": "2020-04-15",
+          "oldEvaluationDate": "2020-04-14",
+          "oldOffenseDate": "2020-03-30"
         }
+      },
+      "zamanRef": {
+        "law": "5275",
+        "articleKey": "m-107",
+        "url": "https://zaman.mfurkan.dev/?kanun=5275&madde=m-107",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5275&madde=m-107",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5275 m. 105/A, 107, 108 degisiklik olay kaydi (tam metin yeniden kurulumu yok)",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5275 Arts. 105/A, 107, 108 (no reconstructed period texts)"
       }
     },
     {
@@ -674,7 +890,24 @@
           "gecici6Applied": false,
           "law7550FloorApplied": false,
           "netPrisonDays": 0
+        },
+        "snapshotDates": {
+          "actualEvaluationDate": "2025-06-04",
+          "actualOffenseDate": "2024-01-10",
+          "newEvaluationDate": "2025-06-04",
+          "newOffenseDate": "2025-06-04",
+          "oldEvaluationDate": "2025-06-03",
+          "oldOffenseDate": "2024-01-10"
         }
+      },
+      "zamanRef": {
+        "law": "5275",
+        "articleKey": "m-107",
+        "url": "https://zaman.mfurkan.dev/?kanun=5275&madde=m-107",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5275&madde=m-107",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5275 m. 105/A, 107, 108 degisiklik olay kaydi (tam metin yeniden kurulumu yok)",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5275 Arts. 105/A, 107, 108 (no reconstructed period texts)"
       }
     },
     {
@@ -721,7 +954,24 @@
           "gecici6Applied": false,
           "law7550FloorApplied": false,
           "netPrisonDays": 0
+        },
+        "snapshotDates": {
+          "actualEvaluationDate": "2025-06-04",
+          "actualOffenseDate": "2025-06-03",
+          "newEvaluationDate": "2025-06-04",
+          "newOffenseDate": "2025-06-04",
+          "oldEvaluationDate": "2025-06-03",
+          "oldOffenseDate": "2025-06-03"
         }
+      },
+      "zamanRef": {
+        "law": "5275",
+        "articleKey": "m-107",
+        "url": "https://zaman.mfurkan.dev/?kanun=5275&madde=m-107",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5275&madde=m-107",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5275 m. 105/A, 107, 108 degisiklik olay kaydi (tam metin yeniden kurulumu yok)",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5275 Arts. 105/A, 107, 108 (no reconstructed period texts)"
       }
     },
     {
@@ -776,6 +1026,15 @@
           "requiredPremiumDays": 5975,
           "statutoryAgeYears": 55
         }
+      },
+      "zamanRef": {
+        "law": "5510",
+        "articleKey": "gecici-95",
+        "url": "https://zaman.mfurkan.dev/?kanun=5510&madde=gecici-95",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5510&madde=gecici-95",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5510 Gecici m. 95 degisiklik olay kaydi",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5510 Temp. Art. 95"
       }
     },
     {
@@ -830,6 +1089,15 @@
           "requiredPremiumDays": 5975,
           "statutoryAgeYears": 55
         }
+      },
+      "zamanRef": {
+        "law": "5510",
+        "articleKey": "gecici-95",
+        "url": "https://zaman.mfurkan.dev/?kanun=5510&madde=gecici-95",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5510&madde=gecici-95",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5510 Gecici m. 95 degisiklik olay kaydi",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5510 Temp. Art. 95"
       }
     },
     {
@@ -885,6 +1153,15 @@
           "requiredPremiumDays": 4400,
           "statutoryAgeYears": null
         }
+      },
+      "zamanRef": {
+        "law": "5510",
+        "articleKey": "gecici-95",
+        "url": "https://zaman.mfurkan.dev/?kanun=5510&madde=gecici-95",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5510&madde=gecici-95",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5510 Gecici m. 95 degisiklik olay kaydi",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5510 Temp. Art. 95"
       }
     },
     {
@@ -939,6 +1216,15 @@
           "requiredPremiumDays": 5975,
           "statutoryAgeYears": null
         }
+      },
+      "zamanRef": {
+        "law": "5510",
+        "articleKey": "gecici-95",
+        "url": "https://zaman.mfurkan.dev/?kanun=5510&madde=gecici-95",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5510&madde=gecici-95",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5510 Gecici m. 95 degisiklik olay kaydi",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5510 Temp. Art. 95"
       }
     },
     {
@@ -978,6 +1264,15 @@
           "payableTax": 6949
         },
         "taxYear": 2026
+      },
+      "zamanRef": {
+        "law": "193",
+        "articleKey": "m-103",
+        "url": "https://zaman.mfurkan.dev/?kanun=193&madde=m-103",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=193&madde=m-103",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 193 m. 103 & m. 23 degisiklik olay kaydi",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 193 Arts. 103 & 23"
       }
     },
     {
@@ -1017,6 +1312,15 @@
           "payableTax": 247849
         },
         "taxYear": 2026
+      },
+      "zamanRef": {
+        "law": "193",
+        "articleKey": "m-103",
+        "url": "https://zaman.mfurkan.dev/?kanun=193&madde=m-103",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=193&madde=m-103",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 193 m. 103 & m. 23 degisiklik olay kaydi",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 193 Arts. 103 & 23"
       }
     },
     {
@@ -1056,6 +1360,476 @@
           "payableTax": 22500
         },
         "taxYear": 2026
+      },
+      "zamanRef": {
+        "law": "193",
+        "articleKey": "m-103",
+        "url": "https://zaman.mfurkan.dev/?kanun=193&madde=m-103",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=193&madde=m-103",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 193 m. 103 & m. 23 degisiklik olay kaydi",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 193 Arts. 103 & 23"
+      }
+    },
+    {
+      "id": "WIT-INFAZ-06",
+      "regime": "infaz_5275_law7242_and_7550",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "transitional_protected",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_infaz_06_law7593_child_credit_protected",
+      "statuteRef": "5275 m. 107/5 & 7593/7 (RG 18.08.2026) cocuk 1=2 gecis korumasi",
+      "titleTr": "17.08.2026 cocuk kasten oldurmede 7593/7 oncesi 1=2 sayim hakki korunur",
+      "titleEn": "Child homicide committed on 2026-08-17 retains pre-Law-7593/7 1=2 institutional credit",
+      "input": {
+        "regime": "infaz_5275_law7242_and_7550",
+        "transition": "law7593",
+        "sentenceKind": "determinate",
+        "sentenceDays": 3650,
+        "offense": "homicideSimple",
+        "offenseDate": "2026-08-17",
+        "evaluationDate": "2026-08-18",
+        "isChildAtOffense": true,
+        "recidivism": "none",
+        "daysCapUnder15": 500
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2433,
+          "gecici6Applied": false,
+          "law7550FloorApplied": true,
+          "netPrisonDays": 1568
+        },
+        "classification": "transitional_protected",
+        "new": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2433,
+          "gecici6Applied": false,
+          "law7550FloorApplied": true,
+          "netPrisonDays": 2068
+        },
+        "old": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2433,
+          "gecici6Applied": false,
+          "law7550FloorApplied": true,
+          "netPrisonDays": 1568
+        },
+        "snapshotDates": {
+          "actualEvaluationDate": "2026-08-18",
+          "actualOffenseDate": "2026-08-17",
+          "newEvaluationDate": "2026-08-18",
+          "newOffenseDate": "2026-08-18",
+          "oldEvaluationDate": "2026-08-17",
+          "oldOffenseDate": "2026-08-17"
+        }
+      },
+      "zamanRef": {
+        "law": "5275",
+        "articleKey": "m-107",
+        "url": "https://zaman.mfurkan.dev/?kanun=5275&madde=m-107",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5275&madde=m-107",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5275 m. 105/A, 107, 108 degisiklik olay kaydi (tam metin yeniden kurulumu yok)",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5275 Arts. 105/A, 107, 108 (no reconstructed period texts)"
+      }
+    },
+    {
+      "id": "WIT-INFAZ-07",
+      "regime": "infaz_5275_law7242_and_7550",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "outcome_changed",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_infaz_07_law7593_child_credit_excluded",
+      "statuteRef": "5275 m. 107/5 & 7593/7 (RG 18.08.2026) cocuk 1=2 istisnasi",
+      "titleTr": "18.08.2026 cocuk kasten oldurmede 7593/7 ile 1=2 sayimi kalkar (+500 gun)",
+      "titleEn": "Child homicide committed on 2026-08-18 loses 1=2 institutional credit under Law 7593/7 (+500 days)",
+      "input": {
+        "regime": "infaz_5275_law7242_and_7550",
+        "transition": "law7593",
+        "sentenceKind": "determinate",
+        "sentenceDays": 3650,
+        "offense": "homicideSimple",
+        "offenseDate": "2026-08-18",
+        "evaluationDate": "2026-08-18",
+        "isChildAtOffense": true,
+        "recidivism": "none",
+        "daysCapUnder15": 500
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2433,
+          "gecici6Applied": false,
+          "law7550FloorApplied": true,
+          "netPrisonDays": 2068
+        },
+        "classification": "outcome_changed",
+        "new": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2433,
+          "gecici6Applied": false,
+          "law7550FloorApplied": true,
+          "netPrisonDays": 2068
+        },
+        "old": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2433,
+          "gecici6Applied": false,
+          "law7550FloorApplied": true,
+          "netPrisonDays": 1568
+        },
+        "snapshotDates": {
+          "actualEvaluationDate": "2026-08-18",
+          "actualOffenseDate": "2026-08-18",
+          "newEvaluationDate": "2026-08-18",
+          "newOffenseDate": "2026-08-18",
+          "oldEvaluationDate": "2026-08-17",
+          "oldOffenseDate": "2026-08-17"
+        }
+      },
+      "zamanRef": {
+        "law": "5275",
+        "articleKey": "m-107",
+        "url": "https://zaman.mfurkan.dev/?kanun=5275&madde=m-107",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5275&madde=m-107",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5275 m. 105/A, 107, 108 degisiklik olay kaydi (tam metin yeniden kurulumu yok)",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5275 Arts. 105/A, 107, 108 (no reconstructed period texts)"
+      }
+    },
+    {
+      "id": "WIT-INFAZ-08",
+      "regime": "infaz_5275_law7242_and_7550",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "unchanged",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_infaz_08_law7593_m104_non_excluded_invariant",
+      "statuteRef": "5275 m. 107/5 & 7593/7 kapsam disi kontrol (TCK m. 104/2-3)",
+      "titleTr": "TCK m. 104/2-3 cocuk sucunda 7593/7 istisnasi uygulanmaz (1=2 sayimi degismez)",
+      "titleEn": "TCK Art. 104/2-3 is outside the Law 7593/7 exclusion list; child 1=2 credit stays unchanged",
+      "input": {
+        "regime": "infaz_5275_law7242_and_7550",
+        "transition": "law7593",
+        "sentenceKind": "determinate",
+        "sentenceDays": 3650,
+        "offense": "sexualMinorM104_2_3",
+        "offenseDate": "2026-08-18",
+        "evaluationDate": "2026-08-18",
+        "isChildAtOffense": true,
+        "recidivism": "none",
+        "daysCapUnder15": 500
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2433,
+          "gecici6Applied": false,
+          "law7550FloorApplied": true,
+          "netPrisonDays": 1568
+        },
+        "classification": "unchanged",
+        "new": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2433,
+          "gecici6Applied": false,
+          "law7550FloorApplied": true,
+          "netPrisonDays": 1568
+        },
+        "old": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2433,
+          "gecici6Applied": false,
+          "law7550FloorApplied": true,
+          "netPrisonDays": 1568
+        },
+        "snapshotDates": {
+          "actualEvaluationDate": "2026-08-18",
+          "actualOffenseDate": "2026-08-18",
+          "newEvaluationDate": "2026-08-18",
+          "newOffenseDate": "2026-08-18",
+          "oldEvaluationDate": "2026-08-17",
+          "oldOffenseDate": "2026-08-17"
+        }
+      },
+      "zamanRef": {
+        "law": "5275",
+        "articleKey": "m-107",
+        "url": "https://zaman.mfurkan.dev/?kanun=5275&madde=m-107",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5275&madde=m-107",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5275 m. 105/A, 107, 108 degisiklik olay kaydi (tam metin yeniden kurulumu yok)",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5275 Arts. 105/A, 107, 108 (no reconstructed period texts)"
+      }
+    },
+    {
+      "id": "WIT-GVK-04",
+      "regime": "gvk_193_m23_18_2025_vs_2026",
+      "changeKind": "annual_tariff_parameter_update",
+      "classification": "outcome_changed",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_gvk_04_exact_rounding_boundaries",
+      "statuteRef": "193 GVK m. 23/18 & m. 103 (2025 vs 2026 kesin 265.260 TL alt siniri)",
+      "titleTr": "265.260 TL ucrette 2025 vergisi 1 TL, 2026 vergisi 0 TL (kesin alt esik)",
+      "titleEn": "At 265,260 TRY wage base, 2025 payable tax hits 1 TRY while 2026 stays 0 TRY (exact floor)",
+      "input": {
+        "regime": "gvk_193_m23_18_2025_vs_2026",
+        "annualTaxBase": 265260,
+        "isWageIncome": true,
+        "isHighestWageEmployer": true,
+        "taxYear": 2026
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "exemptionTax": 43552,
+          "grossTax": 43552,
+          "netAfterTax": 265260,
+          "payableTax": 0
+        },
+        "classification": "outcome_changed",
+        "new": {
+          "exemptionTax": 43552,
+          "grossTax": 43552,
+          "netAfterTax": 265260,
+          "payableTax": 0
+        },
+        "old": {
+          "exemptionTax": 45151,
+          "grossTax": 45152,
+          "netAfterTax": 265259,
+          "payableTax": 1
+        },
+        "taxYear": 2026
+      },
+      "zamanRef": {
+        "law": "193",
+        "articleKey": "m-103",
+        "url": "https://zaman.mfurkan.dev/?kanun=193&madde=m-103",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=193&madde=m-103",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 193 m. 103 & m. 23 degisiklik olay kaydi",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 193 Arts. 103 & 23"
+      }
+    },
+    {
+      "id": "WIT-TIB-01",
+      "regime": "tib_5651_law7590",
+      "changeKind": "statutory_institutional_succession",
+      "classification": "transitional_protected",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_tib_01_agency_pre_7590_btk",
+      "statuteRef": "671 KHK m. 22 & 5651 Ek m. 3 (30.07.2026 BTK halefiyeti)",
+      "titleTr": "30.07.2026 tarihinde TIB kurum atfi BTK olarak cozulur (gecis korumasi)",
+      "titleEn": "On 2026-07-30, an active TIB agency reference resolves to BTK (pre-Law-7590 regime)",
+      "input": {
+        "regime": "tib_5651_law7590",
+        "subjectScope": "tib_agency_reference",
+        "mentionContext": "activeAuthorityGrant",
+        "asOfDate": "2026-07-30"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "resolvedSuccessor": "btk",
+          "subjectScope": "tib_agency_reference",
+          "verdictStatus": "undet"
+        },
+        "classification": "transitional_protected",
+        "new": {
+          "resolvedSuccessor": "siber-guvenlik-baskanligi",
+          "subjectScope": "tib_agency_reference",
+          "verdictStatus": "undet"
+        },
+        "old": {
+          "resolvedSuccessor": "btk",
+          "subjectScope": "tib_agency_reference",
+          "verdictStatus": "undet"
+        }
+      },
+      "zamanRef": {
+        "law": "5651",
+        "articleKey": "ek-3",
+        "url": "https://zaman.mfurkan.dev/?kanun=5651&madde=ek-3",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5651&madde=ek-3",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5651 Ek m. 3 / 7590 m. 27/2-i olay kaydi",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5651 Add. Art. 3 / Law 7590 Art. 27/2-i"
+      }
+    },
+    {
+      "id": "WIT-TIB-02",
+      "regime": "tib_5651_law7590",
+      "changeKind": "statutory_institutional_succession",
+      "classification": "outcome_changed",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_tib_02_agency_post_7590_siber",
+      "statuteRef": "7590 s.K. m. 27/2-i (RG 31.07.2026) Siber Guvenlik Baskanligi halefiyeti",
+      "titleTr": "31.07.2026 tarihinde TIB kurum atfi Siber Guvenlik Baskanligina gecer",
+      "titleEn": "On 2026-07-31, an active TIB agency reference shifts to the Cybersecurity Presidency (Law 7590)",
+      "input": {
+        "regime": "tib_5651_law7590",
+        "subjectScope": "tib_agency_reference",
+        "mentionContext": "activeAuthorityGrant",
+        "asOfDate": "2026-07-31"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "resolvedSuccessor": "siber-guvenlik-baskanligi",
+          "subjectScope": "tib_agency_reference",
+          "verdictStatus": "undet"
+        },
+        "classification": "outcome_changed",
+        "new": {
+          "resolvedSuccessor": "siber-guvenlik-baskanligi",
+          "subjectScope": "tib_agency_reference",
+          "verdictStatus": "undet"
+        },
+        "old": {
+          "resolvedSuccessor": "btk",
+          "subjectScope": "tib_agency_reference",
+          "verdictStatus": "undet"
+        }
+      },
+      "zamanRef": {
+        "law": "5651",
+        "articleKey": "ek-3",
+        "url": "https://zaman.mfurkan.dev/?kanun=5651&madde=ek-3",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5651&madde=ek-3",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5651 Ek m. 3 / 7590 m. 27/2-i olay kaydi",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5651 Add. Art. 3 / Law 7590 Art. 27/2-i"
+      }
+    },
+    {
+      "id": "WIT-TIB-03",
+      "regime": "tib_5651_law7590",
+      "changeKind": "statutory_institutional_succession",
+      "classification": "transitional_protected",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_tib_03_head_pre_7590_btk_baskani",
+      "statuteRef": "671 KHK m. 22 & 5651 (30.07.2026 TIB Baskani -> BTK Baskani)",
+      "titleTr": "30.07.2026 tarihinde TIB Baskani atfi BTK Baskani olarak cozulur",
+      "titleEn": "On 2026-07-30, an active TIB President reference resolves to the BTK President",
+      "input": {
+        "regime": "tib_5651_law7590",
+        "subjectScope": "tib_head_reference",
+        "mentionContext": "activeAuthorityGrant",
+        "asOfDate": "2026-07-30"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "resolvedSuccessor": "btk-baskani",
+          "subjectScope": "tib_head_reference",
+          "verdictStatus": "undet"
+        },
+        "classification": "transitional_protected",
+        "new": {
+          "resolvedSuccessor": "siber-guvenlik-baskani",
+          "subjectScope": "tib_head_reference",
+          "verdictStatus": "undet"
+        },
+        "old": {
+          "resolvedSuccessor": "btk-baskani",
+          "subjectScope": "tib_head_reference",
+          "verdictStatus": "undet"
+        }
+      },
+      "zamanRef": {
+        "law": "5651",
+        "articleKey": "ek-3",
+        "url": "https://zaman.mfurkan.dev/?kanun=5651&madde=ek-3",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5651&madde=ek-3",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5651 Ek m. 3 / 7590 m. 27/2-i olay kaydi",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5651 Add. Art. 3 / Law 7590 Art. 27/2-i"
+      }
+    },
+    {
+      "id": "WIT-TIB-04",
+      "regime": "tib_5651_law7590",
+      "changeKind": "statutory_institutional_succession",
+      "classification": "outcome_changed",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_tib_04_head_post_7590_siber_baskani",
+      "statuteRef": "7590 s.K. m. 27/2-i (31.07.2026 TIB Baskani -> Siber Guvenlik Baskani)",
+      "titleTr": "31.07.2026 tarihinde TIB Baskani atfi Siber Guvenlik Baskanina gecer",
+      "titleEn": "On 2026-07-31, an active TIB President reference shifts to the Cybersecurity President",
+      "input": {
+        "regime": "tib_5651_law7590",
+        "subjectScope": "tib_head_reference",
+        "mentionContext": "activeAuthorityGrant",
+        "asOfDate": "2026-07-31"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "resolvedSuccessor": "siber-guvenlik-baskani",
+          "subjectScope": "tib_head_reference",
+          "verdictStatus": "undet"
+        },
+        "classification": "outcome_changed",
+        "new": {
+          "resolvedSuccessor": "siber-guvenlik-baskani",
+          "subjectScope": "tib_head_reference",
+          "verdictStatus": "undet"
+        },
+        "old": {
+          "resolvedSuccessor": "btk-baskani",
+          "subjectScope": "tib_head_reference",
+          "verdictStatus": "undet"
+        }
+      },
+      "zamanRef": {
+        "law": "5651",
+        "articleKey": "ek-3",
+        "url": "https://zaman.mfurkan.dev/?kanun=5651&madde=ek-3",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5651&madde=ek-3",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5651 Ek m. 3 / 7590 m. 27/2-i olay kaydi",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5651 Add. Art. 3 / Law 7590 Art. 27/2-i"
+      }
+    },
+    {
+      "id": "WIT-TIB-05",
+      "regime": "tib_5651_law7590",
+      "changeKind": "statutory_institutional_succession",
+      "classification": "unchanged",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_tib_05_historical_context_unchanged",
+      "statuteRef": "TrLaw.InstitutionSuccession tarihsel/mulga baglam degismezligi",
+      "titleTr": "Acikca tarihsel/mulga baglamda TIB atfi 31.07.2026 sinirinda degismez (.sat / none)",
+      "titleEn": "In explicitly historical/repealed context, TIB mentions stay unchanged (.sat / none) across 2026-07-31",
+      "input": {
+        "regime": "tib_5651_law7590",
+        "subjectScope": "tib_agency_reference",
+        "mentionContext": "explicitHistoricalOrMulga",
+        "asOfDate": "2026-07-31"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "resolvedSuccessor": null,
+          "subjectScope": "tib_agency_reference",
+          "verdictStatus": "sat"
+        },
+        "classification": "unchanged",
+        "new": {
+          "resolvedSuccessor": null,
+          "subjectScope": "tib_agency_reference",
+          "verdictStatus": "sat"
+        },
+        "old": {
+          "resolvedSuccessor": null,
+          "subjectScope": "tib_agency_reference",
+          "verdictStatus": "sat"
+        }
+      },
+      "zamanRef": {
+        "law": "5651",
+        "articleKey": "ek-3",
+        "url": "https://zaman.mfurkan.dev/?kanun=5651&madde=ek-3",
+        "urlEn": "https://zaman.mfurkan.dev/en/?kanun=5651&madde=ek-3",
+        "coverageKind": "event_history_only",
+        "coverageNoteTr": "Mevzuat Zamani: 5651 Ek m. 3 / 7590 m. 27/2-i olay kaydi",
+        "coverageNoteEn": "Mevzuat Zamani: event history for Law 5651 Add. Art. 3 / Law 7590 Art. 27/2-i"
       }
     }
   ],
@@ -1133,6 +1907,14 @@
           "gecici6Applied": false,
           "law7550FloorApplied": false,
           "netPrisonDays": 0
+        },
+        "snapshotDates": {
+          "actualEvaluationDate": "2020-04-15",
+          "actualOffenseDate": "2020-04-15",
+          "newEvaluationDate": "2020-04-15",
+          "newOffenseDate": "2020-04-15",
+          "oldEvaluationDate": "2020-04-14",
+          "oldOffenseDate": "2020-04-10"
         }
       },
       "finding": "Min strict reduction day = 3; floor-div tie at days = 4 (both yield CR=2 days), matching Lean universal theorem bound days >= 5."
@@ -1209,8 +1991,8 @@
     }
   ],
   "faultInjectionAudit": {
-    "mutationsCaught": 5,
-    "mutationsTotal": 5,
+    "mutationsCaught": 7,
+    "mutationsTotal": 7,
     "mutations": [
       {
         "id": "MUT-01-TCK-5377-CAP-12Y-TO-15Y",
@@ -1236,10 +2018,20 @@
         "id": "MUT-05-GVK-STALE-2025-MIN-WAGE",
         "exitCode": 2,
         "mismatchCount": 2
+      },
+      {
+        "id": "MUT-06-TIB-STALE-BTK-POST-7590",
+        "exitCode": 2,
+        "mismatchCount": 1
+      },
+      {
+        "id": "MUT-07-INFAZ-7593-RETROACTIVE-CHILD",
+        "exitCode": 2,
+        "mismatchCount": 1
       }
     ],
-    "invalidRejected": 15,
-    "invalidTotal": 15,
+    "invalidRejected": 18,
+    "invalidTotal": 18,
     "invalidInputs": [
       {
         "id": "INV-01-NON-LEAP-FEB29",
@@ -1315,12 +2107,27 @@
         "id": "INV-15-BATCH-TOPLEVEL-EXPECTED",
         "exitCode": 1,
         "error": "unknown_or_unsupported_field:expected"
+      },
+      {
+        "id": "INV-16-EMPTY-BATCH",
+        "exitCode": 1,
+        "error": "empty_batch"
+      },
+      {
+        "id": "INV-17-TIB-PRE-671KHK-DATE",
+        "exitCode": 1,
+        "error": "out_of_scope_pre_671khk_asof_date:requires_ge_2016_08_17"
+      },
+      {
+        "id": "INV-18-TIB-INVALID-SCOPE",
+        "exitCode": 1,
+        "error": "invalid_tib_scope:invalid_scope"
       }
     ]
   },
   "threeWayOracleAudit": {
     "goldenVerifyPassed": true,
-    "tsDirectWitnessChecks": 16,
+    "tsDirectWitnessChecks": 20,
     "tsCheckedIds": [
       "WIT-TCK-01",
       "WIT-TCK-02",
@@ -1337,7 +2144,11 @@
       "WIT-EMEK-04",
       "WIT-GVK-01",
       "WIT-GVK-02",
-      "WIT-GVK-03"
+      "WIT-GVK-03",
+      "WIT-INFAZ-06",
+      "WIT-INFAZ-07",
+      "WIT-INFAZ-08",
+      "WIT-GVK-04"
     ]
   }
 }

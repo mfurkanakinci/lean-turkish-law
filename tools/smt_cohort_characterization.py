@@ -206,14 +206,18 @@ def verify_hmk7589_z3() -> dict[str, Any]:
 
 
 def verify_eyt7438_z3() -> dict[str, Any]:
-    """Verify UNSAT of cohort mismatch for 5510 / Law No. 7438 EYT (4/a full retirement)."""
+    """Verify UNSAT of cohort mismatch for 5510 / Law No. 7438 EYT (4/a full retirement),
+    including 5510 Art. 28 post-2008 gradual age step-up (2036-2048 -> transitionalDivergent)."""
     is_female = z3.Bool("is_female")
     eff_key = z3.Int("eff_key")
+    fulfill_year = z3.Int("fulfill_year")
     claim_key = z3.Int("claim_key")
 
     domain = z3.And(
         eff_key >= 19650101, eff_key <= 20251231,
-        claim_key >= eff_key, claim_key <= 20401231,
+        fulfill_year >= 1965, fulfill_year <= 2055,
+        claim_key >= eff_key, claim_key <= 20551231,
+        claim_key >= fulfill_year * 10000 + 101,
     )
 
     is_pre1999 = eff_key <= 19990908
@@ -221,31 +225,52 @@ def verify_eyt7438_z3() -> dict[str, Any]:
     is_81a = z3.If(is_female, eff_key <= 19810908, eff_key <= 19760908)
     eyt_cut = 20230303
 
-    # Pre-EYT statutory age presence (none represented as -1)
-    pre_age = z3.If(is_pre1999, z3.If(is_81a, -1, 50), z3.If(is_mid, z3.If(is_female, 58, 60), z3.If(is_female, 58, 60)))
+    def age_m28_step(fy: z3.ArithRef) -> z3.ArithRef:
+        fem = z3.If(fy <= 2035, 58, z3.If(fy <= 2037, 59, z3.If(fy <= 2039, 60,
+              z3.If(fy <= 2041, 61, z3.If(fy <= 2043, 62, z3.If(fy <= 2045, 63,
+              z3.If(fy <= 2047, 64, 65)))))))
+        mal = z3.If(fy <= 2035, 60, z3.If(fy <= 2037, 61, z3.If(fy <= 2039, 62,
+              z3.If(fy <= 2041, 63, z3.If(fy <= 2043, 64, 65)))))
+        return z3.If(is_female, fem, mal)
 
-    def core(ck: z3.ArithRef):
+    def core(ck: z3.ArithRef, fy: z3.ArithRef):
+        pre_age = z3.If(
+            is_pre1999,
+            z3.If(is_81a, -1, 50),
+            z3.If(is_mid, z3.If(is_female, 58, 60), age_m28_step(fy)),
+        )
         eyt_in_force = ck >= eyt_cut
         eyt_applies = z3.And(is_pre1999, eyt_in_force, z3.Not(is_81a))
         stat_age = z3.If(z3.And(is_pre1999, eyt_in_force), -1, pre_age)
         return eyt_applies, stat_age
 
-    old_e, old_a = core(z3.IntVal(20230302))
-    new_e, new_a = core(z3.IntVal(20230303))
-    app_e, app_a = core(claim_key)
+    # Snapshots clamp premiumFulfillmentDate <= 2023-03-02 / 2023-03-03, so fy <= 2023 <= 2035
+    old_e, old_a = core(z3.IntVal(20230302), z3.If(fulfill_year <= 2023, fulfill_year, 2023))
+    new_e, new_a = core(z3.IntVal(20230303), z3.If(fulfill_year <= 2023, fulfill_year, 2023))
+    app_e, app_a = core(claim_key, fulfill_year)
 
     old_eq_new = z3.And(old_e == new_e, old_a == new_a)
     app_eq_old = z3.And(app_e == old_e, app_a == old_a)
-    actual_cls = z3.If(old_eq_new, 0, z3.If(app_eq_old, 1, 2))
+    # 0 = unchanged, 3 = transitionalDivergent, 1 = transitionalProtected, 2 = outcomeChanged
+    actual_cls = z3.If(old_eq_new, z3.If(app_eq_old, 0, 3), z3.If(app_eq_old, 1, 2))
+    actual_is_unaffected = z3.Or(actual_cls == 0, actual_cls == 3)
 
     changes_rule = z3.And(is_pre1999, z3.Not(is_81a))
-    pred_unchanged = z3.Not(changes_rule)
+    pred_unaffected = z3.Not(changes_rule)
     pred_protected = z3.And(changes_rule, claim_key < eyt_cut)
     pred_affected = z3.And(changes_rule, claim_key >= eyt_cut)
-    pred_cls = z3.If(pred_unchanged, 0, z3.If(pred_protected, 1, 2))
 
     s_eq = z3.Solver()
-    s_eq.add(domain, actual_cls != pred_cls)
+    s_eq.add(
+        domain,
+        z3.Not(
+            z3.And(
+                actual_is_unaffected == pred_unaffected,
+                (actual_cls == 1) == pred_protected,
+                (actual_cls == 2) == pred_affected,
+            )
+        ),
+    )
     eq_status = str(s_eq.check())
 
     s_part = z3.Solver()
@@ -253,9 +278,9 @@ def verify_eyt7438_z3() -> dict[str, Any]:
         domain,
         z3.Not(
             z3.And(
-                z3.Or(pred_unchanged, pred_protected, pred_affected),
-                z3.Not(z3.And(pred_unchanged, pred_protected)),
-                z3.Not(z3.And(pred_unchanged, pred_affected)),
+                z3.Or(pred_unaffected, pred_protected, pred_affected),
+                z3.Not(z3.And(pred_unaffected, pred_protected)),
+                z3.Not(z3.And(pred_unaffected, pred_affected)),
                 z3.Not(z3.And(pred_protected, pred_affected)),
             )
         ),

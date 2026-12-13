@@ -7,10 +7,10 @@
     "provedNodes": 38,
     "totalLeanModulesMapped": 48,
     "moduleCoveragePercent": 100.0,
-    "totalPublicTheorems": 1667,
-    "axiomCleanTheorems": 1667,
-    "verifiedKeyTheorems": 96,
-    "totalNegativeControlsMapped": 65,
+    "totalPublicTheorems": 1685,
+    "axiomCleanTheorems": 1685,
+    "verifiedKeyTheorems": 101,
+    "totalNegativeControlsMapped": 67,
     "negativeControlCoveragePercent": 100.0,
     "totalStatuteAnchors": 158,
     "historicalFirstPrintVerified": 16,
@@ -18,8 +18,8 @@
       "L1": {
         "nodes": 9,
         "modules": 18,
-        "theorems": 196,
-        "negativeControls": 15
+        "theorems": 214,
+        "negativeControls": 17
       },
       "L2": {
         "nodes": 10,
@@ -292,29 +292,34 @@
       "id": "bp-l1-temporal-diff",
       "level": "L1",
       "category": "graph_and_audit",
-      "titleTr": "Lean 4 + Z3/SMT Zamansal Kanun Değişikliği Etki Analizi ve Üç-Sonuçlu Tanıklar",
-      "titleEn": "Lean 4 + Z3/SMT Temporal Legislative Change Impact Analysis and Triple-Outcome Witnesses",
+      "titleTr": "Lean 4 + Z3/SMT 6 Rejimli Zamansal Kanun Değişikliği Etki Analizi ve Üç-Sonuçlu Tanıklar",
+      "titleEn": "Lean 4 + Z3/SMT 6-Regime Temporal Legislative Change Impact Analysis and Triple-Outcome Witnesses",
       "statutes": [
         "5237 TCK m. 7/2 & m. 31",
         "6100 HMK 7589/19-20",
-        "5275 7242 & 7550",
+        "5275 7242, 7550 & 7593/7",
         "5510 7438 & 7538",
-        "193 GVK m. 23/18"
+        "193 GVK m. 23/18",
+        "5651 Ek m. 3 & 7590 m. 27/2-ı (TİB)"
       ],
       "leanModules": [
         "TrLaw.TemporalDiff",
         "TrLaw.TemporalWitnesses"
       ],
-      "theoremCount": 39,
-      "universalCount": 14,
+      "theoremCount": 57,
+      "universalCount": 21,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 25,
+      "concreteDecideCount": 36,
       "exampleCount": 0,
       "readingSpaceSize": null,
       "keyTheorems": [
         {
           "module": "TrLaw.TemporalDiff",
           "theorem": "classifyTriple_protected_requires_diff"
+        },
+        {
+          "module": "TrLaw.TemporalDiff",
+          "theorem": "classifyTriple_divergent_requires_app_diff"
         },
         {
           "module": "TrLaw.TemporalWitnesses",
@@ -326,16 +331,35 @@
         },
         {
           "module": "TrLaw.TemporalWitnesses",
+          "theorem": "infaz7593_child_credit_pre_effective_protected"
+        },
+        {
+          "module": "TrLaw.TemporalWitnesses",
+          "theorem": "infaz7593_child_credit_post_effective_excluded"
+        },
+        {
+          "module": "TrLaw.TemporalWitnesses",
           "theorem": "emeklilik_2024_gecici95_employer_subsidy_invariance"
+        },
+        {
+          "module": "TrLaw.TemporalWitnesses",
+          "theorem": "gvk193_2025_vs_2026_strict_saving_in_min_wage_band"
+        },
+        {
+          "module": "TrLaw.TemporalWitnesses",
+          "theorem": "tib7590_historical_context_invariant_across_cutoff"
         }
       ],
       "negativeControls": [
         "NC60",
-        "NC61"
+        "NC61",
+        "NC66",
+        "NC67"
       ],
       "statuteAnchorCount": 0,
       "dependsOn": [
-        "bp-l1-graph-temporal"
+        "bp-l1-graph-temporal",
+        "bp-l1-institutions"
       ],
       "status": "proved",
       "axiomClean": true

@@ -4,12 +4,13 @@
   eski rejim, yeni rejim ve gecis hukumleri dahil uygulanabilir sonuc)
   ve `lake exe trlaw temporal-diff --stdin` JSON dogrulama arayuzu.
 
-  Kapsanan 5 kanun rejimi:
+  Kapsanan 6 kanun rejimi:
     1. `tck_31_law5377_and_7593`        — 5237 TCK m. 31 + m. 7/2 (5377/5 ve 7593/2)
     2. `hmk_109_4_law7589`              — 6100 HMK m. 107 / m. 109/4 / m. 448 (7589/19-20 & Gecici m. 1/10)
-    3. `infaz_5275_law7242_and_7550`    — 5275 Infaz Kanunu (7242/48-49, Gecici m. 6 [30.03.2020], 7550/13-14)
+    3. `infaz_5275_law7242_and_7550`    — 5275 Infaz Kanunu (7242/48-49, Gecici m. 6 [30.03.2020], 7550/13-14 & Gecici m. 11, 7593/7 m. 107/5 cocuk 1=2)
     4. `emeklilik_5510_law7438_eyt_and_7538` — 5510 EYT (7438/1), 7538/14 engellilik ve 2024 Gecici m. 95 degisimsizlik kontrolu
     5. `gvk_193_m23_18_2025_vs_2026`    — 193 GVK m. 103 + m. 23/18 yillik tarife parametre guncellemesi
+    6. `tib_5651_law7590`               — 5651 Ek m. 3/2 ve 7545 Gecici m. 2 TIB kurum/baskan halefiyeti (671 KHK m. 22 / 6757 m. 19 -> 7590 m. 27/2-ı & m. 26)
 
   Not: Bu modul yalniz otantik Lean 4 cekirdek fonksiyonlarini cagirir; ayri bir golge
   hesaplayici kurmaz. Harici SMT/Z3 araclarinin buldugu her tanik bu kapidan gecirilip
@@ -22,6 +23,7 @@ import TrLaw.Codes.Infaz5275
 import TrLaw.Codes.Emeklilik5510
 import TrLaw.Codes.Gvk193
 import TrLaw.Reasoning.PartialClaimAmendmentDefeasible
+import TrLaw.InstitutionSuccession
 
 namespace TrLaw.TemporalDiff
 
@@ -33,6 +35,7 @@ open TrLaw.Codes.Emeklilik5510
 open TrLaw.Codes.Gvk193
 open TrLaw.Reasoning.Verdict
 open TrLaw.Reasoning.PartialClaimAmendmentDefeasible
+open TrLaw.InstitutionSuccession
 
 /-! ### 1. Ortak takvim dogrulamasi ve uc-sonuclu siniflandirma -/
 
@@ -50,15 +53,18 @@ def diffDateLe (a b : SimpleDate) : Bool :=
   diffDateKey a ≤ diffDateKey b
 
 /-- Uc-sonuclu zamansal fark siniflandirmasi:
-    - `unchanged`: eski ve yeni rejim ayni sonucu uretir (`old == new`).
+    - `unchanged`: eski, yeni ve uygulanabilir sonuc ucunun tamaminda esittir (`old == new ∧ applicable == old`).
+    - `transitionalDivergent`: eski ve yeni rejim esit gorunse dahi ozel gecis hukmu nedeniyle
+      uygulanabilir sonuc ayrilir (`old == new ∧ applicable != old`).
     - `transitionalProtected`: kanuni gecis hukmu / geriye yurumezlik nedeniyle eski
-      rejim sonucu korunur (`old != new` ve `applicable == old`).
+      rejim sonucu korunur (`old != new ∧ applicable == old`).
     - `priorYearParameter`: yillik tarife parametre guncellemesinde (GVK m. 103/23-18)
       onceki vergi yili (`2025`) secildiginde donen ayri etiket (gecis hukmu degildir).
     - `outcomeChanged`: eski ve yeni rejim farkli sonuc uretir ve uygulanabilir sonuc
-      eski rejimden ayrilir (`applicable != old`). -/
+      eski rejimden ayrilir (`old != new ∧ applicable != old`). -/
 inductive TemporalDiffClass where
   | unchanged
+  | transitionalDivergent
   | transitionalProtected
   | priorYearParameter
   | outcomeChanged
@@ -66,26 +72,37 @@ inductive TemporalDiffClass where
 
 def TemporalDiffClass.toTag : TemporalDiffClass → String
   | .unchanged             => "unchanged"
+  | .transitionalDivergent => "transitional_divergent"
   | .transitionalProtected => "transitional_protected"
   | .priorYearParameter    => "prior_year_tariff_selected"
   | .outcomeChanged        => "outcome_changed"
 
 def classifyTriple {α : Type} [BEq α] (oldVal newVal appVal : α) : TemporalDiffClass :=
   if oldVal == newVal then
-    .unchanged
+    if appVal == oldVal then .unchanged else .transitionalDivergent
   else if appVal == oldVal then
     .transitionalProtected
   else
     .outcomeChanged
 
-/-- Evrensel siniflandirma degismezi 1: Eski ve yeni rejim esitse sonuc daima `unchanged` olur. -/
+/-- Evrensel siniflandirma degismezi 1: `unchanged` ancak eski, yeni ve uygulanabilir
+    sonuclarin ucu de esitse (`old == new ∧ applicable == old`) uretilir. -/
 theorem classifyTriple_eq_unchanged {α : Type} [BEq α] (oldVal newVal appVal : α)
-    (hEq : (oldVal == newVal) = true) :
+    (hEq : (oldVal == newVal) = true)
+    (hApp : (appVal == oldVal) = true) :
     classifyTriple oldVal newVal appVal = .unchanged := by
   unfold classifyTriple
-  simp [hEq]
+  simp [hEq, hApp]
 
-/-- Evrensel siniflandirma degismezi 2: `transitionalProtected` sonucu ancak eski ve yeni
+/-- Evrensel siniflandirma degismezi 2: `old == new` iken `applicable != old` olursa
+    sonuc asla `unchanged` olarak gizlenmez, `transitionalDivergent` olarak isaretlenir. -/
+theorem classifyTriple_divergent_requires_app_diff {α : Type} [BEq α] (oldVal newVal appVal : α)
+    (hDiv : classifyTriple oldVal newVal appVal = .transitionalDivergent) :
+    (oldVal == newVal) = true ∧ (appVal == oldVal) = false := by
+  unfold classifyTriple at hDiv
+  cases h1 : (oldVal == newVal) <;> cases h2 : (appVal == oldVal) <;> simp_all
+
+/-- Evrensel siniflandirma degismezi 3: `transitionalProtected` sonucu ancak eski ve yeni
     rejim birbirinden farkli (`old != new`) ve uygulanabilir sonuc eski rejime esitse uretilir. -/
 theorem classifyTriple_protected_requires_diff {α : Type} [BEq α] (oldVal newVal appVal : α)
     (hProt : classifyTriple oldVal newVal appVal = .transitionalProtected) :
@@ -211,6 +228,19 @@ def m448OutcomeTag : HmkM448Outcome → String
   | .newProceduralRuleAppliesImmediately => "newProceduralRuleAppliesImmediately"
   | .undeterminedCompletionStatus        => "undeterminedCompletionStatus"
 
+/-- HMK m. 107/2 ve m. 109/4 degerlendirmesinde acikca tasinan maddi olgu varsayimlari.
+    Varsayilan degerler ornek senaryolarin maddi onkosullarini saglar; arayan herhangi bir
+    alani `.no` veya `.unknown` olarak gecerek `.viol` / `.undet` etkisini sinayabilir. -/
+structure HmkSubstantiveFacts where
+  claimDivisible              : TriBool := .yes
+  expressWaiverAtFiling       : TriBool := .no
+  investigationClosed         : TriBool := .no
+  defendantConsentToExpansion : TriBool := .no
+  priorM109_4IncreaseUsed     : TriBool := .no
+  claimBecameDeterminable     : TriBool := .yes
+  withinJudicialPeriod        : TriBool := .yes
+  deriving DecidableEq, Repr
+
 /-- Otantik `PartialClaimAmendmentDefeasible` uzerinde uc-sonuclu HMK 7589 karsilastirmasi.
     - `oldOutcome`: 7589 oncesi rejim (`2026-07-30` tarihinde acilis/islem varsayimi).
     - `newOutcome`: 7589 sonrasi yeni rejim (gecis korumasi olmadan `2026-07-31` varsayimi).
@@ -222,7 +252,8 @@ def evalHmkTemporalDiff
     (actionKind : HmkDiffActionKind)
     (filingDate actDate evaluationDate : SimpleDate)
     (actCompletedBeforeCut : TriBool)
-    (priorIslahCount : Option Nat) : Option HmkTripleResult :=
+    (priorIslahCount : Option Nat)
+    (substantive : HmkSubstantiveFacts := {}) : Option HmkTripleResult :=
   if !isValidDiffDate filingDate || !isValidDiffDate actDate || !isValidDiffDate evaluationDate then none
   else if !diffDateLe filingDate actDate || !diffDateLe actDate evaluationDate then none
   else
@@ -248,11 +279,11 @@ def evalHmkTemporalDiff
           filingDate := fDate
           increaseDate := aDate
           isPartialAction := if filingForm == .partialM109 then .yes else .no
-          claimDivisible := .yes
-          expressWaiverAtFiling := .no
-          investigationClosed := .no
-          defendantConsentToExpansion := .no
-          priorM109_4IncreaseUsed := .no
+          claimDivisible := substantive.claimDivisible
+          expressWaiverAtFiling := substantive.expressWaiverAtFiling
+          investigationClosed := substantive.investigationClosed
+          defendantConsentToExpansion := substantive.defendantConsentToExpansion
+          priorM109_4IncreaseUsed := substantive.priorM109_4IncreaseUsed
           priorIslahCountByParty := priorIslahCount
         }
         let ov := Verdict.and reg.verdict inc.verdict
@@ -266,10 +297,10 @@ def evalHmkTemporalDiff
           filingDate := fDate
           quantificationDate := aDate
           isUnquantifiedM107Action := if filingForm == .unquantifiedM107 then .yes else .no
-          claimBecameDeterminable := .yes
-          withinJudicialPeriod := .yes
-          investigationClosed := .no
-          defendantConsentToExpansion := .no
+          claimBecameDeterminable := substantive.claimBecameDeterminable
+          withinJudicialPeriod := substantive.withinJudicialPeriod
+          investigationClosed := substantive.investigationClosed
+          defendantConsentToExpansion := substantive.defendantConsentToExpansion
           priorIslahCountByParty := priorIslahCount
         }
         let ov := Verdict.and reg.verdict qRes.verdict
@@ -301,11 +332,12 @@ def evalHmkTemporalDiff
         diffClass := classifyTriple oldCore newCore appCore
       }
 
-/-! ### 4. Rejim 3: 5275 Infaz Kanunu (`law7242` ve `law7550`) -/
+/-! ### 4. Rejim 3: 5275 Infaz Kanunu (`law7242`, `law7550` ve `law7593`) -/
 
 inductive InfazTransitionKind where
   | law7242 -- 14.04.2020 (7242 oncesi) vs 15.04.2020 (7242 + Gecici m. 6 [<=30.03.2020])
-  | law7550 -- 03.06.2025 (7550 oncesi) vs 04.06.2025 (7550/13 1/10 taban & 7550/14 2. tekerrur 3/4)
+  | law7550 -- 03.06.2025 (7550 oncesi) vs 04.06.2025 (7550/13 1/10 kurum tabani & Gecici m. 11, 7550/14 2. tekerrur 3/4)
+  | law7593 -- 17.08.2026 (7593 oncesi) vs 18.08.2026 (7593/7 m. 107/5 cocuk 1=2 kurum carpani istisnalari)
   deriving DecidableEq, Repr
 
 structure InfazOutcomeSummary where
@@ -321,6 +353,10 @@ structure InfazTripleResult where
   oldOutcome        : InfazOutcomeSummary
   newOutcome        : InfazOutcomeSummary
   applicableOutcome : InfazOutcomeSummary
+  oldSnapshotOffense : SimpleDate
+  oldSnapshotEval    : SimpleDate
+  newSnapshotOffense : SimpleDate
+  newSnapshotEval    : SimpleDate
   diffClass         : TemporalDiffClass
   deriving DecidableEq, Repr
 
@@ -333,12 +369,12 @@ def summarizeInfaz (r : ExecutionResult) : InfazOutcomeSummary :=
     law7550FloorApplied := r.law7550FloorApplied }
 
 /-- Otantik `Infaz5275.computeExecution` uzerinde uc-sonuclu karsilastirma.
-    - `oldOutcome`: kanun degisikligi oncesindeki rejim (`2020-04-14` veya `2025-06-03` degerlendirmesi;
-      suc tarihi degisiklikten sonraysa ayni sucun degisiklik oncesi gundeki karsiligi).
-    - `newOutcome`: yeni kanunun tam yururlukte oldugu karsilastirma (`2020-04-15` veya `2025-06-04`
-      ve suc tarihi yeni rejimde islenmis gibi).
-    - `applicableOutcome`: gercek `(offenseDate, evaluationDate)` ile TCK m. 7/2-3 + Gecici m. 6
-      + Gecici m. 11 uygulanabilir sonucu. -/
+    - `oldOutcome`: degisiklik oncesi anlik kesit (`oldSnapshotOffense`, `oldSnapshotEval`).
+    - `newOutcome`: degisiklik yururluk gunundeki kesit (`newSnapshotOffense`, `newSnapshotEval`).
+    - `applicableOutcome`: gercek `(offenseDate, evaluationDate)` ile TCK m. 7/3 (erteleme,
+      kosullu saliverilme ve tekerrur istisnalari dahil), Gecici m. 6, Gecici m. 11 ve 7593/7 sonucu.
+    - Not: 7571 m. 27 (25.12.2025) Gecici m. 10/6 genislemesi `gecici10Path := .none` iken
+      bu kesitlerde devre disidir; kullanilan gercek ve varsayimsal tarihler acikca raporlanir. -/
 def evalInfazTemporalDiff
     (transition : InfazTransitionKind)
     (inp : ExecutionInput) : Option InfazTripleResult :=
@@ -348,6 +384,7 @@ def evalInfazTemporalDiff
     let (oldRefOff, oldRefEval, newRefOff, newRefEval) := match transition with
       | .law7242 => (⟨2020, 4, 10⟩, ⟨2020, 4, 14⟩, ⟨2020, 4, 15⟩, ⟨2020, 4, 15⟩)
       | .law7550 => (⟨2025, 6, 1⟩, ⟨2025, 6, 3⟩, ⟨2025, 6, 4⟩, ⟨2025, 6, 4⟩)
+      | .law7593 => (⟨2026, 8, 17⟩, ⟨2026, 8, 17⟩, ⟨2026, 8, 18⟩, ⟨2026, 8, 18⟩)
     -- Eski rejimde gercek suc tarihi daha erkense onu koru (ornegin 2016 oncesi suclar),
     -- degilse degisiklik oncesi esik tarihini kullan
     let effOldOff := if diffDateLe inp.offenseDate oldRefEval then inp.offenseDate else oldRefOff
@@ -361,6 +398,10 @@ def evalInfazTemporalDiff
       oldOutcome := oldRes
       newOutcome := newRes
       applicableOutcome := appRes
+      oldSnapshotOffense := effOldOff
+      oldSnapshotEval := oldRefEval
+      newSnapshotOffense := newRefOff
+      newSnapshotEval := newRefEval
       diffClass := classifyTriple (core oldRes) (core newRes) (core appRes)
     }
 
@@ -492,6 +533,60 @@ def evalGvkTemporalDiff
       diffClass := dClass
     }
 
+/-! ### 6b. Rejim 6: 5651 Ek m. 3/2 & 7545 Gecici m. 2 — TIB Kurum ve Baskan Halefiyeti (7590 m. 27/2-ı, m. 26, m. 31/f) -/
+
+inductive TibScopeKind where
+  | agencyReference -- "tib_agency_reference" (BTK -> Siber Guvenlik Baskanligi)
+  | headReference   -- "tib_head_reference"   (BTK Baskani -> Siber Guvenlik Baskani)
+  deriving DecidableEq, Repr
+
+def TibScopeKind.toScopeString : TibScopeKind → String
+  | .agencyReference => "tib_agency_reference"
+  | .headReference   => "tib_head_reference"
+
+structure TibOutcomeSummary where
+  resolvedSuccessor : Option String
+  subjectScope      : String
+  verdictStatus     : StatusTag
+  deriving DecidableEq, Repr
+
+structure TibTripleResult where
+  oldOutcome        : TibOutcomeSummary
+  newOutcome        : TibOutcomeSummary
+  applicableOutcome : TibOutcomeSummary
+  diffClass         : TemporalDiffClass
+  deriving DecidableEq, Repr
+
+def tibAbolitionDate : SimpleDate := ⟨2016, 8, 17⟩ -- 671 KHK m. 22 / 6757 m. 19
+
+/-- Otantik `InstitutionSuccession.evalInstitutionMention` uzerinde uc-sonuclu TIB halefiyeti
+    karsilastirmasi (30.07.2026 BTK / BTK Baskani vs 31.07.2026 7590 m. 27/2-ı & 7545 Gecici m. 2
+    Siber Guvenlik Baskanligi / Siber Guvenlik Baskani). Halef kimligi, atif kapsami ve
+    degerlendirme durumu (`verdictStatus`) ayri alanlarda tasinir. -/
+def evalTibTemporalDiff
+    (scope : TibScopeKind)
+    (ctx : MentionContext)
+    (asOfDate : SimpleDate) : Option TibTripleResult :=
+  if !isValidDiffDate asOfDate then none
+  else if !diffDateLe tibAbolitionDate asOfDate then none
+  else
+    let scopeStr := scope.toScopeString
+    let summarize (d : SimpleDate) : TibOutcomeSummary :=
+      let ev := evalInstitutionMention tibTransitions d ctx (some scopeStr)
+      { resolvedSuccessor := ev.resolvedSuccessor
+        subjectScope := scopeStr
+        verdictStatus := ev.verdict.status }
+    let oldOut := summarize ⟨2026, 7, 30⟩
+    let newOut := summarize ⟨2026, 7, 31⟩
+    let appOut := summarize asOfDate
+    let core (s : TibOutcomeSummary) := (s.resolvedSuccessor, s.verdictStatus)
+    some {
+      oldOutcome := oldOut
+      newOutcome := newOut
+      applicableOutcome := appOut
+      diffClass := classifyTriple (core oldOut) (core newOut) (core appOut)
+    }
+
 /-! ### 7. Kati JSON ayristirma yardimcilari (sessiz varsayilan yok) -/
 
 private def reqField (j : Json) (k : String) : Except String Json :=
@@ -576,6 +671,28 @@ private def parseTriBool (k : String) (s : String) : Except String TriBool :=
   | "unknown" => .ok .unknown
   | _ => .error s!"invalid_tribool:{k}:{s}"
 
+private def optTriBool (j : Json) (k : String) (fallback : TriBool) : Except String TriBool :=
+  match j.getObjVal? k with
+  | .error _ => .ok fallback
+  | .ok v =>
+    match v.getStr? with
+    | .ok s => parseTriBool k s
+    | .error _ => .error s!"expected_string:{k}"
+
+private def triBoolTag : TriBool → String
+  | .yes => "yes"
+  | .no => "no"
+  | .unknown => "unknown"
+
+private def formatIsoDate (d : SimpleDate) : String :=
+  let pad2 (n : Nat) := if n < 10 then s!"0{n}" else toString n
+  let pad4 (n : Nat) :=
+    if n < 10 then s!"000{n}"
+    else if n < 100 then s!"00{n}"
+    else if n < 1000 then s!"0{n}"
+    else toString n
+  s!"{pad4 d.year}-{pad2 d.month}-{pad2 d.day}"
+
 /-! ### 8. Enum ayristiricilar ve JSON serilestirme -/
 
 private def parseTckTransition (s : String) : Except String TckTransitionKind :=
@@ -648,6 +765,7 @@ private def parseInfazTransition (s : String) : Except String InfazTransitionKin
   match s with
   | "law7242" => .ok .law7242
   | "law7550" => .ok .law7550
+  | "law7593" => .ok .law7593
   | _ => .error s!"invalid_infaz_transition:{s}"
 
 private def parseOffenseClass (s : String) : Except String OffenseClass :=
@@ -769,6 +887,26 @@ private def gvkSummaryToJson (s : GvkOutcomeSummary) : Json :=
     ("netAfterTax", Json.num s.netAfterTax)
   ]
 
+private def parseTibScope (s : String) : Except String TibScopeKind :=
+  match s with
+  | "tib_agency_reference" => .ok .agencyReference
+  | "tib_head_reference"   => .ok .headReference
+  | _ => .error s!"invalid_tib_scope:{s}"
+
+private def parseMentionContext (s : String) : Except String MentionContext :=
+  match s with
+  | "activeAuthorityGrant"      => .ok .activeAuthorityGrant
+  | "activeProvisionalTransfer" => .ok .activeProvisionalTransfer
+  | "explicitHistoricalOrMulga" => .ok .explicitHistoricalOrMulga
+  | _ => .error s!"invalid_mention_context:{s}"
+
+private def tibSummaryToJson (s : TibOutcomeSummary) : Json :=
+  Json.mkObj [
+    ("resolvedSuccessor", match s.resolvedSuccessor with | some id => Json.str id | none => Json.null),
+    ("subjectScope", Json.str s.subjectScope),
+    ("verdictStatus", Json.str (verdictStatusTag s.verdictStatus))
+  ]
+
 /-! ### 9. Tekil sorgu degerlendirici ve beklenti paritesi -/
 
 /-- Bilinmeyen veya bu arayuzde baglanmamis JSON anahtarlarini reddeder (sessizce yutmaz). -/
@@ -867,7 +1005,10 @@ def evaluateTemporalDiffQuery (j : Json) : UInt32 × Json :=
         rejectUnknownKeys j [
           "regime", "expected", "reading", "filingForm", "actionKind",
           "filingDate", "actDate", "evaluationDate",
-          "actCompletedBefore7589Cutoff", "priorIslahCountByParty"
+          "actCompletedBefore7589Cutoff", "priorIslahCountByParty",
+          "claimDivisible", "expressWaiverAtFiling", "investigationClosed",
+          "defendantConsentToExpansion", "priorM109_4IncreaseUsed",
+          "claimBecameDeterminable", "withinJudicialPeriod"
         ]
         let readStr ← reqString j "reading"
         let reading ← parseHmkReading readStr
@@ -881,9 +1022,18 @@ def evaluateTemporalDiffQuery (j : Json) : UInt32 × Json :=
         let compStr ← reqString j "actCompletedBefore7589Cutoff"
         let comp ← parseTriBool "actCompletedBefore7589Cutoff" compStr
         let priorIslah ← optOptNat j "priorIslahCountByParty"
+        let subst : HmkSubstantiveFacts := {
+          claimDivisible := ← optTriBool j "claimDivisible" .yes
+          expressWaiverAtFiling := ← optTriBool j "expressWaiverAtFiling" .no
+          investigationClosed := ← optTriBool j "investigationClosed" .no
+          defendantConsentToExpansion := ← optTriBool j "defendantConsentToExpansion" .no
+          priorM109_4IncreaseUsed := ← optTriBool j "priorM109_4IncreaseUsed" .no
+          claimBecameDeterminable := ← optTriBool j "claimBecameDeterminable" .yes
+          withinJudicialPeriod := ← optTriBool j "withinJudicialPeriod" .yes
+        }
         if !diffDateLe fDate aDate || !diffDateLe aDate eDate then
           throw "invalid_date_range:expected_filingDate_le_actDate_le_evaluationDate"
-        match evalHmkTemporalDiff reading form actKind fDate aDate eDate comp priorIslah with
+        match evalHmkTemporalDiff reading form actKind fDate aDate eDate comp priorIslah subst with
         | none => throw "invalid_chronology:hmk_m448_act_completed_before_cutoff_contradicts_post_cutoff_act_date"
         | some r =>
           pure ("statutory_transitional_rule", Json.mkObj [
@@ -891,6 +1041,15 @@ def evaluateTemporalDiffQuery (j : Json) : UInt32 × Json :=
             ("new", hmkSummaryToJson r.newOutcome),
             ("applicable", hmkSummaryToJson r.applicableOutcome),
             ("m448Outcome", Json.str r.m448OutcomeTag),
+            ("substantiveAssumptions", Json.mkObj [
+              ("claimDivisible", Json.str (triBoolTag subst.claimDivisible)),
+              ("expressWaiverAtFiling", Json.str (triBoolTag subst.expressWaiverAtFiling)),
+              ("investigationClosed", Json.str (triBoolTag subst.investigationClosed)),
+              ("defendantConsentToExpansion", Json.str (triBoolTag subst.defendantConsentToExpansion)),
+              ("priorM109_4IncreaseUsed", Json.str (triBoolTag subst.priorM109_4IncreaseUsed)),
+              ("claimBecameDeterminable", Json.str (triBoolTag subst.claimBecameDeterminable)),
+              ("withinJudicialPeriod", Json.str (triBoolTag subst.withinJudicialPeriod))
+            ]),
             ("classification", Json.str r.diffClass.toTag)
           ])
       | "infaz_5275_law7242_and_7550" => do
@@ -945,6 +1104,14 @@ def evaluateTemporalDiffQuery (j : Json) : UInt32 × Json :=
             ("old", infazSummaryToJson r.oldOutcome),
             ("new", infazSummaryToJson r.newOutcome),
             ("applicable", infazSummaryToJson r.applicableOutcome),
+            ("snapshotDates", Json.mkObj [
+              ("oldOffenseDate", Json.str (formatIsoDate r.oldSnapshotOffense)),
+              ("oldEvaluationDate", Json.str (formatIsoDate r.oldSnapshotEval)),
+              ("newOffenseDate", Json.str (formatIsoDate r.newSnapshotOffense)),
+              ("newEvaluationDate", Json.str (formatIsoDate r.newSnapshotEval)),
+              ("actualOffenseDate", Json.str (formatIsoDate offDate)),
+              ("actualEvaluationDate", Json.str (formatIsoDate evalDate))
+            ]),
             ("classification", Json.str r.diffClass.toTag)
           ])
       | "emeklilik_5510_law7438_eyt_and_7538" => do
@@ -1030,6 +1197,26 @@ def evaluateTemporalDiffQuery (j : Json) : UInt32 × Json :=
             ("taxYear", Json.num r.taxYear),
             ("classification", Json.str r.diffClass.toTag)
           ])
+      | "tib_5651_law7590" => do
+        rejectUnknownKeys j [
+          "regime", "expected", "subjectScope", "mentionContext", "asOfDate"
+        ]
+        let scopeStr ← reqString j "subjectScope"
+        let scope ← parseTibScope scopeStr
+        let ctxStr ← reqString j "mentionContext"
+        let ctx ← parseMentionContext ctxStr
+        let asOfDate ← reqDate j "asOfDate"
+        if !diffDateLe tibAbolitionDate asOfDate then
+          throw "out_of_scope_pre_671khk_asof_date:requires_ge_2016_08_17"
+        match evalTibTemporalDiff scope ctx asOfDate with
+        | none => throw "invalid_date_range:tib_temporal_diff"
+        | some r =>
+          pure ("statutory_institutional_succession", Json.mkObj [
+            ("old", tibSummaryToJson r.oldOutcome),
+            ("new", tibSummaryToJson r.newOutcome),
+            ("applicable", tibSummaryToJson r.applicableOutcome),
+            ("classification", Json.str r.diffClass.toTag)
+          ])
       | other => throw s!"unknown_regime:{other}"
     let errs ← checkExpectedFields actualPayload expOpt
     let parityTag :=
@@ -1071,6 +1258,9 @@ def runTemporalDiffStdin : IO UInt32 := do
         IO.println (Json.mkObj [("status", Json.str "error"), ("error", Json.str msg)]).compress
         return 1
       | .ok () =>
+        if items.isEmpty then
+          IO.println (Json.mkObj [("status", Json.str "error"), ("error", Json.str "empty_batch")]).compress
+          return 1
         let mut results : Array Json := #[]
         let mut hasError : Bool := false
         let mut hasMismatch : Bool := false

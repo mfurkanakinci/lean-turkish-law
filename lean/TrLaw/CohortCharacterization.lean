@@ -251,7 +251,7 @@ theorem tck7593_cohort_characterization
           | noCriminalLiability =>
             simp only [hComp, Option.some.injEq] at hEval
             subst hEval
-            have hNotDiv : ¬ tck7593StatuteDiverges inp := by
+            have hNotDivAndOld : ¬ tck7593StatuteDiverges inp ∧ evalTckOutcomeForVersion .v2005_5377 inp = .noCriminalLiability := by
               unfold computeTck7_2TypedTemporal at hComp
               split at hComp
               · simp at hComp
@@ -260,24 +260,28 @@ theorem tck7593_cohort_characterization
                 · split at hComp
                   · simp at hComp
                   · split at hComp
-                    · rename_i h12; exact tck7593_adult_or_under12_never_diverges inp (.inl h12)
+                    · rename_i h12
+                      exact ⟨tck7593_adult_or_under12_never_diverges inp (.inl h12), by unfold evalTckOutcomeForVersion; simp [h12]⟩
                     · split at hComp
-                      · rename_i _ h15
+                      · rename_i hNot12 h15
                         cases hC : inp.culpability12to14 with
-                        | absent => exact tck7593_12to14_nonpresent_never_diverges inp h15 (by simp [hC])
+                        | absent =>
+                          exact ⟨tck7593_12to14_nonpresent_never_diverges inp h15 (by simp [hC]), by unfold evalTckOutcomeForVersion; simp [hNot12, h15, hC]⟩
                         | undetermined => simp [hC] at hComp
                         | present => simp [hC] at hComp
                       · simp at hComp
+            have hNotDiv := hNotDivAndOld.1
+            have hOldEq := hNotDivAndOld.2
             have hEqTrue := hOldNewIff.mpr hNotDiv
             have hClass := classifyTriple_eq_unchanged
               (evalTckOutcomeForVersion .v2005_5377 inp)
               (evalTckOutcomeForVersion .v2026_7593 inp)
-              .noCriminalLiability hEqTrue
+              .noCriminalLiability hEqTrue (by simp [hOldEq])
             simp [hClass, hNotDiv]
           | culpabilityUndetermined =>
             simp only [hComp, Option.some.injEq] at hEval
             subst hEval
-            have hNotDiv : ¬ tck7593StatuteDiverges inp := by
+            have hNotDivAndOld : ¬ tck7593StatuteDiverges inp ∧ evalTckOutcomeForVersion .v2005_5377 inp = .culpabilityUndetermined := by
               unfold computeTck7_2TypedTemporal at hComp
               split at hComp
               · simp at hComp
@@ -288,17 +292,20 @@ theorem tck7593_cohort_characterization
                   · split at hComp
                     · simp at hComp
                     · split at hComp
-                      · rename_i _ h15
+                      · rename_i hNot12 h15
                         cases hC : inp.culpability12to14 with
                         | absent => simp [hC] at hComp
-                        | undetermined => exact tck7593_12to14_nonpresent_never_diverges inp h15 (by simp [hC])
+                        | undetermined =>
+                          exact ⟨tck7593_12to14_nonpresent_never_diverges inp h15 (by simp [hC]), by unfold evalTckOutcomeForVersion; simp [hNot12, h15, hC]⟩
                         | present => simp [hC] at hComp
                       · simp at hComp
+            have hNotDiv := hNotDivAndOld.1
+            have hOldEq := hNotDivAndOld.2
             have hEqTrue := hOldNewIff.mpr hNotDiv
             have hClass := classifyTriple_eq_unchanged
               (evalTckOutcomeForVersion .v2005_5377 inp)
               (evalTckOutcomeForVersion .v2026_7593 inp)
-              .culpabilityUndetermined hEqTrue
+              .culpabilityUndetermined hEqTrue (by simp [hOldEq])
             simp [hClass, hNotDiv]
           | computed tr =>
             simp only [hComp, Option.some.injEq] at hEval
@@ -392,10 +399,35 @@ theorem tck7593_cohort_characterization
                   unfold classifyTriple; simp [hOldNeNew, hAppNeOld]
                 simp [hCls, hDiv, hPre, hGe]
             · have hEqTrue := hOldNewIff.mpr hDiv
+              have hDaysEq : f .v2005_5377 = f .v2026_7593 := by
+                rw [hOldC, hNewC] at hEqTrue
+                simp only [beq_iff_eq, PenaltyOutcome.computed.injEq] at hEqTrue
+                exact hEqTrue
+              have hAppEqOld :
+                  (PenaltyOutcome.computed (computeTck7_2Temporal inp.baseDays inp.age inp.isAttempt inp.attemptQuarter
+                    inp.isAiding inp.applyM62 (effectiveM31F4 inp.offense inp.judgeAppliesM31F4)
+                    offenseDate decisionDate).appliedFinalDays ==
+                  evalTckOutcomeForVersion .v2005_5377 inp) = true := by
+                by_cases hPre : toEpochDay offenseDate < toEpochDay law7593EffectiveDate
+                · have hAppDays : (computeTck7_2Temporal inp.baseDays inp.age inp.isAttempt inp.attemptQuarter
+                      inp.isAiding inp.applyM62 (effectiveM31F4 inp.offense inp.judgeAppliesM31F4)
+                      offenseDate decisionDate).appliedFinalDays = f .v2005_5377 := by
+                    unfold computeTck7_2Temporal
+                    simp only [hNotDecLtOff, ↓reduceIte]
+                    exact pickMildest_7593_post5377_pre7593 f hLe offenseDate decisionDate hEpochGe5377 hPre hEpochOrd
+                  rw [hAppDays, hOldC]; simp [f]
+                · have hGe : toEpochDay law7593EffectiveDate ≤ toEpochDay offenseDate := Nat.le_of_not_lt hPre
+                  have hAppDays : (computeTck7_2Temporal inp.baseDays inp.age inp.isAttempt inp.attemptQuarter
+                      inp.isAiding inp.applyM62 (effectiveM31F4 inp.offense inp.judgeAppliesM31F4)
+                      offenseDate decisionDate).appliedFinalDays = f .v2026_7593 := by
+                    unfold computeTck7_2Temporal
+                    simp only [hNotDecLtOff, ↓reduceIte]
+                    exact pickMildest_7593_post7593 f offenseDate decisionDate hGe hEpochOrd
+                  rw [hAppDays, hOldC]; simp [f, hDaysEq]
               have hCls := classifyTriple_eq_unchanged _ _
                 (PenaltyOutcome.computed (computeTck7_2Temporal inp.baseDays inp.age inp.isAttempt inp.attemptQuarter
                   inp.isAiding inp.applyM62 (effectiveM31F4 inp.offense inp.judgeAppliesM31F4)
-                  offenseDate decisionDate).appliedFinalDays) hEqTrue
+                  offenseDate decisionDate).appliedFinalDays) hEqTrue hAppEqOld
               simp [hCls, hDiv]
 
 /-! ### 2. Rejim 2: 6100 HMK m. 107 & m. 109/4 / 7589 sayili Kanun (31.07.2026) -/
@@ -419,35 +451,6 @@ private theorem evalTemporalRegime_postCut (form : ActionFilingForm) (ac : TriBo
       | .partialM109      => { disposition := .post7589PartialM109WithM109_4, legacyM107Allowed := false, m109_4Available := true, verdict := Verdict.mkSat }
       | .fullClaim        => { disposition := .post7589FullClaim, legacyM107Allowed := false, m109_4Available := false, verdict := Verdict.mkSat } := by
   cases form <;> cases ac <;> decide
-
-/-- HMK 7589 `fullClaim` degismezlik teoremi:
-    Tam eda davalarinda (`filingForm = .fullClaim`), `filingOnly` kapsaminda hangi
-    okuma, tarih ve onceki islah sayisi secilirse secilsin 7589 degisikligi sonucu degistirmez. -/
-theorem hmk7589_fullClaim_always_unaffected
-    (reading : PartialAmendmentReading)
-    (filingDate actDate evaluationDate : SimpleDate)
-    (actCompletedBeforeCut : TriBool)
-    (priorIslahCount : Option Nat)
-    (res : HmkTripleResult)
-    (hEval : evalHmkTemporalDiff reading .fullClaim .filingOnly
-      filingDate actDate evaluationDate actCompletedBeforeCut priorIslahCount = some res) :
-    res.diffClass = .unchanged := by
-  unfold evalHmkTemporalDiff at hEval
-  by_cases hV : (!isValidDiffDate filingDate || !isValidDiffDate actDate || !isValidDiffDate evaluationDate) = true
-  · simp [hV] at hEval
-  · by_cases hC : (!diffDateLe filingDate actDate || !diffDateLe actDate evaluationDate) = true
-    · simp [hV, hC] at hEval
-    · by_cases hM : ((evalHmkM448ProceduralAct {
-            filingDate := filingDate, proceduralActDate := actDate,
-            amendmentEffectiveDate := law7589CutoffDate, actCompletedBeforeCut := actCompletedBeforeCut
-          }).outcome == .invalidDateOrChronology) = true
-      · simp [hV, hC, hM] at hEval
-      · simp only [hV, hC, hM, Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at hEval
-        subst hEval
-        have hPre := evalTemporalRegime_preCut .fullClaim actCompletedBeforeCut
-        have hPost := evalTemporalRegime_postCut .fullClaim actCompletedBeforeCut
-        simp only [hPre, hPost]
-        exact classifyTriple_eq_unchanged _ _ _ rfl
 
 private theorem isValidDiffDate_implies_isValidSimpleDate (d : SimpleDate)
     (h : isValidDiffDate d = true) :
@@ -486,6 +489,69 @@ private theorem diffDateLe_implies_lexDateLe (a b : SimpleDate)
       omega
   · simp only [bne_iff_ne, ne_eq, hy, not_false_eq_true, ↓reduceIte, decide_eq_true_eq]
     omega
+
+/-- HMK 7589 `fullClaim` degismezlik teoremi:
+    Tam eda davalarinda (`filingForm = .fullClaim`), `filingOnly` kapsaminda hangi
+    okuma, tarih ve onceki islah sayisi secilirse secilsin 7589 degisikligi sonucu degistirmez. -/
+theorem hmk7589_fullClaim_always_unaffected
+    (reading : PartialAmendmentReading)
+    (filingDate actDate evaluationDate : SimpleDate)
+    (actCompletedBeforeCut : TriBool)
+    (priorIslahCount : Option Nat)
+    (res : HmkTripleResult)
+    (hEval : evalHmkTemporalDiff reading .fullClaim .filingOnly
+      filingDate actDate evaluationDate actCompletedBeforeCut priorIslahCount = some res) :
+    res.diffClass = .unchanged := by
+  unfold evalHmkTemporalDiff at hEval
+  by_cases hV : (!isValidDiffDate filingDate || !isValidDiffDate actDate || !isValidDiffDate evaluationDate) = true
+  · simp [hV] at hEval
+  · by_cases hC : (!diffDateLe filingDate actDate || !diffDateLe actDate evaluationDate) = true
+    · simp [hV, hC] at hEval
+    · by_cases hM : ((evalHmkM448ProceduralAct {
+            filingDate := filingDate, proceduralActDate := actDate,
+            amendmentEffectiveDate := law7589CutoffDate, actCompletedBeforeCut := actCompletedBeforeCut
+          }).outcome == .invalidDateOrChronology) = true
+      · simp [hV, hC, hM] at hEval
+      · simp only [hV, hC, hM, Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at hEval
+        subst hEval
+        have hPre := evalTemporalRegime_preCut .fullClaim actCompletedBeforeCut
+        have hPost := evalTemporalRegime_postCut .fullClaim actCompletedBeforeCut
+        have hVF : TrLaw.Reasoning.PartialClaimAmendmentDefeasible.isValidSimpleDate filingDate = true := by
+          apply isValidDiffDate_implies_isValidSimpleDate
+          cases hv : isValidDiffDate filingDate <;> simp_all
+        have hVE : TrLaw.Reasoning.PartialClaimAmendmentDefeasible.isValidSimpleDate evaluationDate = true := by
+          apply isValidDiffDate_implies_isValidSimpleDate
+          cases hv : isValidDiffDate evaluationDate <;> simp_all
+        have hFE : lexDateLe filingDate evaluationDate = true := by
+          have hfa : diffDateLe filingDate actDate = true := by cases h1 : diffDateLe filingDate actDate <;> simp_all
+          have hae : diffDateLe actDate evaluationDate = true := by cases h2 : diffDateLe actDate evaluationDate <;> simp_all
+          have hfe : diffDateLe filingDate evaluationDate = true := by
+            unfold diffDateLe at hfa hae ⊢
+            simp only [decide_eq_true_eq] at hfa hae ⊢
+            exact Nat.le_trans hfa hae
+          exact diffDateLe_implies_lexDateLe filingDate evaluationDate
+            (by cases hv : isValidDiffDate filingDate <;> simp_all)
+            (by cases hv : isValidDiffDate evaluationDate <;> simp_all) hfe
+        have hAppFull :
+            ((evalTemporalRegime {
+              filingDate := filingDate, evaluationDate := evaluationDate,
+              filingForm := .fullClaim, pendingAtCutoff := .yes,
+              actCompletedBefore7589Cutoff := actCompletedBeforeCut
+            }).verdict.status,
+             (evalTemporalRegime {
+              filingDate := filingDate, evaluationDate := evaluationDate,
+              filingForm := .fullClaim, pendingAtCutoff := .yes,
+              actCompletedBefore7589Cutoff := actCompletedBeforeCut
+            }).legacyM107Allowed,
+             (evalTemporalRegime {
+              filingDate := filingDate, evaluationDate := evaluationDate,
+              filingForm := .fullClaim, pendingAtCutoff := .yes,
+              actCompletedBefore7589Cutoff := actCompletedBeforeCut
+            }).m109_4Available) = (Verdict.mkSat.status, false, false) := by
+          unfold evalTemporalRegime
+          cases lexDateLe law7589CutoffDate filingDate <;> simp [hVF, hVE, hFE]
+        simp only [hPre, hPost]
+        exact classifyTriple_eq_unchanged _ _ _ rfl (by simp [hAppFull])
 
 private theorem lexDateLt_iff_not_lexDateLe (a b : SimpleDate) :
     lexDateLt a b = !(lexDateLe b a) := by
@@ -593,11 +659,17 @@ theorem hmk7589_filing_cohort_characterization
         cases filingForm with
         | fullClaim =>
           simp only [hPre, hPost]
+          have hAppFull :
+              ((evalTemporalRegime appInp).verdict.status,
+               (evalTemporalRegime appInp).legacyM107Allowed,
+               (evalTemporalRegime appInp).m109_4Available) = (Verdict.mkSat.status, false, false) := by
+            unfold evalTemporalRegime
+            cases lexDateLe law7589CutoffDate filingDate <;> simp [appInp, hVF, hVE, hFE]
           have hCls : classifyTriple (Verdict.mkSat.status, false, false) (Verdict.mkSat.status, false, false)
               ((evalTemporalRegime appInp).verdict.status,
                (evalTemporalRegime appInp).legacyM107Allowed,
                (evalTemporalRegime appInp).m109_4Available)
-              = .unchanged := classifyTriple_eq_unchanged _ _ _ rfl
+              = .unchanged := classifyTriple_eq_unchanged _ _ _ rfl (by simp [hAppFull])
           simp [appInp] at hCls
           simp [hCls]
         | unquantifiedM107 =>
@@ -773,7 +845,8 @@ private theorem emekRuleCore_4a_full (inp : RetirementInput)
     simp [hNoContra]
 
 /-- 5510 / 7438 EYT (03.03.2023) 4/a tam emeklilik tam gerek-ve-yeter (`↔`) kohort karakterizasyonu:
-    - `unaffected`            ↔ `¬ eyt7438Changes4aFullRule inp`
+    - `unaffected` (`unchanged ∨ transitionalDivergent`, sonuncusu yalniz 2008+ / 2036+ kademeli yas)
+                              ↔ `¬ eyt7438Changes4aFullRule inp`
     - `transitionalProtected` ↔ `eyt7438Changes4aFullRule inp ∧ claimDate < 2023-03-03`
     - `affected`              ↔ `eyt7438Changes4aFullRule inp ∧ 2023-03-03 ≤ claimDate` -/
 theorem eyt7438_4a_full_cohort_characterization
@@ -781,7 +854,7 @@ theorem eyt7438_4a_full_cohort_characterization
     (hPath : inp.path = .full)
     (hStatus : determinedStatusOf inp = .s4a)
     (hEval : evalEmeklilikTemporalDiff .law7438_eyt inp = some res) :
-    (res.diffClass = .unchanged ↔ ¬ eyt7438Changes4aFullRule inp) ∧
+    ((res.diffClass = .unchanged ∨ res.diffClass = .transitionalDivergent) ↔ ¬ eyt7438Changes4aFullRule inp) ∧
     (res.diffClass = .transitionalProtected ↔
       eyt7438Changes4aFullRule inp ∧ dateLt inp.claimDate dateEytEffective = true) ∧
     (res.diffClass = .outcomeChanged ↔
@@ -830,9 +903,12 @@ theorem eyt7438_4a_full_cohort_characterization
             unfold diffDateLe diffDateKey at h; simp only [decide_eq_true_eq] at h; omega
           · simp [h])
       change
-        (classifyTriple (emekRuleCore (summarizeEmeklilik (computeRetirement oldInp)))
+        ((classifyTriple (emekRuleCore (summarizeEmeklilik (computeRetirement oldInp)))
           (emekRuleCore (summarizeEmeklilik (computeRetirement newInp)))
-          (emekRuleCore (summarizeEmeklilik (computeRetirement inp))) = .unchanged ↔ _) ∧
+          (emekRuleCore (summarizeEmeklilik (computeRetirement inp))) = .unchanged ∨
+          classifyTriple (emekRuleCore (summarizeEmeklilik (computeRetirement oldInp)))
+          (emekRuleCore (summarizeEmeklilik (computeRetirement newInp)))
+          (emekRuleCore (summarizeEmeklilik (computeRetirement inp))) = .transitionalDivergent) ↔ _) ∧
         (classifyTriple (emekRuleCore (summarizeEmeklilik (computeRetirement oldInp)))
           (emekRuleCore (summarizeEmeklilik (computeRetirement newInp)))
           (emekRuleCore (summarizeEmeklilik (computeRetirement inp))) = .transitionalProtected ↔ _) ∧
@@ -851,7 +927,10 @@ theorem eyt7438_4a_full_cohort_characterization
         have hNotEyt : ¬ eyt7438Changes4aFullRule inp := by unfold eyt7438Changes4aFullRule; simp [hCoh]
         dsimp only [oldInp, newInp]
         rw [hOldStep, hNewStep]
-        simp [classifyTriple, hNotEyt]
+        by_cases hStep : age5510M28Step inp.gender inp.premiumFulfillmentDate =
+            (if inp.gender = Gender.female then 58 else 60)
+        · simp [classifyTriple, hNotEyt, hStep]
+        · simp [classifyTriple, hNotEyt, hStep]
       | pre1999Sep8 =>
         dsimp only [oldInp, newInp]
         rw [hOldEyt, hNewEyt]

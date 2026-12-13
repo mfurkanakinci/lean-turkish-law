@@ -1,0 +1,163 @@
+{
+  "standards_version": "0.1",
+  "name": "lean-turkish-law",
+  "jurisdiction": "TR",
+  "scope": [
+    "constitution",
+    "statutes",
+    "regulations",
+    "tax",
+    "benefits",
+    "criminal",
+    "civil"
+  ],
+  "as_of": "2026-12-13",
+  "sources": [
+    {
+      "id": "mevzuat_consolidated_anchors",
+      "title": "Official Turkish consolidated legislation (Mevzuat Bilgi Sistemi) excerpt-pinned verification ledger (158 text checks: 154 primary statutes/Constitution/KHK/CBK/RG + 1 regulation + 2 treaties + 1 UN general comment; archive_sha256 & excerptSha256 digests)",
+      "url": "https://www.mevzuat.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "4d956d52108f5b12eaf2f6bf7c7803605cac9101c7da43238952ee741a756275",
+      "localFile": "results/statute_anchors.json"
+    },
+    {
+      "id": "rg-1921-law-66",
+      "title": "Law No. 66 (Istiklal Madalyasi Kanunu), Official Gazette / TBMM first print No. 9 (1921-04-04)",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "156f31012a0696cceccdecdfe87bb3d91eefc292c20cd6f0911d0279fc9c0e1b"
+    },
+    {
+      "id": "rg-1932-law-2004",
+      "title": "Law No. 2004 (Icra ve Iflas Kanunu), Official Gazette No. 2128 (1932-06-19)",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "09fee8ffea54c99753b8029a788d8ba822f4ae925593cd9dcd6ce21c66865591"
+    },
+    {
+      "id": "rg-1934-law-2644",
+      "title": "Law No. 2644 (Tapu Kanunu), Official Gazette No. 2892 (1934-12-29)",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "5a4365c2b92c5aa1dea32def58eed69cc64b3f77fa00eecb57f0ae1ce3bcb036"
+    },
+    {
+      "id": "rg-1959-law-7201",
+      "title": "Law No. 7201 (Tebligat Kanunu), Official Gazette No. 10139 (1959-02-19)",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "1e8b4108c55689c0df473b281c79f5bd5fd41e6e3acdc250233957be20f77d3b"
+    },
+    {
+      "id": "rg-1961-law-193",
+      "title": "Law No. 193 (Gelir Vergisi Kanunu), Official Gazette No. 10700 (1961-01-06)",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "3feae0882bb43509046f5f59007581b90feab75427e82cb15fe7232a55b2c765"
+    },
+    {
+      "id": "rg-1971-law-1475",
+      "title": "Law No. 1475 (Is Kanunu), Official Gazette No. 13943 (1971-09-01)",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "aa5a4a37064276fddcccae9afff4caeab5ba3d4b205f97cc40d4fa10ebc212a0"
+    },
+    {
+      "id": "rg-1981-law-2429",
+      "title": "Law No. 2429 (Ulusal Bayram ve Genel Tatiller Hakkinda Kanun), Official Gazette No. 17284 (1981-03-19)",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "292287bb1e070dee86cf24f55f7de9b05ded648b91d5bb90c3f42e7909611b9d"
+    },
+    {
+      "id": "rg-1982-law-2577",
+      "title": "Law No. 2577 (Idari Yargilama Usulu Kanunu), Official Gazette No. 17580 (1982-01-20)",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "1e2eb68370d840a3f289967c79ea5e4cf6f5c2a8ba28c4fa24bdf02057116760"
+    },
+    {
+      "id": "rg-2001-law-4721",
+      "title": "Law No. 4721 (Turk Medeni Kanunu), Official Gazette No. 24607 (2001-12-08)",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "c33b6140c1272e183f6dae8a721ca992c6f9800049d2c1e7082f5f5f250d7e86"
+    },
+    {
+      "id": "rg-2003-law-4857",
+      "title": "Law No. 4857 (Is Kanunu), Official Gazette No. 25134 (2003-06-10)",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "cfdcb4577009e015ab1283560bff725c2f1b45adfbff2efae2063a148de0d67b"
+    },
+    {
+      "id": "rg-2004-law-5237",
+      "title": "Law No. 5237 (Turk Ceza Kanunu), Official Gazette No. 25611 (2004-10-12)",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "f97f3fb03ad42d9eac3792a8ca9c985610c9b9f5a172e52eb7848f7bf315abad"
+    },
+    {
+      "id": "rg-2004-law-5252",
+      "title": "Law No. 5252 (TCK Yururluk ve Uygulama Sekli Hakkinda Kanun), Official Gazette No. 25642 (2004-11-13)",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "24fc3d3a92b7afaaeb4f358f3513d0e803307cb4cf20c08acc3f5429c198c05a"
+    },
+    {
+      "id": "rg-2004-law-5275",
+      "title": "Law No. 5275 (Ceza ve Guvenlik Tedbirlerinin Infazi Hakkinda Kanun), Official Gazette No. 25685 (2004-12-29)",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "d471c3c4f22c8ef94717375c19fbb732b8cab8dd331cf91af1c2cd30d0398201"
+    },
+    {
+      "id": "rg-2011-law-6098",
+      "title": "Law No. 6098 (Turk Borclar Kanunu), Official Gazette No. 27836 (2011-02-04)",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "33c80253a76af88b3607f9ff6663f5a14235279d72c962ddd0c0e4f1245c6ce5"
+    },
+    {
+      "id": "rg-2011-law-6100",
+      "title": "Law No. 6100 (Hukuk Muhakemeleri Kanunu), Official Gazette No. 27836 (2011-02-04)",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "6380512596c92a7bf25cdfaad37df12c78fe0fbe6109cab44d0fe58581ebfde8"
+    },
+    {
+      "id": "rg-2026-law-7590",
+      "title": "Law No. 7590 (Official Gazette No. 33326, 2026-07-31)",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "72834b8447581a65e36ca2aa4c2c56417966bc384ab53afbbe95e535161fc673"
+    }
+  ],
+  "levels": [
+    "structure",
+    "references",
+    "rules",
+    "judgment"
+  ],
+  "prover": "lean 4.36.0",
+  "results": "results/",
+  "licence": {
+    "code": "Apache-2.0",
+    "data": "CC-BY-4.0"
+  },
+  "metrics": {
+    "publicTheorems": 1630,
+    "zeroAxiomTheorems": 116,
+    "negativeControls": 61,
+    "statuteTextChecks": 158,
+    "historicalRgFirstPrintChecks": 16,
+    "blueprintNodes": 35,
+    "blueprintModules": 45,
+    "executableEngines": 10,
+    "reasoningModules": 19,
+    "goldenVectors": 323,
+    "externalLegalCases": 47,
+    "temporalDiffParityCases": 1250
+  }
+}

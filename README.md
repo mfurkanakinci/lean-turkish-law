@@ -208,6 +208,8 @@ tools/
   run_negative_controls.py   # Runs all 59 negative controls and asserts strict Lean 4 kernel rejection
   check_blueprint.py         # Verifies 100% module/NC coverage and every Blueprint key theorem citation
   render_docs.py             # Auto-renders & checks README.md / CORRECTIONS.md / REPRODUCE.md from `results/*.json`
+formalisation.json           # Machine-readable project metadata & pinned Official Gazette SHA-256 manifest
+WHAT_LEAN_PROVES.md          # Explicit scope boundary: kernel proofs vs runtime checks vs manual verification
 REPRODUCE.md                 # Step-by-step reproduction and official verification guide
 CORRECTIONS.md               # Transparent log of historical corrections and rejected candidates
 ```

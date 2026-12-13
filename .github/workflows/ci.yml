@@ -119,6 +119,10 @@ jobs:
           python3 -m pip install --quiet z3-solver
           python3 tools/smt_temporal_diff.py --check
 
+      - name: Validate root formalisation.json manifest (STANDARDS.md Section 1, 16/16 RG 64-hex SHA-256 & metrics parity)
+        run: |
+          python3 tools/verify_formalisation.py --check
+
       - name: Verify public repository hygiene (generic path & proof checks)
         run: |
           python3 -c "

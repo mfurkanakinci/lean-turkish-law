@@ -10,7 +10,9 @@ authors:
     affiliation: "Bogazici University, Department of Information Technology Law"
 repository-code: "https://github.com/mfurkanakinci/lean-turkish-law"
 url: "https://derleme.mfurkan.dev/en/"
-license: MIT
+license:
+  - Apache-2.0
+  - CC-BY-4.0
 keywords:
   - lean4
   - formal-verification

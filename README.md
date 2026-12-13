@@ -2,7 +2,8 @@
 
 [![Lean 4 & Differential CI](https://github.com/mfurkanakinci/lean-turkish-law/actions/workflows/ci.yml/badge.svg)](https://github.com/mfurkanakinci/lean-turkish-law/actions/workflows/ci.yml)
 [![Lean 4.36.0](https://img.shields.io/badge/Lean-v4.36.0_(zero_Mathlib)-4b6cb7.svg)](lean-toolchain)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Code License: Apache 2.0](https://img.shields.io/badge/Code_License-Apache_2.0-blue.svg)](LICENSE)
+[![Data & Docs: CC BY 4.0](https://img.shields.io/badge/Data_%26_Docs-CC_BY_4.0-lightgrey.svg)](LICENSE-DATA)
 
 Formal verification experiments, statutory citation-graph auditing, and executable deterministic legal calculators for Turkish legislation in **Lean 4 (v4.36.0)**, zero `sorry`, zero Mathlib dependencies.
 
@@ -258,3 +259,11 @@ Bu depo, Türk mevzuatı üzerinde Lean 4 (v4.36.0) ile yürütülen iki ayrı k
 - **Düzey 1 bent çözünürlüğü, TBMM teklif ön-denetimi ve kurum halefiyeti:** 35.025 kanonik madde **136,859** `ProvisionNode` düğümüne ayrıştırıldı (**8,778** alt-birim atfı, **%25.0** belirsiz oranı, **139** yapısal bulgu; 3 örneklemli değerlendirmede Örneklem 1 geniş kapsama **4/14** [%28.6], Örneklem 2 ofset iç-tutarlılığı **40/40** ve arşiv varlık kontrolü **39/40**, Örneklem 3 birim-özgü ham metin teyidi **%76.7**). 5 katmanlı TBMM teklif ön-denetçisi (`tools/billParser.ts` + `trlaw_lint_bill`, **18/18** altın vektör + baştaki boşluk/satır-sonu dahil CSV formül koruması) 2024–2026 arası **14** gerçek RG kanunu üzerinde sınandı (**438** çerçeve madde, **696** işlem, **12** teselsül kayması, **533** `zaman` bariyeri, **26/26** sızıntısız değişiklik-öncesi kesin-anahtar eşleşmesi; etki yarıçapı güncel 2026 grafı üzerinden hesaplanır). Tarihli kurum halefiyeti denetimi (**19** sicil kaydı, 30.07.2026 BTK → 31.07.2026 7590 m. 27/2-ı Siber Güvenlik Başkanlığı TİB çift-tarih tanığı dahil) **1,027** geçişle köprülenen (`.undet`), **302** çoklu/görev-alanı halefi (`.undet`) ve **0** halefsiz yetki riski (`.viol`) ayırdı.
 <!-- AUTO:TR_SUMMARY:END -->
 - **Sınırlar ve şeffaflık:** Düzeltilen önceki hatalar ve elenen adaylar `CORRECTIONS.md` dosyasında kayıtlıdır. Etkileşimli web arayüzü [derleme.mfurkan.dev](https://derleme.mfurkan.dev) (Türkçe) ve [derleme.mfurkan.dev/en/](https://derleme.mfurkan.dev/en/) (İngilizce) adreslerindedir ([5275 İnfaz](https://derleme.mfurkan.dev/infaz-hesabi/), [5510 Emeklilik ve EYT](https://derleme.mfurkan.dev/emeklilik-eyt/), [4721 Miras ve Tenkis](https://derleme.mfurkan.dev/miras-tenkis/), [İstisnalar ve kalıplar](https://derleme.mfurkan.dev/istisna-ve-islecler/)).
+
+---
+
+## License and Attribution / Lisans ve Atıf
+
+- **Software & Lean 4 formalizations (`lean/`, `tools/`):** Licensed under the **[Apache License, Version 2.0](LICENSE)**. Redistributions and derivative works must retain the attribution notices in **[NOTICE](NOTICE)** pursuant to Section 4(d).
+- **Datasets, verified audit findings, golden vectors & documentation (`results/`, `assets/`, `*.md`):** Licensed under **[Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE-DATA)**. Official Turkish legislation texts are outside copyright under Law No. 5846 Art. 31; any public distribution, interface, dataset, or publication using or adapting this repository's structured compilations, findings, or documentation must provide visible attribution (`CITATION.cff`) and indicate if changes were made.
+- **Türkçe özet:** Depodaki Lean 4 modülleri ve betikler **[Apache 2.0](LICENSE)** ([NOTICE](NOTICE) bildirimini koruma şartıyla), yapılandırılmış veri tabloları, doğrulanmış bulgu kümeleri, altın vektörler, görseller ve belgeler ise **[CC BY 4.0](LICENSE-DATA)** (görünür kaynak ve yazar atfı ile değişiklik bildirimi şartıyla) lisansı altındadır. Atıf bilgileri için [CITATION.cff](CITATION.cff) dosyasına bakınız.

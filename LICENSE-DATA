@@ -1,0 +1,25 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Muhammed Furkan Akinci
+
+Official Turkish legislation texts and Official Gazette excerpts are outside
+copyright protection under Article 31 of Law No. 5846 on Intellectual and
+Artistic Works (5846 sayili Fikir ve Sanat Eserleri Kanunu m. 31).
+
+All structured datasets, verified statutory citation-graph findings, subclause
+trees, institutional succession registries, golden test vectors, Blueprint
+matrices, visual assets, and documentation in this repository (`results/`,
+`assets/`, and `*.md` files) are licensed under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0), while software and Lean 4
+source code (`lean/`, `tools/`) are licensed under the Apache License,
+Version 2.0 (`LICENSE` and `NOTICE`).
+
+Under CC BY 4.0 Section 3(a), any public distribution, adaptation, dataset,
+interface, or research work incorporating or derived from these materials must:
+1. Give appropriate visible credit to Muhammed Furkan Akinci, linking to
+   https://github.com/mfurkanakinci/lean-turkish-law and
+   https://derleme.mfurkan.dev/ ;
+2. Provide a link to https://creativecommons.org/licenses/by/4.0/ ; and
+3. Indicate if changes were made, without implying endorsement by the author.
+
+Full legal text: https://creativecommons.org/licenses/by/4.0/legalcode

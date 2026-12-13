@@ -93,7 +93,7 @@
       "id": "EXT-TCK-03",
       "engine": "tck_temporal",
       "authority": "5237 sayili TCK m. 7/2 (geriye yurumezlik) + 7593 sayili Kanun RG yayim tarihi (18/8/2026)",
-      "legalProposition": "7593 sayili Kanun 8/8/2026'da kabul edilmis ancak 18/8/2026 tarihli RG'de yayimlanarak yururluge girmistir; 10/8/2026 tarihinde islenen sucta aleyhe 7593/2 degisikligi geriye yuruyemez ve 5377 donemindeki 15 yil tavani uygulanir.",
+      "legalProposition": "7593 sayili Kanun 8/8/2026'da kabul edilmis ancak 18/8/2026 tarihli RG'de yayimlanarak yururluge girmistir; 10/8/2026 tarihinde islenen sucta aleyhe 7593/2 degisikligi geriye yuruyemez ve 5377/5 md. donemindeki 12 yil (4.380 gun) tavani uygulanir.",
       "input": {
         "baseDays": 8760,
         "age": 16,
@@ -103,7 +103,7 @@
       },
       "expected": {
         "appliedVersion": "v2005_5377",
-        "appliedFinalDays": 5475,
+        "appliedFinalDays": 4380,
         "harsherBlockedByM7_2": true
       }
     },

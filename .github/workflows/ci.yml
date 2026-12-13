@@ -114,6 +114,11 @@ jobs:
           node tools/verify_bill_parser_parity.mjs
           node tools/trlaw-tool.mjs call trlaw_lint_bill '{"text":"MADDE 1- 6100 sayılı Kanunun 107 nci maddesi yürürlükten kaldırılmıştır.\nMADDE 2- Bu Kanun yayımı tarihinde yürürlüğe girer."}' > /dev/null
 
+      - name: Verify Lean 4 + Z3/SMT temporal legislative diff parity & witnesses (1,250+ cases)
+        run: |
+          python3 -m pip install --quiet z3-solver
+          python3 tools/smt_temporal_diff.py --check
+
       - name: Verify public repository hygiene (generic path & proof checks)
         run: |
           python3 -c "

@@ -11,7 +11,9 @@ open TrLaw.Codes.Tck5237
 open TrLaw.Codes.Tatiller2429
 
 theorem nc04_false_tck7_2_picks_harsher_law :
-    (computeTck7_2TypedTemporal
+    (match computeTck7_2TypedTemporal
       { baseDays := 9000, age := 16, offense := .kastenOldurmeM81, judgeAppliesM31F4 := true }
-      ⟨2025, 5, 1⟩ ⟨2026, 12, 10⟩).appliedFinalDays > 5475 := by
+      ⟨2025, 5, 1⟩ ⟨2026, 12, 10⟩ with
+     | .computed r => decide (r.appliedFinalDays > 4380)
+     | _ => false) = true := by
   decide

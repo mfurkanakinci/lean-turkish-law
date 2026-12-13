@@ -291,15 +291,31 @@ def law5377EffectiveDate : SimpleDate := ⟨2005, 7, 8⟩
 /-- 7593 sayılı Kanun m. 2 (TCK m. 31/4) yürürlük tarihi (kabul: 8/8/2026, RG: 18/8/2026-33344). -/
 def law7593EffectiveDate : SimpleDate := ⟨2026, 8, 18⟩
 
-/-- TCK m. 31'in 5237 sayılı Kanun dönemindeki üç tarihsel sürümü. -/
+/-- TCK m. 31'in 5237 sayılı Kanun dönemindeki üç tarihsel sürümü (Resmi Gazete ve TBMM metinlerine göre):
+    - `v2005_original` (1/6/2005 – 7/7/2005, 5237 ilk metin):
+        12–15 yaş 2/3 indirim (kalan 1/3), tavan 6 yıl; 15–18 yaş 1/2 indirim (kalan 1/2), tavan 8 yıl.
+    - `v2005_5377` (8/7/2005 – 17/8/2026, 29/6/2005-5377/5 md., RG 8/7/2005-25869):
+        12–15 yaş 1/2 indirim (kalan 1/2), tavan 7 yıl; 15–18 yaş 1/3 indirim (kalan 2/3), tavan 12 yıl.
+    - `v2026_7593` (18/8/2026+, 8/8/2026-7593/2 md., RG 18/8/2026-33344):
+        12–15 yaş 1/2 indirim, tavan 9 yıl; 15–18 yaş 1/3 indirim, tavan 15 yıl; + m. 31/4 katalog istisnası. -/
 inductive Tck31Version where
-  /-- 1/6/2005 – 7/7/2005: ilk metin (12-15 yaş tavan 7 yıl, 15-18 yaş tavan 12 yıl). -/
+  /-- 1/6/2005 – 7/7/2005: 5237 ilk metni (12-15 yaş kalan 1/3 tavan 6 yıl; 15-18 yaş kalan 1/2 tavan 8 yıl). -/
   | v2005_original
-  /-- 8/7/2005 – 17/8/2026: 5377/5 md. değişikliği (9 yıl ve 15 yıl tavan, m. 31/4 yok). -/
+  /-- 8/7/2005 – 17/8/2026: 5377/5 md. değişikliği (12-15 yaş kalan 1/2 tavan 7 yıl; 15-18 yaş kalan 2/3 tavan 12 yıl). -/
   | v2005_5377
-  /-- 18/8/2026 ve sonrası: 7593/2 md. ekli güncel metin (9/15 olağan tavan + m. 31/4 istisnası). -/
+  /-- 18/8/2026 ve sonrası: 7593/2 md. güncel metni (9/15 olağan tavan + m. 31/4 katalog istisnası). -/
   | v2026_7593
   deriving DecidableEq, Repr
+
+/-- 5237 sayılı Türk Ceza Kanunu genel yürürlük tarihi: 1 Haziran 2005.
+    Bu tarihten önceki suçlar mülga 765 sayılı TCK kapsamına girer ve bu çekirdeğin
+    kapsamı dışındadır. -/
+def law5237EffectiveDate : SimpleDate := ⟨2005, 6, 1⟩
+
+/-- Takvim geçerliliği kontrolü (`Tatiller2429.daysInMonth` ile). -/
+def isValidSimpleDate (d : SimpleDate) : Bool :=
+  1900 ≤ d.year && 1 ≤ d.month && d.month ≤ 12 &&
+  1 ≤ d.day && d.day ≤ daysInMonth d.year d.month
 
 /-- Belirli bir tarihte yürürlükte olan TCK m. 31 sürümünü belirler. -/
 def tck31VersionAt (d : SimpleDate) : Tck31Version :=
@@ -307,16 +323,32 @@ def tck31VersionAt (d : SimpleDate) : Tck31Version :=
   else if toEpochDay d < toEpochDay law7593EffectiveDate then .v2005_5377
   else .v2026_7593
 
+/-- `[offDate, decDate]` aralığında yürürlükte bulunmuş tüm TCK m. 31 sürümlerini
+    (ara dönem sürümleri dahil, kronolojik sırada) döndürür. -/
+def tck31VersionsInRange (offDate decDate : SimpleDate) : List Tck31Version :=
+  let oEp := toEpochDay offDate
+  let dEp := toEpochDay decDate
+  let e5377 := toEpochDay law5377EffectiveDate
+  let e7593 := toEpochDay law7593EffectiveDate
+  let l1 := if oEp < e5377 then [Tck31Version.v2005_original] else []
+  let l2 := if oEp < e7593 && e5377 ≤ dEp then [Tck31Version.v2005_5377] else []
+  let l3 := if e7593 ≤ dEp then [Tck31Version.v2026_7593] else []
+  l1 ++ l2 ++ l3
+
 /-- Seçilen TCK m. 31 sürümüne göre yaş küçüklüğü indirimi ve üst sınır hesabı. -/
 def applyAgeReductionForVersion (ver : Tck31Version) (days age : Nat)
     (eligibleM31F4 : Bool := false) : Nat :=
   match ver with
   | .v2005_original =>
       if age < 12 then 0
+      else if age < 15 then Nat.min (days / 3) (6 * daysPerYear)
+      else if age < 18 then Nat.min (days / 2) (8 * daysPerYear)
+      else days
+  | .v2005_5377 =>
+      if age < 12 then 0
       else if age < 15 then Nat.min (days / 2) (7 * daysPerYear)
       else if age < 18 then Nat.min ((days * 2) / 3) (12 * daysPerYear)
       else days
-  | .v2005_5377 => applyAgeReduction days age false
   | .v2026_7593 => applyAgeReduction days age eligibleM31F4
 
 /-- Belirli bir TCK m. 31 sürümünde TCK m. 61 sıralı ceza hesabı (gün cinsinden). -/
@@ -333,7 +365,7 @@ def computePenaltyDaysForVersion
   let d3 := applyAgeReductionForVersion ver d2 age eligibleM31F4
   applyDiscretionaryM62 d3 applyM62
 
-/-- TCK m. 7/2 zaman bakımından uygulama sonucu (suç tarihi ve karar tarihi karşılaştırması). -/
+/-- TCK m. 7/2 zaman bakımından uygulama sonucu (suç, ara dönem ve karar sürümleri karşılaştırması). -/
 structure TckTemporalResult where
   offenseVersion           : Tck31Version
   decisionVersion          : Tck31Version
@@ -345,8 +377,20 @@ structure TckTemporalResult where
   retroactiveMilderApplied : Bool
   deriving DecidableEq, Repr
 
-/-- TCK m. 7/2: Suç tarihi ile karar tarihindeki yürürlük sürümlerini karşılaştırır;
-    aleyhe değişikliği geriye yürütmez, failin lehine olan sürümü uygular. -/
+/-- TCK m. 7/2 yardımcı katlayıcı: `[offenseDate, decisionDate]` aralığındaki tüm sürümlerden
+    (ara dönem kanunları dahil) en hafif olanını seçer; eşitlikte daha erken sürümü korur. -/
+def pickMildestVersion
+    (f : Tck31Version → Nat)
+    (bestVer : Tck31Version) (bestDays : Nat) : List Tck31Version → Tck31Version × Nat
+  | [] => (bestVer, bestDays)
+  | v :: vs =>
+      let d := f v
+      if d < bestDays then pickMildestVersion f v d vs
+      else pickMildestVersion f bestVer bestDays vs
+
+/-- TCK m. 7/2: Suç tarihi ile karar tarihi arasında yürürlüğe giren TÜM sürümleri
+    (ara dönem kanunları dahil) karşılaştırır; aleyhe değişikliği geriye yürütmez,
+    failin lehine olan sürümü uygular. -/
 def computeTck7_2Temporal
     (baseDays age : Nat)
     (isAttempt : Bool := false)
@@ -359,26 +403,65 @@ def computeTck7_2Temporal
     if toEpochDay decisionDate < toEpochDay offenseDate then offenseDate else decisionDate
   let offVer := tck31VersionAt offenseDate
   let decVer := tck31VersionAt effDecisionDate
-  let offDays := computePenaltyDaysForVersion offVer baseDays age isAttempt attemptQuarter isAiding applyM62 eligibleM31F4
-  let decDays := computePenaltyDaysForVersion decVer baseDays age isAttempt attemptQuarter isAiding applyM62 eligibleM31F4
-  if decDays < offDays then
-    { offenseVersion := offVer
-      decisionVersion := decVer
-      appliedVersion := decVer
-      offenseFinalDays := offDays
-      decisionFinalDays := decDays
-      appliedFinalDays := decDays
-      harsherBlockedByM7_2 := false
-      retroactiveMilderApplied := true }
-  else
-    { offenseVersion := offVer
-      decisionVersion := decVer
-      appliedVersion := offVer
-      offenseFinalDays := offDays
-      decisionFinalDays := decDays
-      appliedFinalDays := offDays
-      harsherBlockedByM7_2 := decide (offDays < decDays)
-      retroactiveMilderApplied := false }
+  let evalV := fun v => computePenaltyDaysForVersion v baseDays age isAttempt attemptQuarter isAiding applyM62 eligibleM31F4
+  let offDays := evalV offVer
+  let decDays := evalV decVer
+  let candidates := tck31VersionsInRange offenseDate effDecisionDate
+  let (appVer, appDays) := pickMildestVersion evalV offVer offDays candidates
+  { offenseVersion := offVer
+    decisionVersion := decVer
+    appliedVersion := appVer
+    offenseFinalDays := offDays
+    decisionFinalDays := decDays
+    appliedFinalDays := appDays
+    harsherBlockedByM7_2 := decide (appDays < decDays)
+    retroactiveMilderApplied := decide (appDays < offDays) }
+
+/-- Sıkı tarih doğrulamalı TCK m. 7/2 hesaplayıcısı: geçersiz takvim tarihini,
+    5237 TCK yürürlüğünden (`2005-06-01`) önceki suç tarihlerini veya
+    `decisionDate < offenseDate` ters tarih sıralamasını `none` ile reddeder. -/
+def computeTck7_2TemporalChecked
+    (baseDays age : Nat)
+    (isAttempt : Bool := false)
+    (attemptQuarter : Nat := 2)
+    (isAiding : Bool := false)
+    (applyM62 : Bool := false)
+    (eligibleM31F4 : Bool := false)
+    (offenseDate decisionDate : SimpleDate) : Option TckTemporalResult :=
+  if !isValidSimpleDate offenseDate || !isValidSimpleDate decisionDate then none
+  else if toEpochDay offenseDate < toEpochDay law5237EffectiveDate then none
+  else if toEpochDay decisionDate < toEpochDay offenseDate then none
+  else some (computeTck7_2Temporal baseDays age isAttempt attemptQuarter isAiding applyM62 eligibleM31F4 offenseDate decisionDate)
+
+private theorem pickMildestVersion_le_init (f : Tck31Version → Nat)
+    (v0 : Tck31Version) (d0 : Nat) (vs : List Tck31Version) :
+    (pickMildestVersion f v0 d0 vs).2 ≤ d0 := by
+  induction vs generalizing v0 d0 with
+  | nil => exact Nat.le_refl _
+  | cons v rest ih =>
+      unfold pickMildestVersion
+      dsimp only
+      split
+      · exact Nat.le_trans (ih v (f v)) (by omega)
+      · exact ih v0 d0
+
+private theorem pickMildestVersion_le_mem (f : Tck31Version → Nat)
+    (v0 : Tck31Version) (d0 : Nat) (vs : List Tck31Version)
+    (v : Tck31Version) (hMem : v ∈ vs) :
+    (pickMildestVersion f v0 d0 vs).2 ≤ f v := by
+  induction vs generalizing v0 d0 with
+  | nil => cases hMem
+  | cons x rest ih =>
+      unfold pickMildestVersion
+      dsimp only
+      simp only [List.mem_cons] at hMem
+      rcases hMem with rfl | hRest
+      · split
+        · exact pickMildestVersion_le_init f v (f v) rest
+        · exact Nat.le_trans (pickMildestVersion_le_init f v0 d0 rest) (by omega)
+      · split
+        · exact ih x (f x) hRest
+        · exact ih v0 d0 hRest
 
 /-- TCK m. 7/2 geriye yürümezlik teoremi: Sonradan yürürlüğe giren kanun hiçbir girdi için
     suç tarihindeki kanundan daha ağır sonuç üretemez. -/
@@ -388,26 +471,88 @@ theorem tck7_2_never_harsher_than_offense_law
     res.appliedFinalDays ≤ res.offenseFinalDays := by
   unfold computeTck7_2Temporal
   dsimp only
-  split <;> split <;> dsimp only <;> omega
+  exact pickMildestVersion_le_init _ _ _ _
 
-/-- TCK m. 7/2 lehe kanun teoremi: Uygulanan sonuç daima suç tarihi sürümü ile karar tarihi
-    sürümünden daha hafif (küçük) olanına eşittir. -/
-theorem tck7_2_selects_milder_of_versions
-    (baseDays age q : Nat) (att aid m62 f4 : Bool) (offDate decDate : SimpleDate) :
-    let res := computeTck7_2Temporal baseDays age att q aid m62 f4 offDate decDate
-    res.appliedFinalDays = Nat.min res.offenseFinalDays res.decisionFinalDays := by
-  unfold computeTck7_2Temporal
-  dsimp only
-  split <;> split <;> dsimp only <;> simp only [Nat.min_def] <;> split <;> omega
+/-- TCK m. 31 5237 ilk metni (1/6/2005) hiçbir girdi için 5377/5 md. sürümünden daha ağır değildir. -/
+theorem tck31_version_monotone_2005_le_5377 (days age : Nat) (f4 : Bool) :
+    applyAgeReductionForVersion .v2005_original days age f4 ≤
+      applyAgeReductionForVersion .v2005_5377 days age f4 := by
+  unfold applyAgeReductionForVersion daysPerYear
+  by_cases h12 : age < 12
+  · simp [h12]
+  · by_cases h15 : age < 15
+    · simp only [h12, h15, ↓reduceIte, Nat.min_def]
+      split <;> split <;> omega
+    · by_cases h18 : age < 18
+      · simp only [h12, h15, h18, ↓reduceIte, Nat.min_def]
+        split <;> split <;> omega
+      · simp [h12, h15, h18]
 
-/-- 7593/2 değişikliği (v2026_7593), hiçbir girdi için 5377 sürümünden daha hafif ceza üretmez. -/
+/-- 7593/2 değişikliği (v2026_7593), hiçbir girdi için 5377/5 md. sürümünden daha hafif ceza üretmez. -/
 theorem tck31_version_monotone_5377_le_7593 (days age : Nat) (f4 : Bool) :
     applyAgeReductionForVersion .v2005_5377 days age f4 ≤
       applyAgeReductionForVersion .v2026_7593 days age f4 := by
-  unfold applyAgeReductionForVersion
-  cases f4
-  · exact Nat.le_refl _
-  · exact tck31_f4_never_reduces days age
+  unfold applyAgeReductionForVersion applyAgeReduction daysPerYear
+  by_cases h12 : age < 12
+  · simp [h12]
+  · by_cases h15 : age < 15
+    · cases f4 <;> simp only [h12, h15, ↓reduceIte, Bool.false_eq_true, Nat.min_def] <;>
+        (split <;> split <;> omega)
+    · by_cases h18 : age < 18
+      · cases f4
+        · simp only [h12, h15, h18, ↓reduceIte, Bool.false_eq_true, Nat.min_def]
+          split <;> split <;> omega
+        · simp only [h12, h15, h18, ↓reduceIte, Nat.min_def]
+          split <;> omega
+      · simp [h12, h15, h18]
+
+/-- TCK m. 7/2 lehe kanun teoremi: Uygulanan sonuç daima suç tarihi ile karar tarihi arasındaki
+    tüm yürürlük sürümlerinden (ara dönem kanunları dahil) en hafif olanına eşit veya ondan küçüktür. -/
+theorem tck7_2_selects_milder_of_versions
+    (baseDays age q : Nat) (att aid m62 f4 : Bool) (offDate decDate : SimpleDate) :
+    let res := computeTck7_2Temporal baseDays age att q aid m62 f4 offDate decDate
+    res.appliedFinalDays ≤ res.offenseFinalDays ∧
+    res.appliedFinalDays ≤ res.decisionFinalDays := by
+  unfold computeTck7_2Temporal
+  dsimp only
+  refine ⟨pickMildestVersion_le_init _ _ _ _, ?_⟩
+  have hDecMem :
+      tck31VersionAt (if toEpochDay decDate < toEpochDay offDate then offDate else decDate) ∈
+        tck31VersionsInRange offDate (if toEpochDay decDate < toEpochDay offDate then offDate else decDate) := by
+    unfold tck31VersionAt tck31VersionsInRange
+    have hOrd : toEpochDay law5377EffectiveDate < toEpochDay law7593EffectiveDate := by decide
+    split <;> rename_i hCmp
+    · by_cases h1 : toEpochDay offDate < toEpochDay law5377EffectiveDate
+      · simp [h1]
+      · by_cases h2 : toEpochDay offDate < toEpochDay law7593EffectiveDate
+        · have h3 : toEpochDay law5377EffectiveDate ≤ toEpochDay offDate := by omega
+          simp [h1, h2, h3]
+        · have h3 : toEpochDay law7593EffectiveDate ≤ toEpochDay offDate := by omega
+          simp [h1, h2, h3]
+    · by_cases h1 : toEpochDay decDate < toEpochDay law5377EffectiveDate
+      · have hO1 : toEpochDay offDate < toEpochDay law5377EffectiveDate := by omega
+        simp [h1, hO1]
+      · by_cases h2 : toEpochDay decDate < toEpochDay law7593EffectiveDate
+        · have hO2 : toEpochDay offDate < toEpochDay law7593EffectiveDate := by omega
+          have hD5 : toEpochDay law5377EffectiveDate ≤ toEpochDay decDate := by omega
+          simp [h1, h2, hO2, hD5]
+        · have hD7 : toEpochDay law7593EffectiveDate ≤ toEpochDay decDate := by omega
+          simp [h1, h2, hD7]
+  exact pickMildestVersion_le_mem _ _ _ _ _ hDecMem
+
+/-- TCK m. 7/2 ara dönem koruma teoremi: `[offDate, decDate]` aralığında yürürlüğe giren
+    her ara dönem sürümü de `appliedFinalDays` tarafından üstten sınırlandırılır. -/
+theorem tck7_2_respects_all_intermediate_versions
+    (baseDays age q : Nat) (att aid m62 f4 : Bool) (offDate decDate : SimpleDate)
+    (v : Tck31Version)
+    (hGe : toEpochDay offDate ≤ toEpochDay decDate)
+    (hMem : v ∈ tck31VersionsInRange offDate decDate) :
+    (computeTck7_2Temporal baseDays age att q aid m62 f4 offDate decDate).appliedFinalDays ≤
+      computePenaltyDaysForVersion v baseDays age att q aid m62 f4 := by
+  unfold computeTck7_2Temporal
+  have hNotLt : ¬ (toEpochDay decDate < toEpochDay offDate) := by omega
+  simp only [hNotLt, ↓reduceIte]
+  exact pickMildestVersion_le_mem _ _ _ _ v hMem
 
 /-- TCK m. 7/2 koruma teoremi: 5377 döneminde (8/7/2005 - 17/8/2026) işlenen hiçbir suçta
     7593/2 md. geriye yürüyerek `v2026_7593` sürümünü uygulatamaz. -/
@@ -424,12 +569,12 @@ theorem tck7_2_blocks_7593_before_rg_date
     unfold tck31VersionAt
     have h1 : ¬ (toEpochDay offDate < toEpochDay law5377EffectiveDate) := by omega
     simp [h1, hBefore7593]
-  have hDecVer : tck31VersionAt decDate = .v2026_7593 := by
-    unfold tck31VersionAt
-    have hEpochOrd : toEpochDay law5377EffectiveDate < toEpochDay law7593EffectiveDate := by decide
-    have h1 : ¬ (toEpochDay decDate < toEpochDay law5377EffectiveDate) := by omega
-    have h2 : ¬ (toEpochDay decDate < toEpochDay law7593EffectiveDate) := by omega
-    simp [h1, h2]
+  have hRange : tck31VersionsInRange offDate decDate = [.v2005_5377, .v2026_7593] := by
+    unfold tck31VersionsInRange
+    have hOrd : toEpochDay law5377EffectiveDate < toEpochDay law7593EffectiveDate := by decide
+    have h1 : ¬ (toEpochDay offDate < toEpochDay law5377EffectiveDate) := by omega
+    have h2 : toEpochDay law5377EffectiveDate ≤ toEpochDay decDate := by omega
+    simp [h1, hBefore7593, h2, hDecAfter]
   have hMonoAge :
       applyAgeReductionForVersion .v2005_5377 (applyAiding (applyAttempt baseDays att q) aid) age f4 ≤
         applyAgeReductionForVersion .v2026_7593 (applyAiding (applyAttempt baseDays att q) aid) age f4 :=
@@ -446,18 +591,21 @@ theorem tck7_2_blocks_7593_before_rg_date
       ¬ (computePenaltyDaysForVersion .v2026_7593 baseDays age att q aid m62 f4 <
           computePenaltyDaysForVersion .v2005_5377 baseDays age att q aid m62 f4) := by omega
   unfold computeTck7_2Temporal
-  simp [hDecGeOff, hOffVer, hDecVer, hNotLt]
+  simp only [hDecGeOff, ↓reduceIte, hOffVer, hRange, pickMildestVersion, Nat.lt_irrefl, hNotLt, and_self]
 
-/-- Somut TCK m. 7/2 sınır örnekleri (`by decide`, sıfır `sorry`):
-    1. 15/6/2005 suçu (5377 öncesi), 10/1/2006 kararı -> 2005 ilk metni (12 yıl tavan) ultra-aktif uygulanır.
-    2. 10/8/2026 suçu (7593 kabulünden sonra, 18/8/2026 RG yayımından önce!) -> 7593/2 geriye yürümez (15 yıl).
-    3. 18/8/2026 suçu (7593 RG yürürlük günü) -> 7593/2 uygulanabilir (24 yıl). -/
+/-- Somut TCK m. 7/2 sınır örnekleri (`by decide`, sıfır `sorry`, Resmi Gazete / TBMM metinleriyle uyumlu):
+    1. 15/6/2005 suçu (5237 ilk metin), 10/1/2006 kararı -> 2005 ilk metni (1/2 indirim, 8 yıl = 2.920 gün tavan) ultra-aktif uygulanır.
+    2. 7/7/2005 suçu (13 yaş), 8/7/2005 kararı -> 2005 ilk metni (2/3 indirim, 6 yıl = 2.190 gün tavan) ultra-aktif uygulanır.
+    3. 10/8/2026 suçu (7593 kabulünden sonra, 18/8/2026 RG yayımından önce!) -> 7593/2 geriye yürümez; 5377/5 sürümü (12 yıl = 4.380 gün tavan) uygulanır.
+    4. 18/8/2026 suçu (7593 RG yürürlük günü) -> 7593/2 uygulanabilir (24 yıl = 8.760 gün). -/
 theorem tck7_2_verified_temporal_examples :
     (computeTck7_2Temporal (24 * 365) 16 false 2 false false false ⟨2005, 6, 15⟩ ⟨2006, 1, 10⟩).appliedVersion = .v2005_original ∧
-    (computeTck7_2Temporal (24 * 365) 16 false 2 false false false ⟨2005, 6, 15⟩ ⟨2006, 1, 10⟩).appliedFinalDays = 12 * 365 ∧
+    (computeTck7_2Temporal (24 * 365) 16 false 2 false false false ⟨2005, 6, 15⟩ ⟨2006, 1, 10⟩).appliedFinalDays = 8 * 365 ∧
     (computeTck7_2Temporal (24 * 365) 16 false 2 false false false ⟨2005, 6, 15⟩ ⟨2006, 1, 10⟩).harsherBlockedByM7_2 = true ∧
+    (computeTck7_2Temporal (20 * 365) 13 false 2 false false false ⟨2005, 7, 7⟩ ⟨2005, 7, 8⟩).appliedVersion = .v2005_original ∧
+    (computeTck7_2Temporal (20 * 365) 13 false 2 false false false ⟨2005, 7, 7⟩ ⟨2005, 7, 8⟩).appliedFinalDays = 6 * 365 ∧
     (computeTck7_2Temporal (24 * 365) 16 false 2 false false true ⟨2026, 8, 10⟩ ⟨2026, 10, 1⟩).appliedVersion = .v2005_5377 ∧
-    (computeTck7_2Temporal (24 * 365) 16 false 2 false false true ⟨2026, 8, 10⟩ ⟨2026, 10, 1⟩).appliedFinalDays = 15 * 365 ∧
+    (computeTck7_2Temporal (24 * 365) 16 false 2 false false true ⟨2026, 8, 10⟩ ⟨2026, 10, 1⟩).appliedFinalDays = 12 * 365 ∧
     (computeTck7_2Temporal (24 * 365) 16 false 2 false false true ⟨2026, 8, 10⟩ ⟨2026, 10, 1⟩).harsherBlockedByM7_2 = true ∧
     (computeTck7_2Temporal (24 * 365) 16 false 2 false false true ⟨2026, 8, 18⟩ ⟨2026, 10, 1⟩).appliedVersion = .v2026_7593 ∧
     (computeTck7_2Temporal (24 * 365) 16 false 2 false false true ⟨2026, 8, 18⟩ ⟨2026, 10, 1⟩).appliedFinalDays = 24 * 365 ∧
@@ -506,13 +654,92 @@ def computeTypedPenaltyOutcome (inp : TckSentencingInput) : PenaltyOutcome :=
     inp.isAttempt inp.attemptQuarter inp.isAiding inp.applyM62
     (effectiveM31F4 inp.offense inp.judgeAppliesM31F4)
 
-/-- Suç türü tipini zorunlu kılan TCK m. 7/2 zaman bakımından uygulama hesabı. -/
+/-- TCK m. 7/2 tiplenmiş zaman bakımından uygulama sonucu (kusur yeteneği ve tarih sırası korumalı). -/
+inductive TckTypedTemporalOutcome where
+  | computed (result : TckTemporalResult)
+  | noCriminalLiability
+  | culpabilityUndetermined
+  | invalidDateRange
+  deriving DecidableEq, Repr
+
+/-- Suç türü, 12-14 yaş kusur yeteneği ve takvim/sıra/5237-yürürlük geçerliliğini zorunlu kılan TCK m. 7/2 hesabı. -/
 def computeTck7_2TypedTemporal
-    (inp : TckSentencingInput) (offenseDate decisionDate : SimpleDate) : TckTemporalResult :=
-  computeTck7_2Temporal
-    inp.baseDays inp.age inp.isAttempt inp.attemptQuarter inp.isAiding inp.applyM62
-    (effectiveM31F4 inp.offense inp.judgeAppliesM31F4)
-    offenseDate decisionDate
+    (inp : TckSentencingInput) (offenseDate decisionDate : SimpleDate) : TckTypedTemporalOutcome :=
+  if !isValidSimpleDate offenseDate || !isValidSimpleDate decisionDate then
+    .invalidDateRange
+  else if toEpochDay offenseDate < toEpochDay law5237EffectiveDate then
+    .invalidDateRange
+  else if toEpochDay decisionDate < toEpochDay offenseDate then
+    .invalidDateRange
+  else if inp.age < 12 then
+    .noCriminalLiability
+  else if inp.age < 15 then
+    match inp.culpability12to14 with
+    | .absent => .noCriminalLiability
+    | .undetermined => .culpabilityUndetermined
+    | .present =>
+        .computed (computeTck7_2Temporal
+          inp.baseDays inp.age inp.isAttempt inp.attemptQuarter inp.isAiding inp.applyM62
+          (effectiveM31F4 inp.offense inp.judgeAppliesM31F4)
+          offenseDate decisionDate)
+  else
+    .computed (computeTck7_2Temporal
+      inp.baseDays inp.age inp.isAttempt inp.attemptQuarter inp.isAiding inp.applyM62
+      (effectiveM31F4 inp.offense inp.judgeAppliesM31F4)
+      offenseDate decisionDate)
+
+/-- TCK m. 31/2 + m. 7/2: 12-14 yaş grubunda algılama/yönlendirme yeteneği yoksa
+    zaman bakımından uygulama da ceza sorumluluğu üretmez. -/
+theorem tck7_2_typed_respects_culpability_absent
+    (inp : TckSentencingInput) (offDate decDate : SimpleDate)
+    (hOffV : isValidSimpleDate offDate = true)
+    (hDecV : isValidSimpleDate decDate = true)
+    (hIn5237 : toEpochDay law5237EffectiveDate ≤ toEpochDay offDate)
+    (hOrd : toEpochDay offDate ≤ toEpochDay decDate)
+    (hLo : 12 ≤ inp.age) (hHi : inp.age < 15) (hAbs : inp.culpability12to14 = .absent) :
+    computeTck7_2TypedTemporal inp offDate decDate = .noCriminalLiability := by
+  unfold computeTck7_2TypedTemporal
+  have hNotPre : ¬ (toEpochDay offDate < toEpochDay law5237EffectiveDate) := by omega
+  have hNotLt : ¬ (toEpochDay decDate < toEpochDay offDate) := by omega
+  have hNot12 : ¬ (inp.age < 12) := by omega
+  simp [hOffV, hDecV, hNotPre, hNotLt, hNot12, hHi, hAbs]
+
+/-- TCK m. 31/2 + m. 7/2: 12-14 yaş grubunda kusur yeteneği belirsizse sayısal sonuç üretilmez. -/
+theorem tck7_2_typed_respects_culpability_undetermined
+    (inp : TckSentencingInput) (offDate decDate : SimpleDate)
+    (hOffV : isValidSimpleDate offDate = true)
+    (hDecV : isValidSimpleDate decDate = true)
+    (hIn5237 : toEpochDay law5237EffectiveDate ≤ toEpochDay offDate)
+    (hOrd : toEpochDay offDate ≤ toEpochDay decDate)
+    (hLo : 12 ≤ inp.age) (hHi : inp.age < 15) (hUnd : inp.culpability12to14 = .undetermined) :
+    computeTck7_2TypedTemporal inp offDate decDate = .culpabilityUndetermined := by
+  unfold computeTck7_2TypedTemporal
+  have hNotPre : ¬ (toEpochDay offDate < toEpochDay law5237EffectiveDate) := by omega
+  have hNotLt : ¬ (toEpochDay decDate < toEpochDay offDate) := by omega
+  have hNot12 : ¬ (inp.age < 12) := by omega
+  simp [hOffV, hDecV, hNotPre, hNotLt, hNot12, hHi, hUnd]
+
+/-- TCK m. 7/2: 5237 yürürlük tarihinden (`2005-06-01`) önceki suç tarihleri `invalidDateRange` ile reddedilir. -/
+theorem tck7_2_typed_rejects_pre_5237_dates
+    (inp : TckSentencingInput) (offDate decDate : SimpleDate)
+    (hPre : toEpochDay offDate < toEpochDay law5237EffectiveDate) :
+    computeTck7_2TypedTemporal inp offDate decDate = .invalidDateRange := by
+  unfold computeTck7_2TypedTemporal
+  by_cases hV : isValidSimpleDate offDate = true ∧ isValidSimpleDate decDate = true
+  · simp [hV.1, hV.2, hPre]
+  · cases ho : isValidSimpleDate offDate <;> cases hd : isValidSimpleDate decDate <;> simp_all
+
+/-- TCK m. 7/2: Karar tarihi suç tarihinden önceyse `invalidDateRange` döner (sessiz düzeltme yapılmaz). -/
+theorem tck7_2_typed_rejects_reversed_dates
+    (inp : TckSentencingInput) (offDate decDate : SimpleDate)
+    (hRev : toEpochDay decDate < toEpochDay offDate) :
+    computeTck7_2TypedTemporal inp offDate decDate = .invalidDateRange := by
+  unfold computeTck7_2TypedTemporal
+  by_cases hV : isValidSimpleDate offDate = true ∧ isValidSimpleDate decDate = true
+  · by_cases hPre : toEpochDay offDate < toEpochDay law5237EffectiveDate
+    · simp [hV.1, hV.2, hPre]
+    · simp [hV.1, hV.2, hPre, hRev]
+  · cases ho : isValidSimpleDate offDate <;> cases hd : isValidSimpleDate decDate <;> simp_all
 
 /-- Katalog dışı bir suçta (`digerSuc`), 12-15 yaş grubunda `judgeAppliesM31F4 = true` verilse dahi
     süreli hapis cezası ASLA 9 yılı (3.285 günü) aşamaz. -/
@@ -544,12 +771,14 @@ theorem tck31_non_catalog_offense_blocks_f4_15to18
   exact tck31_age15to18_cap inp.baseDays inp.age inp.attemptQuarter inp.isAttempt inp.isAiding inp.applyM62 hLo hHi
 
 /-- Katalog dışı bir suçta (`digerSuc`), 7593/2 yürürlük tarihinden SONRA (18/8/2026+) işlense dahi
-    `v2026_7593` sürümü 5377 sürümüyle birebir aynı cezayı verir (m. 31/4 genişletilemez). -/
-theorem tck7_2_non_catalog_7593_equals_5377
+    `judgeAppliesM31F4 = true` verilmesi cezayı artırmaz (`v2026_7593` olağan 9/15 tavanı korunur;
+    ancak 7593/2 olağan tavanları 5377'deki 7/12 yıldan 9/15 yıla yükselttiğinden `v2005_5377` ile
+    eşit olmak zorunda değildir). -/
+theorem tck7_2_non_catalog_7593_blocks_f4
     (inp : TckSentencingInput) (hOff : inp.offense = .digerSuc) :
     computePenaltyDaysForVersion .v2026_7593 inp.baseDays inp.age inp.isAttempt inp.attemptQuarter
       inp.isAiding inp.applyM62 (effectiveM31F4 inp.offense inp.judgeAppliesM31F4) =
-    computePenaltyDaysForVersion .v2005_5377 inp.baseDays inp.age inp.isAttempt inp.attemptQuarter
+    computePenaltyDaysForVersion .v2026_7593 inp.baseDays inp.age inp.isAttempt inp.attemptQuarter
       inp.isAiding inp.applyM62 false := by
   unfold computePenaltyDaysForVersion applyAgeReductionForVersion effectiveM31F4
   rw [hOff]

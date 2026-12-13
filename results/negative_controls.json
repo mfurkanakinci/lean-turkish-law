@@ -1,8 +1,8 @@
 {
   "verifiedDate": "2026-12-13",
   "leanVersion": "4.36.0",
-  "totalNegativeControls": 59,
-  "rejectedByKernel": 59,
+  "totalNegativeControls": 61,
+  "rejectedByKernel": 61,
   "allRejectedAsExpected": true,
   "cases": [
     {
@@ -43,7 +43,7 @@
       "expected": "kernel_reject",
       "exitCode": 1,
       "kernelRejected": true,
-      "errorExcerpt": "NegativeControls/NC04_Tck7_2PicksHarsherLaw.lean:17:2: error: Tactic `decide` proved that the proposition"
+      "errorExcerpt": "NegativeControls/NC04_Tck7_2PicksHarsherLaw.lean:19:2: error: Tactic `decide` proved that the proposition"
     },
     {
       "id": "NC05",
@@ -594,6 +594,26 @@
       "exitCode": 1,
       "kernelRejected": true,
       "errorExcerpt": "NegativeControls/NC59_ReenactedProvisionRetainsOldAymAnnulment.lean:13:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC60",
+      "file": "lean/NegativeControls/NC60_TemporalDiffIgnoresTck7_2.lean",
+      "statute": "5237 TCK m. 31/4 + m. 7/2 Zamansal Fark",
+      "falseClaim": "Deliberately FALSE claim that a TCK m. 87/4 offense (18y determinate base) committed by a 16-year-old on 2026-08-17 (one day before Law 7593/2 RG 18/8/2026) has `outcomeChanged` (6,570 days) instead of `transitionalProtected` (4,380 days via TCK m. 7/2).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC60_TemporalDiffIgnoresTck7_2.lean:17:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC61",
+      "file": "lean/NegativeControls/NC61_TemporalDiffIgnoresHmkGecici1_10.lean",
+      "statute": "6100 HMK m. 107 + 7589 Gecici m. 1/10 Zamansal Fark",
+      "falseClaim": "Deliberately FALSE claim that an HMK m. 107 unquantified action filed on 2026-07-30 (one day before Law 7589/19 RG 31/7/2026) is repealed (`outcomeChanged`) instead of preserved (`transitionalProtected`) under Law 7589 Temp. Art. 1/10.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC61_TemporalDiffIgnoresHmkGecici1_10.lean:17:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

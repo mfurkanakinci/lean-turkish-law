@@ -190,6 +190,23 @@ BLUEPRINT_NODES: list[dict[str, Any]] = [
         "negativeControls": ["NC56", "NC57"],
         "dependsOn": ["bp-l1-graph-temporal"],
     },
+    {
+        "id": "bp-l1-temporal-diff",
+        "level": "L1",
+        "category": "graph_and_audit",
+        "titleTr": "Lean 4 + Z3/SMT Zamansal Kanun Değişikliği Etki Analizi ve Üç-Sonuçlu Tanıklar",
+        "titleEn": "Lean 4 + Z3/SMT Temporal Legislative Change Impact Analysis and Triple-Outcome Witnesses",
+        "statutes": ["5237 TCK m. 7/2 & m. 31", "6100 HMK 7589/19-20", "5275 7242 & 7550", "5510 7438 & 7538", "193 GVK m. 23/18"],
+        "leanModules": ["TrLaw.TemporalDiff", "TrLaw.TemporalWitnesses"],
+        "keyTheorems": [
+            ("TrLaw.TemporalDiff", "classifyTriple_protected_requires_diff"),
+            ("TrLaw.TemporalWitnesses", "tck31_adult_and_under12_invariant_across_all_versions"),
+            ("TrLaw.TemporalWitnesses", "hmk7589_gecici1_10_preserves_all_pre_cutoff_m107"),
+            ("TrLaw.TemporalWitnesses", "emeklilik_2024_gecici95_employer_subsidy_invariance"),
+        ],
+        "negativeControls": ["NC60", "NC61"],
+        "dependsOn": ["bp-l1-graph-temporal"],
+    },
     # --- LEVEL 2: 10 Unified Executable Statutory Calculation Engines ---
     {
         "id": "bp-l2-tatiller-2429",

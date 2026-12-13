@@ -1,0 +1,1343 @@
+{
+  "schemaVersion": "1.0.0",
+  "leanToolchain": "leanprover/lean4:v4.36.0",
+  "z3Version": "5.5.0",
+  "verificationContract": {
+    "tripleOutcome": [
+      "old",
+      "new",
+      "applicable"
+    ],
+    "z3Role": "untrusted_witness_search_and_stress_oracle",
+    "truthSource": "Lean 4 kernel (TrLaw.TemporalDiff & TrLaw.TemporalWitnesses)",
+    "invarianceProofPolicy": "Universal Lean 4 theorems only; never inferred from SMT UNSAT alone"
+  },
+  "summary": {
+    "regimesCovered": 5,
+    "parityStressCasesTotal": 1250,
+    "parityStressMismatches": 0,
+    "parityStressByRegime": {
+      "tck_31_law5377_and_7593": 250,
+      "hmk_109_4_law7589": 250,
+      "infaz_5275_law7242_and_7550": 250,
+      "emeklilik_5510_law7438_eyt_and_7538": 250,
+      "gvk_193_m23_18_2025_vs_2026": 250
+    },
+    "canonicalLeanProvedWitnesses": 21,
+    "universalLeanTheorems": 12,
+    "z3SynthesizedBoundaryWitnesses": 4,
+    "faultInjectionMutationsCaught": "5/5",
+    "invalidInputsRejected": "15/15",
+    "threeWayTsParityChecks": 16
+  },
+  "universalTheorems": [
+    {
+      "id": "UNIV-01",
+      "regime": "tck_31_law5377_and_7593",
+      "kind": "invariance",
+      "leanTheorem": "TrLaw.TemporalWitnesses.tck31_adult_and_under12_invariant_across_all_versions",
+      "summaryTr": "12 yas alti ve 18+ faillerde 2005 ilk metin, 5377/5 ve 7593/2 tum girdilerde birebir aynidir.",
+      "summaryEn": "For ages <12 and >=18, all three TCK Art. 31 historical versions produce identical outcomes for all inputs."
+    },
+    {
+      "id": "UNIV-02",
+      "regime": "tck_31_law5377_and_7593",
+      "kind": "strict_impact",
+      "leanTheorem": "TrLaw.TemporalWitnesses.tck31_law7593_strict_increase_class_15to17",
+      "summaryTr": "15-17 yas grubunda temel ceza >= 6.572 gunse 7593/2 olagan tavani 5377/5'ten kesin buyuktur.",
+      "summaryEn": "For ages 15-17 with baseDays >= 6,572, Law 7593/2 ordinary penalty strictly exceeds Law 5377/5."
+    },
+    {
+      "id": "UNIV-03",
+      "regime": "tck_31_law5377_and_7593",
+      "kind": "strict_impact",
+      "leanTheorem": "TrLaw.TemporalWitnesses.tck31_law5377_strict_increase_class_12to14",
+      "summaryTr": "12-14 yas grubunda temel ceza >= 6 gunse 5377/5 cezasi 2005 ilk metninden kesin buyuktur.",
+      "summaryEn": "For ages 12-14 with baseDays >= 6, Law 5377/5 penalty strictly exceeds the 2005 original text."
+    },
+    {
+      "id": "UNIV-04",
+      "regime": "hmk_109_4_law7589",
+      "kind": "transitional_protection",
+      "leanTheorem": "TrLaw.TemporalWitnesses.hmk7589_gecici1_10_preserves_all_pre_cutoff_m107",
+      "summaryTr": "31.07.2026 oncesinde acilan her gecerli HMK m. 107 davasi 7589 Gecici m. 1/10 ile korunur.",
+      "summaryEn": "Every valid HMK Art. 107 action filed before 2026-07-31 stays permissible under Law 7589 Temp. Art. 1/10."
+    },
+    {
+      "id": "UNIV-05",
+      "regime": "hmk_109_4_law7589",
+      "kind": "strict_impact",
+      "leanTheorem": "TrLaw.TemporalWitnesses.hmk7589_repeals_all_post_cutoff_m107",
+      "summaryTr": "31.07.2026 ve sonrasinda acilan her gecerli HMK m. 107 davasi mulga oldugundan ihlal uretir.",
+      "summaryEn": "Every HMK Art. 107 action filed on/after 2026-07-31 is barred as repealed under Law 7589/19."
+    },
+    {
+      "id": "UNIV-06",
+      "regime": "hmk_109_4_law7589",
+      "kind": "invariance",
+      "leanTheorem": "TrLaw.TemporalWitnesses.hmk7589_full_claim_invariant_across_cutoff",
+      "summaryTr": "Tam eda davalari (fullClaim) 7589 sinirinin oncesinde ve sonrasinda her tarih ciftinde degismez.",
+      "summaryEn": "Full claims remain invariant (.sat) before and after the 2026-07-31 Law 7589 boundary."
+    },
+    {
+      "id": "UNIV-07",
+      "regime": "infaz_5275_law7242_and_7550",
+      "kind": "strict_impact",
+      "leanTheorem": "TrLaw.TemporalWitnesses.infaz7242_general_offense_cr_strictly_reduced",
+      "summaryTr": "Genel suclarda >= 5 gunluk her sureli hapiste 7242 CR suresini 2/3'ten 1/2'ye kesin indirir.",
+      "summaryEn": "For general offenses >= 5 days, Law 7242 strictly reduces conditional-release days from 2/3 to 1/2."
+    },
+    {
+      "id": "UNIV-08",
+      "regime": "infaz_5275_law7242_and_7550",
+      "kind": "invariance",
+      "leanTheorem": "TrLaw.TemporalWitnesses.infaz7242_terrorism_adult_cr_invariant",
+      "summaryTr": "Yetiskin 3713 teror suclarinda (tekerrursuz) 7242 CR orani 3/4 olarak degismez.",
+      "summaryEn": "Adult Art. 3713 terrorism conditional release stays invariant at 3/4 across Law 7242."
+    },
+    {
+      "id": "UNIV-09",
+      "regime": "infaz_5275_law7242_and_7550",
+      "kind": "strict_impact",
+      "leanTheorem": "TrLaw.TemporalWitnesses.infaz7550_second_recidivism_unlocks_cr",
+      "summaryTr": "Yetiskin 2. tekerrurde 7550/14 oncesi yasak olan CR her suc ve ceza suresi icin acilir.",
+      "summaryEn": "For adult second-recidivism determinate sentences, Law 7550/14 unlocks conditional release universally."
+    },
+    {
+      "id": "UNIV-10",
+      "regime": "emeklilik_5510_law7438_eyt_and_7538",
+      "kind": "invariance",
+      "leanTheorem": "TrLaw.TemporalWitnesses.emeklilik_2024_gecici95_employer_subsidy_invariance",
+      "summaryTr": "2024 Gecici m. 95 duzenlemesi hicbir sigortalinin emeklilik yas/prim/EYT kosulunu degistirmez.",
+      "summaryEn": "The 2024 Temp. Art. 95 employer-subsidy amendment leaves age, premium, and EYT rules universally invariant."
+    },
+    {
+      "id": "UNIV-11",
+      "regime": "gvk_193_m23_18_2025_vs_2026",
+      "kind": "strict_impact",
+      "leanTheorem": "TrLaw.TemporalWitnesses.gvk193_2025_vs_2026_strict_saving_in_min_wage_band",
+      "summaryTr": "Tek veya en yuksek ucretli isverenden alinan 265.356-336.906 TL ucret matrahi bandinda 2026 vergisi 0 TL olup 2025'ten kesin dusuktur.",
+      "summaryEn": "For wages from a single or highest-paying employer in the 265,356-336,906 TRY band, 2026 payable tax is 0 TRY and strictly below 2025."
+    },
+    {
+      "id": "UNIV-12",
+      "regime": "gvk_193_m23_18_2025_vs_2026",
+      "kind": "invariance",
+      "leanTheorem": "TrLaw.TemporalWitnesses.gvk193_non_wage_first_bracket_invariant",
+      "summaryTr": "Ilk %15 diliminde (<= 158.000 TL) ucret disi vergi 2025 ve 2026'da birebir aynidir.",
+      "summaryEn": "For non-wage income <= 158,000 TRY, 2025 and 2026 income tax are universally identical."
+    }
+  ],
+  "canonicalWitnesses": [
+    {
+      "id": "WIT-TCK-01",
+      "regime": "tck_31_law5377_and_7593",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "transitional_protected",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_tck_01_law5377_transitional_protected",
+      "statuteRef": "5237 TCK m. 31/2 + m. 7/2 (5377/5 md., RG 08.07.2005)",
+      "titleTr": "TCK m. 31/2 (5377/5): 07.07.2005 sucu m. 7/2 ile 6 yil tavaninda korunur",
+      "titleEn": "TCK Art. 31/2 (Law 5377/5): 2005-07-07 offense stays under 6-year cap via Art. 7/2",
+      "input": {
+        "regime": "tck_31_law5377_and_7593",
+        "transition": "law5377_2005",
+        "baseDays": 7300,
+        "age": 13,
+        "offense": "digerSuc",
+        "culpability12to14": "present",
+        "offenseDate": "2005-07-07",
+        "decisionDate": "2005-07-08"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "days": 2190,
+          "kind": "computed"
+        },
+        "appliedVersion": "v2005_original",
+        "classification": "transitional_protected",
+        "harsherBlockedByM7_2": true,
+        "new": {
+          "days": 2555,
+          "kind": "computed"
+        },
+        "old": {
+          "days": 2190,
+          "kind": "computed"
+        }
+      }
+    },
+    {
+      "id": "WIT-TCK-02",
+      "regime": "tck_31_law5377_and_7593",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "outcome_changed",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_tck_02_law5377_outcome_changed",
+      "statuteRef": "5237 TCK m. 31/3 + 5377/5 md. (RG 08.07.2005)",
+      "titleTr": "TCK m. 31/3 (5377/5): 08.07.2005 sucu 8 yildan 12 yil tavanina cikar",
+      "titleEn": "TCK Art. 31/3 (Law 5377/5): 2005-07-08 offense shifts from 8-year to 12-year cap",
+      "input": {
+        "regime": "tck_31_law5377_and_7593",
+        "transition": "law5377_2005",
+        "baseDays": 8760,
+        "age": 16,
+        "offense": "digerSuc",
+        "culpability12to14": "present",
+        "offenseDate": "2005-07-08",
+        "decisionDate": "2006-01-10"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "days": 4380,
+          "kind": "computed"
+        },
+        "appliedVersion": "v2005_5377",
+        "classification": "outcome_changed",
+        "harsherBlockedByM7_2": false,
+        "new": {
+          "days": 4380,
+          "kind": "computed"
+        },
+        "old": {
+          "days": 2920,
+          "kind": "computed"
+        }
+      }
+    },
+    {
+      "id": "WIT-TCK-03",
+      "regime": "tck_31_law5377_and_7593",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "transitional_protected",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_tck_03_law7593_transitional_protected",
+      "statuteRef": "5237 TCK m. 31/4 + m. 87/4 + m. 7/2 (7593/2 md., RG 18.08.2026)",
+      "titleTr": "TCK m. 31/4 (7593/2): 17.08.2026 m. 87/4 sucu 1 gunle 7593 geriye yurumezlik korumasinda",
+      "titleEn": "TCK Art. 31/4 (Law 7593/2): 2026-08-17 Art. 87/4 offense protected by 1-day non-retroactivity margin",
+      "input": {
+        "regime": "tck_31_law5377_and_7593",
+        "transition": "law7593_2026",
+        "baseDays": 6570,
+        "age": 16,
+        "offense": "neticesiAgirYaralamaM87_4",
+        "culpability12to14": "present",
+        "judgeAppliesM31F4": true,
+        "offenseDate": "2026-08-17",
+        "decisionDate": "2026-10-01"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "days": 4380,
+          "kind": "computed"
+        },
+        "appliedVersion": "v2005_5377",
+        "classification": "transitional_protected",
+        "harsherBlockedByM7_2": true,
+        "new": {
+          "days": 6570,
+          "kind": "computed"
+        },
+        "old": {
+          "days": 4380,
+          "kind": "computed"
+        }
+      }
+    },
+    {
+      "id": "WIT-TCK-04",
+      "regime": "tck_31_law5377_and_7593",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "outcome_changed",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_tck_04_law7593_outcome_changed",
+      "statuteRef": "5237 TCK m. 31/4 + m. 87/4 (7593/2 md., RG 18.08.2026)",
+      "titleTr": "TCK m. 31/4 (7593/2): 18.08.2026 RG gunu m. 87/4 (18 yil) sucu 12 yildan 18 yila cikar",
+      "titleEn": "TCK Art. 31/4 (Law 7593/2): 2026-08-18 RG effective-day Art. 87/4 offense (18y base) rises 12y -> 18y",
+      "input": {
+        "regime": "tck_31_law5377_and_7593",
+        "transition": "law7593_2026",
+        "baseDays": 6570,
+        "age": 16,
+        "offense": "neticesiAgirYaralamaM87_4",
+        "culpability12to14": "present",
+        "judgeAppliesM31F4": true,
+        "offenseDate": "2026-08-18",
+        "decisionDate": "2026-10-01"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "days": 6570,
+          "kind": "computed"
+        },
+        "appliedVersion": "v2026_7593",
+        "classification": "outcome_changed",
+        "harsherBlockedByM7_2": false,
+        "new": {
+          "days": 6570,
+          "kind": "computed"
+        },
+        "old": {
+          "days": 4380,
+          "kind": "computed"
+        }
+      }
+    },
+    {
+      "id": "WIT-TCK-05",
+      "regime": "tck_31_law5377_and_7593",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "unchanged",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_tck_05_culpability_absent_unchanged",
+      "statuteRef": "5237 TCK m. 31/2 + m. 87/4 (12-14 yas kusur yetenegi yoklugu kontrolu)",
+      "titleTr": "TCK m. 31/2 kontrolu: Kusur yetenegi olmayan 14 yas failde 7593 sonucu degistirmez",
+      "titleEn": "TCK Art. 31/2 control: Absence of culpability (age 14) invariant under Law 7593/2",
+      "input": {
+        "regime": "tck_31_law5377_and_7593",
+        "transition": "law7593_2026",
+        "baseDays": 6570,
+        "age": 14,
+        "offense": "neticesiAgirYaralamaM87_4",
+        "culpability12to14": "absent",
+        "judgeAppliesM31F4": true,
+        "offenseDate": "2026-08-18",
+        "decisionDate": "2026-10-01"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "days": null,
+          "kind": "noCriminalLiability"
+        },
+        "appliedVersion": null,
+        "classification": "unchanged",
+        "harsherBlockedByM7_2": false,
+        "new": {
+          "days": null,
+          "kind": "noCriminalLiability"
+        },
+        "old": {
+          "days": null,
+          "kind": "noCriminalLiability"
+        }
+      }
+    },
+    {
+      "id": "WIT-HMK-01",
+      "regime": "hmk_109_4_law7589",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "transitional_protected",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_hmk_01_gecici1_10_transitional_protected",
+      "statuteRef": "6100 HMK m. 107 + 7589 Gecici m. 1/10 (RG 31.07.2026)",
+      "titleTr": "HMK m. 107 (7589 Gecici m. 1/10): 30.07.2026 belirsiz alacak davasi sakli kalir",
+      "titleEn": "HMK Art. 107 (Law 7589 Temp. Art. 1/10): 2026-07-30 unquantified action preserved",
+      "input": {
+        "regime": "hmk_109_4_law7589",
+        "reading": "separateStatutoryRights",
+        "filingForm": "unquantifiedM107",
+        "actionKind": "filingOnly",
+        "filingDate": "2026-07-30",
+        "actDate": "2026-07-30",
+        "evaluationDate": "2026-09-01",
+        "actCompletedBefore7589Cutoff": "yes",
+        "priorIslahCountByParty": 0
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "disposition": "pre7589LegacyM107Allowed",
+          "legacyM107Allowed": true,
+          "m109_4Available": false,
+          "verdictStatus": "sat"
+        },
+        "classification": "transitional_protected",
+        "m448Outcome": "completedActPreservedUnderPriorRule",
+        "new": {
+          "disposition": "post7589M107Repealed",
+          "legacyM107Allowed": false,
+          "m109_4Available": false,
+          "verdictStatus": "viol"
+        },
+        "old": {
+          "disposition": "pre7589LegacyM107Allowed",
+          "legacyM107Allowed": true,
+          "m109_4Available": false,
+          "verdictStatus": "sat"
+        }
+      }
+    },
+    {
+      "id": "WIT-HMK-02",
+      "regime": "hmk_109_4_law7589",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "outcome_changed",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_hmk_02_m107_repeal_outcome_changed",
+      "statuteRef": "6100 HMK m. 107 + 7589/19 md. (RG 31.07.2026)",
+      "titleTr": "HMK m. 107 (7589/19): 31.07.2026 ve sonrasi belirsiz alacak davasi mulga",
+      "titleEn": "HMK Art. 107 (Law 7589/19): 2026-07-31 unquantified action barred as repealed",
+      "input": {
+        "regime": "hmk_109_4_law7589",
+        "reading": "separateStatutoryRights",
+        "filingForm": "unquantifiedM107",
+        "actionKind": "filingOnly",
+        "filingDate": "2026-07-31",
+        "actDate": "2026-07-31",
+        "evaluationDate": "2026-09-01",
+        "actCompletedBefore7589Cutoff": "no",
+        "priorIslahCountByParty": 0
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "disposition": "post7589M107Repealed",
+          "legacyM107Allowed": false,
+          "m109_4Available": false,
+          "verdictStatus": "viol"
+        },
+        "classification": "outcome_changed",
+        "m448Outcome": "newProceduralRuleAppliesImmediately",
+        "new": {
+          "disposition": "post7589M107Repealed",
+          "legacyM107Allowed": false,
+          "m109_4Available": false,
+          "verdictStatus": "viol"
+        },
+        "old": {
+          "disposition": "pre7589LegacyM107Allowed",
+          "legacyM107Allowed": true,
+          "m109_4Available": false,
+          "verdictStatus": "sat"
+        }
+      }
+    },
+    {
+      "id": "WIT-HMK-03",
+      "regime": "hmk_109_4_law7589",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "outcome_changed",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_hmk_03_m109_4_separate_rights_outcome_changed",
+      "statuteRef": "6100 HMK m. 109/4 + m. 448/1 (7589/20 md., ayri haklar yorumu)",
+      "titleTr": "HMK m. 109/4 + m. 448/1 (ayri haklar): 1 islahli davada 10.08.2026 artirimi acilir",
+      "titleEn": "HMK Art. 109/4 + 448/1 (separate rights): post-cutoff increase opens despite prior islah",
+      "input": {
+        "regime": "hmk_109_4_law7589",
+        "reading": "separateStatutoryRights",
+        "filingForm": "partialM109",
+        "actionKind": "m109_4Increase",
+        "filingDate": "2026-05-01",
+        "actDate": "2026-08-10",
+        "evaluationDate": "2026-08-10",
+        "actCompletedBefore7589Cutoff": "no",
+        "priorIslahCountByParty": 1
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "disposition": "pre7589PartialM109ImmediateM448",
+          "legacyM107Allowed": false,
+          "m109_4Available": true,
+          "verdictStatus": "sat"
+        },
+        "classification": "outcome_changed",
+        "m448Outcome": "newProceduralRuleAppliesImmediately",
+        "new": {
+          "disposition": "post7589PartialM109WithM109_4",
+          "legacyM107Allowed": false,
+          "m109_4Available": true,
+          "verdictStatus": "sat"
+        },
+        "old": {
+          "disposition": "pre7589PartialM109LegacyPhase",
+          "legacyM107Allowed": false,
+          "m109_4Available": false,
+          "verdictStatus": "viol"
+        }
+      }
+    },
+    {
+      "id": "WIT-HMK-04",
+      "regime": "hmk_109_4_law7589",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "unchanged",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_hmk_04_m109_4_shared_budget_unchanged",
+      "statuteRef": "6100 HMK m. 109/4 + m. 176/2 (ortak butce yorum varsayimi)",
+      "titleTr": "HMK m. 109/4 (ortak butce yorumu): Ayni olayda onceki islah artirimi engeller",
+      "titleEn": "HMK Art. 109/4 (shared budget reading): prior islah blocks increase in identical facts",
+      "input": {
+        "regime": "hmk_109_4_law7589",
+        "reading": "sharedBudget",
+        "filingForm": "partialM109",
+        "actionKind": "m109_4Increase",
+        "filingDate": "2026-05-01",
+        "actDate": "2026-08-10",
+        "evaluationDate": "2026-08-10",
+        "actCompletedBefore7589Cutoff": "no",
+        "priorIslahCountByParty": 1
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "disposition": "pre7589PartialM109ImmediateM448",
+          "legacyM107Allowed": false,
+          "m109_4Available": false,
+          "verdictStatus": "viol"
+        },
+        "classification": "unchanged",
+        "m448Outcome": "newProceduralRuleAppliesImmediately",
+        "new": {
+          "disposition": "post7589PartialM109WithM109_4",
+          "legacyM107Allowed": false,
+          "m109_4Available": false,
+          "verdictStatus": "viol"
+        },
+        "old": {
+          "disposition": "pre7589PartialM109LegacyPhase",
+          "legacyM107Allowed": false,
+          "m109_4Available": false,
+          "verdictStatus": "viol"
+        }
+      }
+    },
+    {
+      "id": "WIT-INFAZ-01",
+      "regime": "infaz_5275_law7242_and_7550",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "outcome_changed",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_infaz_01_law7242_gecici6_cutoff_included",
+      "statuteRef": "5275 m. 107/2 + Gecici m. 6/1 (7242 s.K., 30.03.2020 suc tarihi siniri)",
+      "titleTr": "5275 + 7242 (30.03.2020 dahil): 10 yil genel sucta net kurum 2.068'den 730 gune iner",
+      "titleEn": "5275 + Law 7242 (2020-03-30 inclusive): 10y general offense net prison drops 2,068 -> 730 days",
+      "input": {
+        "regime": "infaz_5275_law7242_and_7550",
+        "transition": "law7242",
+        "sentenceKind": "determinate",
+        "sentenceDays": 3650,
+        "offense": "general",
+        "offenseDate": "2020-03-30",
+        "evaluationDate": "2020-04-15",
+        "recidivism": "none"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "appliedDsDays": 1095,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 1825,
+          "gecici6Applied": true,
+          "law7550FloorApplied": false,
+          "netPrisonDays": 730
+        },
+        "classification": "outcome_changed",
+        "new": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 1825,
+          "gecici6Applied": false,
+          "law7550FloorApplied": false,
+          "netPrisonDays": 1460
+        },
+        "old": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2433,
+          "gecici6Applied": false,
+          "law7550FloorApplied": false,
+          "netPrisonDays": 2068
+        }
+      }
+    },
+    {
+      "id": "WIT-INFAZ-02",
+      "regime": "infaz_5275_law7242_and_7550",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "outcome_changed",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_infaz_02_law7242_after_gecici6_cutoff",
+      "statuteRef": "5275 m. 107/2 + Gecici m. 6/1 (31.03.2020, 1 gunle 3 yil DS disi)",
+      "titleTr": "5275 + 7242 (31.03.2020): 1 gun farkla Gecici m. 6 DS kapanir (net 1.460 gun)",
+      "titleEn": "5275 + Law 7242 (2020-03-31): 1 day past Temp. Art. 6 cutoff leaves DS at 1y (net 1,460 days)",
+      "input": {
+        "regime": "infaz_5275_law7242_and_7550",
+        "transition": "law7242",
+        "sentenceKind": "determinate",
+        "sentenceDays": 3650,
+        "offense": "general",
+        "offenseDate": "2020-03-31",
+        "evaluationDate": "2020-04-15",
+        "recidivism": "none"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 1825,
+          "gecici6Applied": false,
+          "law7550FloorApplied": false,
+          "netPrisonDays": 1460
+        },
+        "classification": "outcome_changed",
+        "new": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 1825,
+          "gecici6Applied": false,
+          "law7550FloorApplied": false,
+          "netPrisonDays": 1460
+        },
+        "old": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2433,
+          "gecici6Applied": false,
+          "law7550FloorApplied": false,
+          "netPrisonDays": 2068
+        }
+      }
+    },
+    {
+      "id": "WIT-INFAZ-03",
+      "regime": "infaz_5275_law7242_and_7550",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "unchanged",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_infaz_03_law7242_terrorism_unchanged",
+      "statuteRef": "5275 m. 107 + 3713 TMK m. 17 (7242 degisimsizlik kontrolu)",
+      "titleTr": "5275 kontrolu: Yetiskin 3713 teror sucunda 7242 CR/DS/net suresini degistirmez",
+      "titleEn": "5275 control: Adult Art. 3713 terrorism 3/4 CR & net prison invariant across Law 7242",
+      "input": {
+        "regime": "infaz_5275_law7242_and_7550",
+        "transition": "law7242",
+        "sentenceKind": "determinate",
+        "sentenceDays": 3650,
+        "offense": "terrorism3713",
+        "offenseDate": "2020-03-30",
+        "evaluationDate": "2020-04-15",
+        "recidivism": "none"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2737,
+          "gecici6Applied": false,
+          "law7550FloorApplied": false,
+          "netPrisonDays": 2372
+        },
+        "classification": "unchanged",
+        "new": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2737,
+          "gecici6Applied": false,
+          "law7550FloorApplied": false,
+          "netPrisonDays": 2372
+        },
+        "old": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2737,
+          "gecici6Applied": false,
+          "law7550FloorApplied": false,
+          "netPrisonDays": 2372
+        }
+      }
+    },
+    {
+      "id": "WIT-INFAZ-04",
+      "regime": "infaz_5275_law7242_and_7550",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "outcome_changed",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_infaz_04_law7550_second_recidivism_unlocked",
+      "statuteRef": "5275 m. 108/3 (7550/14 md., RG 04.06.2025)",
+      "titleTr": "5275 m. 108/3 (7550/14): 2. tekerrurde yasak olan kosullu saliverilme 3/4 ile acilir",
+      "titleEn": "5275 Art. 108/3 (Law 7550/14): 2nd recidivism unlocks 3/4 conditional release",
+      "input": {
+        "regime": "infaz_5275_law7242_and_7550",
+        "transition": "law7550",
+        "sentenceKind": "determinate",
+        "sentenceDays": 3650,
+        "offense": "general",
+        "offenseDate": "2024-01-10",
+        "evaluationDate": "2025-06-04",
+        "recidivism": "second"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2737,
+          "gecici6Applied": false,
+          "law7550FloorApplied": false,
+          "netPrisonDays": 2372
+        },
+        "classification": "outcome_changed",
+        "new": {
+          "appliedDsDays": 365,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2737,
+          "gecici6Applied": false,
+          "law7550FloorApplied": true,
+          "netPrisonDays": 2372
+        },
+        "old": {
+          "appliedDsDays": 0,
+          "conditionalReleaseBarred": true,
+          "conditionalReleaseCreditDays": 0,
+          "gecici6Applied": false,
+          "law7550FloorApplied": false,
+          "netPrisonDays": 0
+        }
+      }
+    },
+    {
+      "id": "WIT-INFAZ-05",
+      "regime": "infaz_5275_law7242_and_7550",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "transitional_protected",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_infaz_05_law7550_floor_transitional_protected",
+      "statuteRef": "5275 m. 105/A f.1 + Gecici m. 11 (7550/13 md., RG 04.06.2025)",
+      "titleTr": "5275 Gecici m. 11 (7550/13): 03.06.2025 sucu yeni 1/10 kurum tabanindan korunur",
+      "titleEn": "5275 Temp. Art. 11 (Law 7550/13): 2025-06-03 offense exempt from new 1/10 prison floor",
+      "input": {
+        "regime": "infaz_5275_law7242_and_7550",
+        "transition": "law7550",
+        "sentenceKind": "determinate",
+        "sentenceDays": 365,
+        "offense": "general",
+        "offenseDate": "2025-06-03",
+        "evaluationDate": "2025-06-04",
+        "recidivism": "none"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "appliedDsDays": 182,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 182,
+          "gecici6Applied": false,
+          "law7550FloorApplied": false,
+          "netPrisonDays": 0
+        },
+        "classification": "transitional_protected",
+        "new": {
+          "appliedDsDays": 163,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 182,
+          "gecici6Applied": false,
+          "law7550FloorApplied": true,
+          "netPrisonDays": 19
+        },
+        "old": {
+          "appliedDsDays": 182,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 182,
+          "gecici6Applied": false,
+          "law7550FloorApplied": false,
+          "netPrisonDays": 0
+        }
+      }
+    },
+    {
+      "id": "WIT-EMEK-01",
+      "regime": "emeklilik_5510_law7438_eyt_and_7538",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "outcome_changed",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_emek_01_eyt_outcome_changed",
+      "statuteRef": "5510 Gecici m. 95 (7438/1 md. EYT, RG 03.03.2023)",
+      "titleTr": "5510 EYT (7438/1): 03.03.2023 talebinde 55 yas engeli kalkar ve hak dogar",
+      "titleEn": "5510 EYT (Law 7438/1): 2023-03-03 claim lifts 55-year age bar into immediate eligibility",
+      "input": {
+        "regime": "emeklilik_5510_law7438_eyt_and_7538",
+        "transition": "law7438_eyt",
+        "gender": "female",
+        "birthDate": "1978-05-10",
+        "firstInsuranceDate": "1998-06-01",
+        "firstEntryStatus": "s4a",
+        "lastStatus": "s4a",
+        "path": "full",
+        "last7y4a": 2520,
+        "total4a": 6000,
+        "premiumFulfillmentDate": "2022-01-01",
+        "claimDate": "2023-03-03"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "eligibleNow": true,
+          "eytApplies": true,
+          "outcomeKind": "computed",
+          "pre7538TaxRegimeApplied": false,
+          "requiredInsuranceYears": 20,
+          "requiredPremiumDays": 5975,
+          "statutoryAgeYears": null
+        },
+        "classification": "outcome_changed",
+        "new": {
+          "eligibleNow": true,
+          "eytApplies": true,
+          "outcomeKind": "computed",
+          "pre7538TaxRegimeApplied": false,
+          "requiredInsuranceYears": 20,
+          "requiredPremiumDays": 5975,
+          "statutoryAgeYears": null
+        },
+        "old": {
+          "eligibleNow": false,
+          "eytApplies": false,
+          "outcomeKind": "computed",
+          "pre7538TaxRegimeApplied": false,
+          "requiredInsuranceYears": 20,
+          "requiredPremiumDays": 5975,
+          "statutoryAgeYears": 55
+        }
+      }
+    },
+    {
+      "id": "WIT-EMEK-02",
+      "regime": "emeklilik_5510_law7438_eyt_and_7538",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "transitional_protected",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_emek_02_eyt_pre_effective_date",
+      "statuteRef": "5510 Gecici m. 95 (02.03.2023, EYT yururlugunden 1 gun once)",
+      "titleTr": "5510 EYT sinir kontrolu: 02.03.2023 talebi eski yas sartina tabi kalir",
+      "titleEn": "5510 EYT boundary control: 2023-03-02 claim remains under pre-EYT age bar",
+      "input": {
+        "regime": "emeklilik_5510_law7438_eyt_and_7538",
+        "transition": "law7438_eyt",
+        "gender": "female",
+        "birthDate": "1978-05-10",
+        "firstInsuranceDate": "1998-06-01",
+        "firstEntryStatus": "s4a",
+        "lastStatus": "s4a",
+        "path": "full",
+        "last7y4a": 2520,
+        "total4a": 6000,
+        "premiumFulfillmentDate": "2022-01-01",
+        "claimDate": "2023-03-02"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "eligibleNow": false,
+          "eytApplies": false,
+          "outcomeKind": "computed",
+          "pre7538TaxRegimeApplied": false,
+          "requiredInsuranceYears": 20,
+          "requiredPremiumDays": 5975,
+          "statutoryAgeYears": 55
+        },
+        "classification": "transitional_protected",
+        "new": {
+          "eligibleNow": true,
+          "eytApplies": true,
+          "outcomeKind": "computed",
+          "pre7538TaxRegimeApplied": false,
+          "requiredInsuranceYears": 20,
+          "requiredPremiumDays": 5975,
+          "statutoryAgeYears": null
+        },
+        "old": {
+          "eligibleNow": false,
+          "eytApplies": false,
+          "outcomeKind": "computed",
+          "pre7538TaxRegimeApplied": false,
+          "requiredInsuranceYears": 20,
+          "requiredPremiumDays": 5975,
+          "statutoryAgeYears": 55
+        }
+      }
+    },
+    {
+      "id": "WIT-EMEK-03",
+      "regime": "emeklilik_5510_law7438_eyt_and_7538",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "outcome_changed",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_emek_03_law7538_disability_outcome_changed",
+      "statuteRef": "5510 m. 28/5 + 7538/14 md. (RG 15.01.2025)",
+      "titleTr": "5510 7538/14: 15.01.2025'te 4/a engellilikte vergi indirimi engeli kalkar",
+      "titleEn": "5510 Law 7538/14: 2025-01-15 claim removes 4/a disability tax-deduction prerequisite",
+      "input": {
+        "regime": "emeklilik_5510_law7438_eyt_and_7538",
+        "transition": "law7538_disability",
+        "gender": "male",
+        "birthDate": "1980-01-01",
+        "firstInsuranceDate": "2004-06-01",
+        "firstEntryStatus": "s4a",
+        "lastStatus": "s4a",
+        "path": "disability40to49",
+        "hasTaxDeductionRight": false,
+        "last7y4a": 2520,
+        "total4a": 4500,
+        "premiumFulfillmentDate": "2024-01-01",
+        "claimDate": "2025-01-15"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "eligibleNow": true,
+          "eytApplies": false,
+          "outcomeKind": "computed",
+          "pre7538TaxRegimeApplied": false,
+          "requiredInsuranceYears": 18,
+          "requiredPremiumDays": 4100,
+          "statutoryAgeYears": null
+        },
+        "classification": "outcome_changed",
+        "new": {
+          "eligibleNow": true,
+          "eytApplies": false,
+          "outcomeKind": "computed",
+          "pre7538TaxRegimeApplied": false,
+          "requiredInsuranceYears": 18,
+          "requiredPremiumDays": 4100,
+          "statutoryAgeYears": null
+        },
+        "old": {
+          "eligibleNow": false,
+          "eytApplies": false,
+          "outcomeKind": "needsTaxDeductionRight",
+          "pre7538TaxRegimeApplied": true,
+          "requiredInsuranceYears": 20,
+          "requiredPremiumDays": 4400,
+          "statutoryAgeYears": null
+        }
+      }
+    },
+    {
+      "id": "WIT-EMEK-04",
+      "regime": "emeklilik_5510_law7438_eyt_and_7538",
+      "changeKind": "statutory_transitional_rule",
+      "classification": "unchanged",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_emek_04_2024_subsidy_non_change_control",
+      "statuteRef": "5510 Gecici m. 95 (2024 isveren prim destegi degisimsizlik kontrolu)",
+      "titleTr": "5510 kontrolu: 2024 Gecici m. 95 duzenlemesi emeklilik yasi ve hakkini degistirmez",
+      "titleEn": "5510 control: 2024 Temp. Art. 95 employer-subsidy change leaves retirement eligibility invariant",
+      "input": {
+        "regime": "emeklilik_5510_law7438_eyt_and_7538",
+        "transition": "law2024_gecici95_control",
+        "gender": "female",
+        "birthDate": "1978-05-10",
+        "firstInsuranceDate": "1998-06-01",
+        "firstEntryStatus": "s4a",
+        "lastStatus": "s4a",
+        "path": "full",
+        "last7y4a": 2520,
+        "total4a": 6000,
+        "premiumFulfillmentDate": "2022-01-01",
+        "claimDate": "2024-09-02"
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "eligibleNow": true,
+          "eytApplies": true,
+          "outcomeKind": "computed",
+          "pre7538TaxRegimeApplied": false,
+          "requiredInsuranceYears": 20,
+          "requiredPremiumDays": 5975,
+          "statutoryAgeYears": null
+        },
+        "classification": "unchanged",
+        "new": {
+          "eligibleNow": true,
+          "eytApplies": true,
+          "outcomeKind": "computed",
+          "pre7538TaxRegimeApplied": false,
+          "requiredInsuranceYears": 20,
+          "requiredPremiumDays": 5975,
+          "statutoryAgeYears": null
+        },
+        "old": {
+          "eligibleNow": true,
+          "eytApplies": true,
+          "outcomeKind": "computed",
+          "pre7538TaxRegimeApplied": false,
+          "requiredInsuranceYears": 20,
+          "requiredPremiumDays": 5975,
+          "statutoryAgeYears": null
+        }
+      }
+    },
+    {
+      "id": "WIT-GVK-01",
+      "regime": "gvk_193_m23_18_2025_vs_2026",
+      "changeKind": "annual_tariff_parameter_update",
+      "classification": "outcome_changed",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_gvk_01_2025_vs_2026_min_wage_band",
+      "statuteRef": "193 GVK m. 103 + m. 23/18 (2025 vs 2026 yillik tarife parametre guncellemesi)",
+      "titleTr": "193 GVK (yillik tarife): 300.000 TL ucrette vergi 6.949 TL'den 0 TL'ye duser",
+      "titleEn": "193 GVK (annual tariff update): 300,000 TRY wage tax drops 6,949 -> 0 TRY in 2026",
+      "input": {
+        "regime": "gvk_193_m23_18_2025_vs_2026",
+        "annualTaxBase": 300000,
+        "isWageIncome": true,
+        "isHighestWageEmployer": true,
+        "taxYear": 2026
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "exemptionTax": 50500,
+          "grossTax": 50500,
+          "netAfterTax": 300000,
+          "payableTax": 0
+        },
+        "classification": "outcome_changed",
+        "new": {
+          "exemptionTax": 50500,
+          "grossTax": 50500,
+          "netAfterTax": 300000,
+          "payableTax": 0
+        },
+        "old": {
+          "exemptionTax": 45151,
+          "grossTax": 52100,
+          "netAfterTax": 293051,
+          "payableTax": 6949
+        },
+        "taxYear": 2026
+      }
+    },
+    {
+      "id": "WIT-GVK-02",
+      "regime": "gvk_193_m23_18_2025_vs_2026",
+      "changeKind": "annual_tariff_parameter_update",
+      "classification": "outcome_changed",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_gvk_02_2025_vs_2026_upper_bracket",
+      "statuteRef": "193 GVK m. 103 + m. 23/18 (2025 vs 2026 yillik tarife parametre guncellemesi)",
+      "titleTr": "193 GVK (yillik tarife): 1.200.000 TL ucrette vergi 247.849 TL'den 228.619 TL'ye duser",
+      "titleEn": "193 GVK (annual tariff update): 1,200,000 TRY wage tax drops 247,849 -> 228,619 TRY in 2026",
+      "input": {
+        "regime": "gvk_193_m23_18_2025_vs_2026",
+        "annualTaxBase": 1200000,
+        "isWageIncome": true,
+        "isHighestWageEmployer": true,
+        "taxYear": 2026
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "exemptionTax": 57881,
+          "grossTax": 286500,
+          "netAfterTax": 971381,
+          "payableTax": 228619
+        },
+        "classification": "outcome_changed",
+        "new": {
+          "exemptionTax": 57881,
+          "grossTax": 286500,
+          "netAfterTax": 971381,
+          "payableTax": 228619
+        },
+        "old": {
+          "exemptionTax": 45151,
+          "grossTax": 293000,
+          "netAfterTax": 952151,
+          "payableTax": 247849
+        },
+        "taxYear": 2026
+      }
+    },
+    {
+      "id": "WIT-GVK-03",
+      "regime": "gvk_193_m23_18_2025_vs_2026",
+      "changeKind": "annual_tariff_parameter_update",
+      "classification": "unchanged",
+      "leanTheorem": "TrLaw.TemporalWitnesses.witness_gvk_03_2025_vs_2026_first_bracket_unchanged",
+      "statuteRef": "193 GVK m. 103 (%15 ilk dilim degisimsizlik kontrolu)",
+      "titleTr": "193 GVK kontrolu: 150.000 TL ucret disi gelirde 2025 ve 2026 vergisi ayni (22.500 TL)",
+      "titleEn": "193 GVK control: 150,000 TRY non-wage tax invariant at 22,500 TRY across 2025-2026",
+      "input": {
+        "regime": "gvk_193_m23_18_2025_vs_2026",
+        "annualTaxBase": 150000,
+        "isWageIncome": false,
+        "isHighestWageEmployer": false,
+        "taxYear": 2026
+      },
+      "tripleOutcome": {
+        "applicable": {
+          "exemptionTax": 0,
+          "grossTax": 22500,
+          "netAfterTax": 127500,
+          "payableTax": 22500
+        },
+        "classification": "unchanged",
+        "new": {
+          "exemptionTax": 0,
+          "grossTax": 22500,
+          "netAfterTax": 127500,
+          "payableTax": 22500
+        },
+        "old": {
+          "exemptionTax": 0,
+          "grossTax": 22500,
+          "netAfterTax": 127500,
+          "payableTax": 22500
+        },
+        "taxYear": 2026
+      }
+    }
+  ],
+  "z3SynthesizedWitnesses": [
+    {
+      "id": "Z3-SYNTH-TCK-MIN-THRESHOLD",
+      "regime": "tck_31_law5377_and_7593",
+      "objective": "Minimal baseDays where Law 7593/2 ordinary cap strictly exceeds Law 5377/5 (15-17 age group)",
+      "synthesizedInput": {
+        "regime": "tck_31_law5377_and_7593",
+        "transition": "law7593_2026",
+        "baseDays": 6572,
+        "age": 15,
+        "offense": "digerSuc",
+        "culpability12to14": "present",
+        "judgeAppliesM31F4": false,
+        "offenseDate": "2026-08-18",
+        "decisionDate": "2026-10-01"
+      },
+      "leanVerifiedResult": {
+        "applicable": {
+          "days": 4381,
+          "kind": "computed"
+        },
+        "appliedVersion": "v2026_7593",
+        "classification": "outcome_changed",
+        "harsherBlockedByM7_2": false,
+        "new": {
+          "days": 4381,
+          "kind": "computed"
+        },
+        "old": {
+          "days": 4380,
+          "kind": "computed"
+        }
+      },
+      "finding": "Exact Z3 minimum = 6572 days (6571*2/3 = 4380 = 12y cap; 6572*2/3 = 4381 > 4380)."
+    },
+    {
+      "id": "Z3-SYNTH-INFAZ-FLOOR-DIV-BOUNDARY",
+      "regime": "infaz_5275_law7242_and_7550",
+      "objective": "Exact integer floor-division boundary where 1/2 equals 2/3 for days >= 3 (days=4)",
+      "synthesizedInput": {
+        "regime": "infaz_5275_law7242_and_7550",
+        "transition": "law7242",
+        "sentenceKind": "determinate",
+        "sentenceDays": 4,
+        "offense": "general",
+        "offenseDate": "2020-04-15",
+        "evaluationDate": "2020-04-15",
+        "recidivism": "none"
+      },
+      "leanVerifiedResult": {
+        "applicable": {
+          "appliedDsDays": 2,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2,
+          "gecici6Applied": false,
+          "law7550FloorApplied": false,
+          "netPrisonDays": 0
+        },
+        "classification": "unchanged",
+        "new": {
+          "appliedDsDays": 2,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2,
+          "gecici6Applied": false,
+          "law7550FloorApplied": false,
+          "netPrisonDays": 0
+        },
+        "old": {
+          "appliedDsDays": 2,
+          "conditionalReleaseBarred": false,
+          "conditionalReleaseCreditDays": 2,
+          "gecici6Applied": false,
+          "law7550FloorApplied": false,
+          "netPrisonDays": 0
+        }
+      },
+      "finding": "Min strict reduction day = 3; floor-div tie at days = 4 (both yield CR=2 days), matching Lean universal theorem bound days >= 5."
+    },
+    {
+      "id": "Z3-SYNTH-GVK-ZERO-TAX-THRESHOLD",
+      "regime": "gvk_193_m23_18_2025_vs_2026",
+      "objective": "Minimal wage base where 2025 payableTax > 0 while 2026 payableTax == 0",
+      "synthesizedInput": {
+        "regime": "gvk_193_m23_18_2025_vs_2026",
+        "annualTaxBase": 265260,
+        "isWageIncome": true,
+        "isHighestWageEmployer": true,
+        "taxYear": 2026
+      },
+      "leanVerifiedResult": {
+        "applicable": {
+          "exemptionTax": 43552,
+          "grossTax": 43552,
+          "netAfterTax": 265260,
+          "payableTax": 0
+        },
+        "classification": "outcome_changed",
+        "new": {
+          "exemptionTax": 43552,
+          "grossTax": 43552,
+          "netAfterTax": 265260,
+          "payableTax": 0
+        },
+        "old": {
+          "exemptionTax": 45151,
+          "grossTax": 45152,
+          "netAfterTax": 265259,
+          "payableTax": 1
+        },
+        "taxYear": 2026
+      },
+      "finding": "Exact Z3 minimum = 265260 TL (2025 payable=1 TL, 2026 payable=0 TL)."
+    },
+    {
+      "id": "Z3-SYNTH-GVK-MAX-ZERO-TAX-SAVING",
+      "regime": "gvk_193_m23_18_2025_vs_2026",
+      "objective": "Maximum tax saving within the 2026 zero-tax minimum-wage exemption band (<= 336,906 TL)",
+      "synthesizedInput": {
+        "regime": "gvk_193_m23_18_2025_vs_2026",
+        "annualTaxBase": 336904,
+        "isWageIncome": true,
+        "isHighestWageEmployer": true,
+        "taxYear": 2026
+      },
+      "leanVerifiedResult": {
+        "applicable": {
+          "exemptionTax": 57880,
+          "grossTax": 57880,
+          "netAfterTax": 336904,
+          "payableTax": 0
+        },
+        "classification": "outcome_changed",
+        "new": {
+          "exemptionTax": 57880,
+          "grossTax": 57880,
+          "netAfterTax": 336904,
+          "payableTax": 0
+        },
+        "old": {
+          "exemptionTax": 45151,
+          "grossTax": 59964,
+          "netAfterTax": 322091,
+          "payableTax": 14813
+        },
+        "taxYear": 2026
+      },
+      "finding": "Exact Z3 maximum at 336904 TL: 2025 payable=14813 TL -> 2026 payable=0 TL."
+    }
+  ],
+  "faultInjectionAudit": {
+    "mutationsCaught": 5,
+    "mutationsTotal": 5,
+    "mutations": [
+      {
+        "id": "MUT-01-TCK-5377-CAP-12Y-TO-15Y",
+        "exitCode": 2,
+        "mismatchCount": 2
+      },
+      {
+        "id": "MUT-02-HMK-DROP-GECICI-1-10",
+        "exitCode": 2,
+        "mismatchCount": 2
+      },
+      {
+        "id": "MUT-03-INFAZ-SHIFT-GECICI6-CUTOFF",
+        "exitCode": 2,
+        "mismatchCount": 2
+      },
+      {
+        "id": "MUT-04-EMEK-SHIFT-EYT-DATE",
+        "exitCode": 2,
+        "mismatchCount": 3
+      },
+      {
+        "id": "MUT-05-GVK-STALE-2025-MIN-WAGE",
+        "exitCode": 2,
+        "mismatchCount": 2
+      }
+    ],
+    "invalidRejected": 15,
+    "invalidTotal": 15,
+    "invalidInputs": [
+      {
+        "id": "INV-01-NON-LEAP-FEB29",
+        "exitCode": 1,
+        "error": "invalid_calendar_date:offenseDate:2023-02-29"
+      },
+      {
+        "id": "INV-02-REVERSED-TCK-DATES",
+        "exitCode": 1,
+        "error": "invalid_date_range:decisionDate_before_offenseDate"
+      },
+      {
+        "id": "INV-03-REVERSED-HMK-DATES",
+        "exitCode": 1,
+        "error": "invalid_date_range:expected_filingDate_le_actDate_le_evaluationDate"
+      },
+      {
+        "id": "INV-04-UNKNOWN-ENUM",
+        "exitCode": 1,
+        "error": "invalid_infaz_offense:fabricatedOffense"
+      },
+      {
+        "id": "INV-05-INVALID-GVK-YEAR",
+        "exitCode": 1,
+        "error": "invalid_tax_year:2024:expected_2025_or_2026"
+      },
+      {
+        "id": "INV-06-MISSING-REQUIRED",
+        "exitCode": 1,
+        "error": "missing_required_field:isWageIncome"
+      },
+      {
+        "id": "INV-07-HMK-M448-CONTRADICTION",
+        "exitCode": 1,
+        "error": "invalid_chronology:hmk_m448_act_completed_before_cutoff_contradicts_post_cutoff_act_date"
+      },
+      {
+        "id": "INV-08-EMEK-PRE-BIRTH-FULFILLMENT",
+        "exitCode": 1,
+        "error": "invalid_date_range:expected_birthDate_le_firstInsuranceDate_le_premiumFulfillmentDate_le_claimDate"
+      },
+      {
+        "id": "INV-09-EMEK-FULFILLMENT-AFTER-CLAIM",
+        "exitCode": 1,
+        "error": "invalid_date_range:expected_birthDate_le_firstInsuranceDate_le_premiumFulfillmentDate_le_claimDate"
+      },
+      {
+        "id": "INV-10-EMPTY-EXPECTED-OBJECT",
+        "exitCode": 1,
+        "error": "empty_expected_object"
+      },
+      {
+        "id": "INV-11-PRE-5237-TCK-DATE",
+        "exitCode": 1,
+        "error": "out_of_scope_pre_5237_offense_date:requires_ge_2005_06_01"
+      },
+      {
+        "id": "INV-12-TCK-TRANSITION-SCOPE-MISMATCH",
+        "exitCode": 1,
+        "error": "transition_scope_mismatch:law7593_2026_requires_offenseDate_ge_2005_07_08"
+      },
+      {
+        "id": "INV-13-UNKNOWN-TOPLEVEL-KEY",
+        "exitCode": 1,
+        "error": "unknown_or_unsupported_field:gecici10Path"
+      },
+      {
+        "id": "INV-14-BATCH-EXTRA-TOPLEVEL-KEY",
+        "exitCode": 1,
+        "error": "unknown_or_unsupported_field:gecici10Path"
+      },
+      {
+        "id": "INV-15-BATCH-TOPLEVEL-EXPECTED",
+        "exitCode": 1,
+        "error": "unknown_or_unsupported_field:expected"
+      }
+    ]
+  },
+  "threeWayOracleAudit": {
+    "goldenVerifyPassed": true,
+    "tsDirectWitnessChecks": 16,
+    "tsCheckedIds": [
+      "WIT-TCK-01",
+      "WIT-TCK-02",
+      "WIT-TCK-03",
+      "WIT-TCK-04",
+      "WIT-INFAZ-01",
+      "WIT-INFAZ-02",
+      "WIT-INFAZ-03",
+      "WIT-INFAZ-04",
+      "WIT-INFAZ-05",
+      "WIT-EMEK-01",
+      "WIT-EMEK-02",
+      "WIT-EMEK-03",
+      "WIT-EMEK-04",
+      "WIT-GVK-01",
+      "WIT-GVK-02",
+      "WIT-GVK-03"
+    ]
+  }
+}

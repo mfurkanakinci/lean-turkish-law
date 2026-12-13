@@ -1,33 +1,33 @@
 {
   "auditedDate": "2026-12-13",
   "leanVersion": "4.36.0",
-  "totalPublicTheorems": 1585,
-  "axiomCleanTheorems": 1585,
-  "zeroAxiomTheorems": 106,
+  "totalPublicTheorems": 1630,
+  "axiomCleanTheorems": 1630,
+  "zeroAxiomTheorems": 116,
   "allowedAxioms": [
     "Classical.choice",
     "Quot.sound",
     "propext"
   ],
   "axiomUsageCounts": {
-    "propext": 1479,
-    "Classical.choice": 241,
-    "Quot.sound": 414
+    "propext": 1514,
+    "Classical.choice": 242,
+    "Quot.sound": 426
   },
   "sorryCount": 0,
   "nativeDecideCount": 0,
   "customAxiomCount": 0,
   "threeLayerBreakdown": {
-    "executableUniversalInvariants": 106,
+    "executableUniversalInvariants": 112,
     "executableConcreteDecideChecks": 49,
-    "executableTotal": 155,
+    "executableTotal": 161,
     "reasoningUniversalInvariants": 948,
     "reasoningFiniteExhaustive": 109,
     "reasoningConcreteDecideChecks": 253,
     "reasoningTotal": 1310,
-    "graphAuditUniversalInvariants": 77,
-    "graphAuditConcreteDecideChecks": 43,
-    "graphAuditTotal": 120,
+    "graphAuditUniversalInvariants": 91,
+    "graphAuditConcreteDecideChecks": 68,
+    "graphAuditTotal": 159,
     "compileTimeExamples": 119,
     "fullCorpusRuntimeLinterNote": "TrLaw.FullCorpus (35,025 nodes) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems."
   },
@@ -106,8 +106,8 @@
     },
     {
       "module": "TrLaw.Codes.Tck5237",
-      "theoremCount": 19,
-      "universalCount": 17,
+      "theoremCount": 25,
+      "universalCount": 23,
       "finiteExhaustiveCount": 0,
       "concreteDecideCount": 2,
       "exampleCount": 1
@@ -366,6 +366,22 @@
       "universalCount": 3,
       "finiteExhaustiveCount": 0,
       "concreteDecideCount": 9,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.TemporalDiff",
+      "theoremCount": 2,
+      "universalCount": 2,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 0,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.TemporalWitnesses",
+      "theoremCount": 37,
+      "universalCount": 12,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 25,
       "exampleCount": 0
     },
     {

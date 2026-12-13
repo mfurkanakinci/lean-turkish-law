@@ -953,11 +953,11 @@ export const LAW_7593_EFFECTIVE_ISO = '2026-08-18';
 export function tck31VersionLabelTr(ver: Tck31Version): string {
   switch (ver) {
     case 'v2005_original':
-      return '2005 ilk metni (1/6/2005 - 7/7/2005, 7/12 yıl tavan)';
+      return '2005 ilk metni (1/6/2005 - 7/7/2005, 6/8 yıl tavan)';
     case 'v2005_5377':
-      return '5377 sayılı Kanun dönemi (8/7/2005 - 17/8/2026, 9/15 yıl tavan)';
+      return '5377 sayılı Kanun dönemi (8/7/2005 - 17/8/2026, 7/12 yıl tavan)';
     case 'v2026_7593':
-      return '7593 sayılı Kanun dönemi (RG 18/8/2026 sonrası, m.31/4 dahil)';
+      return '7593 sayılı Kanun dönemi (RG 18/8/2026 sonrası, 9/15 yıl tavan + m.31/4)';
   }
 }
 
@@ -991,11 +991,11 @@ export function computePenaltyDaysForVersion(
   if (params.age < 12) {
     d3 = 0;
   } else if (ver === 'v2005_original') {
+    if (params.age < 15) d3 = Math.min(Math.floor(d2 / 3), 6 * daysPerYear);
+    else if (params.age < 18) d3 = Math.min(Math.floor(d2 / 2), 8 * daysPerYear);
+  } else if (ver === 'v2005_5377') {
     if (params.age < 15) d3 = Math.min(Math.floor(d2 / 2), 7 * daysPerYear);
     else if (params.age < 18) d3 = Math.min(Math.floor((d2 * 2) / 3), 12 * daysPerYear);
-  } else if (ver === 'v2005_5377') {
-    if (params.age < 15) d3 = Math.min(Math.floor(d2 / 2), 9 * daysPerYear);
-    else if (params.age < 18) d3 = Math.min(Math.floor((d2 * 2) / 3), 15 * daysPerYear);
   } else {
     if (params.age < 15) {
       d3 = params.eligibleM31F4
@@ -1033,33 +1033,38 @@ export function computeTck7_2Temporal(params: {
   const offEp = toEpochDay(fromIsoDate(params.offenseDateIso));
   const decEp = toEpochDay(fromIsoDate(params.decisionDateIso));
   const effDecisionIso = decEp < offEp ? params.offenseDateIso : params.decisionDateIso;
+  const effDecEp = decEp < offEp ? offEp : decEp;
 
   const offenseVersion = tck31VersionAt(params.offenseDateIso);
   const decisionVersion = tck31VersionAt(effDecisionIso);
   const offenseFinalDays = computePenaltyDaysForVersion(offenseVersion, params);
   const decisionFinalDays = computePenaltyDaysForVersion(decisionVersion, params);
 
-  if (decisionFinalDays < offenseFinalDays) {
-    return {
-      offenseVersion,
-      decisionVersion,
-      appliedVersion: decisionVersion,
-      offenseFinalDays,
-      decisionFinalDays,
-      appliedFinalDays: decisionFinalDays,
-      harsherBlockedByM7_2: false,
-      retroactiveMilderApplied: true,
-    };
+  const ep5377 = toEpochDay({ year: 2005, month: 7, day: 8 });
+  const ep7593 = toEpochDay({ year: 2026, month: 8, day: 18 });
+  const rangeVers: Tck31Version[] = [];
+  if (offEp < ep5377) rangeVers.push('v2005_original');
+  if (offEp < ep7593 && ep5377 <= effDecEp) rangeVers.push('v2005_5377');
+  if (ep7593 <= effDecEp) rangeVers.push('v2026_7593');
+
+  let appliedVersion: Tck31Version = offenseVersion;
+  let appliedFinalDays = offenseFinalDays;
+  for (const v of rangeVers) {
+    const d = computePenaltyDaysForVersion(v, params);
+    if (d < appliedFinalDays) {
+      appliedVersion = v;
+      appliedFinalDays = d;
+    }
   }
   return {
     offenseVersion,
     decisionVersion,
-    appliedVersion: offenseVersion,
+    appliedVersion,
     offenseFinalDays,
     decisionFinalDays,
-    appliedFinalDays: offenseFinalDays,
-    harsherBlockedByM7_2: offenseFinalDays < decisionFinalDays,
-    retroactiveMilderApplied: false,
+    appliedFinalDays,
+    harsherBlockedByM7_2: appliedFinalDays < decisionFinalDays,
+    retroactiveMilderApplied: appliedFinalDays < offenseFinalDays,
   };
 }
 

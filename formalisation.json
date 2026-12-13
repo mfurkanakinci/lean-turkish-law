@@ -132,6 +132,22 @@
       "url": "https://www.resmigazete.gov.tr/",
       "retrieved": "2026-12-13",
       "sha256": "72834b8447581a65e36ca2aa4c2c56417966bc384ab53afbbe95e535161fc673"
+    },
+    {
+      "id": "legislative_patch_50_rg_laws",
+      "title": "50 real Official Gazette amending laws benchmark (1,104 amending clauses, 1,137 atomic patch ops, pinned RG SHA-256 digests and independent post-amendment texts; FSEK Art. 31 public-domain official enactments)",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "7db5311d8ed9dcb8f5f2e7f6410d056c91f64c8f0b202043ff72549f90a69d7a",
+      "localFile": "benchmarks/legislative_patch_50_rg_laws.json"
+    },
+    {
+      "id": "statutory_excerpts_fsek31",
+      "title": "Verbatim Official Gazette statutory excerpts (Laws 5237, 7438, 7550, 7589, 7590, 7593; FSEK Art. 31 public-domain official enactments) for offline claim-bundle verbatim substring provenance",
+      "url": "https://www.resmigazete.gov.tr/",
+      "retrieved": "2026-12-13",
+      "sha256": "d69da6c8f926cf8721e3207dc7094a904c77c9f480ed9adf3042fd2c627b5b68",
+      "localFile": "benchmarks/statutory_excerpts_fsek31.json"
     }
   ],
   "levels": [
@@ -147,17 +163,24 @@
     "data": "CC-BY-4.0"
   },
   "metrics": {
-    "publicTheorems": 1630,
-    "zeroAxiomTheorems": 116,
-    "negativeControls": 61,
+    "publicTheorems": 1667,
+    "zeroAxiomTheorems": 118,
+    "negativeControls": 65,
     "statuteTextChecks": 158,
     "historicalRgFirstPrintChecks": 16,
-    "blueprintNodes": 35,
-    "blueprintModules": 45,
+    "blueprintNodes": 38,
+    "blueprintModules": 48,
     "executableEngines": 10,
     "reasoningModules": 19,
     "goldenVectors": 323,
     "externalLegalCases": 47,
-    "temporalDiffParityCases": 1250
+    "temporalDiffParityCases": 1250,
+    "legislativePatchRgLaws": 50,
+    "legislativePatchClauses": 1104,
+    "legislativePatchExactAppliedClauses": 532,
+    "cohortReformsCharacterized": 3,
+    "cohortBoundaryWitnesses": 20,
+    "claimBundlesVerified": 160,
+    "claimBundlesCorruptedRejected": 600
   }
 }

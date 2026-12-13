@@ -90,6 +90,12 @@ INFINITE_PARAM_TYPES = (
     "LapseTriggersM264_4", "ObjectionInputM265",
     "ThresholdEligibilityInput", "ForeignJudgmentRequestInput",
     "RevisionAuFondInput", "ResJudicataTemporalInput",
+    # LegislativePatch, CohortCharacterization, ClaimBundle types
+    "StatuteDoc", "ArticleNode", "ParagraphNode", "InboundCitation",
+    "PatchOp", "PatchOpKind", "OrdinalMapEntry", "PatchTraceEntry",
+    "BrokenCitationFinding", "TckTripleResult", "HmkTripleResult",
+    "EmeklilikTripleResult", "SourceAnchor", "BundleProvenance",
+    "Char", "Array",
 )
 
 FINITE_ONLY_TYPES = (

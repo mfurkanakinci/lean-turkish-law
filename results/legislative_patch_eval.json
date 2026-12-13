@@ -1,0 +1,544 @@
+{
+  "schemaVersion": "1.1.0",
+  "benchmarkFile": "benchmarks/legislative_patch_50_rg_laws.json",
+  "benchmarkSha256": "7db5311d8ed9dcb8f5f2e7f6410d056c91f64c8f0b202043ff72549f90a69d7a",
+  "scopeNote": "Zero-oracle evaluation of TrLaw.LegislativePatch (`lake exe trlaw apply-bill --stdin`) against 50 real Official Gazette (Resmi Gazete) amending laws (2005-2026, FSEK Art. 31 public domain). Target article key and pre-amendment text come from the benchmark record; patch operations are parsed strictly from Official Gazette amending clause text without inspecting expected after-texts. Clauses outside the supported formal grammar (omnibus multi-target articles, bent/sentence/heading compound clauses, tabular annexes) are explicitly classified as unsupportedOp and accounted for separately. Operation-level exact count sums atomic operations inside clauses whose final normalized article text matches the independent after-state verbatim. silentWrongTargetMisapplications is measured live across all applied clauses.",
+  "summary": {
+    "amendingLawsCount": 50,
+    "totalRgClauses": 1104,
+    "uniqueRgClauseTexts": 1019,
+    "totalOperationsAttempted": 1137,
+    "supportedClauses": 554,
+    "supportedAtomicOperations": 587,
+    "unsupportedPlaceholderClauses": 550,
+    "leanAppliedClauses": 536,
+    "leanAppliedOperations": 569,
+    "leanFailClosedRejectedClauses": 18,
+    "exactMatchAppliedClauses": 532,
+    "exactMatchAppliedClauseRate": 0.992537,
+    "exactMatchAppliedOperations": 564,
+    "exactMatchAppliedOperationRate": 0.991213,
+    "appliedTextMismatches": 4,
+    "silentWrongTargetMisapplications": 0,
+    "adversarialSuiteTotal": 39,
+    "adversarialSuitePassed": 39
+  },
+  "supportedOpKindBreakdown": {
+    "addArticle": 275,
+    "appendParagraph": 61,
+    "deletePhrase": 6,
+    "insertParagraphAfter": 3,
+    "insertPhraseAfter": 27,
+    "insertPhraseBefore": 1,
+    "repealArticle": 3,
+    "repealParagraphPreserveSlot": 6,
+    "replaceArticle": 66,
+    "replaceParagraph": 53,
+    "replacePhrase": 86
+  },
+  "unsupportedReasonBreakdown": {
+    "clause_outside_supported_grammar": 343,
+    "compound_or_subparagraph_clause": 98,
+    "embedded_separate_article_in_quote": 1,
+    "embedded_tabular_annex": 1,
+    "omnibus_multi_target_article": 107
+  },
+  "failClosedRejectionBreakdown": {
+    "ambiguous_phrase_match": 2,
+    "duplicate_article_key": 1,
+    "target_article_not_found": 14,
+    "target_paragraph_not_found": 1
+  },
+  "appliedMismatches": [
+    {
+      "amendingLaw": "5728",
+      "amendingArticle": "m-479",
+      "targetArticle": "4628:m-11",
+      "opKinds": [
+        "replaceParagraph"
+      ]
+    },
+    {
+      "amendingLaw": "7251",
+      "amendingArticle": "m-1",
+      "targetArticle": "6100:m-20",
+      "opKinds": [
+        "insertPhraseAfter",
+        "replacePhrase"
+      ]
+    },
+    {
+      "amendingLaw": "7078",
+      "amendingArticle": "m-115",
+      "targetArticle": "4752:m-16",
+      "opKinds": [
+        "replaceParagraph"
+      ]
+    },
+    {
+      "amendingLaw": "7256",
+      "amendingArticle": "m-30",
+      "targetArticle": "4904:m-14",
+      "opKinds": [
+        "repealParagraphPreserveSlot"
+      ]
+    }
+  ],
+  "adversarialSuite": {
+    "total": 39,
+    "passed": 39,
+    "failures": []
+  },
+  "laws": [
+    {
+      "amendingLaw": "6518",
+      "rgDate": "2014-02-19",
+      "rgSayi": "28918",
+      "rgDocSha256": "207aefceb8ad7e2ce1dfd01e77676251d2ccf23981de39a1e716c4fc63fb7bb9",
+      "totalClauses": 50,
+      "supportedClauses": 26,
+      "unsupportedClauses": 24
+    },
+    {
+      "amendingLaw": "5728",
+      "rgDate": "2008-02-08",
+      "rgSayi": "26781",
+      "rgDocSha256": "852eea4f30b003d4c122cac87d0d00f4308508e4ef5559f95d2eff9d6d44772b",
+      "totalClauses": 46,
+      "supportedClauses": 24,
+      "unsupportedClauses": 22
+    },
+    {
+      "amendingLaw": "7251",
+      "rgDate": "2020-07-28",
+      "rgSayi": "31199",
+      "rgDocSha256": "33199f64437d69eb80c85923ae9d67d2c805bfd64ca9be97c2bc9abf9f5c3e7e",
+      "totalClauses": 44,
+      "supportedClauses": 18,
+      "unsupportedClauses": 26
+    },
+    {
+      "amendingLaw": "6552",
+      "rgDate": "2014-09-11",
+      "rgSayi": "29116",
+      "rgDocSha256": "27b7340c32cd079fa74d9edfe5c2ebd076838198c53a0467cbb74307ed6ed405",
+      "totalClauses": 38,
+      "supportedClauses": 30,
+      "unsupportedClauses": 8
+    },
+    {
+      "amendingLaw": "7139",
+      "rgDate": "2018-04-28",
+      "rgSayi": "30405",
+      "rgDocSha256": "4f5b2826d01ceb1e4dc8d7ce4b57e2508f25b2980448d18ba5c71a59161ec589",
+      "totalClauses": 37,
+      "supportedClauses": 7,
+      "unsupportedClauses": 30
+    },
+    {
+      "amendingLaw": "6455",
+      "rgDate": "2013-04-11",
+      "rgSayi": "28615",
+      "rgDocSha256": "b4cee7b9038bc34871f12761ebaf6f445dbe0a31878a69cbc69cd0d951f11ef5",
+      "totalClauses": 35,
+      "supportedClauses": 21,
+      "unsupportedClauses": 14
+    },
+    {
+      "amendingLaw": "7079",
+      "rgDate": "2018-03-08",
+      "rgSayi": "30354",
+      "rgDocSha256": "b6d9db5949770e80aedd9cbd15d23c5c571da0d22d69ac37594e56501bde59c0",
+      "totalClauses": 33,
+      "supportedClauses": 11,
+      "unsupportedClauses": 22
+    },
+    {
+      "amendingLaw": "7039",
+      "rgDate": "2017-11-03",
+      "rgSayi": "30229",
+      "rgDocSha256": "58b2af4482a3b94f923775557408a7c3aef9e92171a94d1b1b9a630cf18c6dc5",
+      "totalClauses": 32,
+      "supportedClauses": 14,
+      "unsupportedClauses": 18
+    },
+    {
+      "amendingLaw": "6545",
+      "rgDate": "2014-06-28",
+      "rgSayi": "29044",
+      "rgDocSha256": "6f9f9c23674be9956244aaa4fa6e2a8bc91679572504d90205ea51412cd8d766",
+      "totalClauses": 31,
+      "supportedClauses": 19,
+      "unsupportedClauses": 12
+    },
+    {
+      "amendingLaw": "7078",
+      "rgDate": "2018-03-08",
+      "rgSayi": "30354",
+      "rgDocSha256": "16d3fe8b6ed6e8594822c3bf0399daa95c23eaebe7203cd1eff8dd588b9cbc2b",
+      "totalClauses": 30,
+      "supportedClauses": 13,
+      "unsupportedClauses": 17
+    },
+    {
+      "amendingLaw": "7242",
+      "rgDate": "2020-04-15",
+      "rgSayi": "31100",
+      "rgDocSha256": "9a20f77e9b1095702afaaaeebefdeddfd59a90297c103da90f391032dc2d8cd8",
+      "totalClauses": 30,
+      "supportedClauses": 13,
+      "unsupportedClauses": 17
+    },
+    {
+      "amendingLaw": "6111",
+      "rgDate": "2011-02-25",
+      "rgSayi": "27857",
+      "rgDocSha256": "28f3ec093417b7fd9e443e1b4d33f5dfc938e4105b9390e7b7fd2b90eae59caf",
+      "totalClauses": 29,
+      "supportedClauses": 12,
+      "unsupportedClauses": 17
+    },
+    {
+      "amendingLaw": "7222",
+      "rgDate": "2020-02-25",
+      "rgSayi": "31050",
+      "rgDocSha256": "22ad8bc9a3ce98694470f9b1459dfd898dfe26e8091582c2bcdd39f8e00098f1",
+      "totalClauses": 29,
+      "supportedClauses": 16,
+      "unsupportedClauses": 13
+    },
+    {
+      "amendingLaw": "7196",
+      "rgDate": "2019-12-24",
+      "rgSayi": "30988",
+      "rgDocSha256": "b9e7e9384a36388fe42eaaba9fd81a7e6dff008ce9729c2671cde4463b56713e",
+      "totalClauses": 27,
+      "supportedClauses": 11,
+      "unsupportedClauses": 16
+    },
+    {
+      "amendingLaw": "7033",
+      "rgDate": "2017-07-01",
+      "rgSayi": "30111",
+      "rgDocSha256": "955587839e7e30f11af5e50c6177f80f0dc234024b7eea232591b808ef79cd96",
+      "totalClauses": 25,
+      "supportedClauses": 12,
+      "unsupportedClauses": 13
+    },
+    {
+      "amendingLaw": "6327",
+      "rgDate": "2012-06-29",
+      "rgSayi": "28338",
+      "rgDocSha256": "43880ac6e8291846a4292ae63cbce080dd50b15fc180cfef5d4a5602a51cabde",
+      "totalClauses": 24,
+      "supportedClauses": 12,
+      "unsupportedClauses": 12
+    },
+    {
+      "amendingLaw": "6537",
+      "rgDate": "2014-05-15",
+      "rgSayi": "29001",
+      "rgDocSha256": "95c7510a27bdc659dad4f417722cbea59feebd8cb6f43c2292b856615957273e",
+      "totalClauses": 23,
+      "supportedClauses": 3,
+      "unsupportedClauses": 20
+    },
+    {
+      "amendingLaw": "7061",
+      "rgDate": "2017-12-05",
+      "rgSayi": "30261",
+      "rgDocSha256": "40e5dab90e178a387fb29c0e724698ed5bad1e89b86e4543bf24103921c7e088",
+      "totalClauses": 23,
+      "supportedClauses": 14,
+      "unsupportedClauses": 9
+    },
+    {
+      "amendingLaw": "7103",
+      "rgDate": "2018-03-27",
+      "rgSayi": "30373",
+      "rgDocSha256": "73553582e90e8d15600c3656b346bf1ef01b15414fa1a63cf84b21086009bc63",
+      "totalClauses": 22,
+      "supportedClauses": 13,
+      "unsupportedClauses": 9
+    },
+    {
+      "amendingLaw": "7445",
+      "rgDate": "2023-04-05",
+      "rgSayi": "32154",
+      "rgDocSha256": "488ef890e2699c75863435a8d6a8820ffb9bc20e6267b994046cdc3f6a5fefb3",
+      "totalClauses": 22,
+      "supportedClauses": 14,
+      "unsupportedClauses": 8
+    },
+    {
+      "amendingLaw": "6495",
+      "rgDate": "2013-08-02",
+      "rgSayi": "28726",
+      "rgDocSha256": "e7cc4c22c8f97e66905aa9bc7c453d2995a40790ffb143d08e27c47a3a0881c6",
+      "totalClauses": 20,
+      "supportedClauses": 13,
+      "unsupportedClauses": 7
+    },
+    {
+      "amendingLaw": "7257",
+      "rgDate": "2020-12-02",
+      "rgSayi": "31322",
+      "rgDocSha256": "478673b4d5726a98575e51e83727dc92a619098f89579d7c9c6888004d1b86b9",
+      "totalClauses": 20,
+      "supportedClauses": 11,
+      "unsupportedClauses": 9
+    },
+    {
+      "amendingLaw": "7420",
+      "rgDate": "2022-11-09",
+      "rgSayi": "32008",
+      "rgDocSha256": "c5d7e239579ab2075fd38e1258bd423f75879a8265f863610bddd603a1ec3f69",
+      "totalClauses": 20,
+      "supportedClauses": 13,
+      "unsupportedClauses": 7
+    },
+    {
+      "amendingLaw": "6337",
+      "rgDate": "2012-07-05",
+      "rgSayi": "28344",
+      "rgDocSha256": "09ec67a2d2718a0fe69e8be8d142c360196f2dd95c2d2b540c7af97baa41a010",
+      "totalClauses": 19,
+      "supportedClauses": 2,
+      "unsupportedClauses": 17
+    },
+    {
+      "amendingLaw": "7262",
+      "rgDate": "2020-12-31",
+      "rgSayi": "31351",
+      "rgDocSha256": "448f29c95d633c981c18f2e3525cfa116f36de47ef4c2dab46bb731d2f46d45b",
+      "totalClauses": 19,
+      "supportedClauses": 9,
+      "unsupportedClauses": 10
+    },
+    {
+      "amendingLaw": "6335",
+      "rgDate": "2012-06-30",
+      "rgSayi": "28339",
+      "rgDocSha256": "f68546f88ecf90add4349acf133fd1cddf596fe59c0ec143bc239c72f165f655",
+      "totalClauses": 17,
+      "supportedClauses": 8,
+      "unsupportedClauses": 9
+    },
+    {
+      "amendingLaw": "6456",
+      "rgDate": "2013-04-18",
+      "rgSayi": "28622",
+      "rgDocSha256": "65f02531eb657a4927a9e19f5197e4446cdaee00865e347d8daa8a20a7272707",
+      "totalClauses": 17,
+      "supportedClauses": 13,
+      "unsupportedClauses": 4
+    },
+    {
+      "amendingLaw": "6745",
+      "rgDate": "2016-09-07",
+      "rgSayi": "29824",
+      "rgDocSha256": "3978f3a18472346497d8d09543445ee02e18260c5b39b4165cd73dad4e668af4",
+      "totalClauses": 17,
+      "supportedClauses": 15,
+      "unsupportedClauses": 2
+    },
+    {
+      "amendingLaw": "7101",
+      "rgDate": "2018-03-15",
+      "rgSayi": "30361",
+      "rgDocSha256": "c3762a822e34ae28f1a0fd53739b2d09bbcf8a81ff4c225e913890db8332291d",
+      "totalClauses": 17,
+      "supportedClauses": 7,
+      "unsupportedClauses": 10
+    },
+    {
+      "amendingLaw": "7256",
+      "rgDate": "2020-11-17",
+      "rgSayi": "31307",
+      "rgDocSha256": "940019768bf172d767157996327889999dc8d7b0cbe1df5bb7180ffbd428c026",
+      "totalClauses": 17,
+      "supportedClauses": 16,
+      "unsupportedClauses": 1
+    },
+    {
+      "amendingLaw": "7343",
+      "rgDate": "2021-11-30",
+      "rgSayi": "31675",
+      "rgDocSha256": "1ea73bd524fb224e2c702c8499bc099fcac8522645e8a8d2a0b31cc6e282465e",
+      "totalClauses": 17,
+      "supportedClauses": 14,
+      "unsupportedClauses": 3
+    },
+    {
+      "amendingLaw": "7418",
+      "rgDate": "2022-10-18",
+      "rgSayi": "31987",
+      "rgDocSha256": "f43700f09c2ff0080598678dfb291c7e49836391867de1520bd70611167c418f",
+      "totalClauses": 17,
+      "supportedClauses": 8,
+      "unsupportedClauses": 9
+    },
+    {
+      "amendingLaw": "5560",
+      "rgDate": "2006-12-19",
+      "rgSayi": "26381",
+      "rgDocSha256": "bb68742e5574df7bbe9623d57d1a7f7aee92039e00d02d0b4d21fcd21e690ba7",
+      "totalClauses": 16,
+      "supportedClauses": 0,
+      "unsupportedClauses": 16
+    },
+    {
+      "amendingLaw": "5917",
+      "rgDate": "2009-07-10",
+      "rgSayi": "27284",
+      "rgDocSha256": "60fbd37e5dd65b9e970edc29864b3a73ba3e92dcb928b8a4155f3284ffab47fe",
+      "totalClauses": 16,
+      "supportedClauses": 7,
+      "unsupportedClauses": 9
+    },
+    {
+      "amendingLaw": "7036",
+      "rgDate": "2017-10-25",
+      "rgSayi": "30221",
+      "rgDocSha256": "4026db2998758c9d521949c47b7f44d7b9851cea513445c3433a3b5dd2ad5e73",
+      "totalClauses": 16,
+      "supportedClauses": 8,
+      "unsupportedClauses": 8
+    },
+    {
+      "amendingLaw": "7073",
+      "rgDate": "2018-03-08",
+      "rgSayi": "30354",
+      "rgDocSha256": "fde3e8a9a799cb0017c52ad874232c03382be03dbc444a6154f96924d88fe6dd",
+      "totalClauses": 16,
+      "supportedClauses": 9,
+      "unsupportedClauses": 7
+    },
+    {
+      "amendingLaw": "7161",
+      "rgDate": "2019-01-18",
+      "rgSayi": "30659",
+      "rgDocSha256": "5def47194dc8bcf0ca86b71ddcccc31dbbe89c6f837f0fca25c722b2279b3145",
+      "totalClauses": 15,
+      "supportedClauses": 10,
+      "unsupportedClauses": 5
+    },
+    {
+      "amendingLaw": "7442",
+      "rgDate": "2023-04-05",
+      "rgSayi": "32154",
+      "rgDocSha256": "687f3f50daec73a410f0b70954a2b238d1f4a6cdbfa87eaa2837c1f5162f4041",
+      "totalClauses": 15,
+      "supportedClauses": 11,
+      "unsupportedClauses": 4
+    },
+    {
+      "amendingLaw": "7521",
+      "rgDate": "2024-07-26",
+      "rgSayi": "32613",
+      "rgDocSha256": "93b882933f04a1ac8cf522f57aa86c2b07d7cfd767ba57043dce884af2b5a6c2",
+      "totalClauses": 15,
+      "supportedClauses": 1,
+      "unsupportedClauses": 14
+    },
+    {
+      "amendingLaw": "5754",
+      "rgDate": "2008-05-08",
+      "rgSayi": "26870",
+      "rgDocSha256": "017b1107f3f00f1c4dc8d6a1b45677e0ea29c0e0b5bad6cfbdede0778ad50697",
+      "totalClauses": 14,
+      "supportedClauses": 6,
+      "unsupportedClauses": 8
+    },
+    {
+      "amendingLaw": "5838",
+      "rgDate": "2009-02-28",
+      "rgSayi": "27155",
+      "rgDocSha256": "2ca959ce4b30996019961d0b2df41d91236bf46527015db54648298df4dd982c",
+      "totalClauses": 14,
+      "supportedClauses": 8,
+      "unsupportedClauses": 6
+    },
+    {
+      "amendingLaw": "7099",
+      "rgDate": "2018-03-10",
+      "rgSayi": "30356",
+      "rgDocSha256": "2bb85e30a5e48c558ce7d6e9f0cb82a4f420391b302668ee3a8863bbe6c54303",
+      "totalClauses": 14,
+      "supportedClauses": 6,
+      "unsupportedClauses": 8
+    },
+    {
+      "amendingLaw": "7226",
+      "rgDate": "2020-03-26",
+      "rgSayi": "31080",
+      "rgDocSha256": "3c77d0a679aed854f8e37fe38cd18d31da34780216da227de1d6ab4f88cb2284",
+      "totalClauses": 14,
+      "supportedClauses": 8,
+      "unsupportedClauses": 6
+    },
+    {
+      "amendingLaw": "7491",
+      "rgDate": "2023-12-28",
+      "rgSayi": "32413",
+      "rgDocSha256": "beea136de21fcedca3d39b4394c5c6273c481dd8d8ede2441d400ac5eda06e05",
+      "totalClauses": 14,
+      "supportedClauses": 10,
+      "unsupportedClauses": 4
+    },
+    {
+      "amendingLaw": "6764",
+      "rgDate": "2016-12-09",
+      "rgSayi": "29913",
+      "rgDocSha256": "d7bd2dcd5e92995473e9195722941af62dabb897ed025966e0164d708f817a91",
+      "totalClauses": 13,
+      "supportedClauses": 7,
+      "unsupportedClauses": 6
+    },
+    {
+      "amendingLaw": "7151",
+      "rgDate": "2018-12-05",
+      "rgSayi": "30616",
+      "rgDocSha256": "a6e7e2d728a7e19b58baa490c84db619a4b68442c4b9e93ad28aacda1517c6bf",
+      "totalClauses": 13,
+      "supportedClauses": 7,
+      "unsupportedClauses": 6
+    },
+    {
+      "amendingLaw": "7164",
+      "rgDate": "2019-02-28",
+      "rgSayi": "30700",
+      "rgDocSha256": "2e46623908fce7ba32e5a1d70dd91dadae6e27547a27ce94e644e49117c478a3",
+      "totalClauses": 13,
+      "supportedClauses": 6,
+      "unsupportedClauses": 7
+    },
+    {
+      "amendingLaw": "7186",
+      "rgDate": "2019-07-19",
+      "rgSayi": "30836",
+      "rgDocSha256": "b1a8609f34ece6f2b46c4283a1b62dbb83f21f075383be55b6ef12526f9540e5",
+      "totalClauses": 13,
+      "supportedClauses": 6,
+      "unsupportedClauses": 7
+    },
+    {
+      "amendingLaw": "7517",
+      "rgDate": "2024-06-28",
+      "rgSayi": "32586",
+      "rgDocSha256": "41817cf31f017166d59252af24ed6d183e79cac8315a6b9db36f4b02fff5206f",
+      "totalClauses": 13,
+      "supportedClauses": 5,
+      "unsupportedClauses": 8
+    },
+    {
+      "amendingLaw": "7576",
+      "rgDate": "2026-03-19",
+      "rgSayi": "33201",
+      "rgDocSha256": "402dd66a6f2a555aa226236395350ba558b10e8fcb2d76c4c4812079b8f8b546",
+      "totalClauses": 13,
+      "supportedClauses": 7,
+      "unsupportedClauses": 6
+    }
+  ]
+}

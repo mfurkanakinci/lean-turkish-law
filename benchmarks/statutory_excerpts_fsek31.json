@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "1.0.0",
+  "license": "Public domain official Turkish enactments (Law No. 5846 FSEK Art. 31)",
+  "source": "Resmi Gazete (resmigazete.gov.tr)",
+  "generatedDate": "2026-12-13",
+  "provisions": [
+    {
+      "provisionRef": "7593:m-2",
+      "law": "7593",
+      "rgDate": "2026-08-18",
+      "rgSayi": "33344",
+      "title": "7593 Çocuk Koruma Kanunu ile Bazı Kanunlarda Değişiklik Yapılmasına Dair Kanun",
+      "rgDocSha256": "6b8b21c7f648b5c1dc888ca28966f24986fa90b3ff499ab3c8ba7dfb27932880",
+      "verbatimText": "**MADDE 2-** 26/9/2004 tarihli ve 5237 sayılı Türk Ceza Kanununun 31 inci maddesinin ikinci fıkrasında yer alan “oniki yıldan onbeş yıla;” ibaresi “onüç yıldan onsekiz yıla;”, “dokuz yıldan onbir yıla” ibaresi “on yıldan oniki yıla”, “yedi yıldan” ibaresi “dokuz yıldan” şeklinde ve üçüncü fıkrasında yer alan “onsekiz yıldan yirmidört yıla;” ibaresi “ondokuz yıldan yirmiyedi yıla;”, “oniki yıldan onbeş yıla” ibaresi “onbeş yıldan onsekiz yıla”, “oniki yıldan fazla” ibaresi “onbeş yıldan fazla” şeklinde değiştirilmiş ve maddeye aşağıdaki fıkra eklenmiştir.\n\n“(4) Somut olayda;\n\na) Kasta dayalı kusurun ağırlığı,\n\nb) Güdülen amaç ve saik,\n\nc) Suçun işleniş şekli,\n\nd) Daha önceden kasıtlı bir suçtan dolayı hapis cezasına mahkûm edilmiş olma,\n\nhususlarından biri ya da birkaçı göz önünde bulundurularak kasten öldürme (madde 81, 82) ve neticesi sebebiyle ağırlaşmış yaralama (madde 87, fıkra 2 ve 4) suçlarını işleyen onbeş yaşını doldurmuş olup da onsekiz yaşını doldurmamış olan kişiler hakkında üçüncü fıkra hükümleri uygulanmayabilir. Fiili işlediği sırada oniki yaşını doldurmuş olup da onbeş yaşını doldurmamış ceza sorumluluğu bulunan kişiler hakkında ise ikinci fıkra hükümleri yerine üçüncü fıkra hükümleri uygulanabilir.”"
+    },
+    {
+      "provisionRef": "5237:m-7",
+      "law": "5237",
+      "rgDate": "2004-10-12",
+      "rgSayi": "25611",
+      "title": "Türk Ceza Kanunu",
+      "rgDocSha256": "09a2381192521c01d2fca7a435bc37c18332e86d0d3f30927936426faa19f8a2",
+      "verbatimText": "MADDE 7. - (1) İşlendiği zaman yürürlükte bulunan kanuna göre suç sayılmayan bir fiilden dolayı kimseye ceza verilemez ve güvenlik tedbiri uygulanamaz. İşlendikten sonra yürürlüğe giren kanuna göre suç sayılmayan bir fiilden dolayı da kimse cezalandırılamaz ve hakkında güvenlik tedbiri uygulanamaz. Böyle bir ceza veya güvenlik tedbiri hükmolunmuşsa infazı ve kanuni neticeleri kendiliğinden kalkar.\n\n(2) Suçun işlendiği zaman yürürlükte bulunan kanun ile sonradan yürürlüğe giren kanunların hükümleri farklı ise, failin lehine olan kanun uygulanır ve infaz olunur.\n\n(3) Güvenlik tedbirleri hakkında, infaz rejimi yönünden hüküm zamanında yürürlükte bulunan kanun uygulanır.\n\n(4) Geçici veya süreli kanunların, yürürlükte bulundukları süre içinde işlenmiş olan suçlar hakkında uygulanmasına devam edilir.\n\nYer bakımından uygulama"
+    },
+    {
+      "provisionRef": "7589:m-19-20",
+      "law": "7589",
+      "rgDate": "2026-07-31",
+      "rgSayi": "33326",
+      "title": "7589 Yargının Etkin ve Verimli İşlemesine Yönelik Bazı Kanunlarda Değişiklik Yapılmasına Dair Kanun",
+      "rgDocSha256": "b7b0e5abd5e21eeb7cffdf821fb5b298d8f2884104c0eb63f94ea701ae95b59e",
+      "verbatimText": "**MADDE 19-** 12/1/2011 tarihli ve 6100 sayılı Hukuk Muhakemeleri Kanununun 107 nci maddesi yürürlükten kaldırılmıştır.\n\n**MADDE 20-** 6100 sayılı Kanunun 109 uncu maddesine aşağıdaki fıkra eklenmiştir.\n\n“(4) Alacağın sadece bir kısmının dava edildiği durumlarda talep konusu, aynı davada bir defaya mahsus olmak üzere iddianın genişletilmesi yasağına tabi olmaksızın tahkikatın sona ermesine kadar artırılabilir. Bu durumda zamanaşımı, artırılan kısım bakımından da dava tarihinden itibaren kesilmiş sayılır.”"
+    },
+    {
+      "provisionRef": "7589:gecici-1-f10",
+      "law": "7589",
+      "rgDate": "2026-07-31",
+      "rgSayi": "33326",
+      "title": "7589 Yargının Etkin ve Verimli İşlemesine Yönelik Bazı Kanunlarda Değişiklik Yapılmasına Dair Kanun",
+      "rgDocSha256": "b7b0e5abd5e21eeb7cffdf821fb5b298d8f2884104c0eb63f94ea701ae95b59e",
+      "verbatimText": "(10) Bu maddeyi ihdas eden Kanunla 6100 sayılı Kanunun yürürlükten kaldırılan 107 nci maddesi, yürürlükten kaldırılma tarihinden önce açılan davalar bakımından uygulanmaya devam olunur."
+    },
+    {
+      "provisionRef": "7550:m-17",
+      "law": "7550",
+      "rgDate": "2025-06-04",
+      "rgSayi": "32920",
+      "title": "7550 Ceza ve Güvenlik Tedbirlerinin İnfazı Hakkında Kanun ile Bazı Kanunlarda Değişiklik Yapılmasına Dair Kanun",
+      "rgDocSha256": "177cc591c6b3fa025491a1ca6944ecce816b21d8ca513d050c5a79c08a22d6fb",
+      "verbatimText": "**MADDE 17-** 5275 sayılı Kanuna aşağıdaki geçici madde eklenmiştir.\n\n“GEÇİCİ MADDE 11- (1) Bu maddeyi ihdas eden Kanunla 105/A maddesinin birinci fıkrasında yapılan düzenleme, bu maddenin yürürlüğe girdiği tarihten önce işlenen suçlar bakımından uygulanmaz.”"
+    },
+    {
+      "provisionRef": "7438:m-1",
+      "law": "7438",
+      "rgDate": "2023-03-03",
+      "rgSayi": "32121",
+      "title": "7438 Sosyal Sigortalar ve Genel Sağlık Sigortası Kanunu ile 375 Sayılı Kanun Hükmünde Kararnamede Değişiklik Yapılmasına Dair Kanun",
+      "rgDocSha256": "c8d4625a345254671088e4073fd208074f082e1a0cf9d15f4aa9f9807f1ccfdc",
+      "verbatimText": "**MADDE 1-** 31/5/2006 tarihli ve 5510 sayılı Sosyal Sigortalar ve Genel Sağlık Sigortası Kanununa aşağıdaki geçici madde eklenmiştir.\n\n“GEÇİCİ MADDE 95- Bu maddenin yürürlük tarihinden sonra aylık bağlanması için talepte bulunanlardan 506 sayılı Kanunun geçici 81 inci maddesinin birinci fıkrasının (B) bendi, 1479 sayılı Kanunun geçici 10 uncu maddesinin ikinci fıkrası, 2925 sayılı Kanunun geçici 2 nci maddesinin birinci fıkrasının (B) bendi ve 5434 sayılı Kanunun geçici 205 inci maddesi hükümlerine göre yaşlılık veya emekli aylığı bağlanacak olanlar, söz konusu hükümlerde yaş dışındaki diğer şartları taşımaları halinde yaşlılık veya emekli aylığından yararlanırlar. Bu fıkra esas alınarak geriye dönük herhangi bir ödeme yapılmaz ve geriye dönük hak talep edilemez.\n\nBirinci fıkra kapsamında yaşlılık veya emekli aylığı talebinde bulunarak ilk defa yaşlılık veya emekli aylığı bağlananlardan, yaşlılık veya emekli aylığı talebi nedeniyle işten ayrılış bildirgesi verilenlerin işten ayrılış tarihini takip eden 30 gün içerisinde en son çalışılan özel sektör işyerinde sosyal güvenlik destek primine tabi çalışmaya başlamaları halinde, sosyal güvenlik destek primine tabi çalışılmaya başlandığı tarihten itibaren bu Kanunun geçici 14 üncü maddesinin birinci fıkrasının (a) bendinde belirtilen sosyal güvenlik destek primi işveren hissesinin beş puanlık kısmına isabet eden tutar Hazinece karşılanır. Sosyal güvenlik destek primi işveren hissesi indiriminden yararlanılan sigortalının işten ayrılması halinde, söz konusu sigortalıdan dolayı bu indirimden tekrar yararlanılamaz. Bu fıkrada yer alan indirimden, bu Kanunun 81 inci maddesinin birinci fıkrasının (ı) bendinde yer alan diğer şartlar sağlanmak kaydıyla yararlanılır. Bu fıkranın uygulanmasına ilişkin usul ve esaslar Bakanlık ile Hazine ve Maliye Bakanlığı tarafından müştereken belirlenir.”"
+    },
+    {
+      "provisionRef": "7590:m-26-gecici-2",
+      "law": "7590",
+      "rgDate": "2026-07-31",
+      "rgSayi": "33326",
+      "title": "7590 Bazı Kanun ve Kanun Hükmünde Kararnamelerde Değişiklik Yapılmasına Dair Kanun",
+      "rgDocSha256": "129ccc8898a013e31fffaa3bbaf3784fff0e0e4fe9c1267a858ef83ffbd65421",
+      "verbatimText": "**MADDE 26-** 12/3/2025 tarihli ve 7545 sayılı Siber Güvenlik Kanununa aşağıdaki geçici madde ve ekli (1) sayılı liste eklenmiştir.\n\n### “Geçiş hükümleri\n\nGEÇİCİ MADDE 2- (1) Bu maddeyi ihdas eden Kanunla Siber Güvenlik Başkanlığına devredilen görev ve yetkiler bakımından Siber Güvenlik Başkanlığı tarafından ikincil düzenlemeler çıkarılana kadar mevcut düzenlemelerin uygulanmasına devam olunur ve bu düzenlemelerde Bilgi Teknolojileri ve İletişim Kurumuna ve Telekomünikasyon İletişim Başkanlığına yapılan atıflar Siber Güvenlik Başkanlığına; Bilgi Teknolojileri ve İletişim Kuruluna, Telekomünikasyon Kuruluna, Bilgi Teknolojileri ve İletişim Kurumu Başkanına ve Telekomünikasyon İletişim Başkanına yapılan atıflar Siber Güvenlik Başkanına yapılmış sayılır.\n\n(2) Bilgi Teknolojileri ve İletişim Kurumu Başkanlığına ait ve münhasıran bu maddeyi ihdas eden Kanunla Siber Güvenlik Başkanlığına devredilen görev ve yetkiler bakımından bu görev ve yetkiler kapsamında kullanılan her türlü taşınır, bilgi işlem altyapısı ve sistemler, veri merkezi, taşıt, araç, gereç ve malzeme, fiziki ve elektronik ortamdaki her türlü kayıt ve doküman ile diğer her türlü varlık ile söz konusu faaliyetlerin yürütülmesinden doğan her türlü borç ve alacaklar, hak ve yükümlülükler, bu maddenin yürürlüğe girdiği tarihten itibaren üç ay içinde ve mezkûr görev ve yetkilerin ifasına uygun şekilde Siber Güvenlik Başkanlığına devredilir. Bu kapsamda bu görev ve yetkilerin ifasında kullanılan, Bilgi Teknolojileri ve İletişim Kurumu Başkanlığının mülkiyetinde bulunan ve ekli (1) sayılı listede belirtilen taşınmazlar tapuda re’sen Siber Güvenlik Başkanlığı adına bedelsiz, harçlardan ve döner sermaye ücretlerinden muaf olarak tescil edilir. Bu fıkra kapsamında yer alan hizmetler ile ilgili yapılmış olan sözleşmeler, açılmış ve açılacak olan davalar ve icra işlemlerinde devir tarihini müteakiben Siber Güvenlik Başkanlığı taraf sıfatını kazanır.\n\n(3) Bilgi Teknolojileri ve İletişim Kurumu Başkanlığının kadro ve pozisyonlarında bulunan personelden ikinci fıkrada belirtilen görev ve yetkilerin icrasında çalışanlar ile talep etmeleri ve Bilgi Teknolojileri ve İletişim Kurumunun muvafakatinin alınması kaydıyla bu hizmetlerin yürütülmesine yardımcı olan personelden Siber Güvenlik Başkanlığınca uygun görülenler Siber Güvenlik Başkanlığında bir yıl süreyle görevlendirilebilir. Bunlardan talepte bulunan ve Siber Güvenlik Başkanlığınca uygun görülenler mevcut kadro veya pozisyon ünvanları ve öğrenim durumları dikkate alınarak görevlendirme tarihinden itibaren bir yıl içinde Siber Güvenlik Başkanlığında durumlarına uygun kadro veya pozisyonlara mevzuatı uyarınca belirlenen atama sayı sınırlamalarına tabi olmaksızın atanabilirler. Bunlardan bu Kanunun 10 uncu maddesi kapsamında sözleşmeli uzman personel pozisyonlarına atanacaklarda ayrıca anılan maddede öngörülen şartlar da aranır. Bu fıkra kapsamında ataması yapılan personelin önceki kadro veya pozisyonlarında geçirdikleri süreler Siber Güvenlik Başkanlığının kadro veya pozisyonlarında geçirilmiş sayılır. Bu fıkra kapsamında ataması yapılan personelden mali hakları hususunda haklarında 375 sayılı Kanun Hükmünde Kararnamenin geçici 10 uncu maddesi veya ilgili diğer mevzuat hükümleri uygulananlar hakkında anılan düzenlemelerin uygulanmasına devam edilir. Bilgi Teknolojileri ve İletişim Kurumu Başkanlığından bu fıkra kapsamında ataması yapılan personele, iş mevzuatına göre herhangi bir tazminat ve yıllık izin ücreti ödenmez. Bu personelin önceden kıdem tazminatı ödenmiş süreleri hariç kıdem tazminatına hak kazanacak şekilde geçmiş olan hizmet süreleri, ilgisine göre emekli ikramiyelerinin veya iş sonu tazminatının hesabında dikkate alınır. Ayrıca, bu personele bu fıkraya göre atanmadan önce ilave tediye veya ikramiye ödenmiş olması halinde ödenen tutarların atamanın yapıldığı tarihten sonraki çalışılmayan günlere tekabül eden kısmı geri alınır.\n\n(4) Hâkim ve savcılar muvafakatleri alınmak ve aylık, ödenek, her türlü zam ve tazminatlar ile diğer mali ve sosyal hak ve yardımları kurumlarınca ödenmek kaydıyla geçici olarak Başkanlık emrinde görevlendirilebilir. Bu fıkra kapsamında görevlendirilecek hâkim ve savcı sayısı beşi geçemez. Bu fıkra uyarınca görevlendirilenlerin terfileri başkaca bir işleme gerek kalmaksızın süresinde mümtazen yapılır.\n\n(5) Kamu kurum ve kuruluşlarının kadrolarında 657 sayılı Kanunun 4 üncü maddesinin (A) fıkrasına tabi kadrolar ile 11/10/1983 tarihli ve 2914 sayılı Yükseköğretim Personel Kanununa tabi öğ"
+    }
+  ]
+}

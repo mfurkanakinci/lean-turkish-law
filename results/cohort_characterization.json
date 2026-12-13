@@ -1,0 +1,188 @@
+{
+  "schemaVersion": "1.0.0",
+  "z3Version": "5.5.0",
+  "scopeNote": "Complete necessary-and-sufficient (iff) 3-way cohort characterizations (unaffected, transitional_protected, outcome_changed) universally proved in Lean 4 (`TrLaw.CohortCharacterization`) and independently cross-checked for UNSAT equivalence and partition exclusivity in Z3, with 18 boundary witnesses verified against compiled `lake exe trlaw temporal-diff --stdin`. Completeness is relative to the formalised model's statutory variable space.",
+  "summary": {
+    "reformsCharacterized": 3,
+    "allZ3EquivalenceUnsat": true,
+    "allZ3PartitionUnsat": true,
+    "boundaryWitnessesTotal": 20,
+    "boundaryWitnessesLeanMatched": 20
+  },
+  "reforms": [
+    {
+      "reformId": "tck_31_law7593_2026",
+      "leanTheorem": "TrLaw.CohortCharacterization.tck7593_cohort_characterization",
+      "equivalenceUnsat": true,
+      "monotonicityUnsat": true,
+      "partitionUnsat": true,
+      "z3Checks": {
+        "equivalence": "unsat",
+        "monotonicity": "unsat",
+        "partition": "unsat"
+      }
+    },
+    {
+      "reformId": "hmk_107_109_4_law7589_2026",
+      "leanTheorem": "TrLaw.CohortCharacterization.hmk7589_filing_cohort_characterization",
+      "equivalenceUnsat": true,
+      "partitionUnsat": true,
+      "z3Checks": {
+        "equivalence": "unsat",
+        "partition": "unsat"
+      }
+    },
+    {
+      "reformId": "emeklilik_5510_law7438_eyt_4a_full",
+      "leanTheorem": "TrLaw.CohortCharacterization.eyt7438_4a_full_cohort_characterization",
+      "equivalenceUnsat": true,
+      "partitionUnsat": true,
+      "z3Checks": {
+        "equivalence": "unsat",
+        "partition": "unsat"
+      }
+    }
+  ],
+  "boundaryWitnesses": [
+    {
+      "id": "COH-TCK-01-under12-unaffected",
+      "reform": "tck_31_law7593_2026",
+      "expectedCohort": "unchanged",
+      "leanClassification": "unchanged",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-TCK-02-age13-absent-unaffected",
+      "reform": "tck_31_law7593_2026",
+      "expectedCohort": "unchanged",
+      "leanClassification": "unchanged",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-TCK-03-age18-adult-unaffected",
+      "reform": "tck_31_law7593_2026",
+      "expectedCohort": "unchanged",
+      "leanClassification": "unchanged",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-TCK-04-age16-below-old-cap-no-f4-unaffected",
+      "reform": "tck_31_law7593_2026",
+      "expectedCohort": "unchanged",
+      "leanClassification": "unchanged",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-TCK-05-age16-pre-cutoff-protected-m7_2",
+      "reform": "tck_31_law7593_2026",
+      "expectedCohort": "transitional_protected",
+      "leanClassification": "transitional_protected",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-TCK-06-age16-on-cutoff-affected",
+      "reform": "tck_31_law7593_2026",
+      "expectedCohort": "outcome_changed",
+      "leanClassification": "outcome_changed",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-TCK-07-age16-attempt-q1-30y-affected",
+      "reform": "tck_31_law7593_2026",
+      "expectedCohort": "outcome_changed",
+      "leanClassification": "outcome_changed",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-TCK-08-age16-attempt-q3-30y-unaffected",
+      "reform": "tck_31_law7593_2026",
+      "expectedCohort": "unchanged",
+      "leanClassification": "unchanged",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-HMK-01-fullClaim-pre-unaffected",
+      "reform": "hmk_107_109_4_law7589_2026",
+      "expectedCohort": "unchanged",
+      "leanClassification": "unchanged",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-HMK-02-fullClaim-post-unaffected",
+      "reform": "hmk_107_109_4_law7589_2026",
+      "expectedCohort": "unchanged",
+      "leanClassification": "unchanged",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-HMK-03-m107-pre-cutoff-grandfathered",
+      "reform": "hmk_107_109_4_law7589_2026",
+      "expectedCohort": "transitional_protected",
+      "leanClassification": "transitional_protected",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-HMK-04-m107-on-cutoff-repealed-affected",
+      "reform": "hmk_107_109_4_law7589_2026",
+      "expectedCohort": "outcome_changed",
+      "leanClassification": "outcome_changed",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-HMK-05-partialM109-both-pre-cutoff-protected",
+      "reform": "hmk_107_109_4_law7589_2026",
+      "expectedCohort": "transitional_protected",
+      "leanClassification": "transitional_protected",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-HMK-06-partialM109-pre-file-post-eval-m448-affected",
+      "reform": "hmk_107_109_4_law7589_2026",
+      "expectedCohort": "outcome_changed",
+      "leanClassification": "outcome_changed",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-EYT-01-female-1981-09-08-gecici81A-unaffected",
+      "reform": "emeklilik_5510_law7438_eyt_4a_full",
+      "expectedCohort": "unchanged",
+      "leanClassification": "unchanged",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-EYT-02-male-1976-09-08-gecici81A-unaffected",
+      "reform": "emeklilik_5510_law7438_eyt_4a_full",
+      "expectedCohort": "unchanged",
+      "leanClassification": "unchanged",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-EYT-03-female-1981-09-09-post-81A-eyt-affected",
+      "reform": "emeklilik_5510_law7438_eyt_4a_full",
+      "expectedCohort": "outcome_changed",
+      "leanClassification": "outcome_changed",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-EYT-04-male-1999-09-08-pre-eyt-claim-protected",
+      "reform": "emeklilik_5510_law7438_eyt_4a_full",
+      "expectedCohort": "transitional_protected",
+      "leanClassification": "transitional_protected",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-EYT-05-male-1999-09-08-on-eyt-claim-affected",
+      "reform": "emeklilik_5510_law7438_eyt_4a_full",
+      "expectedCohort": "outcome_changed",
+      "leanClassification": "outcome_changed",
+      "parity": "matched"
+    },
+    {
+      "id": "COH-EYT-06-male-1999-09-09-post-eyt-cohort-unaffected",
+      "reform": "emeklilik_5510_law7438_eyt_4a_full",
+      "expectedCohort": "unchanged",
+      "leanClassification": "unchanged",
+      "parity": "matched"
+    }
+  ]
+}

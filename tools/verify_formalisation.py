@@ -49,6 +49,11 @@ def main() -> int:
     if not sources:
         errors.append("sources list is empty")
 
+    source_ids = {s.get("id") for s in sources}
+    for req_sid in ("mevzuat_consolidated_anchors", "legislative_patch_50_rg_laws", "statutory_excerpts_fsek31"):
+        if req_sid not in source_ids:
+            errors.append(f"Missing required local pinned source entry in formalisation.json: {req_sid}")
+
     for s in sources:
         sid = s.get("id", "<unnamed>")
         sha = s.get("sha256", "")
@@ -82,6 +87,9 @@ def main() -> int:
     bp = json.loads((REPO_ROOT / "results" / "blueprint.json").read_text(encoding="utf-8"))
     sm = json.loads((REPO_ROOT / "results" / "summary.json").read_text(encoding="utf-8"))
     tm = json.loads((REPO_ROOT / "results" / "temporal_impact_witnesses.json").read_text(encoding="utf-8"))
+    lp = json.loads((REPO_ROOT / "results" / "legislative_patch_eval.json").read_text(encoding="utf-8"))
+    cc = json.loads((REPO_ROOT / "results" / "cohort_characterization.json").read_text(encoding="utf-8"))
+    cb = json.loads((REPO_ROOT / "results" / "claim_bundles_eval.json").read_text(encoding="utf-8"))
 
     expected_metrics = {
         "publicTheorems": ax["totalPublicTheorems"],
@@ -96,6 +104,13 @@ def main() -> int:
         "goldenVectors": sm["lean"]["goldenVectorsCount"],
         "externalLegalCases": sm["lean"]["externalLegalCasesCount"],
         "temporalDiffParityCases": tm["summary"]["parityStressCasesTotal"],
+        "legislativePatchRgLaws": lp["summary"]["amendingLawsCount"],
+        "legislativePatchClauses": lp["summary"]["totalRgClauses"],
+        "legislativePatchExactAppliedClauses": lp["summary"]["exactMatchAppliedClauses"],
+        "cohortReformsCharacterized": cc["summary"]["reformsCharacterized"],
+        "cohortBoundaryWitnesses": cc["summary"]["boundaryWitnessesLeanMatched"],
+        "claimBundlesVerified": cb["summary"]["realBundlesVerified"],
+        "claimBundlesCorruptedRejected": cb["summary"]["corruptedBundlesRejected"],
     }
     if f.get("metrics") != expected_metrics:
         errors.append(f"metrics mismatch:\n  formalisation.json={f.get('metrics')}\n  expected={expected_metrics}")

@@ -1,25 +1,25 @@
 {
-  "generatedDate": "2026-12-13",
+  "generatedDate": "2026-12-14",
   "leanVersion": "4.36.0",
   "mathlibFree": true,
   "summary": {
-    "totalNodes": 35,
-    "provedNodes": 35,
-    "totalLeanModulesMapped": 45,
+    "totalNodes": 38,
+    "provedNodes": 38,
+    "totalLeanModulesMapped": 48,
     "moduleCoveragePercent": 100.0,
-    "totalPublicTheorems": 1630,
-    "axiomCleanTheorems": 1630,
-    "verifiedKeyTheorems": 84,
-    "totalNegativeControlsMapped": 61,
+    "totalPublicTheorems": 1667,
+    "axiomCleanTheorems": 1667,
+    "verifiedKeyTheorems": 96,
+    "totalNegativeControlsMapped": 65,
     "negativeControlCoveragePercent": 100.0,
     "totalStatuteAnchors": 158,
     "historicalFirstPrintVerified": 16,
     "byLevel": {
       "L1": {
-        "nodes": 6,
-        "modules": 15,
-        "theorems": 159,
-        "negativeControls": 11
+        "nodes": 9,
+        "modules": 18,
+        "theorems": 196,
+        "negativeControls": 15
       },
       "L2": {
         "nodes": 10,
@@ -336,6 +336,152 @@
       "statuteAnchorCount": 0,
       "dependsOn": [
         "bp-l1-graph-temporal"
+      ],
+      "status": "proved",
+      "axiomClean": true
+    },
+    {
+      "id": "bp-l1-legislative-patch",
+      "level": "L1",
+      "category": "graph_and_audit",
+      "titleTr": "Doğrulanmış Mevzuat Değişiklik Derleyicisi (Çerçeve, Tekil Eşleşme, Teselsül)",
+      "titleEn": "Verified Legislative Patch Compiler (Frame Preservation, Unique Match, Ordinal Shift)",
+      "statutes": [
+        "Resmi Gazete 50 Değişiklik Kanunu (1.104 Madde)",
+        "10 CBK m. 7",
+        "Teselsül / Kırık Atıf"
+      ],
+      "leanModules": [
+        "TrLaw.LegislativePatch"
+      ],
+      "theoremCount": 19,
+      "universalCount": 16,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 3,
+      "exampleCount": 0,
+      "readingSpaceSize": null,
+      "keyTheorems": [
+        {
+          "module": "TrLaw.LegislativePatch",
+          "theorem": "replaceUniqueList_requires_unique_match"
+        },
+        {
+          "module": "TrLaw.LegislativePatch",
+          "theorem": "applyOp_frame_other_articles"
+        },
+        {
+          "module": "TrLaw.LegislativePatch",
+          "theorem": "applyBill_composition_sound"
+        },
+        {
+          "module": "TrLaw.LegislativePatch",
+          "theorem": "detectBrokenCitations_complete_shifted_paragraph"
+        }
+      ],
+      "negativeControls": [
+        "NC62",
+        "NC63"
+      ],
+      "statuteAnchorCount": 0,
+      "dependsOn": [
+        "bp-l1-bill-preaudit"
+      ],
+      "status": "proved",
+      "axiomClean": true
+    },
+    {
+      "id": "bp-l1-cohort-characterization",
+      "level": "L1",
+      "category": "graph_and_audit",
+      "titleTr": "Gerek-ve-Yeter (↔) Kanun Reformu Kohort Karakterizasyonu (TCK 7593, HMK 7589, EYT 7438)",
+      "titleEn": "Complete Necessary-and-Sufficient (iff) Statutory Reform Cohort Characterization (Lean + Z3)",
+      "statutes": [
+        "5237 TCK m. 31 / 7593",
+        "6100 HMK m. 107 & 109/4 / 7589",
+        "5510 EYT / 7438 & 506 Geçici m. 81/A"
+      ],
+      "leanModules": [
+        "TrLaw.CohortCharacterization"
+      ],
+      "theoremCount": 9,
+      "universalCount": 9,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 0,
+      "exampleCount": 0,
+      "readingSpaceSize": null,
+      "keyTheorems": [
+        {
+          "module": "TrLaw.CohortCharacterization",
+          "theorem": "tck7593_cohort_characterization"
+        },
+        {
+          "module": "TrLaw.CohortCharacterization",
+          "theorem": "hmk7589_filing_cohort_characterization"
+        },
+        {
+          "module": "TrLaw.CohortCharacterization",
+          "theorem": "eyt7438_4a_full_cohort_characterization"
+        },
+        {
+          "module": "TrLaw.CohortCharacterization",
+          "theorem": "eyt7438_gecici81A_unaffected"
+        }
+      ],
+      "negativeControls": [
+        "NC64"
+      ],
+      "statuteAnchorCount": 0,
+      "dependsOn": [
+        "bp-l1-temporal-diff"
+      ],
+      "status": "proved",
+      "axiomClean": true
+    },
+    {
+      "id": "bp-l1-claim-bundles",
+      "level": "L1",
+      "category": "graph_and_audit",
+      "titleTr": "Çevrimdışı Kanıt-Taşıyan Hukuki İddia Paketleri (Proof-Carrying Claim Bundles)",
+      "titleEn": "Offline Proof-Carrying Legal Claim Bundles (Zero-Default Provenance & Kernel Replay)",
+      "statutes": [
+        "6 İddia Türü (TCK, HMK, İnfaz, Emeklilik, RG Patch, Kurum Halefiyeti)",
+        "SHA-256 Metin Kökeni"
+      ],
+      "leanModules": [
+        "TrLaw.ClaimBundle"
+      ],
+      "theoremCount": 9,
+      "universalCount": 9,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 0,
+      "exampleCount": 0,
+      "readingSpaceSize": null,
+      "keyTheorems": [
+        {
+          "module": "TrLaw.ClaimBundle",
+          "theorem": "verifyProvenance_rejects_empty_anchors"
+        },
+        {
+          "module": "TrLaw.ClaimBundle",
+          "theorem": "verifyProvenance_rejects_bad_sha256"
+        },
+        {
+          "module": "TrLaw.ClaimBundle",
+          "theorem": "verifyClaimCore_accepted_iff"
+        },
+        {
+          "module": "TrLaw.ClaimBundle",
+          "theorem": "verifyClaimCore_missing_premise_never_accepted"
+        }
+      ],
+      "negativeControls": [
+        "NC65"
+      ],
+      "statuteAnchorCount": 0,
+      "dependsOn": [
+        "bp-l1-temporal-diff",
+        "bp-l1-legislative-patch",
+        "bp-l1-institutions"
       ],
       "status": "proved",
       "axiomClean": true

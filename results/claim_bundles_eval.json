@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "1.1.0",
+  "bundleSchema": "schemas/claim_bundle.schema.json",
+  "scopeNote": "Offline proof-carrying legal claim bundles verified in two independent stages: (1) offline cryptographic file SHA-256, pinned sourceVersion, exact verbatim substring membership against official FSEK Art. 31 public-domain Turkish statutory/Official Gazette texts (`benchmarks/statutory_excerpts_fsek31.json`, `benchmarks/legislative_patch_50_rg_laws.json`), spanSha256, and verified Lean theorem registry membership; and (2) compiled Lean 4 kernel derivation (`lake exe trlaw verify-bundle --stdin`). Verbatim span membership certifies textual provenance only, NOT semantic legal support.",
+  "summary": {
+    "claimKindsCount": 6,
+    "realBundlesTotal": 160,
+    "realBundlesVerified": 160,
+    "corruptedBundlesTotal": 600,
+    "corruptedBundlesRejected": 600,
+    "corruptionRejectionRate": 1.0,
+    "falseAccepts": 0
+  },
+  "realBundlesByKind": {
+    "emeklilik_temporal_diff": 30,
+    "hmk_temporal_diff": 30,
+    "infaz_temporal_diff": 25,
+    "institution_succession": 10,
+    "legislative_patch": 35,
+    "tck_temporal_diff": 30
+  },
+  "corruptedBundlesByKind": {
+    "emeklilik_temporal_diff": 100,
+    "hmk_temporal_diff": 100,
+    "infaz_temporal_diff": 100,
+    "institution_succession": 100,
+    "legislative_patch": 100,
+    "tck_temporal_diff": 100
+  },
+  "corruptionFamilies": [
+    {
+      "family": "dropped_required_premise",
+      "total": 60,
+      "rejectedTotal": 60,
+      "rejectedByStage1CryptoOrText": 0,
+      "rejectedByLeanKernel": 60
+    },
+    {
+      "family": "empty_anchors",
+      "total": 60,
+      "rejectedTotal": 60,
+      "rejectedByStage1CryptoOrText": 60,
+      "rejectedByLeanKernel": 60
+    },
+    {
+      "family": "fabricated_span_with_valid_digest",
+      "total": 60,
+      "rejectedTotal": 60,
+      "rejectedByStage1CryptoOrText": 60,
+      "rejectedByLeanKernel": 0
+    },
+    {
+      "family": "malformed_63hex_source_sha256",
+      "total": 60,
+      "rejectedTotal": 60,
+      "rejectedByStage1CryptoOrText": 60,
+      "rejectedByLeanKernel": 60
+    },
+    {
+      "family": "swapped_asserted_verdict",
+      "total": 60,
+      "rejectedTotal": 60,
+      "rejectedByStage1CryptoOrText": 0,
+      "rejectedByLeanKernel": 60
+    },
+    {
+      "family": "tampered_pinned_source_sha256",
+      "total": 60,
+      "rejectedTotal": 60,
+      "rejectedByStage1CryptoOrText": 60,
+      "rejectedByLeanKernel": 60
+    },
+    {
+      "family": "tampered_source_version",
+      "total": 60,
+      "rejectedTotal": 60,
+      "rejectedByStage1CryptoOrText": 60,
+      "rejectedByLeanKernel": 60
+    },
+    {
+      "family": "unicode_nbsp_blank_span",
+      "total": 60,
+      "rejectedTotal": 60,
+      "rejectedByStage1CryptoOrText": 60,
+      "rejectedByLeanKernel": 60
+    },
+    {
+      "family": "unknown_top_level_field",
+      "total": 60,
+      "rejectedTotal": 60,
+      "rejectedByStage1CryptoOrText": 0,
+      "rejectedByLeanKernel": 60
+    },
+    {
+      "family": "unregistered_rule_theorem",
+      "total": 60,
+      "rejectedTotal": 60,
+      "rejectedByStage1CryptoOrText": 60,
+      "rejectedByLeanKernel": 60
+    }
+  ],
+  "sampleVerifiedBundles": [
+    {
+      "bundleId": "TRLAW-TCK-011",
+      "claimKind": "tck_temporal_diff",
+      "ruleModule": "TrLaw.CohortCharacterization",
+      "ruleTheorem": "tck7593_cohort_characterization",
+      "assertedVerdict": "transitional_protected",
+      "anchorSourceId": "statutory_excerpts_fsek31",
+      "anchorProvisionRef": "7593:m-2",
+      "anchorSpanSha256": "af8b3e720a301a035c50f9e217e99563f00b37ebdc077acc89b8e08aae440819"
+    },
+    {
+      "bundleId": "TRLAW-HMK-013",
+      "claimKind": "hmk_temporal_diff",
+      "ruleModule": "TrLaw.CohortCharacterization",
+      "ruleTheorem": "hmk7589_filing_cohort_characterization",
+      "assertedVerdict": "transitional_protected",
+      "anchorSourceId": "statutory_excerpts_fsek31",
+      "anchorProvisionRef": "7589:m-19-20",
+      "anchorSpanSha256": "7be9f546b524f28818666a0a7719740684d6a17b0a7cb3bc06861d7b380728ab"
+    },
+    {
+      "bundleId": "TRLAW-EYT-011",
+      "claimKind": "emeklilik_temporal_diff",
+      "ruleModule": "TrLaw.CohortCharacterization",
+      "ruleTheorem": "eyt7438_4a_full_cohort_characterization",
+      "assertedVerdict": "transitional_protected",
+      "anchorSourceId": "statutory_excerpts_fsek31",
+      "anchorProvisionRef": "7438:m-1",
+      "anchorSpanSha256": "895c5246e6d6c855147a46bf0b72782aec4107561e72cb468cf341350722eabf"
+    },
+    {
+      "bundleId": "TRLAW-INFAZ-006",
+      "claimKind": "infaz_temporal_diff",
+      "ruleModule": "TrLaw.TemporalDiff",
+      "ruleTheorem": "classifyTriple_protected_requires_diff",
+      "assertedVerdict": "unchanged",
+      "anchorSourceId": "statutory_excerpts_fsek31",
+      "anchorProvisionRef": "7550:m-17",
+      "anchorSpanSha256": "c094bce5a06efbd598ef8a1ac4b8d273be84b8936c01876e5296bf1de217e850"
+    },
+    {
+      "bundleId": "TRLAW-PATCH-006",
+      "claimKind": "legislative_patch",
+      "ruleModule": "TrLaw.LegislativePatch",
+      "ruleTheorem": "applyBill_frame_untouched_articles",
+      "assertedVerdict": "applied:broken=0",
+      "anchorSourceId": "legislative_patch_50_rg_laws",
+      "anchorProvisionRef": "6518/m-77:5502:m-12",
+      "anchorSpanSha256": "4e970a0427021858255e720899a3662c919a761203357b6638dd933bf548e145"
+    },
+    {
+      "bundleId": "TRLAW-INST-004",
+      "claimKind": "institution_succession",
+      "ruleModule": "TrLaw.InstitutionSuccession",
+      "ruleTheorem": "tib_2026_07_31_resolves_siber_guvenlik",
+      "assertedVerdict": "undet:siber-guvenlik-baskanligi",
+      "anchorSourceId": "statutory_excerpts_fsek31",
+      "anchorProvisionRef": "7590:m-26-gecici-2",
+      "anchorSpanSha256": "c19a5d5f86a5cc6ef3caddd62e6457090d6a4e326b2513fb8197d6b615cef8a7"
+    }
+  ]
+}

@@ -119,6 +119,18 @@ jobs:
           python3 -m pip install --quiet z3-solver
           python3 tools/smt_temporal_diff.py --check
 
+      - name: Verify Lean 4 Verified Legislative Patch Compiler backtest (50 RG laws, 1,104 clauses, 39 adversarial)
+        run: |
+          python3 tools/verify_legislative_patch_compiler.py --check
+
+      - name: Verify Lean 4 + Z3/SMT complete statutory cohort characterization (3 reforms, 20 boundary witnesses)
+        run: |
+          python3 tools/smt_cohort_characterization.py --check
+
+      - name: Verify offline proof-carrying claim bundles (160 real bundles + 600 corruptions, 100% rejection)
+        run: |
+          python3 tools/verify_claim_bundles.py --check
+
       - name: Validate root formalisation.json manifest (STANDARDS.md Section 1, 16/16 RG 64-hex SHA-256 & metrics parity)
         run: |
           python3 tools/verify_formalisation.py --check

@@ -1,18 +1,18 @@
 {
-  "auditedDate": "2026-12-13",
+  "auditedDate": "2026-12-14",
   "leanVersion": "4.36.0",
-  "totalPublicTheorems": 1630,
-  "axiomCleanTheorems": 1630,
-  "zeroAxiomTheorems": 116,
+  "totalPublicTheorems": 1667,
+  "axiomCleanTheorems": 1667,
+  "zeroAxiomTheorems": 118,
   "allowedAxioms": [
     "Classical.choice",
     "Quot.sound",
     "propext"
   ],
   "axiomUsageCounts": {
-    "propext": 1514,
-    "Classical.choice": 242,
-    "Quot.sound": 426
+    "propext": 1549,
+    "Classical.choice": 271,
+    "Quot.sound": 457
   },
   "sorryCount": 0,
   "nativeDecideCount": 0,
@@ -25,9 +25,9 @@
     "reasoningFiniteExhaustive": 109,
     "reasoningConcreteDecideChecks": 253,
     "reasoningTotal": 1310,
-    "graphAuditUniversalInvariants": 91,
-    "graphAuditConcreteDecideChecks": 68,
-    "graphAuditTotal": 159,
+    "graphAuditUniversalInvariants": 125,
+    "graphAuditConcreteDecideChecks": 71,
+    "graphAuditTotal": 196,
     "compileTimeExamples": 119,
     "fullCorpusRuntimeLinterNote": "TrLaw.FullCorpus (35,025 nodes) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems."
   },
@@ -38,6 +38,14 @@
       "universalCount": 20,
       "finiteExhaustiveCount": 0,
       "concreteDecideCount": 7,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.ClaimBundle",
+      "theoremCount": 9,
+      "universalCount": 9,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 0,
       "exampleCount": 0
     },
     {
@@ -121,6 +129,14 @@
       "exampleCount": 0
     },
     {
+      "module": "TrLaw.CohortCharacterization",
+      "theoremCount": 9,
+      "universalCount": 9,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 0,
+      "exampleCount": 0
+    },
+    {
       "module": "TrLaw.CoreCodes",
       "theoremCount": 5,
       "universalCount": 0,
@@ -158,6 +174,14 @@
       "universalCount": 10,
       "finiteExhaustiveCount": 0,
       "concreteDecideCount": 6,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.LegislativePatch",
+      "theoremCount": 19,
+      "universalCount": 16,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 3,
       "exampleCount": 0
     },
     {

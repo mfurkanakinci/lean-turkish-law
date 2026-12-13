@@ -1,8 +1,8 @@
 {
-  "verifiedDate": "2026-12-13",
+  "verifiedDate": "2026-12-14",
   "leanVersion": "4.36.0",
-  "totalNegativeControls": 61,
-  "rejectedByKernel": 61,
+  "totalNegativeControls": 65,
+  "rejectedByKernel": 65,
   "allRejectedAsExpected": true,
   "cases": [
     {
@@ -614,6 +614,46 @@
       "exitCode": 1,
       "kernelRejected": true,
       "errorExcerpt": "NegativeControls/NC61_TemporalDiffIgnoresHmkGecici1_10.lean:17:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC62",
+      "file": "lean/NegativeControls/NC62_PatchAmbiguousPhraseSilentApply.lean",
+      "statute": "Verified Legislative Patch Compiler — Ambiguous Overlapping Phrase",
+      "falseClaim": "Deliberately FALSE claim that `replaceUniqueString \"aa\" \"bb\" \"aaa\"` silently applies and returns `some \"bba\"` instead of failing closed (`none`) because `\"aa\"` occurs twice with overlap inside `\"aaa\"`.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC62_PatchAmbiguousPhraseSilentApply.lean:14:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC63",
+      "file": "lean/NegativeControls/NC63_PatchFrameViolation.lean",
+      "statute": "Verified Legislative Patch Compiler — Frame Preservation",
+      "falseClaim": "Deliberately FALSE claim that applying a `replacePhrase` operation targeting `\"5237:m-31\"` alters an untouched sibling article `\"5237:m-32\"`.",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC63_PatchFrameViolation.lean:29:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC64",
+      "file": "lean/NegativeControls/NC64_CohortEytGecici81AFalseAffected.lean",
+      "statute": "Unknown",
+      "falseClaim": "",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC64_CohortEytGecici81AFalseAffected.lean:28:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC65",
+      "file": "lean/NegativeControls/NC65_ClaimBundleEmptyAnchorsAccepted.lean",
+      "statute": "Offline Proof-Carrying Claim Bundle — Empty Provenance Anchors",
+      "falseClaim": "Deliberately FALSE claim that `verifyClaimCore` accepts a legal claim bundle whose `anchors` list is empty (`[]`).",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC65_ClaimBundleEmptyAnchorsAccepted.lean:21:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

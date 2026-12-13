@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://derleme.mfurkan.dev/schemas/claim_bundle.schema.json",
+  "title": "Proof-Carrying Legal Claim Bundle (v1.0.0)",
+  "description": "Independently verifiable offline proof-carrying legal claim bundle for TrLaw Lean 4 verification. Verbatim span presence certifies textual provenance only, not semantic legal support.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "bundleId",
+    "claimKind",
+    "ruleModule",
+    "ruleTheorem",
+    "transitionOrCounterRule",
+    "anchors",
+    "premises",
+    "assertedVerdict"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "bundleId": { "type": "string", "minLength": 1 },
+    "claimKind": {
+      "type": "string",
+      "enum": [
+        "tck_temporal_diff",
+        "hmk_temporal_diff",
+        "infaz_temporal_diff",
+        "emeklilik_temporal_diff",
+        "legislative_patch",
+        "institution_succession"
+      ]
+    },
+    "ruleModule": { "type": "string", "minLength": 1 },
+    "ruleTheorem": { "type": "string", "minLength": 1 },
+    "transitionOrCounterRule": { "type": "string", "minLength": 1 },
+    "anchors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceId",
+          "sourceVersion",
+          "sourceSha256",
+          "provisionRef",
+          "verbatimSpan",
+          "spanSha256"
+        ],
+        "properties": {
+          "sourceId": { "type": "string", "minLength": 1 },
+          "sourceVersion": { "type": "string", "minLength": 1 },
+          "sourceSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "provisionRef": { "type": "string", "minLength": 1 },
+          "verbatimSpan": { "type": "string", "minLength": 1 },
+          "spanSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "premises": { "type": "object" },
+    "assertedVerdict": { "type": "string", "minLength": 1 }
+  }
+}

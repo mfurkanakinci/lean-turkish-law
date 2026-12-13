@@ -46,3 +46,6 @@ import TrLaw.Reasoning.ProvisionalAttachmentDefeasible
 import TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible
 import TrLaw.TemporalDiff
 import TrLaw.TemporalWitnesses
+import TrLaw.LegislativePatch
+import TrLaw.CohortCharacterization
+import TrLaw.ClaimBundle

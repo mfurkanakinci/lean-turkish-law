@@ -1108,6 +1108,12 @@ def main (args : List String) : IO Unit := do
   | ["temporal-diff", "--stdin"] =>
     let code ← TrLaw.TemporalDiff.runTemporalDiffStdin
     IO.Process.exit code.toUInt8
+  | ["apply-bill", "--stdin"] =>
+    let code ← TrLaw.LegislativePatch.runApplyBillStdin
+    IO.Process.exit code.toUInt8
+  | ["verify-bundle", "--stdin"] =>
+    let code ← TrLaw.ClaimBundle.runVerifyBundleStdin
+    IO.Process.exit code.toUInt8
   | ["secondary"] =>
     let pIdx := buildFastIndex
     let sIdx := buildFastSecondaryIndex
@@ -1223,6 +1229,8 @@ def main (args : List String) : IO Unit := do
     IO.println "  trlaw lint <madde_id> ...                 (örn: 2942:m.10, 657:m.36)"
     IO.println "  trlaw temporal <YYYY-AA-GG>"
     IO.println "  trlaw temporal-diff --stdin"
+    IO.println "  trlaw apply-bill --stdin"
+    IO.println "  trlaw verify-bundle --stdin"
     IO.println "  trlaw calc iyuk <YYYY-AA-GG> <idare|vergi|N>"
     IO.println "  trlaw calc hmk  <YYYY-AA-GG> <istinaf|temyiz|cevap|tedbir|N>"
     IO.println "  trlaw calc iyuk-m10 <YYYY-AA-GG> <dava süresi>"

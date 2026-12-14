@@ -7,9 +7,9 @@
     "provedNodes": 38,
     "totalLeanModulesMapped": 48,
     "moduleCoveragePercent": 100.0,
-    "totalPublicTheorems": 1690,
-    "axiomCleanTheorems": 1690,
-    "verifiedKeyTheorems": 101,
+    "totalPublicTheorems": 1709,
+    "axiomCleanTheorems": 1709,
+    "verifiedKeyTheorems": 113,
     "totalNegativeControlsMapped": 67,
     "negativeControlCoveragePercent": 100.0,
     "totalStatuteAnchors": 158,
@@ -18,7 +18,7 @@
       "L1": {
         "nodes": 9,
         "modules": 18,
-        "theorems": 217,
+        "theorems": 228,
         "negativeControls": 17
       },
       "L2": {
@@ -30,7 +30,7 @@
       "L3": {
         "nodes": 19,
         "modules": 19,
-        "theorems": 1310,
+        "theorems": 1318,
         "negativeControls": 39
       }
     }
@@ -346,10 +346,10 @@
         "TrLaw.TemporalDiff",
         "TrLaw.TemporalWitnesses"
       ],
-      "theoremCount": 57,
-      "universalCount": 21,
+      "theoremCount": 66,
+      "universalCount": 29,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 36,
+      "concreteDecideCount": 37,
       "exampleCount": 0,
       "readingSpaceSize": null,
       "keyTheorems": [
@@ -364,6 +364,42 @@
           "theorem": "classifyTriple_divergent_requires_app_diff",
           "fullName": "TrLaw.TemporalDiff.classifyTriple_divergent_requires_app_diff",
           "typeSha256": "fdfba54a53a1bc51676f6463444d1d7fe5a64cf2d374f9673d833e6f4c1cec8a"
+        },
+        {
+          "module": "TrLaw.TemporalDiff",
+          "theorem": "hmk7589_separated_recordingDate_invariant",
+          "fullName": "TrLaw.TemporalDiff.hmk7589_separated_recordingDate_invariant",
+          "typeSha256": "26cf35461e8cbaa17806dec7a5b5d69e3fed6fdc5ad9e8e2d29bb69cc23f57dd"
+        },
+        {
+          "module": "TrLaw.TemporalDiff",
+          "theorem": "hmk7589_filingDate_crossing_flips_applicability",
+          "fullName": "TrLaw.TemporalDiff.hmk7589_filingDate_crossing_flips_applicability",
+          "typeSha256": "d97d2241c5782144652736294bb87f03f2985fb68338abda1c5292983dc2c327"
+        },
+        {
+          "module": "TrLaw.TemporalDiff",
+          "theorem": "hmk7589_applicability_and_substantive_strictly_orthogonal",
+          "fullName": "TrLaw.TemporalDiff.hmk7589_applicability_and_substantive_strictly_orthogonal",
+          "typeSha256": "9deb8af7a91af9b68e217f5584e83116e131c49c4681215fc539980fa630b672"
+        },
+        {
+          "module": "TrLaw.TemporalDiff",
+          "theorem": "hmk7589_separated_combined_matches_temporalDiff",
+          "fullName": "TrLaw.TemporalDiff.hmk7589_separated_combined_matches_temporalDiff",
+          "typeSha256": "e02c577594502d1fcb6636f0b7fadb8621ea5873349fc41031492c3c335ac1dc"
+        },
+        {
+          "module": "TrLaw.TemporalDiff",
+          "theorem": "hmk7589_separated_composition_sound",
+          "fullName": "TrLaw.TemporalDiff.hmk7589_separated_composition_sound",
+          "typeSha256": "e8ab7451a2956314f12a003e86132193c0930a1a358e6e57d72c62011eddb8e2"
+        },
+        {
+          "module": "TrLaw.TemporalDiff",
+          "theorem": "hmk7589_pre7251_m107_2_separated_consistent",
+          "fullName": "TrLaw.TemporalDiff.hmk7589_pre7251_m107_2_separated_consistent",
+          "typeSha256": "67057c0be0fc6ba32855e78b06945bb6b9d9973b20e515a8a30533486b6c0bac"
         },
         {
           "module": "TrLaw.TemporalWitnesses",
@@ -548,8 +584,8 @@
       "leanModules": [
         "TrLaw.ClaimBundle"
       ],
-      "theoremCount": 9,
-      "universalCount": 9,
+      "theoremCount": 11,
+      "universalCount": 11,
       "finiteExhaustiveCount": 0,
       "concreteDecideCount": 0,
       "exampleCount": 0,
@@ -578,6 +614,18 @@
           "theorem": "verifyClaimCore_missing_premise_never_accepted",
           "fullName": "TrLaw.ClaimBundle.verifyClaimCore_missing_premise_never_accepted",
           "typeSha256": "6fc019d84ffac266a7b86a0e2f7da83fddf91f82fccba201c1b64f69d5f445e4"
+        },
+        {
+          "module": "TrLaw.ClaimBundle",
+          "theorem": "verifySeparatedClaim_norm_mismatch_rejected",
+          "fullName": "TrLaw.ClaimBundle.verifySeparatedClaim_norm_mismatch_rejected",
+          "typeSha256": "c8055f9d1fbfe4609c961e7f6076c16e66a2f9b9649b9857afb5a7ec7c508f7d"
+        },
+        {
+          "module": "TrLaw.ClaimBundle",
+          "theorem": "verifySeparatedClaim_substantive_mismatch_rejected",
+          "fullName": "TrLaw.ClaimBundle.verifySeparatedClaim_substantive_mismatch_rejected",
+          "typeSha256": "b2e03b80f4cebe75b499ca0d071692c3651299d5135faf380984e662390b3153"
         }
       ],
       "negativeControls": [
@@ -1080,10 +1128,10 @@
       "leanModules": [
         "TrLaw.Reasoning.Kvkk5651Readings"
       ],
-      "theoremCount": 11,
+      "theoremCount": 19,
       "universalCount": 2,
-      "finiteExhaustiveCount": 3,
-      "concreteDecideCount": 6,
+      "finiteExhaustiveCount": 9,
+      "concreteDecideCount": 8,
       "exampleCount": 5,
       "readingSpaceSize": 16,
       "keyTheorems": [
@@ -1098,6 +1146,30 @@
           "theorem": "vuk_m253_excludes_app_log",
           "fullName": "TrLaw.Reasoning.Kvkk5651Readings.vuk_m253_excludes_app_log",
           "typeSha256": "2cfedb00352e9163c1f4a5e443e4e32bc8f0975741edefbf84537d1798344aa2"
+        },
+        {
+          "module": "TrLaw.Reasoning.Kvkk5651Readings",
+          "theorem": "kvkkAxisDecisiveCount_zero_iff_invariant",
+          "fullName": "TrLaw.Reasoning.Kvkk5651Readings.kvkkAxisDecisiveCount_zero_iff_invariant",
+          "typeSha256": "28e411fe43ee67ceae1fc19291647583441c718c6537d26066a8c143436bcf8e"
+        },
+        {
+          "module": "TrLaw.Reasoning.Kvkk5651Readings",
+          "theorem": "kvkkAxisDecisiveCount_eq_two_mul_pairCount",
+          "fullName": "TrLaw.Reasoning.Kvkk5651Readings.kvkkAxisDecisiveCount_eq_two_mul_pairCount",
+          "typeSha256": "09e94bbb0a43c3dbf36e95f4fa0186d9d58183654835ada930c1b14a02a1e78d"
+        },
+        {
+          "module": "TrLaw.Reasoning.Kvkk5651Readings",
+          "theorem": "kvkk_reference_matrix_axis_decisiveness",
+          "fullName": "TrLaw.Reasoning.Kvkk5651Readings.kvkk_reference_matrix_axis_decisiveness",
+          "typeSha256": "26e6be26b13cb2cf7d62e39923f70e63869da5bbd14bbd50242f1130d8606cce"
+        },
+        {
+          "module": "TrLaw.Reasoning.Kvkk5651Readings",
+          "theorem": "kvkk_sensitivity_witness_axis_profiles",
+          "fullName": "TrLaw.Reasoning.Kvkk5651Readings.kvkk_sensitivity_witness_axis_profiles",
+          "typeSha256": "d2ee423afe7cec3a52e8b1446a197a297beb4b10a900008d2f9d00fbe0a4dc41"
         }
       ],
       "negativeControls": [

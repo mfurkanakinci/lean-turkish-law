@@ -11,6 +11,22 @@
     "corruptionRejectionRate": 1.0,
     "falseAccepts": 0
   },
+  "separatedAssessmentAudit": {
+    "temporalBundlesWithSeparatedFields": 115,
+    "separatedAssertionsVerified": 115,
+    "componentSwapCorruptionsTotal": 40,
+    "componentSwapCorruptionsRejected": 40,
+    "hmkActionKindsCovered": [
+      "filingOnly",
+      "m107_2Quantification",
+      "m109_4Increase"
+    ],
+    "hmkRecordingDateInvariancePairsTotal": 30,
+    "hmkRecordingDateInvarianceMatches": 30,
+    "hmkInvalidRecordingDateRejected": 30,
+    "tckStatutoryVersionDistinguishedWhenOutcomeUnchanged": true,
+    "emeklilik2024Law7524BoundaryDistinguished": true
+  },
   "realBundlesByKind": {
     "emeklilik_temporal_diff": 30,
     "hmk_temporal_diff": 30,

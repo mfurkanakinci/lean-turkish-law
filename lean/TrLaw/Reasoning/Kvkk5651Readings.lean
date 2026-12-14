@@ -618,4 +618,283 @@ example :
     (evaluateFieldCompliance r_TT f_s2_expired .noPolicyThreeMonthsM11 ⟨2026, 4, 10⟩ sf).status = .sat := by
   decide
 
+/-! ### Eksen Bazinda Tek-Cevirimli Belirleyicilik Olcumu (`I1`–`I4`) -/
+
+/-- KVKK/5651 16-okumali yorum uzayindaki dort ortogonal ikili eksen. -/
+inductive KvkkAxis where
+  | i1
+  | i2
+  | i3
+  | i4
+  deriving DecidableEq, Repr
+
+/-- Yalniz tek bir yorum eksenini tersine cevirir, diger uc ekseni sabit tutar. -/
+def flipKvkkAxis (ax : KvkkAxis) (r : KvkkRetentionReading) : KvkkRetentionReading :=
+  match ax with
+  | .i1 => { r with i1_identifiesPerson := !r.i1_identifiesPerson }
+  | .i2 => { r with i2_strictlyNecessary := !r.i2_strictlyNecessary }
+  | .i3 => { r with i3_opAccessBlockRequired := !r.i3_opAccessBlockRequired }
+  | .i4 => { r with i4_regAllowsAnonOnReq := !r.i4_regAllowsAnonOnReq }
+
+/-- `r` okumasinda yalniz `ax` eksenini cevirmek `f` ciktisini degistiriyor mu? -/
+def isKvkkAxisDecisiveAt [DecidableEq α] (f : KvkkRetentionReading → α)
+    (ax : KvkkAxis) (r : KvkkRetentionReading) : Bool :=
+  decide (f (flipKvkkAxis ax r) ≠ f r)
+
+/-- Tum 16 okumada `ax` ekseni cevrildiginde ciktisi degisen okuma sayisi (`0..16`). -/
+def kvkkAxisDecisiveCount [DecidableEq α] (f : KvkkRetentionReading → α) (ax : KvkkAxis) : Nat :=
+  (allReadings.filter (isKvkkAxisDecisiveAt f ax)).length
+
+/-- Verilen bir okuma alt kumesinde `ax` ekseni cevrildiginde ciktisi degisen okuma sayisi. -/
+def kvkkAxisDecisiveCountOn [DecidableEq α] (subset : List KvkkRetentionReading)
+    (f : KvkkRetentionReading → α) (ax : KvkkAxis) : Nat :=
+  (subset.filter (isKvkkAxisDecisiveAt f ax)).length
+
+/-- `ax` ekseninin `false` oldugu 8 taban okuma (her `{r, flipKvkkAxis ax r}` cifti icin tek temsilci). -/
+def kvkkAxisBaseCoords (ax : KvkkAxis) : List KvkkRetentionReading :=
+  allReadings.filter fun r =>
+    match ax with
+    | .i1 => !r.i1_identifiesPerson
+    | .i2 => !r.i2_strictlyNecessary
+    | .i3 => !r.i3_opAccessBlockRequired
+    | .i4 => !r.i4_regAllowsAnonOnReq
+
+/-- `ax` ekseni cevrildiginde ciktisi degisen sirasiz cift sayisi (`0..8`). -/
+def kvkkAxisDecisivePairCount [DecidableEq α] (f : KvkkRetentionReading → α) (ax : KvkkAxis) : Nat :=
+  ((kvkkAxisBaseCoords ax).filter (isKvkkAxisDecisiveAt f ax)).length
+
+/-- Dort eksen icin tek-cevirimli belirleyicilik profili. -/
+def kvkkAxisDecisiveProfile [DecidableEq α] (f : KvkkRetentionReading → α) : List (KvkkAxis × Nat) :=
+  [ (.i1, kvkkAxisDecisiveCount f .i1)
+  , (.i2, kvkkAxisDecisiveCount f .i2)
+  , (.i3, kvkkAxisDecisiveCount f .i3)
+  , (.i4, kvkkAxisDecisiveCount f .i4)
+  ]
+
+/-- Zorunlu kanuni alanlarda kabul edilen iki okuma (`r_FT`, `r_TT`). -/
+def admissibleTrafficReadings : List KvkkRetentionReading := [r_FT, r_TT]
+
+/-- Tam `4 senaryo x 4 profil x 16 okuma = 256` hucrede `ax` ekseni cevrildiginde
+    nihai `StatusTag` degeri degisen hucre sayisi. -/
+def matrixAxisDecisiveTotal (ax : KvkkAxis) : Nat :=
+  (allScenarios.map fun s =>
+    (allProfiles.map fun p =>
+      kvkkAxisDecisiveCount (fun r => (evaluateProfile r s p).status) ax).sum).sum
+
+/-- Kabul edilen 2 okuma (`r_FT`, `r_TT`) uzerinde `4 senaryo x 4 profil x 2 okuma = 32`
+    hucrede `ax` ekseni cevrildiginde nihai `StatusTag` degeri degisen hucre sayisi. -/
+def admissibleMatrixAxisDecisiveTotal (ax : KvkkAxis) : Nat :=
+  (allScenarios.map fun s =>
+    (allProfiles.map fun p =>
+      kvkkAxisDecisiveCountOn admissibleTrafficReadings
+        (fun r => (evaluateProfile r s p).status) ax).sum).sum
+
+private def kvkkBoolToNat (b : Bool) : Nat := if b then 1 else 0
+
+private theorem kvkk_length_filter_eq_sum (l : List α) (p : α → Bool) :
+    (l.filter p).length = (l.map (fun x => kvkkBoolToNat (p x))).sum := by
+  induction l with
+  | nil => rfl
+  | cons x xs ih =>
+    cases hpx : p x <;> simp [hpx, kvkkBoolToNat, ih, Nat.add_comm]
+
+private theorem allReadings_eq :
+    allReadings =
+      [ ⟨false, false, false, false⟩, ⟨false, false, false, true⟩
+      , ⟨false, false, true,  false⟩, ⟨false, false, true,  true⟩
+      , ⟨false, true,  false, false⟩, ⟨false, true,  false, true⟩
+      , ⟨false, true,  true,  false⟩, ⟨false, true,  true,  true⟩
+      , ⟨true,  false, false, false⟩, ⟨true,  false, false, true⟩
+      , ⟨true,  false, true,  false⟩, ⟨true,  false, true,  true⟩
+      , ⟨true,  true,  false, false⟩, ⟨true,  true,  false, true⟩
+      , ⟨true,  true,  true,  false⟩, ⟨true,  true,  true,  true⟩ ] := rfl
+
+private theorem kvkkAxisBaseCoords_i1 :
+    kvkkAxisBaseCoords .i1 =
+      [ ⟨false, false, false, false⟩, ⟨false, false, false, true⟩
+      , ⟨false, false, true,  false⟩, ⟨false, false, true,  true⟩
+      , ⟨false, true,  false, false⟩, ⟨false, true,  false, true⟩
+      , ⟨false, true,  true,  false⟩, ⟨false, true,  true,  true⟩ ] := rfl
+
+private theorem kvkkAxisBaseCoords_i2 :
+    kvkkAxisBaseCoords .i2 =
+      [ ⟨false, false, false, false⟩, ⟨false, false, false, true⟩
+      , ⟨false, false, true,  false⟩, ⟨false, false, true,  true⟩
+      , ⟨true,  false, false, false⟩, ⟨true,  false, false, true⟩
+      , ⟨true,  false, true,  false⟩, ⟨true,  false, true,  true⟩ ] := rfl
+
+private theorem kvkkAxisBaseCoords_i3 :
+    kvkkAxisBaseCoords .i3 =
+      [ ⟨false, false, false, false⟩, ⟨false, false, false, true⟩
+      , ⟨false, true,  false, false⟩, ⟨false, true,  false, true⟩
+      , ⟨true,  false, false, false⟩, ⟨true,  false, false, true⟩
+      , ⟨true,  true,  false, false⟩, ⟨true,  true,  false, true⟩ ] := rfl
+
+private theorem kvkkAxisBaseCoords_i4 :
+    kvkkAxisBaseCoords .i4 =
+      [ ⟨false, false, false, false⟩, ⟨false, false, true,  false⟩
+      , ⟨false, true,  false, false⟩, ⟨false, true,  true,  false⟩
+      , ⟨true,  false, false, false⟩, ⟨true,  false, true,  false⟩
+      , ⟨true,  true,  false, false⟩, ⟨true,  true,  true,  false⟩ ] := rfl
+
+theorem mem_allReadings (r : KvkkRetentionReading) : r ∈ allReadings := by
+  rcases r with ⟨i1, i2, i3, i4⟩
+  cases i1 <;> cases i2 <;> cases i3 <;> cases i4 <;> decide
+
+theorem flipKvkkAxis_involutive (ax : KvkkAxis) (r : KvkkRetentionReading) :
+    flipKvkkAxis ax (flipKvkkAxis ax r) = r := by
+  rcases r with ⟨i1, i2, i3, i4⟩
+  cases ax <;> cases i1 <;> cases i2 <;> cases i3 <;> cases i4 <;> rfl
+
+theorem isKvkkAxisDecisiveAt_flip [DecidableEq α] (f : KvkkRetentionReading → α)
+    (ax : KvkkAxis) (r : KvkkRetentionReading) :
+    isKvkkAxisDecisiveAt f ax (flipKvkkAxis ax r) = isKvkkAxisDecisiveAt f ax r := by
+  unfold isKvkkAxisDecisiveAt
+  rw [flipKvkkAxis_involutive]
+  by_cases h : f r = f (flipKvkkAxis ax r)
+  · have h1 : ¬ (f r ≠ f (flipKvkkAxis ax r)) := fun hne => hne h
+    have h2 : ¬ (f (flipKvkkAxis ax r) ≠ f r) := fun hne => hne h.symm
+    rw [decide_eq_false h1, decide_eq_false h2]
+  · have h1 : f r ≠ f (flipKvkkAxis ax r) := h
+    have h2 : f (flipKvkkAxis ax r) ≠ f r := fun heq => h heq.symm
+    rw [decide_eq_true h1, decide_eq_true h2]
+
+theorem kvkkAxisDecisiveCount_zero_iff_invariant [DecidableEq α]
+    (f : KvkkRetentionReading → α) (ax : KvkkAxis) :
+    kvkkAxisDecisiveCount f ax = 0 ↔ ∀ r : KvkkRetentionReading, f (flipKvkkAxis ax r) = f r := by
+  unfold kvkkAxisDecisiveCount
+  constructor
+  · intro hZero r
+    have hNil : allReadings.filter (isKvkkAxisDecisiveAt f ax) = [] :=
+      List.eq_nil_of_length_eq_zero hZero
+    have hFalse : isKvkkAxisDecisiveAt f ax r = false := by
+      cases hVal : isKvkkAxisDecisiveAt f ax r with
+      | false => rfl
+      | true =>
+        have hMem : r ∈ allReadings.filter (isKvkkAxisDecisiveAt f ax) :=
+          List.mem_filter.mpr ⟨mem_allReadings r, hVal⟩
+        rw [hNil] at hMem
+        cases hMem
+    unfold isKvkkAxisDecisiveAt at hFalse
+    exact Classical.byContradiction (of_decide_eq_false hFalse)
+  · intro hInv
+    have hNil : allReadings.filter (isKvkkAxisDecisiveAt f ax) = [] := by
+      apply List.filter_eq_nil_iff.mpr
+      intro r _
+      unfold isKvkkAxisDecisiveAt
+      intro hTrue
+      exact (of_decide_eq_true hTrue) (hInv r)
+    simp [hNil]
+
+private theorem kvkk_axis_sum_pair (p : KvkkRetentionReading → Nat) (ax : KvkkAxis)
+    (hSym : ∀ r : KvkkRetentionReading, p (flipKvkkAxis ax r) = p r) :
+    (allReadings.map p).sum = 2 * ((kvkkAxisBaseCoords ax).map p).sum := by
+  rw [allReadings_eq]
+  cases ax
+  · rw [kvkkAxisBaseCoords_i1]
+    have h0 := hSym ⟨false, false, false, false⟩
+    have h1 := hSym ⟨false, false, false, true⟩
+    have h2 := hSym ⟨false, false, true, false⟩
+    have h3 := hSym ⟨false, false, true, true⟩
+    have h4 := hSym ⟨false, true, false, false⟩
+    have h5 := hSym ⟨false, true, false, true⟩
+    have h6 := hSym ⟨false, true, true, false⟩
+    have h7 := hSym ⟨false, true, true, true⟩
+    dsimp only [flipKvkkAxis, Bool.not] at h0 h1 h2 h3 h4 h5 h6 h7
+    dsimp only [List.map, List.sum, List.foldr]
+    rw [h0, h1, h2, h3, h4, h5, h6, h7, Nat.two_mul]
+    simp only [Nat.add_zero]
+    ac_rfl
+  · rw [kvkkAxisBaseCoords_i2]
+    have h0 := hSym ⟨false, false, false, false⟩
+    have h1 := hSym ⟨false, false, false, true⟩
+    have h2 := hSym ⟨false, false, true, false⟩
+    have h3 := hSym ⟨false, false, true, true⟩
+    have h4 := hSym ⟨true, false, false, false⟩
+    have h5 := hSym ⟨true, false, false, true⟩
+    have h6 := hSym ⟨true, false, true, false⟩
+    have h7 := hSym ⟨true, false, true, true⟩
+    dsimp only [flipKvkkAxis, Bool.not] at h0 h1 h2 h3 h4 h5 h6 h7
+    dsimp only [List.map, List.sum, List.foldr]
+    rw [h0, h1, h2, h3, h4, h5, h6, h7, Nat.two_mul]
+    simp only [Nat.add_zero]
+    ac_rfl
+  · rw [kvkkAxisBaseCoords_i3]
+    have h0 := hSym ⟨false, false, false, false⟩
+    have h1 := hSym ⟨false, false, false, true⟩
+    have h2 := hSym ⟨false, true, false, false⟩
+    have h3 := hSym ⟨false, true, false, true⟩
+    have h4 := hSym ⟨true, false, false, false⟩
+    have h5 := hSym ⟨true, false, false, true⟩
+    have h6 := hSym ⟨true, true, false, false⟩
+    have h7 := hSym ⟨true, true, false, true⟩
+    dsimp only [flipKvkkAxis, Bool.not] at h0 h1 h2 h3 h4 h5 h6 h7
+    dsimp only [List.map, List.sum, List.foldr]
+    rw [h0, h1, h2, h3, h4, h5, h6, h7, Nat.two_mul]
+    simp only [Nat.add_zero]
+    ac_rfl
+  · rw [kvkkAxisBaseCoords_i4]
+    have h0 := hSym ⟨false, false, false, false⟩
+    have h1 := hSym ⟨false, false, true, false⟩
+    have h2 := hSym ⟨false, true, false, false⟩
+    have h3 := hSym ⟨false, true, true, false⟩
+    have h4 := hSym ⟨true, false, false, false⟩
+    have h5 := hSym ⟨true, false, true, false⟩
+    have h6 := hSym ⟨true, true, false, false⟩
+    have h7 := hSym ⟨true, true, true, false⟩
+    dsimp only [flipKvkkAxis, Bool.not] at h0 h1 h2 h3 h4 h5 h6 h7
+    dsimp only [List.map, List.sum, List.foldr]
+    rw [h0, h1, h2, h3, h4, h5, h6, h7, Nat.two_mul]
+    simp only [Nat.add_zero]
+    ac_rfl
+
+/-- Her belirleyici okuma ters-eksen esini birebir eslediginden 16 okumadaki toplam
+    belirleyici sayi daima `2 * kvkkAxisDecisivePairCount` degerine esittir. -/
+theorem kvkkAxisDecisiveCount_eq_two_mul_pairCount [DecidableEq α]
+    (f : KvkkRetentionReading → α) (ax : KvkkAxis) :
+    kvkkAxisDecisiveCount f ax = 2 * kvkkAxisDecisivePairCount f ax := by
+  unfold kvkkAxisDecisiveCount kvkkAxisDecisivePairCount
+  rw [kvkk_length_filter_eq_sum, kvkk_length_filter_eq_sum]
+  exact kvkk_axis_sum_pair (fun r => kvkkBoolToNat (isKvkkAxisDecisiveAt f ax r)) ax (fun r =>
+    congrArg kvkkBoolToNat (isKvkkAxisDecisiveAt_flip f ax r))
+
+theorem kvkkAxisDecisiveCount_even [DecidableEq α]
+    (f : KvkkRetentionReading → α) (ax : KvkkAxis) :
+    kvkkAxisDecisiveCount f ax % 2 = 0 := by
+  rw [kvkkAxisDecisiveCount_eq_two_mul_pairCount]
+  omega
+
+/-- Tam `4 senaryo x 4 profil x 16 okuma = 256` hucreli referans matrisinde ve kabul edilen
+    `32` hucreli alt kumede her yorum ekseninin kesin tek-cevirimli belirleyicilik sayilari:
+    referans profillerinde yalniz kapsam eksenleri (`I1`, `I2`) sonucu cevirir; `I3` ve `I4`
+    sifir degisim uretir. -/
+theorem kvkk_reference_matrix_axis_decisiveness :
+    matrixAxisDecisiveTotal .i1 = 112 ∧
+    matrixAxisDecisiveTotal .i2 = 64 ∧
+    matrixAxisDecisiveTotal .i3 = 0 ∧
+    matrixAxisDecisiveTotal .i4 = 0 ∧
+    admissibleMatrixAxisDecisiveTotal .i1 = 12 ∧
+    admissibleMatrixAxisDecisiveTotal .i2 = 10 ∧
+    admissibleMatrixAxisDecisiveTotal .i3 = 0 ∧
+    admissibleMatrixAxisDecisiveTotal .i4 = 0 := by
+  decide
+
+/-- Hedefli dort duyarlilik taniginda (`w_I1_facts`..`w_I4_facts`) her eksenin 16 okuma
+    uzerindeki kesin belirleyicilik profili: `I3` ve `I4` eksenleri referans matrisinde
+    etkisiz olsa da somut olgu profillerinde sirasiyla `4/16` ve `8/16` okumada sonucu cevirir. -/
+theorem kvkk_sensitivity_witness_axis_profiles :
+    kvkkAxisDecisiveProfile (fun r =>
+      (evaluateFieldCompliance r f_s2_expired commonTrigger commonEvalDate w_I1_facts).status) =
+      [(.i1, 16), (.i2, 0), (.i3, 0), (.i4, 0)] ∧
+    kvkkAxisDecisiveProfile (fun r =>
+      (evaluateFieldCompliance r f_extra_analytics commonTrigger commonEvalDate w_I2_facts).status) =
+      [(.i1, 8), (.i2, 8), (.i3, 0), (.i4, 0)] ∧
+    kvkkAxisDecisiveProfile (fun r =>
+      (evaluateFieldCompliance r f_s1_hosting commonTrigger commonEvalDate w_I3_facts).status) =
+      [(.i1, 12), (.i2, 4), (.i3, 4), (.i4, 0)] ∧
+    kvkkAxisDecisiveProfile (fun r =>
+      (evaluateFieldCompliance r f_s2_expired commonTrigger commonEvalDate w_I4_facts).status) =
+      [(.i1, 8), (.i2, 0), (.i3, 0), (.i4, 8)] := by
+  decide
+
 end TrLaw.Reasoning.Kvkk5651Readings

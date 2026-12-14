@@ -664,6 +664,15 @@ private def reqDate (j : Json) (k : String) : Except String SimpleDate := do
   let s ← reqString j k
   parseStrictIsoDate k s
 
+private def optDate (j : Json) (k : String) : Except String (Option SimpleDate) :=
+  match j.getObjVal? k with
+  | .error _ => .ok none
+  | .ok Json.null => .ok none
+  | .ok (Json.str s) => do
+      let d ← parseStrictIsoDate k s
+      pure (some d)
+  | .ok _ => .error s!"expected_string_or_null:{k}"
+
 private def parseTriBool (k : String) (s : String) : Except String TriBool :=
   match s with
   | "yes" => .ok .yes
@@ -1005,6 +1014,7 @@ def evaluateTemporalDiffQuery (j : Json) : UInt32 × Json :=
         rejectUnknownKeys j [
           "regime", "expected", "reading", "filingForm", "actionKind",
           "filingDate", "actDate", "evaluationDate",
+          "recordingDate", "knowledgeDate",
           "actCompletedBefore7589Cutoff", "priorIslahCountByParty",
           "claimDivisible", "expressWaiverAtFiling", "investigationClosed",
           "defendantConsentToExpansion", "priorM109_4IncreaseUsed",
@@ -1019,6 +1029,8 @@ def evaluateTemporalDiffQuery (j : Json) : UInt32 × Json :=
         let fDate ← reqDate j "filingDate"
         let aDate ← reqDate j "actDate"
         let eDate ← reqDate j "evaluationDate"
+        let _recDate ← optDate j "recordingDate"
+        let _knowDate ← optDate j "knowledgeDate"
         let compStr ← reqString j "actCompletedBefore7589Cutoff"
         let comp ← parseTriBool "actCompletedBefore7589Cutoff" compStr
         let priorIslah ← optOptNat j "priorIslahCountByParty"
@@ -1303,5 +1315,1128 @@ def runTemporalDiffStdin : IO UInt32 := do
       let (code, obj) := evaluateTemporalDiffQuery j
       IO.println obj.compress
       return code
+
+/-! ### 10. Norm Uygulanabilirligi × Maddi Kosul Ayrimi ve Cok Eksenli Zaman Baglami -/
+
+/-- Cok eksenli hukuki zaman denetim baglami:
+    - `eventOrFilingDate`: hukuki olgunun/davanin/sucun/ilk sigortaliligin gerceklestigi tarih
+    - `actOrDecisionDate`: usul islemi, karar veya talep tarihi
+    - `knowledgeDate`: istege bagli ogrenme/kesif tarihi
+    - `evaluationDate`: degerlendirme/yargilama tarihi
+    - `recordingDate`: idari kayit, indeksleme veya denetim tarihi (hukuki sonuca etki etmez). -/
+structure TemporalAuditContext where
+  eventOrFilingDate : SimpleDate
+  actOrDecisionDate : SimpleDate
+  knowledgeDate     : Option SimpleDate := none
+  evaluationDate    : SimpleDate
+  recordingDate     : SimpleDate
+  deriving DecidableEq, Repr
+
+/-- Istege bagli takvim tarihi gecerliligi. -/
+def optDiffDateValid : Option SimpleDate → Bool
+  | none => true
+  | some d => isValidDiffDate d
+
+/-- Baglamdaki tum takvim tarihlerinin gecerliligi. -/
+def TemporalAuditContext.datesValid (ctx : TemporalAuditContext) : Bool :=
+  isValidDiffDate ctx.eventOrFilingDate &&
+  isValidDiffDate ctx.actOrDecisionDate &&
+  isValidDiffDate ctx.evaluationDate &&
+  isValidDiffDate ctx.recordingDate &&
+  optDiffDateValid ctx.knowledgeDate
+
+/-- 7589 sayili Kanun baglaminda norm uygulanabilirlik sinifi (maddi olgu dogrulugundan ayri). -/
+inductive NormApplicabilityKind where
+  | pre7589LegacyM107Protected
+  | pre7589ImmediateM448NewRegime
+  | pre7589GeneralRegime
+  | post7589NewRegimeOnly
+  deriving DecidableEq, Repr
+
+def NormApplicabilityKind.toTag : NormApplicabilityKind → String
+  | .pre7589LegacyM107Protected   => "pre7589_legacy_m107_protected"
+  | .pre7589ImmediateM448NewRegime => "pre7589_immediate_m448_new_regime"
+  | .pre7589GeneralRegime         => "pre7589_general_regime"
+  | .post7589NewRegimeOnly        => "post7589_new_regime_only"
+
+/-- Normun zaman/rejim bakimindan uygulanabilirligi (`normApplicability`, `normApplicabilityStatus`)
+    ile maddi olgu kosullarinin saglanip saglanmadigini (`substantiveSatisfaction`) acikca ayiran sonuc. -/
+structure SeparatedHmkAssessment where
+  normApplicability       : NormApplicabilityKind
+  normApplicabilityStatus : StatusTag
+  substantiveSatisfaction : StatusTag
+  combinedVerdictStatus   : StatusTag
+  legacyM107Applicable    : Bool
+  m109_4Applicable        : Bool
+  deriving DecidableEq, Repr
+
+/-- HMK 7589 ayrik degerlendiricisi:
+    - Norm uygulanabilirligini (`normApplicability`, `normApplicabilityStatus`) `evalTemporalRegime` ve
+      islem/dava tarihlerinden turetilir; `recordingDate` ve `knowledgeDate` okunmaz.
+    - Maddi kosul saglanmasini (`substantiveSatisfaction`) ilgili hukmun yururlukte oldugu sabit
+      referans tarihinde (`2026-07-30` m. 107/2 icin, `2026-07-31` m. 109/4 icin) olcerek tarih
+      esigi gecisinden bagimsizlastirir.
+    - `combinedVerdictStatus` dogrudan `evalHmkTemporalDiff` sonucuyla birebir ortusur. -/
+def evalHmk7589Separated
+    (ctx : TemporalAuditContext)
+    (reading : PartialAmendmentReading)
+    (filingForm : ActionFilingForm)
+    (actionKind : HmkDiffActionKind)
+    (actCompletedBeforeCut : TriBool)
+    (priorIslahCount : Option Nat)
+    (substantive : HmkSubstantiveFacts := {}) : Option SeparatedHmkAssessment :=
+  if !ctx.datesValid then none
+  else
+    match evalHmkTemporalDiff reading filingForm actionKind
+        ctx.eventOrFilingDate ctx.actOrDecisionDate ctx.evaluationDate
+        actCompletedBeforeCut priorIslahCount substantive with
+    | none => none
+    | some diffRes =>
+      let reg := evalTemporalRegime {
+        filingDate := ctx.eventOrFilingDate
+        evaluationDate := ctx.evaluationDate
+        filingForm := filingForm
+        pendingAtCutoff := .yes
+        actCompletedBefore7589Cutoff := actCompletedBeforeCut
+      }
+      let normKind : NormApplicabilityKind :=
+        match reg.disposition with
+        | .pre7589LegacyM107Allowed => .pre7589LegacyM107Protected
+        | .pre7589PartialM109ImmediateM448 => .pre7589ImmediateM448NewRegime
+        | _ =>
+          if diffDateLe law7589CutoffDate ctx.eventOrFilingDate then
+            .post7589NewRegimeOnly
+          else
+            .pre7589GeneralRegime
+      let normStatus : StatusTag :=
+        match actionKind with
+        | .filingOnly => reg.verdict.status
+        | .m107_2Quantification =>
+          if reg.legacyM107Allowed then .sat else .viol
+        | .m109_4Increase =>
+          if diffDateLe law7589CutoffDate ctx.actOrDecisionDate && reg.m109_4Available then
+            .sat
+          else
+            .viol
+      let substStatus : StatusTag :=
+        match actionKind with
+        | .filingOnly => .sat
+        | .m107_2Quantification =>
+          let refQuant : SimpleDate :=
+            if diffDateLe ctx.actOrDecisionDate ⟨2026, 7, 30⟩ then
+              ctx.actOrDecisionDate
+            else
+              ⟨2026, 7, 30⟩
+          (evalM107_2ClaimQuantification {
+            party := some .plaintiff
+            filingDate := refQuant
+            quantificationDate := refQuant
+            isUnquantifiedM107Action := if filingForm == .unquantifiedM107 then .yes else .no
+            claimBecameDeterminable := substantive.claimBecameDeterminable
+            withinJudicialPeriod := substantive.withinJudicialPeriod
+            investigationClosed := substantive.investigationClosed
+            defendantConsentToExpansion := substantive.defendantConsentToExpansion
+            priorIslahCountByParty := priorIslahCount
+          }).verdict.status
+        | .m109_4Increase =>
+          let refPost : SimpleDate := ⟨2026, 7, 31⟩
+          (evalM109_4ClaimIncrease reading {
+            party := some .plaintiff
+            filingDate := refPost
+            increaseDate := refPost
+            isPartialAction := if filingForm == .partialM109 then .yes else .no
+            claimDivisible := substantive.claimDivisible
+            expressWaiverAtFiling := substantive.expressWaiverAtFiling
+            investigationClosed := substantive.investigationClosed
+            defendantConsentToExpansion := substantive.defendantConsentToExpansion
+            priorM109_4IncreaseUsed := substantive.priorM109_4IncreaseUsed
+            priorIslahCountByParty := priorIslahCount
+          }).verdict.status
+      some {
+        normApplicability := normKind
+        normApplicabilityStatus := normStatus
+        substantiveSatisfaction := substStatus
+        combinedVerdictStatus := diffRes.applicableOutcome.verdictStatus
+        legacyM107Applicable := reg.legacyM107Allowed
+        m109_4Applicable := diffDateLe law7589CutoffDate ctx.actOrDecisionDate && reg.m109_4Available
+      }
+
+/-- Cok eksenli zaman baglamiyla TCK m. 31 / 7593 degerlendirmesi (`recordingDate` yalniz takvim
+    gecerliligi icin denetlenir, ceza hesabini etkilemez). -/
+def evalTckWithAuditContext
+    (ctx : TemporalAuditContext)
+    (trans : TckTransitionKind)
+    (inp : TckSentencingInput) : Option TckTripleResult :=
+  if !ctx.datesValid then none
+  else evalTckTemporalDiff trans inp ctx.eventOrFilingDate ctx.actOrDecisionDate
+
+/-- Cok eksenli zaman baglamiyla 5510 EYT / 7438 degerlendirmesi (`recordingDate` yalniz takvim
+    gecerliligi icin denetlenir, emeklilik sonucunu etkilemez). -/
+def evalEytWithAuditContext
+    (ctx : TemporalAuditContext)
+    (trans : EmeklilikTransitionKind)
+    (inp : RetirementInput) : Option EmeklilikTripleResult :=
+  if !ctx.datesValid then none
+  else evalEmeklilikTemporalDiff trans { inp with claimDate := ctx.evaluationDate }
+
+/-- JSON girdisinden HMK 7589 ayrik degerlendirmesini hesaplar (`TrLaw.ClaimBundle` icin). -/
+def evaluateHmkSeparatedFromJson (j : Json) : Except String SeparatedHmkAssessment := do
+  rejectUnknownKeys j [
+    "regime", "expected", "reading", "filingForm", "actionKind",
+    "filingDate", "actDate", "evaluationDate",
+    "recordingDate", "knowledgeDate",
+    "actCompletedBefore7589Cutoff", "priorIslahCountByParty",
+    "claimDivisible", "expressWaiverAtFiling", "investigationClosed",
+    "defendantConsentToExpansion", "priorM109_4IncreaseUsed",
+    "claimBecameDeterminable", "withinJudicialPeriod"
+  ]
+  let regime ← reqString j "regime"
+  if regime != "hmk_109_4_law7589" then
+    throw s!"expected_hmk_regime_got:{regime}"
+  let readStr ← reqString j "reading"
+  let reading ← parseHmkReading readStr
+  let formStr ← reqString j "filingForm"
+  let form ← parseActionFilingForm formStr
+  let actStr ← reqString j "actionKind"
+  let actKind ← parseHmkActionKind actStr
+  let fDate ← reqDate j "filingDate"
+  let aDate ← reqDate j "actDate"
+  let eDate ← reqDate j "evaluationDate"
+  let recDateOpt ← optDate j "recordingDate"
+  let knowDateOpt ← optDate j "knowledgeDate"
+  let compStr ← reqString j "actCompletedBefore7589Cutoff"
+  let comp ← parseTriBool "actCompletedBefore7589Cutoff" compStr
+  let priorIslah ← optOptNat j "priorIslahCountByParty"
+  let subst : HmkSubstantiveFacts := {
+    claimDivisible := ← optTriBool j "claimDivisible" .yes
+    expressWaiverAtFiling := ← optTriBool j "expressWaiverAtFiling" .no
+    investigationClosed := ← optTriBool j "investigationClosed" .no
+    defendantConsentToExpansion := ← optTriBool j "defendantConsentToExpansion" .no
+    priorM109_4IncreaseUsed := ← optTriBool j "priorM109_4IncreaseUsed" .no
+    claimBecameDeterminable := ← optTriBool j "claimBecameDeterminable" .yes
+    withinJudicialPeriod := ← optTriBool j "withinJudicialPeriod" .yes
+  }
+  let ctx : TemporalAuditContext := {
+    eventOrFilingDate := fDate
+    actOrDecisionDate := aDate
+    knowledgeDate := knowDateOpt
+    evaluationDate := eDate
+    recordingDate := recDateOpt.getD eDate
+  }
+  match evalHmk7589Separated ctx reading form actKind comp priorIslah subst with
+  | none => throw "invalid_hmk_separated_context"
+  | some sep => pure sep
+
+/-! ### 11. Cok Eksenli Degismezlik ve Norm × Maddi Kosul Ortogonallik Teoremleri -/
+
+/-- Evrensel kayit-tarihi degismezligi (HMK 7589): yalniz `recordingDate` baska bir gecerli
+    takvim tarihiyle degistirildiginde hem `normApplicability` hem `substantiveSatisfaction`
+    hem `combinedVerdictStatus` birebir ayni kalir. -/
+theorem hmk7589_separated_recordingDate_invariant
+    (ctx : TemporalAuditContext) (r1 r2 : SimpleDate)
+    (hr1 : isValidDiffDate r1 = true) (hr2 : isValidDiffDate r2 = true)
+    (reading : PartialAmendmentReading) (filingForm : ActionFilingForm)
+    (actionKind : HmkDiffActionKind) (actCompletedBeforeCut : TriBool)
+    (priorIslahCount : Option Nat) (substantive : HmkSubstantiveFacts) :
+    evalHmk7589Separated { ctx with recordingDate := r1 }
+      reading filingForm actionKind actCompletedBeforeCut priorIslahCount substantive =
+    evalHmk7589Separated { ctx with recordingDate := r2 }
+      reading filingForm actionKind actCompletedBeforeCut priorIslahCount substantive := by
+  unfold evalHmk7589Separated TemporalAuditContext.datesValid
+  simp only [hr1, hr2]
+
+/-- Evrensel ogrenme-tarihi degismezligi (HMK 7589): 7589 Gecici m. 1/10 dava tarihini esas
+    aldigindan, gecerli `knowledgeDate` degisikligi ayrik degerlendirmeyi degistirmez. -/
+theorem hmk7589_separated_knowledgeDate_invariant
+    (ctx : TemporalAuditContext) (k1 k2 : Option SimpleDate)
+    (hk1 : optDiffDateValid k1 = true) (hk2 : optDiffDateValid k2 = true)
+    (reading : PartialAmendmentReading) (filingForm : ActionFilingForm)
+    (actionKind : HmkDiffActionKind) (actCompletedBeforeCut : TriBool)
+    (priorIslahCount : Option Nat) (substantive : HmkSubstantiveFacts) :
+    evalHmk7589Separated { ctx with knowledgeDate := k1 }
+      reading filingForm actionKind actCompletedBeforeCut priorIslahCount substantive =
+    evalHmk7589Separated { ctx with knowledgeDate := k2 }
+      reading filingForm actionKind actCompletedBeforeCut priorIslahCount substantive := by
+  unfold evalHmk7589Separated TemporalAuditContext.datesValid
+  simp only [hk1, hk2]
+
+/-- Evrensel kayit-tarihi degismezligi (TCK m. 31 / 7593): gecerli `recordingDate` degisimi
+    ceza zamansal fark degerlendirmesini etkilemez. -/
+theorem tck7593_recordingDate_invariant
+    (ctx : TemporalAuditContext) (r1 r2 : SimpleDate)
+    (hr1 : isValidDiffDate r1 = true) (hr2 : isValidDiffDate r2 = true)
+    (trans : TckTransitionKind) (inp : TckSentencingInput) :
+    evalTckWithAuditContext { ctx with recordingDate := r1 } trans inp =
+    evalTckWithAuditContext { ctx with recordingDate := r2 } trans inp := by
+  unfold evalTckWithAuditContext TemporalAuditContext.datesValid
+  simp only [hr1, hr2]
+
+/-- Evrensel kayit-tarihi degismezligi (5510 EYT / 7438): gecerli `recordingDate` degisimi
+    emeklilik zamansal fark degerlendirmesini etkilemez. -/
+theorem eyt7438_recordingDate_invariant
+    (ctx : TemporalAuditContext) (r1 r2 : SimpleDate)
+    (hr1 : isValidDiffDate r1 = true) (hr2 : isValidDiffDate r2 = true)
+    (trans : EmeklilikTransitionKind) (inp : RetirementInput) :
+    evalEytWithAuditContext { ctx with recordingDate := r1 } trans inp =
+    evalEytWithAuditContext { ctx with recordingDate := r2 } trans inp := by
+  unfold evalEytWithAuditContext TemporalAuditContext.datesValid
+  simp only [hr1, hr2]
+
+/-- Semantik kopru teoremi: gecerli zaman baglaminda `evalHmk7589Separated` icindeki
+    `combinedVerdictStatus`, cekirdek `evalHmkTemporalDiff` sonucuyla daima birebir ortusur. -/
+theorem hmk7589_separated_combined_matches_temporalDiff
+    (ctx : TemporalAuditContext) (hValid : ctx.datesValid = true)
+    (reading : PartialAmendmentReading) (filingForm : ActionFilingForm)
+    (actionKind : HmkDiffActionKind) (actCompletedBeforeCut : TriBool)
+    (priorIslahCount : Option Nat) (substantive : HmkSubstantiveFacts)
+    (res : HmkTripleResult)
+    (hDiff : evalHmkTemporalDiff reading filingForm actionKind
+      ctx.eventOrFilingDate ctx.actOrDecisionDate ctx.evaluationDate
+      actCompletedBeforeCut priorIslahCount substantive = some res) :
+    ∃ sep,
+      evalHmk7589Separated ctx reading filingForm actionKind
+        actCompletedBeforeCut priorIslahCount substantive = some sep ∧
+      sep.combinedVerdictStatus = res.applicableOutcome.verdictStatus := by
+  unfold evalHmk7589Separated
+  simp only [hValid, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hDiff]
+  exact ⟨_, rfl, rfl⟩
+
+private theorem isValidDiffDate_implies_isValidSimpleDate (d : SimpleDate)
+    (h : isValidDiffDate d = true) :
+    TrLaw.Reasoning.PartialClaimAmendmentDefeasible.isValidSimpleDate d = true := by
+  unfold isValidDiffDate at h
+  unfold TrLaw.Reasoning.PartialClaimAmendmentDefeasible.isValidSimpleDate TrLaw.TextReader.isValidCalendarDate
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h ⊢
+  omega
+
+private theorem diffDateLe_eq_lexDateLe (a b : SimpleDate)
+    (ha : isValidDiffDate a = true) (hb : isValidDiffDate b = true) :
+    diffDateLe a b = lexDateLe a b := by
+  rcases a with ⟨ay, am, ad⟩
+  rcases b with ⟨by_, bm, bd⟩
+  unfold isValidDiffDate at ha hb
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at ha hb
+  have hda : ad ≤ 31 := by
+    have hdm : daysInMonth ay am ≤ 31 := by
+      unfold daysInMonth
+      split <;> first | omega | (split <;> omega)
+    omega
+  have hdb : bd ≤ 31 := by
+    have hdm : daysInMonth by_ bm ≤ 31 := by
+      unfold daysInMonth
+      split <;> first | omega | (split <;> omega)
+    omega
+  unfold diffDateLe diffDateKey lexDateLe
+  dsimp only
+  by_cases hy : ay = by_
+  · subst hy
+    by_cases hm : am = bm
+    · subst hm
+      simp only [bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
+      by_cases hd : ad ≤ bd
+      · have h1 : ay * 10000 + am * 100 + ad ≤ ay * 10000 + am * 100 + bd := by omega
+        simp [hd, h1]
+      · have h1 : ¬ (ay * 10000 + am * 100 + ad ≤ ay * 10000 + am * 100 + bd) := by omega
+        simp [hd, h1]
+    · have hne : (am != bm) = true := bne_iff_ne.mpr hm
+      simp only [bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, hne]
+      by_cases hlt : am < bm
+      · have h1 : ay * 10000 + am * 100 + ad ≤ ay * 10000 + bm * 100 + bd := by omega
+        simp [hlt, h1]
+      · have h1 : ¬ (ay * 10000 + am * 100 + ad ≤ ay * 10000 + bm * 100 + bd) := by omega
+        simp [hlt, h1]
+  · have hne : (ay != by_) = true := bne_iff_ne.mpr hy
+    simp only [hne, ↓reduceIte]
+    by_cases hlt : ay < by_
+    · have h1 : ay * 10000 + am * 100 + ad ≤ by_ * 10000 + bm * 100 + bd := by omega
+      simp [hlt, h1]
+    · have h1 : ¬ (ay * 10000 + am * 100 + ad ≤ by_ * 10000 + bm * 100 + bd) := by omega
+      simp [hlt, h1]
+
+private theorem statusAnd_sat_right (s : StatusTag) : statusAnd s .sat = s := by
+  cases s <;> rfl
+
+private theorem statusAnd_sat_left (s : StatusTag) : statusAnd .sat s = s := by
+  cases s <;> rfl
+
+private theorem statusAnd_viol_left_of_ne_conf (s : StatusTag) (h : s ≠ .conf) :
+    statusAnd .viol s = .viol := by
+  cases s with
+  | conf => exact absurd rfl h
+  | sat | viol | undet => rfl
+
+private theorem statusAnd_viol_right_of_ne_conf (s : StatusTag) (h : s ≠ .conf) :
+    statusAnd s .viol = .viol := by
+  cases s with
+  | conf => exact absurd rfl h
+  | sat | viol | undet => rfl
+
+private theorem statusAnd_ne_conf (a b : StatusTag) (ha : a ≠ .conf) (hb : b ≠ .conf) :
+    statusAnd a b ≠ .conf := by
+  cases a <;> cases b <;> first | exact absurd rfl ha | exact absurd rfl hb | decide
+
+private theorem statusAnd_assoc (a b c : StatusTag) :
+    statusAnd (statusAnd a b) c = statusAnd a (statusAnd b c) := by
+  cases a <;> cases b <;> cases c <;> rfl
+
+private theorem statusAnd_andAll_cons (v : Verdict) (vs : List Verdict) :
+    (Verdict.andAll (v :: vs)).status = statusAnd v.status (Verdict.andAll vs).status := by
+  have hFold : ∀ (acc : Verdict) (xs : List Verdict),
+      (xs.foldl Verdict.and acc).status = statusAnd acc.status (xs.foldl Verdict.and Verdict.mkSat).status := by
+    intro acc xs
+    induction xs generalizing acc with
+    | nil =>
+      simp only [List.foldl_nil]
+      exact (statusAnd_sat_right acc.status).symm
+    | cons x rest ih =>
+      simp only [List.foldl_cons]
+      rw [ih (Verdict.and acc x), ih (Verdict.and Verdict.mkSat x)]
+      simp only [Verdict.and, Verdict.mkSat, statusAnd_sat_left, statusAnd_assoc]
+  cases vs with
+  | nil =>
+    simp only [Verdict.andAll, List.foldl_nil, Verdict.mkSat]
+    exact (statusAnd_sat_right v.status).symm
+  | cons w rest =>
+    unfold Verdict.andAll
+    dsimp only
+    rw [List.foldl_cons, hFold (Verdict.and v w) rest, hFold w rest]
+    simp only [Verdict.and, statusAnd_assoc]
+
+private theorem andAll_status_ne_conf (vs : List Verdict)
+    (hNoConf : ∀ v ∈ vs, v.status ≠ .conf) :
+    (Verdict.andAll vs).status ≠ .conf := by
+  induction vs with
+  | nil => decide
+  | cons v rest ih =>
+    rw [statusAnd_andAll_cons]
+    exact statusAnd_ne_conf v.status (Verdict.andAll rest).status
+      (hNoConf v (List.mem_cons_self ..))
+      (ih (fun w hw => hNoConf w (List.mem_cons_of_mem v hw)))
+
+private theorem andAll_status_eq_viol_of_mem (vs : List Verdict)
+    (hNoConf : ∀ v ∈ vs, v.status ≠ .conf)
+    (hViol : ∃ v ∈ vs, v.status = .viol) :
+    (Verdict.andAll vs).status = .viol := by
+  induction vs with
+  | nil => rcases hViol with ⟨_, hMem, _⟩; cases hMem
+  | cons v rest ih =>
+    rw [statusAnd_andAll_cons]
+    have hRestNoConf : (Verdict.andAll rest).status ≠ .conf :=
+      andAll_status_ne_conf rest (fun w hw => hNoConf w (List.mem_cons_of_mem v hw))
+    rcases hViol with ⟨w, hMem, hwViol⟩
+    cases hMem with
+    | head =>
+      rw [hwViol]
+      exact statusAnd_viol_left_of_ne_conf _ hRestNoConf
+    | tail _ hIn =>
+      have hRestViol : (Verdict.andAll rest).status = .viol :=
+        ih (fun u hu => hNoConf u (List.mem_cons_of_mem v hu)) ⟨w, hIn, hwViol⟩
+      rw [hRestViol]
+      exact statusAnd_viol_right_of_ne_conf v.status (hNoConf v (List.mem_cons_self ..))
+
+private theorem m107_2Checks_no_conf (inp : M107_2QuantificationInput) :
+    ∀ v ∈ m107_2Checks inp, v.status ≠ .conf := by
+  intro v hv
+  unfold m107_2Checks at hv
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+  rcases hv with rfl | rfl | rfl | rfl | rfl | rfl
+  · split <;> decide
+  · cases inp.party with
+    | none => decide
+    | some p => cases p <;> decide
+  · cases inp.isUnquantifiedM107Action <;> decide
+  · cases inp.claimBecameDeterminable <;> decide
+  · cases inp.investigationClosed <;> decide
+  · split
+    · cases inp.withinJudicialPeriod <;> decide
+    · decide
+
+private theorem m109_4Checks_no_conf (r : PartialAmendmentReading) (inp : M109_4IncreaseInput) :
+    ∀ v ∈ m109_4Checks r inp, v.status ≠ .conf := by
+  intro v hv
+  unfold m109_4Checks at hv
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+  rcases hv with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · split <;> decide
+  · cases inp.party with
+    | none => decide
+    | some p => cases p <;> decide
+  · cases inp.isPartialAction <;> decide
+  · cases inp.claimDivisible <;> decide
+  · cases inp.expressWaiverAtFiling <;> decide
+  · cases inp.priorM109_4IncreaseUsed <;> decide
+  · cases inp.investigationClosed <;> decide
+  · split
+    · decide
+    · cases inp.priorIslahCountByParty with
+      | none => decide
+      | some n => cases n <;> simp [Verdict.mkSat, Verdict.mkViol]
+
+private theorem evalM109_4_status (r : PartialAmendmentReading) (inp : M109_4IncreaseInput)
+    (hf : TrLaw.Reasoning.PartialClaimAmendmentDefeasible.isValidSimpleDate inp.filingDate = true)
+    (hi : TrLaw.Reasoning.PartialClaimAmendmentDefeasible.isValidSimpleDate inp.increaseDate = true)
+    (hle : lexDateLe inp.filingDate inp.increaseDate = true) :
+    (evalM109_4ClaimIncrease r inp).verdict.status = (Verdict.andAll (m109_4Checks r inp)).status := by
+  unfold evalM109_4ClaimIncrease
+  simp only [hf, hi, hle, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+  split <;> rfl
+
+private theorem evalM107_2_status (inp : M107_2QuantificationInput)
+    (hf : TrLaw.Reasoning.PartialClaimAmendmentDefeasible.isValidSimpleDate inp.filingDate = true)
+    (hq : TrLaw.Reasoning.PartialClaimAmendmentDefeasible.isValidSimpleDate inp.quantificationDate = true)
+    (hle : lexDateLe inp.filingDate inp.quantificationDate = true) :
+    (evalM107_2ClaimQuantification inp).verdict.status = (Verdict.andAll (m107_2Checks inp)).status := by
+  unfold evalM107_2ClaimQuantification
+  simp only [hf, hq, hle, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+  split <;> rfl
+
+private theorem lexDateLt_false_of_lexDateLe (a b : SimpleDate)
+    (h : lexDateLe b a = true) : lexDateLt a b = false := by
+  rcases a with ⟨ay, am, ad⟩
+  rcases b with ⟨by_, bm, bd⟩
+  unfold lexDateLe at h
+  unfold lexDateLt
+  dsimp only at h ⊢
+  by_cases hy : ay = by_
+  · subst hy
+    by_cases hm : am = bm
+    · subst hm
+      simp only [bne_self_eq_false, Bool.false_eq_true, ↓reduceIte,
+        decide_eq_true_eq, decide_eq_false_iff_not] at h ⊢
+      omega
+    · have h1 : (bm != am) = true := bne_iff_ne.mpr (Ne.symm hm)
+      have h2 : (am != bm) = true := bne_iff_ne.mpr hm
+      simp only [bne_self_eq_false, Bool.false_eq_true, h1, h2, ↓reduceIte,
+        decide_eq_true_eq, decide_eq_false_iff_not] at h ⊢
+      omega
+  · have h1 : (by_ != ay) = true := bne_iff_ne.mpr (Ne.symm hy)
+    have h2 : (ay != by_) = true := bne_iff_ne.mpr hy
+    simp only [h1, h2, ↓reduceIte, decide_eq_true_eq, decide_eq_false_iff_not] at h ⊢
+    omega
+
+private theorem evalTemporalRegime_no_conf (inp : TemporalRegimeInput) :
+    (evalTemporalRegime inp).verdict.status ≠ .conf := by
+  unfold evalTemporalRegime
+  split
+  · simp [Verdict.mkUndet]
+  · split
+    · simp [Verdict.mkUndet]
+    · split
+      · cases inp.filingForm <;> simp [Verdict.mkSat, Verdict.mkViol]
+      · cases inp.filingForm with
+        | unquantifiedM107 => simp [Verdict.mkSat]
+        | partialM109 =>
+          by_cases hlt : lexDateLt inp.evaluationDate law7589CutoffDate = true <;>
+            simp [hlt, Verdict.mkSat]
+        | fullClaim => simp [Verdict.mkSat]
+
+/-- Evrensel bilesim saglamligi teoremi (HMK 7589): herhangi bir gecerli zaman baglami,
+    okuma, dava turu, islem turu ve maddi olgu paketi icin `normApplicabilityStatus` ile
+    `substantiveSatisfaction` bilesenlerinin `statusAnd` birlesimi daima `combinedVerdictStatus`
+    degerine birebir esittir (7251 m. 7 oncesi 28.07.2020 siniri dahil). -/
+theorem hmk7589_separated_composition_sound
+    (ctx : TemporalAuditContext)
+    (reading : PartialAmendmentReading)
+    (filingForm : ActionFilingForm)
+    (actionKind : HmkDiffActionKind)
+    (actCompletedBeforeCut : TriBool)
+    (priorIslahCount : Option Nat)
+    (substantive : HmkSubstantiveFacts)
+    (sep : SeparatedHmkAssessment)
+    (hSep : evalHmk7589Separated ctx reading filingForm actionKind
+      actCompletedBeforeCut priorIslahCount substantive = some sep) :
+    statusAnd sep.normApplicabilityStatus sep.substantiveSatisfaction = sep.combinedVerdictStatus := by
+  unfold evalHmk7589Separated at hSep
+  cases hV : ctx.datesValid
+  · simp [hV] at hSep
+  · simp only [hV, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at hSep
+    cases hDiff : evalHmkTemporalDiff reading filingForm actionKind
+        ctx.eventOrFilingDate ctx.actOrDecisionDate ctx.evaluationDate
+        actCompletedBeforeCut priorIslahCount substantive with
+    | none => simp [hDiff] at hSep
+    | some diffRes =>
+      simp only [hDiff] at hSep
+      have hEqSep := Option.some.inj hSep
+      subst hEqSep
+      unfold TemporalAuditContext.datesValid at hV
+      simp only [Bool.and_eq_true] at hV
+      have hfV : isValidDiffDate ctx.eventOrFilingDate = true := hV.1.1.1.1
+      have haV : isValidDiffDate ctx.actOrDecisionDate = true := hV.1.1.1.2
+      have heV : isValidDiffDate ctx.evaluationDate = true := hV.1.1.2
+      have hfS : TrLaw.Reasoning.PartialClaimAmendmentDefeasible.isValidSimpleDate ctx.eventOrFilingDate = true :=
+        isValidDiffDate_implies_isValidSimpleDate _ hfV
+      have haS : TrLaw.Reasoning.PartialClaimAmendmentDefeasible.isValidSimpleDate ctx.actOrDecisionDate = true :=
+        isValidDiffDate_implies_isValidSimpleDate _ haV
+      have heS : TrLaw.Reasoning.PartialClaimAmendmentDefeasible.isValidSimpleDate ctx.evaluationDate = true :=
+        isValidDiffDate_implies_isValidSimpleDate _ heV
+      unfold evalHmkTemporalDiff at hDiff
+      simp only [hfV, haV, heV, Bool.not_true, Bool.false_eq_true, Bool.or_self, ↓reduceIte] at hDiff
+      cases hfa : diffDateLe ctx.eventOrFilingDate ctx.actOrDecisionDate
+      · simp [hfa] at hDiff
+      · cases hae : diffDateLe ctx.actOrDecisionDate ctx.evaluationDate
+        · simp [hfa, hae] at hDiff
+        · simp only [hfa, hae, Bool.not_true, Bool.false_eq_true, Bool.or_self, ↓reduceIte] at hDiff
+          cases hM448 : (evalHmkM448ProceduralAct {
+              filingDate := ctx.eventOrFilingDate
+              proceduralActDate := ctx.actOrDecisionDate
+              amendmentEffectiveDate := law7589CutoffDate
+              actCompletedBeforeCut := actCompletedBeforeCut
+            }).outcome == .invalidDateOrChronology
+          · simp only [hM448, Bool.false_eq_true, ↓reduceIte] at hDiff
+            have hResEq := Option.some.inj hDiff
+            subst hResEq
+            have hfaLex : lexDateLe ctx.eventOrFilingDate ctx.actOrDecisionDate = true := by
+              rw [← diffDateLe_eq_lexDateLe _ _ hfV haV]; exact hfa
+            have hfeDiff : diffDateLe ctx.eventOrFilingDate ctx.evaluationDate = true := by
+              unfold diffDateLe at hfa hae ⊢
+              simp only [decide_eq_true_eq] at hfa hae ⊢
+              omega
+            have hfeLex : lexDateLe ctx.eventOrFilingDate ctx.evaluationDate = true := by
+              rw [← diffDateLe_eq_lexDateLe _ _ hfV heV]; exact hfeDiff
+            have hCutV : isValidDiffDate law7589CutoffDate = true := by decide
+            have h7251V : isValidDiffDate law7251M7EffectiveDate = true := by decide
+            have hPreV : isValidDiffDate ⟨2026, 7, 30⟩ = true := by decide
+            have hRegNoConf := evalTemporalRegime_no_conf {
+              filingDate := ctx.eventOrFilingDate, evaluationDate := ctx.evaluationDate,
+              filingForm := filingForm, pendingAtCutoff := .yes,
+              actCompletedBefore7589Cutoff := actCompletedBeforeCut
+            }
+            dsimp only
+            cases actionKind
+            · exact statusAnd_sat_right _
+            · -- m109_4Increase
+              have hRefPostS : TrLaw.Reasoning.PartialClaimAmendmentDefeasible.isValidSimpleDate ⟨2026, 7, 31⟩ = true := by decide
+              have hRefPostLe : lexDateLe ⟨2026, 7, 31⟩ ⟨2026, 7, 31⟩ = true := by decide
+              have hRefPostCut : lexDateLe law7589CutoffDate ⟨2026, 7, 31⟩ = true := by decide
+              simp only [Verdict.and]
+              rw [evalM109_4_status reading
+                    { party := some .plaintiff, filingDate := ⟨2026, 7, 31⟩, increaseDate := ⟨2026, 7, 31⟩,
+                      isPartialAction := if filingForm == .partialM109 then .yes else .no,
+                      claimDivisible := substantive.claimDivisible,
+                      expressWaiverAtFiling := substantive.expressWaiverAtFiling,
+                      investigationClosed := substantive.investigationClosed,
+                      defendantConsentToExpansion := substantive.defendantConsentToExpansion,
+                      priorM109_4IncreaseUsed := substantive.priorM109_4IncreaseUsed,
+                      priorIslahCountByParty := priorIslahCount } hRefPostS hRefPostS hRefPostLe,
+                  evalM109_4_status reading
+                    { party := some .plaintiff, filingDate := ctx.eventOrFilingDate, increaseDate := ctx.actOrDecisionDate,
+                      isPartialAction := if filingForm == .partialM109 then .yes else .no,
+                      claimDivisible := substantive.claimDivisible,
+                      expressWaiverAtFiling := substantive.expressWaiverAtFiling,
+                      investigationClosed := substantive.investigationClosed,
+                      defendantConsentToExpansion := substantive.defendantConsentToExpansion,
+                      priorM109_4IncreaseUsed := substantive.priorM109_4IncreaseUsed,
+                      priorIslahCountByParty := priorIslahCount } hfS haS hfaLex]
+              have hSubstNoConf := andAll_status_ne_conf _ (m109_4Checks_no_conf reading {
+                party := some .plaintiff, filingDate := ⟨2026, 7, 31⟩, increaseDate := ⟨2026, 7, 31⟩,
+                isPartialAction := if filingForm == .partialM109 then .yes else .no,
+                claimDivisible := substantive.claimDivisible,
+                expressWaiverAtFiling := substantive.expressWaiverAtFiling,
+                investigationClosed := substantive.investigationClosed,
+                defendantConsentToExpansion := substantive.defendantConsentToExpansion,
+                priorM109_4IncreaseUsed := substantive.priorM109_4IncreaseUsed,
+                priorIslahCountByParty := priorIslahCount
+              })
+              cases haCut : diffDateLe law7589CutoffDate ctx.actOrDecisionDate
+              · have haCutLex : lexDateLe law7589CutoffDate ctx.actOrDecisionDate = false := by
+                  rw [← diffDateLe_eq_lexDateLe _ _ hCutV haV]; exact haCut
+                have hIncViol : (Verdict.andAll (m109_4Checks reading {
+                    party := some .plaintiff, filingDate := ctx.eventOrFilingDate, increaseDate := ctx.actOrDecisionDate,
+                    isPartialAction := if filingForm == .partialM109 then .yes else .no,
+                    claimDivisible := substantive.claimDivisible,
+                    expressWaiverAtFiling := substantive.expressWaiverAtFiling,
+                    investigationClosed := substantive.investigationClosed,
+                    defendantConsentToExpansion := substantive.defendantConsentToExpansion,
+                    priorM109_4IncreaseUsed := substantive.priorM109_4IncreaseUsed,
+                    priorIslahCountByParty := priorIslahCount
+                  })).status = .viol := by
+                  apply andAll_status_eq_viol_of_mem _ (m109_4Checks_no_conf _ _)
+                  refine ⟨Verdict.mkViol "hmk6100_m109_4_not_in_force_before_2026_07_31", ?_, rfl⟩
+                  unfold m109_4Checks; simp [haCutLex]
+                simp only [Bool.false_and, Bool.false_eq_true, ↓reduceIte]
+                rw [statusAnd_viol_left_of_ne_conf _ hSubstNoConf, hIncViol,
+                    statusAnd_viol_right_of_ne_conf _ hRegNoConf]
+              · have haCutLex : lexDateLe law7589CutoffDate ctx.actOrDecisionDate = true := by
+                  rw [← diffDateLe_eq_lexDateLe _ _ hCutV haV]; exact haCut
+                have heCutDiff : diffDateLe law7589CutoffDate ctx.evaluationDate = true := by
+                  unfold diffDateLe at haCut hae ⊢
+                  simp only [decide_eq_true_eq] at haCut hae ⊢
+                  omega
+                have heNotLt : lexDateLt ctx.evaluationDate law7589CutoffDate = false := by
+                  have hLe : lexDateLe law7589CutoffDate ctx.evaluationDate = true := by
+                    rw [← diffDateLe_eq_lexDateLe _ _ hCutV heV]; exact heCutDiff
+                  exact lexDateLt_false_of_lexDateLe ctx.evaluationDate law7589CutoffDate hLe
+                cases filingForm
+                · have hAvailF : (evalTemporalRegime {
+                      filingDate := ctx.eventOrFilingDate, evaluationDate := ctx.evaluationDate,
+                      filingForm := .unquantifiedM107, pendingAtCutoff := .yes,
+                      actCompletedBefore7589Cutoff := actCompletedBeforeCut
+                    }).m109_4Available = false := by
+                    unfold evalTemporalRegime
+                    simp only [hfS, heS, hfeLex, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+                    split <;> rfl
+                  have hIncViol : (Verdict.andAll (m109_4Checks reading {
+                      party := some .plaintiff, filingDate := ctx.eventOrFilingDate, increaseDate := ctx.actOrDecisionDate,
+                      isPartialAction := if (ActionFilingForm.unquantifiedM107 == .partialM109) then .yes else .no,
+                      claimDivisible := substantive.claimDivisible,
+                      expressWaiverAtFiling := substantive.expressWaiverAtFiling,
+                      investigationClosed := substantive.investigationClosed,
+                      defendantConsentToExpansion := substantive.defendantConsentToExpansion,
+                      priorM109_4IncreaseUsed := substantive.priorM109_4IncreaseUsed,
+                      priorIslahCountByParty := priorIslahCount
+                    })).status = .viol := by
+                    apply andAll_status_eq_viol_of_mem _ (m109_4Checks_no_conf _ _)
+                    refine ⟨Verdict.mkViol "hmk6100_m109_4_requires_partial_action", ?_, rfl⟩
+                    unfold m109_4Checks; simp
+                  simp only [hAvailF, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
+                  rw [statusAnd_viol_left_of_ne_conf _ hSubstNoConf, hIncViol,
+                      statusAnd_viol_right_of_ne_conf _ hRegNoConf]
+                · have hRegSat : (evalTemporalRegime {
+                      filingDate := ctx.eventOrFilingDate, evaluationDate := ctx.evaluationDate,
+                      filingForm := .partialM109, pendingAtCutoff := .yes,
+                      actCompletedBefore7589Cutoff := actCompletedBeforeCut
+                    }).verdict.status = .sat := by
+                    unfold evalTemporalRegime
+                    simp only [hfS, heS, hfeLex, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+                    split
+                    · rfl
+                    · simp only [heNotLt, Bool.false_eq_true, ↓reduceIte]; rfl
+                  have hAvailT : (evalTemporalRegime {
+                      filingDate := ctx.eventOrFilingDate, evaluationDate := ctx.evaluationDate,
+                      filingForm := .partialM109, pendingAtCutoff := .yes,
+                      actCompletedBefore7589Cutoff := actCompletedBeforeCut
+                    }).m109_4Available = true := by
+                    unfold evalTemporalRegime
+                    simp only [hfS, heS, hfeLex, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+                    split
+                    · rfl
+                    · simp only [heNotLt, Bool.false_eq_true, ↓reduceIte]
+                  have hChecksEq : m109_4Checks reading {
+                      party := some .plaintiff, filingDate := ctx.eventOrFilingDate, increaseDate := ctx.actOrDecisionDate,
+                      isPartialAction := if (ActionFilingForm.partialM109 == .partialM109) then .yes else .no,
+                      claimDivisible := substantive.claimDivisible,
+                      expressWaiverAtFiling := substantive.expressWaiverAtFiling,
+                      investigationClosed := substantive.investigationClosed,
+                      defendantConsentToExpansion := substantive.defendantConsentToExpansion,
+                      priorM109_4IncreaseUsed := substantive.priorM109_4IncreaseUsed,
+                      priorIslahCountByParty := priorIslahCount
+                    } = m109_4Checks reading {
+                      party := some .plaintiff, filingDate := ⟨2026, 7, 31⟩, increaseDate := ⟨2026, 7, 31⟩,
+                      isPartialAction := if (ActionFilingForm.partialM109 == .partialM109) then .yes else .no,
+                      claimDivisible := substantive.claimDivisible,
+                      expressWaiverAtFiling := substantive.expressWaiverAtFiling,
+                      investigationClosed := substantive.investigationClosed,
+                      defendantConsentToExpansion := substantive.defendantConsentToExpansion,
+                      priorM109_4IncreaseUsed := substantive.priorM109_4IncreaseUsed,
+                      priorIslahCountByParty := priorIslahCount
+                    } := by
+                    unfold m109_4Checks; simp [haCutLex, hRefPostCut]
+                  simp only [hAvailT, hRegSat, Bool.true_and, ↓reduceIte, statusAnd_sat_left, hChecksEq]
+                · have hAvailF : (evalTemporalRegime {
+                      filingDate := ctx.eventOrFilingDate, evaluationDate := ctx.evaluationDate,
+                      filingForm := .fullClaim, pendingAtCutoff := .yes,
+                      actCompletedBefore7589Cutoff := actCompletedBeforeCut
+                    }).m109_4Available = false := by
+                    unfold evalTemporalRegime
+                    simp only [hfS, heS, hfeLex, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+                    split <;> rfl
+                  have hIncViol : (Verdict.andAll (m109_4Checks reading {
+                      party := some .plaintiff, filingDate := ctx.eventOrFilingDate, increaseDate := ctx.actOrDecisionDate,
+                      isPartialAction := if (ActionFilingForm.fullClaim == .partialM109) then .yes else .no,
+                      claimDivisible := substantive.claimDivisible,
+                      expressWaiverAtFiling := substantive.expressWaiverAtFiling,
+                      investigationClosed := substantive.investigationClosed,
+                      defendantConsentToExpansion := substantive.defendantConsentToExpansion,
+                      priorM109_4IncreaseUsed := substantive.priorM109_4IncreaseUsed,
+                      priorIslahCountByParty := priorIslahCount
+                    })).status = .viol := by
+                    apply andAll_status_eq_viol_of_mem _ (m109_4Checks_no_conf _ _)
+                    refine ⟨Verdict.mkViol "hmk6100_m109_4_requires_partial_action", ?_, rfl⟩
+                    unfold m109_4Checks; simp
+                  simp only [hAvailF, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
+                  rw [statusAnd_viol_left_of_ne_conf _ hSubstNoConf, hIncViol,
+                      statusAnd_viol_right_of_ne_conf _ hRegNoConf]
+            · -- m107_2Quantification
+              generalize hRQ :
+                (if diffDateLe ctx.actOrDecisionDate ⟨2026, 7, 30⟩ = true then ctx.actOrDecisionDate else ⟨2026, 7, 30⟩) = refQuant
+              have hRefQDiffV : isValidDiffDate refQuant = true := by
+                rw [← hRQ]
+                split
+                · exact haV
+                · exact hPreV
+              have hRefQS : TrLaw.Reasoning.PartialClaimAmendmentDefeasible.isValidSimpleDate refQuant = true :=
+                isValidDiffDate_implies_isValidSimpleDate _ hRefQDiffV
+              have hRefQLe : lexDateLe refQuant refQuant = true := by
+                rw [← diffDateLe_eq_lexDateLe _ _ hRefQDiffV hRefQDiffV]
+                unfold diffDateLe; exact decide_eq_true (Nat.le_refl _)
+              have hRefQPreCut : lexDateLe law7589CutoffDate refQuant = false := by
+                rw [← diffDateLe_eq_lexDateLe _ _ hCutV hRefQDiffV, ← hRQ]
+                split
+                · rename_i hle
+                  unfold diffDateLe diffDateKey at hle ⊢
+                  simp only [decide_eq_true_eq, decide_eq_false_iff_not] at hle ⊢
+                  have hCutKey : law7589CutoffDate.year * 10000 + law7589CutoffDate.month * 100 + law7589CutoffDate.day = 20260731 := rfl
+                  omega
+                · decide
+              have hRefQ7251Eq : lexDateLe law7251M7EffectiveDate refQuant =
+                  lexDateLe law7251M7EffectiveDate ctx.actOrDecisionDate := by
+                rw [← diffDateLe_eq_lexDateLe _ _ h7251V hRefQDiffV,
+                    ← diffDateLe_eq_lexDateLe _ _ h7251V haV, ← hRQ]
+                split
+                · rfl
+                · rename_i hgt
+                  unfold diffDateLe diffDateKey at hgt ⊢
+                  have h7251Key : law7251M7EffectiveDate.year * 10000 + law7251M7EffectiveDate.month * 100 + law7251M7EffectiveDate.day = 20200728 := rfl
+                  dsimp only at hgt ⊢
+                  simp only [decide_eq_true_eq] at hgt
+                  rw [h7251Key]
+                  have h1 : 20200728 ≤ 2026 * 10000 + 7 * 100 + 30 := by decide
+                  have h2 : 20200728 ≤ ctx.actOrDecisionDate.year * 10000 + ctx.actOrDecisionDate.month * 100 + ctx.actOrDecisionDate.day := by
+                    exact Nat.le_trans h1 (Nat.le_of_not_ge hgt)
+                  simp [h1, h2]
+              simp only [Verdict.and]
+              rw [evalM107_2_status
+                    { party := some .plaintiff, filingDate := refQuant, quantificationDate := refQuant,
+                      isUnquantifiedM107Action := if filingForm == .unquantifiedM107 then .yes else .no,
+                      claimBecameDeterminable := substantive.claimBecameDeterminable,
+                      withinJudicialPeriod := substantive.withinJudicialPeriod,
+                      investigationClosed := substantive.investigationClosed,
+                      defendantConsentToExpansion := substantive.defendantConsentToExpansion,
+                      priorIslahCountByParty := priorIslahCount } hRefQS hRefQS hRefQLe,
+                  evalM107_2_status
+                    { party := some .plaintiff, filingDate := ctx.eventOrFilingDate, quantificationDate := ctx.actOrDecisionDate,
+                      isUnquantifiedM107Action := if filingForm == .unquantifiedM107 then .yes else .no,
+                      claimBecameDeterminable := substantive.claimBecameDeterminable,
+                      withinJudicialPeriod := substantive.withinJudicialPeriod,
+                      investigationClosed := substantive.investigationClosed,
+                      defendantConsentToExpansion := substantive.defendantConsentToExpansion,
+                      priorIslahCountByParty := priorIslahCount } hfS haS hfaLex]
+              have hSubstNoConf := andAll_status_ne_conf _ (m107_2Checks_no_conf {
+                party := some .plaintiff, filingDate := refQuant, quantificationDate := refQuant,
+                isUnquantifiedM107Action := if filingForm == .unquantifiedM107 then .yes else .no,
+                claimBecameDeterminable := substantive.claimBecameDeterminable,
+                withinJudicialPeriod := substantive.withinJudicialPeriod,
+                investigationClosed := substantive.investigationClosed,
+                defendantConsentToExpansion := substantive.defendantConsentToExpansion,
+                priorIslahCountByParty := priorIslahCount
+              })
+              cases hfCut : lexDateLe law7589CutoffDate ctx.eventOrFilingDate
+              · cases filingForm
+                · have hLegT : (evalTemporalRegime {
+                      filingDate := ctx.eventOrFilingDate, evaluationDate := ctx.evaluationDate,
+                      filingForm := .unquantifiedM107, pendingAtCutoff := .yes,
+                      actCompletedBefore7589Cutoff := actCompletedBeforeCut
+                    }).legacyM107Allowed = true := by
+                    unfold evalTemporalRegime
+                    simp only [hfS, heS, hfeLex, hfCut, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+                  have hRegSat : (evalTemporalRegime {
+                      filingDate := ctx.eventOrFilingDate, evaluationDate := ctx.evaluationDate,
+                      filingForm := .unquantifiedM107, pendingAtCutoff := .yes,
+                      actCompletedBefore7589Cutoff := actCompletedBeforeCut
+                    }).verdict.status = .sat := by
+                    unfold evalTemporalRegime
+                    simp only [hfS, heS, hfeLex, hfCut, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+                    rfl
+                  have hChecksEq : m107_2Checks {
+                      party := some .plaintiff, filingDate := ctx.eventOrFilingDate, quantificationDate := ctx.actOrDecisionDate,
+                      isUnquantifiedM107Action := if (ActionFilingForm.unquantifiedM107 == .unquantifiedM107) then .yes else .no,
+                      claimBecameDeterminable := substantive.claimBecameDeterminable,
+                      withinJudicialPeriod := substantive.withinJudicialPeriod,
+                      investigationClosed := substantive.investigationClosed,
+                      defendantConsentToExpansion := substantive.defendantConsentToExpansion,
+                      priorIslahCountByParty := priorIslahCount
+                    } = m107_2Checks {
+                      party := some .plaintiff, filingDate := refQuant, quantificationDate := refQuant,
+                      isUnquantifiedM107Action := if (ActionFilingForm.unquantifiedM107 == .unquantifiedM107) then .yes else .no,
+                      claimBecameDeterminable := substantive.claimBecameDeterminable,
+                      withinJudicialPeriod := substantive.withinJudicialPeriod,
+                      investigationClosed := substantive.investigationClosed,
+                      defendantConsentToExpansion := substantive.defendantConsentToExpansion,
+                      priorIslahCountByParty := priorIslahCount
+                    } := by
+                    unfold m107_2Checks; simp [hfCut, hRefQPreCut, hRefQ7251Eq]
+                  simp only [hLegT, hRegSat, ↓reduceIte, statusAnd_sat_left, hChecksEq]
+                · have hLegF : (evalTemporalRegime {
+                      filingDate := ctx.eventOrFilingDate, evaluationDate := ctx.evaluationDate,
+                      filingForm := .partialM109, pendingAtCutoff := .yes,
+                      actCompletedBefore7589Cutoff := actCompletedBeforeCut
+                    }).legacyM107Allowed = false := by
+                    unfold evalTemporalRegime
+                    simp only [hfS, heS, hfeLex, hfCut, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+                    split <;> rfl
+                  have hQViol : (Verdict.andAll (m107_2Checks {
+                      party := some .plaintiff, filingDate := ctx.eventOrFilingDate, quantificationDate := ctx.actOrDecisionDate,
+                      isUnquantifiedM107Action := if (ActionFilingForm.partialM109 == .unquantifiedM107) then .yes else .no,
+                      claimBecameDeterminable := substantive.claimBecameDeterminable,
+                      withinJudicialPeriod := substantive.withinJudicialPeriod,
+                      investigationClosed := substantive.investigationClosed,
+                      defendantConsentToExpansion := substantive.defendantConsentToExpansion,
+                      priorIslahCountByParty := priorIslahCount
+                    })).status = .viol := by
+                    apply andAll_status_eq_viol_of_mem _ (m107_2Checks_no_conf _)
+                    refine ⟨Verdict.mkViol "hmk6100_m107_2_requires_unquantified_m107_action", ?_, rfl⟩
+                    unfold m107_2Checks; simp
+                  simp only [hLegF, Bool.false_eq_true, ↓reduceIte]
+                  rw [statusAnd_viol_left_of_ne_conf _ hSubstNoConf, hQViol,
+                      statusAnd_viol_right_of_ne_conf _ hRegNoConf]
+                · have hLegF : (evalTemporalRegime {
+                      filingDate := ctx.eventOrFilingDate, evaluationDate := ctx.evaluationDate,
+                      filingForm := .fullClaim, pendingAtCutoff := .yes,
+                      actCompletedBefore7589Cutoff := actCompletedBeforeCut
+                    }).legacyM107Allowed = false := by
+                    unfold evalTemporalRegime
+                    simp only [hfS, heS, hfeLex, hfCut, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+                  have hQViol : (Verdict.andAll (m107_2Checks {
+                      party := some .plaintiff, filingDate := ctx.eventOrFilingDate, quantificationDate := ctx.actOrDecisionDate,
+                      isUnquantifiedM107Action := if (ActionFilingForm.fullClaim == .unquantifiedM107) then .yes else .no,
+                      claimBecameDeterminable := substantive.claimBecameDeterminable,
+                      withinJudicialPeriod := substantive.withinJudicialPeriod,
+                      investigationClosed := substantive.investigationClosed,
+                      defendantConsentToExpansion := substantive.defendantConsentToExpansion,
+                      priorIslahCountByParty := priorIslahCount
+                    })).status = .viol := by
+                    apply andAll_status_eq_viol_of_mem _ (m107_2Checks_no_conf _)
+                    refine ⟨Verdict.mkViol "hmk6100_m107_2_requires_unquantified_m107_action", ?_, rfl⟩
+                    unfold m107_2Checks; simp
+                  simp only [hLegF, Bool.false_eq_true, ↓reduceIte]
+                  rw [statusAnd_viol_left_of_ne_conf _ hSubstNoConf, hQViol,
+                      statusAnd_viol_right_of_ne_conf _ hRegNoConf]
+              · have hLegF : (evalTemporalRegime {
+                    filingDate := ctx.eventOrFilingDate, evaluationDate := ctx.evaluationDate,
+                    filingForm := filingForm, pendingAtCutoff := .yes,
+                    actCompletedBefore7589Cutoff := actCompletedBeforeCut
+                  }).legacyM107Allowed = false := by
+                  unfold evalTemporalRegime
+                  simp only [hfS, heS, hfeLex, hfCut, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+                  cases filingForm <;> rfl
+                have hQViol : (Verdict.andAll (m107_2Checks {
+                    party := some .plaintiff, filingDate := ctx.eventOrFilingDate, quantificationDate := ctx.actOrDecisionDate,
+                    isUnquantifiedM107Action := if filingForm == .unquantifiedM107 then .yes else .no,
+                    claimBecameDeterminable := substantive.claimBecameDeterminable,
+                    withinJudicialPeriod := substantive.withinJudicialPeriod,
+                    investigationClosed := substantive.investigationClosed,
+                    defendantConsentToExpansion := substantive.defendantConsentToExpansion,
+                    priorIslahCountByParty := priorIslahCount
+                  })).status = .viol := by
+                  apply andAll_status_eq_viol_of_mem _ (m107_2Checks_no_conf _)
+                  refine ⟨Verdict.mkViol "hmk6100_m107_repealed_by_7589_m19", ?_, rfl⟩
+                  unfold m107_2Checks; simp [hfCut]
+                simp only [hLegF, Bool.false_eq_true, ↓reduceIte]
+                rw [statusAnd_viol_left_of_ne_conf _ hSubstNoConf, hQViol,
+                    statusAnd_viol_right_of_ne_conf _ hRegNoConf]
+          · simp [hM448] at hDiff
+
+/-- 7251 sayili Kanun m. 7 (28.07.2020) esigi regresyon teoremi:
+    27.07.2020 tarihli talep belirlemesinde iki haftalik sure sarti henuz yururlukte
+    olmadigindan `withinJudicialPeriod = .no`/`.unknown` iken hem `substantiveSatisfaction`
+    hem `combinedVerdictStatus` `.sat` cikar; 28.07.2020 tarihinde ise her ikisi `.viol` olur. -/
+theorem hmk7589_pre7251_m107_2_separated_consistent :
+    let ctxPre7251 : TemporalAuditContext := {
+      eventOrFilingDate := ⟨2020, 1, 2⟩
+      actOrDecisionDate := ⟨2020, 7, 27⟩
+      knowledgeDate := none
+      evaluationDate := ⟨2020, 7, 27⟩
+      recordingDate := ⟨2026, 8, 1⟩
+    }
+    let ctxPost7251 : TemporalAuditContext := {
+      eventOrFilingDate := ⟨2020, 1, 2⟩
+      actOrDecisionDate := ⟨2020, 7, 28⟩
+      knowledgeDate := none
+      evaluationDate := ⟨2020, 7, 28⟩
+      recordingDate := ⟨2026, 8, 1⟩
+    }
+    (evalHmk7589Separated ctxPre7251 r_separateRights .unquantifiedM107 .m107_2Quantification
+      .yes (some 0) { withinJudicialPeriod := .no }).map
+      (fun s => (s.normApplicabilityStatus, s.substantiveSatisfaction, s.combinedVerdictStatus)) =
+      some (.sat, .sat, .sat) ∧
+    (evalHmk7589Separated ctxPre7251 r_separateRights .unquantifiedM107 .m107_2Quantification
+      .yes (some 0) { withinJudicialPeriod := .unknown }).map
+      (fun s => (s.normApplicabilityStatus, s.substantiveSatisfaction, s.combinedVerdictStatus)) =
+      some (.sat, .sat, .sat) ∧
+    (evalHmk7589Separated ctxPost7251 r_separateRights .unquantifiedM107 .m107_2Quantification
+      .yes (some 0) { withinJudicialPeriod := .no }).map
+      (fun s => (s.normApplicabilityStatus, s.substantiveSatisfaction, s.combinedVerdictStatus)) =
+      some (.sat, .viol, .viol) := by
+  decide
+
+/-- Esik gecisi teoremi: herhangi bir gecerli `recordingDate` ve `knowledgeDate` sabit tutularak
+    dava tarihinin `2026-07-30` → `2026-07-31` gecisi maddi kosulu `.sat` tutarken norm
+    uygulanabilirligini `.pre7589LegacyM107Protected` (`.sat`) → `.post7589NewRegimeOnly` (`.viol`)
+    cevirmekte ve genel sonucu `.sat` → `.viol` yapmaktadir. -/
+theorem hmk7589_filingDate_crossing_flips_applicability
+    (recDate : SimpleDate) (knowDate : Option SimpleDate)
+    (hRec : isValidDiffDate recDate = true) (hKnow : optDiffDateValid knowDate = true) :
+    let ctxPre : TemporalAuditContext := {
+      eventOrFilingDate := ⟨2026, 7, 30⟩
+      actOrDecisionDate := ⟨2026, 9, 1⟩
+      knowledgeDate := knowDate
+      evaluationDate := ⟨2026, 10, 1⟩
+      recordingDate := recDate
+    }
+    let ctxPost : TemporalAuditContext := { ctxPre with eventOrFilingDate := ⟨2026, 7, 31⟩ }
+    evalHmk7589Separated ctxPre r_separateRights .unquantifiedM107 .m107_2Quantification .no (some 0) {} =
+      some {
+        normApplicability := .pre7589LegacyM107Protected
+        normApplicabilityStatus := .sat
+        substantiveSatisfaction := .sat
+        combinedVerdictStatus := .sat
+        legacyM107Applicable := true
+        m109_4Applicable := false
+      } ∧
+    evalHmk7589Separated ctxPost r_separateRights .unquantifiedM107 .m107_2Quantification .no (some 0) {} =
+      some {
+        normApplicability := .post7589NewRegimeOnly
+        normApplicabilityStatus := .viol
+        substantiveSatisfaction := .sat
+        combinedVerdictStatus := .viol
+        legacyM107Applicable := false
+        m109_4Applicable := false
+      } := by
+  have hRef : isValidDiffDate ⟨2026, 10, 1⟩ = true := by decide
+  constructor
+  · rw [hmk7589_separated_recordingDate_invariant
+      { eventOrFilingDate := ⟨2026, 7, 30⟩, actOrDecisionDate := ⟨2026, 9, 1⟩
+        knowledgeDate := knowDate, evaluationDate := ⟨2026, 10, 1⟩, recordingDate := recDate }
+      recDate ⟨2026, 10, 1⟩ hRec hRef]
+    rw [hmk7589_separated_knowledgeDate_invariant
+      { eventOrFilingDate := ⟨2026, 7, 30⟩, actOrDecisionDate := ⟨2026, 9, 1⟩
+        knowledgeDate := knowDate, evaluationDate := ⟨2026, 10, 1⟩, recordingDate := ⟨2026, 10, 1⟩ }
+      knowDate none hKnow rfl]
+    dsimp only
+    have hV : TemporalAuditContext.datesValid
+      { eventOrFilingDate := ⟨2026, 7, 30⟩, actOrDecisionDate := ⟨2026, 9, 1⟩
+        knowledgeDate := none, evaluationDate := ⟨2026, 10, 1⟩, recordingDate := ⟨2026, 10, 1⟩ } = true := by decide
+    have hD : (evalHmkTemporalDiff r_separateRights .unquantifiedM107 .m107_2Quantification
+      ⟨2026, 7, 30⟩ ⟨2026, 9, 1⟩ ⟨2026, 10, 1⟩ .no (some 0) {}).map (·.applicableOutcome.verdictStatus) = some .sat := by decide
+    cases hEq : evalHmkTemporalDiff r_separateRights .unquantifiedM107 .m107_2Quantification
+        ⟨2026, 7, 30⟩ ⟨2026, 9, 1⟩ ⟨2026, 10, 1⟩ .no (some 0) {} with
+    | none => rw [hEq] at hD; cases hD
+    | some res =>
+      rw [hEq] at hD
+      have hSt : res.applicableOutcome.verdictStatus = .sat := Option.some.inj hD
+      unfold evalHmk7589Separated
+      simp only [hV, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hEq, hSt]
+      exact congrArg some (by
+        simp only [SeparatedHmkAssessment.mk.injEq]
+        exact ⟨by decide, by decide, by decide, trivial, by decide, by decide⟩)
+  · rw [hmk7589_separated_recordingDate_invariant
+      { eventOrFilingDate := ⟨2026, 7, 31⟩, actOrDecisionDate := ⟨2026, 9, 1⟩
+        knowledgeDate := knowDate, evaluationDate := ⟨2026, 10, 1⟩, recordingDate := recDate }
+      recDate ⟨2026, 10, 1⟩ hRec hRef]
+    rw [hmk7589_separated_knowledgeDate_invariant
+      { eventOrFilingDate := ⟨2026, 7, 31⟩, actOrDecisionDate := ⟨2026, 9, 1⟩
+        knowledgeDate := knowDate, evaluationDate := ⟨2026, 10, 1⟩, recordingDate := ⟨2026, 10, 1⟩ }
+      knowDate none hKnow rfl]
+    dsimp only
+    have hV : TemporalAuditContext.datesValid
+      { eventOrFilingDate := ⟨2026, 7, 31⟩, actOrDecisionDate := ⟨2026, 9, 1⟩
+        knowledgeDate := none, evaluationDate := ⟨2026, 10, 1⟩, recordingDate := ⟨2026, 10, 1⟩ } = true := by decide
+    have hD : (evalHmkTemporalDiff r_separateRights .unquantifiedM107 .m107_2Quantification
+      ⟨2026, 7, 31⟩ ⟨2026, 9, 1⟩ ⟨2026, 10, 1⟩ .no (some 0) {}).map (·.applicableOutcome.verdictStatus) = some .viol := by decide
+    cases hEq : evalHmkTemporalDiff r_separateRights .unquantifiedM107 .m107_2Quantification
+        ⟨2026, 7, 31⟩ ⟨2026, 9, 1⟩ ⟨2026, 10, 1⟩ .no (some 0) {} with
+    | none => rw [hEq] at hD; cases hD
+    | some res =>
+      rw [hEq] at hD
+      have hSt : res.applicableOutcome.verdictStatus = .viol := Option.some.inj hD
+      unfold evalHmk7589Separated
+      simp only [hV, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hEq, hSt]
+      exact congrArg some (by
+        simp only [SeparatedHmkAssessment.mk.injEq]
+        exact ⟨by decide, by decide, by decide, trivial, by decide, by decide⟩)
+
+/-- Norm uygulanabilirligi ile maddi kosul saglanmasinin cift yonlu bagimsizligi:
+    (1) Maddi kosullar tam (`.sat`) olsa da norm uygulanabilir degilse (`.viol`) birlesik sonuc `.viol` olur;
+    (2) 7589 Gecici m. 1/10 normu uygulanabilir (`.sat`) olsa da maddi kosul bozuksa (`.viol`) birlesik sonuc `.viol` olur;
+    (3) Norm uygulanabilir (`.sat`) iken maddi kosul bilinmiyorsa (`.undet`) birlesik sonuc `.undet` olur. -/
+theorem hmk7589_applicability_and_substantive_strictly_orthogonal
+    (recDate : SimpleDate) (hRec : isValidDiffDate recDate = true) :
+    let ctxPre : TemporalAuditContext := {
+      eventOrFilingDate := ⟨2026, 7, 30⟩
+      actOrDecisionDate := ⟨2026, 9, 1⟩
+      knowledgeDate := none
+      evaluationDate := ⟨2026, 10, 1⟩
+      recordingDate := recDate
+    }
+    let ctxPost : TemporalAuditContext := { ctxPre with eventOrFilingDate := ⟨2026, 7, 31⟩ }
+    let substFail : HmkSubstantiveFacts := { claimBecameDeterminable := .no }
+    let substUnk  : HmkSubstantiveFacts := { claimBecameDeterminable := .unknown }
+    -- (1) Substantive `.sat`, Norm applicability `.viol`
+    (evalHmk7589Separated ctxPost r_separateRights .unquantifiedM107 .m107_2Quantification .no (some 0) {} =
+      some {
+        normApplicability := .post7589NewRegimeOnly
+        normApplicabilityStatus := .viol
+        substantiveSatisfaction := .sat
+        combinedVerdictStatus := .viol
+        legacyM107Applicable := false
+        m109_4Applicable := false
+      }) ∧
+    -- (2) Norm applicability `.sat`, Substantive `.viol`
+    (evalHmk7589Separated ctxPre r_separateRights .unquantifiedM107 .m107_2Quantification .no (some 0) substFail =
+      some {
+        normApplicability := .pre7589LegacyM107Protected
+        normApplicabilityStatus := .sat
+        substantiveSatisfaction := .viol
+        combinedVerdictStatus := .viol
+        legacyM107Applicable := true
+        m109_4Applicable := false
+      }) ∧
+    -- (3) Norm applicability `.sat`, Substantive `.undet`
+    (evalHmk7589Separated ctxPre r_separateRights .unquantifiedM107 .m107_2Quantification .no (some 0) substUnk =
+      some {
+        normApplicability := .pre7589LegacyM107Protected
+        normApplicabilityStatus := .sat
+        substantiveSatisfaction := .undet
+        combinedVerdictStatus := .undet
+        legacyM107Applicable := true
+        m109_4Applicable := false
+      }) := by
+  have hRef : isValidDiffDate ⟨2026, 10, 1⟩ = true := by decide
+  refine ⟨?_, ?_, ?_⟩
+  · exact (hmk7589_filingDate_crossing_flips_applicability recDate none hRec rfl).2
+  · rw [hmk7589_separated_recordingDate_invariant
+      { eventOrFilingDate := ⟨2026, 7, 30⟩, actOrDecisionDate := ⟨2026, 9, 1⟩
+        knowledgeDate := none, evaluationDate := ⟨2026, 10, 1⟩, recordingDate := recDate }
+      recDate ⟨2026, 10, 1⟩ hRec hRef]
+    dsimp only
+    have hV : TemporalAuditContext.datesValid
+      { eventOrFilingDate := ⟨2026, 7, 30⟩, actOrDecisionDate := ⟨2026, 9, 1⟩
+        knowledgeDate := none, evaluationDate := ⟨2026, 10, 1⟩, recordingDate := ⟨2026, 10, 1⟩ } = true := by decide
+    have hD : (evalHmkTemporalDiff r_separateRights .unquantifiedM107 .m107_2Quantification
+      ⟨2026, 7, 30⟩ ⟨2026, 9, 1⟩ ⟨2026, 10, 1⟩ .no (some 0) { claimBecameDeterminable := .no }).map
+      (·.applicableOutcome.verdictStatus) = some .viol := by decide
+    cases hEq : evalHmkTemporalDiff r_separateRights .unquantifiedM107 .m107_2Quantification
+        ⟨2026, 7, 30⟩ ⟨2026, 9, 1⟩ ⟨2026, 10, 1⟩ .no (some 0) { claimBecameDeterminable := .no } with
+    | none => rw [hEq] at hD; cases hD
+    | some res =>
+      rw [hEq] at hD
+      have hSt : res.applicableOutcome.verdictStatus = .viol := Option.some.inj hD
+      unfold evalHmk7589Separated
+      simp only [hV, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hEq, hSt]
+      exact congrArg some (by
+        simp only [SeparatedHmkAssessment.mk.injEq]
+        exact ⟨by decide, by decide, by decide, trivial, by decide, by decide⟩)
+  · rw [hmk7589_separated_recordingDate_invariant
+      { eventOrFilingDate := ⟨2026, 7, 30⟩, actOrDecisionDate := ⟨2026, 9, 1⟩
+        knowledgeDate := none, evaluationDate := ⟨2026, 10, 1⟩, recordingDate := recDate }
+      recDate ⟨2026, 10, 1⟩ hRec hRef]
+    dsimp only
+    have hV : TemporalAuditContext.datesValid
+      { eventOrFilingDate := ⟨2026, 7, 30⟩, actOrDecisionDate := ⟨2026, 9, 1⟩
+        knowledgeDate := none, evaluationDate := ⟨2026, 10, 1⟩, recordingDate := ⟨2026, 10, 1⟩ } = true := by decide
+    have hD : (evalHmkTemporalDiff r_separateRights .unquantifiedM107 .m107_2Quantification
+      ⟨2026, 7, 30⟩ ⟨2026, 9, 1⟩ ⟨2026, 10, 1⟩ .no (some 0) { claimBecameDeterminable := .unknown }).map
+      (·.applicableOutcome.verdictStatus) = some .undet := by decide
+    cases hEq : evalHmkTemporalDiff r_separateRights .unquantifiedM107 .m107_2Quantification
+        ⟨2026, 7, 30⟩ ⟨2026, 9, 1⟩ ⟨2026, 10, 1⟩ .no (some 0) { claimBecameDeterminable := .unknown } with
+    | none => rw [hEq] at hD; cases hD
+    | some res =>
+      rw [hEq] at hD
+      have hSt : res.applicableOutcome.verdictStatus = .undet := Option.some.inj hD
+      unfold evalHmk7589Separated
+      simp only [hV, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hEq, hSt]
+      exact congrArg some (by
+        simp only [SeparatedHmkAssessment.mk.injEq]
+        exact ⟨by decide, by decide, by decide, trivial, by decide, by decide⟩)
 
 end TrLaw.TemporalDiff

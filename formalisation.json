@@ -163,8 +163,8 @@
     "data": "CC-BY-4.0"
   },
   "metrics": {
-    "publicTheorems": 1690,
-    "zeroAxiomTheorems": 120,
+    "publicTheorems": 1709,
+    "zeroAxiomTheorems": 122,
     "negativeControls": 67,
     "statuteTextChecks": 158,
     "historicalRgFirstPrintChecks": 16,

@@ -77,17 +77,19 @@ inductive BundleError where
   | invalidSourceAnchor (index : Nat) (reason : String)
   | missingOrInvalidPremises (detail : String)
   | verdictContradicted (derived asserted : String)
+  | separatedAssessmentContradicted (field derived asserted : String)
   deriving DecidableEq, Repr
 
 def BundleError.code : BundleError → String
-  | .emptyBundleId                => "empty_bundle_id"
-  | .emptyRuleReference           => "empty_rule_reference"
-  | .unregisteredRuleReference .. => "unregistered_rule_reference"
-  | .emptyTransitionOrCounterRule => "empty_transition_or_counter_rule"
-  | .missingSourceAnchors         => "missing_source_anchors"
-  | .invalidSourceAnchor ..       => "invalid_source_anchor"
-  | .missingOrInvalidPremises ..  => "missing_or_invalid_premises"
-  | .verdictContradicted ..       => "verdict_contradicted"
+  | .emptyBundleId                     => "empty_bundle_id"
+  | .emptyRuleReference                => "empty_rule_reference"
+  | .unregisteredRuleReference ..      => "unregistered_rule_reference"
+  | .emptyTransitionOrCounterRule      => "empty_transition_or_counter_rule"
+  | .missingSourceAnchors              => "missing_source_anchors"
+  | .invalidSourceAnchor ..            => "invalid_source_anchor"
+  | .missingOrInvalidPremises ..       => "missing_or_invalid_premises"
+  | .verdictContradicted ..            => "verdict_contradicted"
+  | .separatedAssessmentContradicted .. => "separated_assessment_contradicted"
 
 def BundleError.message : BundleError → String
   | .emptyBundleId                => "bundleId must be non-empty"
@@ -98,6 +100,8 @@ def BundleError.message : BundleError → String
   | .invalidSourceAnchor i r      => s!"anchors[{i}]: {r}"
   | .missingOrInvalidPremises d   => s!"premises rejected fail-closed: {d}"
   | .verdictContradicted d a      => s!"asserted verdict '{a}' contradicted by kernel derivation '{d}'"
+  | .separatedAssessmentContradicted f d a =>
+      s!"asserted {f} '{a}' contradicted by kernel derivation '{d}'"
 
 /-- Kernel-reducible whitespace predicate covering ASCII and Unicode whitespace/invisible separators
     (including NBSP U+00A0, U+1680, U+2000..U+200B, U+2028..U+202F, U+205F, U+3000, U+FEFF). -/
@@ -120,6 +124,9 @@ def registeredRuleRefs : List (String × String × String) := [
   ("hmk_temporal_diff", "TrLaw.CohortCharacterization", "hmk7589_filing_cohort_characterization"),
   ("hmk_temporal_diff", "TrLaw.TemporalWitnesses", "hmk7589_gecici1_10_preserves_all_pre_cutoff_m107"),
   ("hmk_temporal_diff", "TrLaw.TemporalDiff", "classifyTriple_protected_requires_diff"),
+  ("hmk_temporal_diff", "TrLaw.TemporalDiff", "hmk7589_separated_recordingDate_invariant"),
+  ("hmk_temporal_diff", "TrLaw.TemporalDiff", "hmk7589_applicability_and_substantive_strictly_orthogonal"),
+  ("hmk_temporal_diff", "TrLaw.TemporalDiff", "hmk7589_separated_composition_sound"),
   ("infaz_temporal_diff", "TrLaw.TemporalDiff", "classifyTriple_protected_requires_diff"),
   ("infaz_temporal_diff", "TrLaw.TemporalWitnesses", "witness_infaz_05_law7550_floor_transitional_protected"),
   ("emeklilik_temporal_diff", "TrLaw.CohortCharacterization", "eyt7438_4a_full_cohort_characterization"),
@@ -196,6 +203,44 @@ def verifyClaimCore
     | some d =>
       if d == assertedVerdict then .ok d
       else .error (.verdictContradicted d assertedVerdict)
+
+/-- Norm uygulanabilirligi (`normApplicability`) ve maddi kosul saglanmasi
+    (`substantiveSatisfaction`) bilesenlerinin ayrik teyit cifti. -/
+structure SeparatedVerdictPair where
+  normApplicability       : String
+  substantiveSatisfaction : String
+  deriving DecidableEq, Repr
+
+/-- Opsiyonel olarak iddia edilen norm uygulanabilirligi ve/veya maddi kosul bilesenlerini
+    cekirdegin ayrik ciktisina karsi fail-closed dogrular. -/
+def verifySeparatedClaim
+    (derived : Option SeparatedVerdictPair)
+    (assertedNorm : Option String)
+    (assertedSubst : Option String) : Except BundleError Unit :=
+  match assertedNorm, assertedSubst with
+  | none, none => .ok ()
+  | _, _ =>
+    match derived with
+    | none => .error (.missingOrInvalidPremises "separated_assessment_unavailable_for_claim_kind")
+    | some d =>
+      match assertedNorm with
+      | some an =>
+        if an != d.normApplicability then
+          .error (.separatedAssessmentContradicted "normApplicability" d.normApplicability an)
+        else
+          match assertedSubst with
+          | some asub =>
+            if asub != d.substantiveSatisfaction then
+              .error (.separatedAssessmentContradicted "substantiveSatisfaction" d.substantiveSatisfaction asub)
+            else .ok ()
+          | none => .ok ()
+      | none =>
+        match assertedSubst with
+        | some asub =>
+          if asub != d.substantiveSatisfaction then
+            .error (.separatedAssessmentContradicted "substantiveSatisfaction" d.substantiveSatisfaction asub)
+          else .ok ()
+        | none => .ok ()
 
 /-! ### 2. Evrensel Lean 4 Teoremleri (Sifir `sorry`, Sifir `native_decide`, Sifir Ozel Aksiyom) -/
 
@@ -354,6 +399,24 @@ theorem verifyClaimCore_contradicted_rejected
   have hF : (d == asserted) = false := beq_false_of_ne hNe
   simp [hOk, hF]
 
+theorem verifySeparatedClaim_norm_mismatch_rejected
+    (d : SeparatedVerdictPair) (an : String) (assertedSubst : Option String)
+    (hNe : an ≠ d.normApplicability) :
+    verifySeparatedClaim (some d) (some an) assertedSubst =
+      .error (.separatedAssessmentContradicted "normApplicability" d.normApplicability an) := by
+  unfold verifySeparatedClaim
+  have hBne : (an != d.normApplicability) = true := bne_iff_ne.mpr hNe
+  simp [hBne]
+
+theorem verifySeparatedClaim_substantive_mismatch_rejected
+    (d : SeparatedVerdictPair) (asub : String)
+    (hNe : asub ≠ d.substantiveSatisfaction) :
+    verifySeparatedClaim (some d) (some d.normApplicability) (some asub) =
+      .error (.separatedAssessmentContradicted "substantiveSatisfaction" d.substantiveSatisfaction asub) := by
+  unfold verifySeparatedClaim
+  have hBne : (asub != d.substantiveSatisfaction) = true := bne_iff_ne.mpr hNe
+  simp [hBne]
+
 /-! ### 3. JSON Serilestirme ve `lake exe trlaw verify-bundle --stdin` -/
 
 private def rejectUnknown (j : Json) (allowed : List String) : Except String Unit :=
@@ -369,6 +432,35 @@ private def reqStr (j : Json) (k : String) : Except String String :=
   | .ok (Json.str s) => .ok s
   | .ok _ => .error s!"field_not_string:{k}"
   | .error _ => .error s!"missing_required_field:{k}"
+
+private def optNonBlankStr (j : Json) (k : String) : Except String (Option String) :=
+  match j.getObjVal? k with
+  | .error _ => .ok none
+  | .ok (Json.str s) =>
+    if isBlank s then .error s!"empty_optional_field:{k}"
+    else .ok (some s)
+  | .ok _ => .error s!"field_not_string:{k}"
+
+private def statusTagStr : StatusTag → String
+  | .sat   => "sat"
+  | .viol  => "viol"
+  | .undet => "undet"
+  | .conf  => "conf"
+
+private def tckStatutoryVersionOnDate (offenseDate : SimpleDate) : String :=
+  if !diffDateLe ⟨2005, 7, 8⟩ offenseDate then "v2005_original"
+  else if !diffDateLe ⟨2026, 8, 18⟩ offenseDate then "v2005_5377"
+  else "v2026_7593"
+
+private def infazCutoffDateForTransition : String → SimpleDate
+  | "law7242" => ⟨2020, 4, 15⟩
+  | "law7550" => ⟨2025, 6, 4⟩
+  | _         => ⟨2026, 8, 18⟩
+
+private def emeklilikCutoffDateForTransition : String → SimpleDate
+  | "law7438_eyt"              => ⟨2023, 3, 3⟩
+  | "law7538_disability"       => ⟨2025, 1, 15⟩
+  | _                          => ⟨2024, 9, 1⟩
 
 private def parseAnchorJson (j : Json) : Except String SourceAnchor := do
   rejectUnknown j ["sourceId", "sourceVersion", "sourceSha256", "provisionRef", "verbatimSpan", "spanSha256"]
@@ -429,7 +521,8 @@ private def evalInstitutionPremises (j : Json) : Except String String := do
   let sucStr := r.resolvedSuccessor.getD "none"
   pure s!"{stStr}:{sucStr}"
 
-private def deriveKernelVerdict (claimKind : String) (premises : Json) : Except String String :=
+private def deriveKernelVerdict (claimKind : String) (premises : Json) :
+    Except String (String × Option SeparatedVerdictPair) :=
   match claimKind with
   | "tck_temporal_diff" | "hmk_temporal_diff" | "infaz_temporal_diff" | "emeklilik_temporal_diff" =>
     let expectedRegime := match claimKind with
@@ -451,7 +544,109 @@ private def deriveKernelVerdict (claimKind : String) (premises : Json) : Except 
           match obj.getObjVal? "result" with
           | .ok r =>
             match r.getObjValAs? String "classification" with
-            | .ok cls => .ok cls
+            | .ok cls =>
+              if claimKind == "hmk_temporal_diff" then
+                match evaluateHmkSeparatedFromJson premises with
+                | .error e => .error e
+                | .ok sep =>
+                  let pair : SeparatedVerdictPair := {
+                    normApplicability := s!"{sep.normApplicability.toTag}:{statusTagStr sep.normApplicabilityStatus}"
+                    substantiveSatisfaction := statusTagStr sep.substantiveSatisfaction
+                  }
+                  .ok (cls, some pair)
+              else if claimKind == "tck_temporal_diff" then
+                let subst := match r.getObjVal? "applicable" with
+                  | .ok app =>
+                    match app.getObjValAs? String "kind" with
+                    | .ok k => k
+                    | .error _ => "unknown"
+                  | .error _ => "unknown"
+                let blockedStr := match r.getObjValAs? Bool "harsherBlockedByM7_2" with
+                  | .ok true => "true"
+                  | .ok false => "false"
+                  | .error _ => "false"
+                let appliedVer := match r.getObjVal? "appliedVersion" with
+                  | .ok (Json.str v) => v
+                  | _ =>
+                    match premises.getObjValAs? String "offenseDate" with
+                    | .ok ds =>
+                      match parseIsoDateStrict ds with
+                      | .ok dt => tckStatutoryVersionOnDate dt
+                      | .error _ => "unknown"
+                    | .error _ => "unknown"
+                .ok (cls, some {
+                  normApplicability := s!"{appliedVer}:m7_2_blocked={blockedStr}"
+                  substantiveSatisfaction := subst
+                })
+              else if claimKind == "infaz_temporal_diff" then
+                let transStr := match premises.getObjValAs? String "transition" with
+                  | .ok s => s
+                  | .error _ => "unknown"
+                let phaseStr := match premises.getObjValAs? String "offenseDate" with
+                  | .ok ds =>
+                    match parseIsoDateStrict ds with
+                    | .ok dt =>
+                      if diffDateLe (infazCutoffDateForTransition transStr) dt then
+                        "post_reform"
+                      else
+                        "pre_reform"
+                    | .error _ => "unknown"
+                  | .error _ => "unknown"
+                let (subst, g6Str, flStr) := match r.getObjVal? "applicable" with
+                  | .ok app =>
+                    let sb := match app.getObjValAs? Bool "conditionalReleaseBarred" with
+                      | .ok true => "conditional_release_barred"
+                      | .ok false => "conditional_release_eligible"
+                      | .error _ => "unknown"
+                    let g6 := match app.getObjValAs? Bool "gecici6Applied" with
+                      | .ok true => "true"
+                      | .ok false => "false"
+                      | .error _ => "false"
+                    let fl := match app.getObjValAs? Bool "law7550FloorApplied" with
+                      | .ok true => "true"
+                      | .ok false => "false"
+                      | .error _ => "false"
+                    (sb, g6, fl)
+                  | .error _ => ("unknown", "false", "false")
+                .ok (cls, some {
+                  normApplicability := s!"{transStr}:{phaseStr}:gecici6={g6Str}:floor7550={flStr}"
+                  substantiveSatisfaction := subst
+                })
+              else
+                let transStr := match premises.getObjValAs? String "transition" with
+                  | .ok s => s
+                  | .error _ => "unknown"
+                let phaseStr := match premises.getObjValAs? String "claimDate" with
+                  | .ok ds =>
+                    match parseIsoDateStrict ds with
+                    | .ok dt =>
+                      if diffDateLe (emeklilikCutoffDateForTransition transStr) dt then
+                        "post_reform_claim"
+                      else
+                        "pre_reform_claim"
+                    | .error _ => "unknown"
+                  | .error _ => "unknown"
+                let (subst, eytStr, taxStr) := match r.getObjVal? "applicable" with
+                  | .ok app =>
+                    let okind := match app.getObjValAs? String "outcomeKind" with | .ok s => s | .error _ => "unknown"
+                    let elig := match app.getObjValAs? Bool "eligibleNow" with
+                      | .ok true => "eligible"
+                      | .ok false => "not_eligible"
+                      | .error _ => "unknown"
+                    let eyt := match app.getObjValAs? Bool "eytApplies" with
+                      | .ok true => "true"
+                      | .ok false => "false"
+                      | .error _ => "false"
+                    let tax := match app.getObjValAs? Bool "pre7538TaxRegimeApplied" with
+                      | .ok true => "true"
+                      | .ok false => "false"
+                      | .error _ => "false"
+                    (s!"{okind}:{elig}", eyt, tax)
+                  | .error _ => ("unknown:unknown", "false", "false")
+                .ok (cls, some {
+                  normApplicability := s!"{transStr}:{phaseStr}:eyt7438={eytStr}:pre7538_tax={taxStr}"
+                  substantiveSatisfaction := subst
+                })
             | .error _ => .error "missing_classification_in_result"
           | .error _ => .error "missing_result_in_temporal_diff"
     | .error _ => .error "missing_regime_in_premises"
@@ -459,25 +654,28 @@ private def deriveKernelVerdict (claimKind : String) (premises : Json) : Except 
     let (code, obj) := evaluateApplyBillJson premises
     if code == 0 then
       match obj.getObjVal? "brokenCitations" with
-      | .ok (Json.arr bc) => .ok s!"applied:broken={bc.size}"
-      | _ => .ok "applied:broken=0"
+      | .ok (Json.arr bc) => .ok (s!"applied:broken={bc.size}", none)
+      | _ => .ok ("applied:broken=0", none)
     else if code == 2 then
       match obj.getObjValAs? String "errorCode" with
-      | .ok ec => .ok s!"rejected:{ec}"
+      | .ok ec => .ok (s!"rejected:{ec}", none)
       | .error _ => .error "patch_rejected_no_code"
     else
       match obj.getObjValAs? String "error" with
       | .ok e => .error e
       | .error _ => .error "patch_schema_error"
   | "institution_succession" =>
-    evalInstitutionPremises premises
+    match evalInstitutionPremises premises with
+    | .ok v => .ok (v, none)
+    | .error e => .error e
   | other => .error s!"unsupported_claim_kind:{other}"
 
 def evaluateBundleJson (j : Json) : (UInt32 × Json) :=
-  let parsed : Except String (BundleProvenance × Json × String) := do
+  let parsed : Except String (BundleProvenance × Json × String × Option String × Option String) := do
     rejectUnknown j [
       "schemaVersion", "bundleId", "claimKind", "ruleModule", "ruleTheorem",
-      "transitionOrCounterRule", "anchors", "premises", "assertedVerdict"
+      "transitionOrCounterRule", "anchors", "premises", "assertedVerdict",
+      "assertedNormApplicability", "assertedSubstantiveSatisfaction"
     ]
     let sv ← reqStr j "schemaVersion"
     if sv != "1.0.0" then throw s!"unsupported_schema_version:{sv}"
@@ -494,6 +692,8 @@ def evaluateBundleJson (j : Json) : (UInt32 × Json) :=
       | .ok v => .ok v
       | .error _ => .error "missing_required_field:premises"
     let asserted ← reqStr j "assertedVerdict"
+    let assertedNorm ← optNonBlankStr j "assertedNormApplicability"
+    let assertedSubst ← optNonBlankStr j "assertedSubstantiveSatisfaction"
     pure ({
       bundleId := bid
       claimKind := ck
@@ -501,7 +701,7 @@ def evaluateBundleJson (j : Json) : (UInt32 × Json) :=
       ruleTheorem := rthm
       transitionOrCounterRule := tcr
       anchors := anchors
-    }, premises, asserted)
+    }, premises, asserted, assertedNorm, assertedSubst)
   match parsed with
   | .error msg =>
     (1, Json.mkObj [
@@ -509,7 +709,7 @@ def evaluateBundleJson (j : Json) : (UInt32 × Json) :=
       ("errorCode", Json.str "schema_error"),
       ("errorMessage", Json.str msg)
     ])
-  | .ok (prov, premises, asserted) =>
+  | .ok (prov, premises, asserted, assertedNorm, assertedSubst) =>
     match verifyProvenance prov with
     | .error err =>
       (2, Json.mkObj [
@@ -530,19 +730,41 @@ def evaluateBundleJson (j : Json) : (UInt32 × Json) :=
           ("errorCode", Json.str err.code),
           ("errorMessage", Json.str err.message)
         ])
-      | .ok derived =>
+      | .ok (derived, sepOpt) =>
         match verifyClaimCore prov (some derived) asserted with
         | .ok v =>
-          (0, Json.mkObj [
-            ("status", Json.str "verified"),
-            ("verificationScope", Json.str "stage2_kernel_derivation_and_pinned_source_metadata"),
-            ("requiresStage1OfflineTextMembershipCheck", Json.bool true),
-            ("bundleId", Json.str prov.bundleId),
-            ("claimKind", Json.str prov.claimKind),
-            ("derivedVerdict", Json.str v),
-            ("assertedVerdict", Json.str asserted),
-            ("anchorCount", Json.num prov.anchors.length)
-          ])
+          match verifySeparatedClaim sepOpt assertedNorm assertedSubst with
+          | .ok () =>
+            let baseFields : List (String × Json) := [
+              ("status", Json.str "verified"),
+              ("verificationScope", Json.str "stage2_kernel_derivation_and_pinned_source_metadata"),
+              ("requiresStage1OfflineTextMembershipCheck", Json.bool true),
+              ("bundleId", Json.str prov.bundleId),
+              ("claimKind", Json.str prov.claimKind),
+              ("derivedVerdict", Json.str v),
+              ("assertedVerdict", Json.str asserted),
+              ("anchorCount", Json.num prov.anchors.length)
+            ]
+            let fields := match sepOpt with
+              | none => baseFields
+              | some sep =>
+                baseFields ++ [
+                  ("separatedAssessment", Json.mkObj [
+                    ("normApplicability", Json.str sep.normApplicability),
+                    ("substantiveSatisfaction", Json.str sep.substantiveSatisfaction)
+                  ])
+                ]
+            (0, Json.mkObj fields)
+          | .error err =>
+            (2, Json.mkObj [
+              ("status", Json.str "rejected"),
+              ("bundleId", Json.str prov.bundleId),
+              ("claimKind", Json.str prov.claimKind),
+              ("derivedVerdict", Json.str derived),
+              ("assertedVerdict", Json.str asserted),
+              ("errorCode", Json.str err.code),
+              ("errorMessage", Json.str err.message)
+            ])
         | .error err =>
           (2, Json.mkObj [
             ("status", Json.str "rejected"),

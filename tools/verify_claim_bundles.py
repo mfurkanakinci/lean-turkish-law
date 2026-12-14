@@ -255,14 +255,12 @@ def build_real_bundles(sources: dict[str, dict[str, Any]]) -> list[dict[str, Any
         ("2026-09-01", "2026-09-10", "2026-11-01", "no"),
     ]
     hidx = 1
-    for form in ("fullClaim", "unquantifiedM107", "partialM109"):
+    for form in ("fullClaim", "unquantifiedM107"):
         for fdate, adate, edate, before_flag in hmk_dates:
             if form == "fullClaim":
                 exp = "unchanged"
-            elif form == "unquantifiedM107":
-                exp = "transitional_protected" if fdate < "2026-07-31" else "outcome_changed"
             else:
-                exp = "transitional_protected" if (before_flag == "yes" and edate < "2026-07-31") else "outcome_changed"
+                exp = "transitional_protected" if fdate < "2026-07-31" else "outcome_changed"
             bundles.append(
                 {
                     "schemaVersion": "1.0.0",
@@ -286,6 +284,49 @@ def build_real_bundles(sources: dict[str, dict[str, Any]]) -> list[dict[str, Any
                 }
             )
             hidx += 1
+
+    # 5 m109_4Increase + 5 m107_2Quantification bundles covering separated normApplicability x substantiveSatisfaction
+    hmk_action_specs = [
+        # m109_4Increase (5 bundles)
+        ("separateStatutoryRights", "partialM109", "m109_4Increase", "2026-05-01", "2026-08-10", "2026-08-10", "no", 1, {}, "outcome_changed"),
+        ("sharedBudget", "partialM109", "m109_4Increase", "2026-05-01", "2026-08-10", "2026-08-10", "no", 1, {}, "unchanged"),
+        ("separateStatutoryRights", "partialM109", "m109_4Increase", "2026-05-01", "2026-07-15", "2026-07-20", "yes", 0, {}, "transitional_protected"),
+        ("separateStatutoryRights", "partialM109", "m109_4Increase", "2026-08-01", "2026-09-01", "2026-10-01", "no", 0, {"claimDivisible": "no"}, "unchanged"),
+        ("separateStatutoryRights", "partialM109", "m109_4Increase", "2026-08-01", "2026-09-01", "2026-10-01", "no", 0, {"priorM109_4IncreaseUsed": "no"}, "outcome_changed"),
+        # m107_2Quantification (5 bundles, including pre-7251 2020-07-27 and post-7251 2020-07-28)
+        ("separateStatutoryRights", "unquantifiedM107", "m107_2Quantification", "2026-07-30", "2026-09-01", "2026-10-01", "no", 0, {}, "transitional_protected"),
+        ("separateStatutoryRights", "unquantifiedM107", "m107_2Quantification", "2026-07-31", "2026-09-01", "2026-10-01", "no", 0, {}, "outcome_changed"),
+        ("separateStatutoryRights", "unquantifiedM107", "m107_2Quantification", "2026-07-30", "2026-09-01", "2026-10-01", "no", 0, {"claimBecameDeterminable": "no"}, "unchanged"),
+        ("separateStatutoryRights", "unquantifiedM107", "m107_2Quantification", "2020-01-02", "2020-07-27", "2020-07-27", "yes", 0, {"withinJudicialPeriod": "no"}, "transitional_divergent"),
+        ("separateStatutoryRights", "unquantifiedM107", "m107_2Quantification", "2020-01-02", "2020-07-28", "2020-07-28", "yes", 0, {"withinJudicialPeriod": "no"}, "unchanged"),
+    ]
+    for rd, form, ak, fdate, adate, edate, before_flag, prior_islah, extra_subst, exp in hmk_action_specs:
+        prem: dict[str, Any] = {
+            "regime": "hmk_109_4_law7589",
+            "reading": rd,
+            "filingForm": form,
+            "actionKind": ak,
+            "filingDate": fdate,
+            "actDate": adate,
+            "evaluationDate": edate,
+            "actCompletedBefore7589Cutoff": before_flag,
+            "priorIslahCountByParty": prior_islah,
+        }
+        prem.update(extra_subst)
+        bundles.append(
+            {
+                "schemaVersion": "1.0.0",
+                "bundleId": f"TRLAW-HMK-{hidx:03d}",
+                "claimKind": "hmk_temporal_diff",
+                "ruleModule": "TrLaw.TemporalDiff",
+                "ruleTheorem": "hmk7589_separated_composition_sound",
+                "transitionOrCounterRule": "Law 7589 Temp. Art. 1/10, HMK m. 109/4 & Law 7251 m. 7",
+                "anchors": [hmk_anchor_19, hmk_anchor_g10],
+                "premises": prem,
+                "assertedVerdict": exp,
+            }
+        )
+        hidx += 1
 
     # 3. emeklilik_temporal_diff (30 real bundles grounded in verbatim RG 7438 m. 1 / 5510 Gecici m. 95)
     eyt_anchor = mk_anchor(
@@ -683,6 +724,136 @@ def main() -> int:
         print(f"ERROR: Real bundles failed Lean verification: {bad[:5]}", file=sys.stderr)
         return 1
 
+    # Separated normApplicability x substantiveSatisfaction & recordingDate invariance audit
+    temporal_kinds = {
+        "tck_temporal_diff",
+        "hmk_temporal_diff",
+        "infaz_temporal_diff",
+        "emeklilik_temporal_diff",
+    }
+    separated_assert_bundles: list[dict[str, Any]] = []
+    separated_corrupt_pairs: list[tuple[str, dict[str, Any]]] = []
+    hmk_rec_a: list[dict[str, Any]] = []
+    hmk_rec_b: list[dict[str, Any]] = []
+    hmk_rec_invalid: list[dict[str, Any]] = []
+
+    sep_by_kind_count: Counter[str] = Counter()
+    for b, lres in zip(real_bundles, lean_real["results"]):
+        if b["claimKind"] in temporal_kinds:
+            sep = lres.get("separatedAssessment")
+            if not isinstance(sep, dict) or not sep.get("normApplicability") or not sep.get("substantiveSatisfaction"):
+                print(f"ERROR: Missing separatedAssessment on {b['bundleId']}: {lres}", file=sys.stderr)
+                return 1
+            b_with_sep = copy.deepcopy(b)
+            b_with_sep["assertedNormApplicability"] = sep["normApplicability"]
+            b_with_sep["assertedSubstantiveSatisfaction"] = sep["substantiveSatisfaction"]
+            separated_assert_bundles.append(b_with_sep)
+
+            if sep_by_kind_count[b["claimKind"]] < 5:
+                # Corrupt ONLY assertedNormApplicability while keeping assertedVerdict + assertedSubstantiveSatisfaction intact
+                c_norm = copy.deepcopy(b_with_sep)
+                c_norm["assertedNormApplicability"] = "forged_norm_applicability"
+                separated_corrupt_pairs.append(("swapped_norm_applicability_with_valid_substantive", c_norm))
+                # Corrupt ONLY assertedSubstantiveSatisfaction while keeping assertedVerdict + assertedNormApplicability intact
+                c_subst = copy.deepcopy(b_with_sep)
+                c_subst["assertedSubstantiveSatisfaction"] = "forged_substantive_satisfaction"
+                separated_corrupt_pairs.append(("swapped_substantive_with_valid_norm_applicability", c_subst))
+                sep_by_kind_count[b["claimKind"]] += 1
+
+            if b["claimKind"] == "hmk_temporal_diff":
+                ba = copy.deepcopy(b_with_sep)
+                ba["premises"]["recordingDate"] = "2026-08-01"
+                hmk_rec_a.append(ba)
+                bb = copy.deepcopy(b_with_sep)
+                bb["premises"]["recordingDate"] = "2027-01-15"
+                hmk_rec_b.append(bb)
+                bi = copy.deepcopy(b_with_sep)
+                bi["premises"]["recordingDate"] = "2026-02-30"
+                hmk_rec_invalid.append(bi)
+
+    lean_sep_ok = run_lean_verify_batch(separated_assert_bundles)
+    if lean_sep_ok.get("verified") != len(separated_assert_bundles):
+        print(f"ERROR: Separated assertion replay failed: {lean_sep_ok}", file=sys.stderr)
+        return 1
+
+    lean_sep_corrupt = run_lean_verify_batch([b for _, b in separated_corrupt_pairs])
+    sep_corrupt_rejected = sum(
+        1
+        for r in lean_sep_corrupt["results"]
+        if r.get("status") == "rejected" and r.get("errorCode") == "separated_assessment_contradicted"
+    )
+    if sep_corrupt_rejected != len(separated_corrupt_pairs):
+        print(
+            f"ERROR: Separated component swap corruptions not cleanly rejected: "
+            f"{sep_corrupt_rejected}/{len(separated_corrupt_pairs)}",
+            file=sys.stderr,
+        )
+        return 1
+
+    lean_rec_a = run_lean_verify_batch(hmk_rec_a)
+    lean_rec_b = run_lean_verify_batch(hmk_rec_b)
+    lean_rec_inv = run_lean_verify_batch(hmk_rec_invalid)
+    rec_invariant_matches = 0
+    for ra, rb in zip(lean_rec_a["results"], lean_rec_b["results"]):
+        if (
+            ra.get("status") == "verified"
+            and rb.get("status") == "verified"
+            and ra.get("derivedVerdict") == rb.get("derivedVerdict")
+            and ra.get("separatedAssessment") == rb.get("separatedAssessment")
+        ):
+            rec_invariant_matches += 1
+    rec_invalid_rejected = sum(1 for r in lean_rec_inv["results"] if r.get("status") != "verified")
+    if rec_invariant_matches != len(hmk_rec_a) or rec_invalid_rejected != len(hmk_rec_invalid):
+        print(
+            f"ERROR: HMK recordingDate invariance check failed "
+            f"(invariant={rec_invariant_matches}/{len(hmk_rec_a)}, invalid_rejected={rec_invalid_rejected}/{len(hmk_rec_invalid)})",
+            file=sys.stderr,
+        )
+        return 1
+
+    # Verify TCK statutory-regime separation even when outcome is unchanged across 2026-08-17 -> 2026-08-18
+    tck_same_outcome_pre = copy.deepcopy(real_bundles[6])
+    tck_same_outcome_pre["premises"]["offenseDate"] = "2026-08-17"
+    tck_same_outcome_post = copy.deepcopy(real_bundles[6])
+    tck_same_outcome_post["premises"]["offenseDate"] = "2026-08-18"
+    lean_tck_sep = run_lean_verify_batch([tck_same_outcome_pre, tck_same_outcome_post])
+    r_pre, r_post = lean_tck_sep["results"][0], lean_tck_sep["results"][1]
+    if not (
+        r_pre.get("status") == "verified"
+        and r_post.get("status") == "verified"
+        and r_pre.get("derivedVerdict") == "unchanged"
+        and r_post.get("derivedVerdict") == "unchanged"
+        and r_pre.get("separatedAssessment", {}).get("normApplicability") == "v2005_5377:m7_2_blocked=false"
+        and r_post.get("separatedAssessment", {}).get("normApplicability") == "v2026_7593:m7_2_blocked=false"
+    ):
+        print(f"ERROR: TCK normApplicability failed to distinguish statutory version across 7593 cutoff: {lean_tck_sep}", file=sys.stderr)
+        return 1
+
+    # Verify Law 7524 Art. 30 (2024-09-01) boundary on emeklilik law2024_gecici95_control (2024-08-31 vs 2024-09-01)
+    eyt_base = next(b for b in real_bundles if b["claimKind"] == "emeklilik_temporal_diff")
+    eyt_2024_pre = copy.deepcopy(eyt_base)
+    eyt_2024_pre["premises"]["transition"] = "law2024_gecici95_control"
+    eyt_2024_pre["premises"]["claimDate"] = "2024-08-31"
+    eyt_2024_pre["assertedVerdict"] = "unchanged"
+    eyt_2024_pre["assertedNormApplicability"] = "law2024_gecici95_control:pre_reform_claim:eyt7438=false:pre7538_tax=false"
+    eyt_2024_post = copy.deepcopy(eyt_base)
+    eyt_2024_post["premises"]["transition"] = "law2024_gecici95_control"
+    eyt_2024_post["premises"]["claimDate"] = "2024-09-01"
+    eyt_2024_post["assertedVerdict"] = "unchanged"
+    eyt_2024_post["assertedNormApplicability"] = "law2024_gecici95_control:post_reform_claim:eyt7438=false:pre7538_tax=false"
+    lean_eyt_2024 = run_lean_verify_batch([eyt_2024_pre, eyt_2024_post])
+    e_pre, e_post = lean_eyt_2024["results"][0], lean_eyt_2024["results"][1]
+    if not (
+        e_pre.get("status") == "verified"
+        and e_post.get("status") == "verified"
+        and e_pre.get("derivedVerdict") == "unchanged"
+        and e_post.get("derivedVerdict") == "unchanged"
+        and e_pre.get("separatedAssessment", {}).get("normApplicability") == "law2024_gecici95_control:pre_reform_claim:eyt7438=false:pre7538_tax=false"
+        and e_post.get("separatedAssessment", {}).get("normApplicability") == "law2024_gecici95_control:post_reform_claim:eyt7438=false:pre7538_tax=false"
+    ):
+        print(f"ERROR: Emeklilik Law 7524 (2024-09-01) boundary check failed: {lean_eyt_2024}", file=sys.stderr)
+        return 1
+
     # Verify all 600 corrupted bundles (100% rejection across Stage 1 + Stage 2!)
     corrupted_pairs = build_corrupted_bundles(real_bundles)
     corrupted_bundles = [b for _, b in corrupted_pairs]
@@ -734,6 +905,18 @@ def main() -> int:
             "corruptedBundlesRejected": sum(family_rejected.values()),
             "corruptionRejectionRate": round(sum(family_rejected.values()) / len(corrupted_bundles), 6),
             "falseAccepts": len(false_accepts),
+        },
+        "separatedAssessmentAudit": {
+            "temporalBundlesWithSeparatedFields": len(separated_assert_bundles),
+            "separatedAssertionsVerified": lean_sep_ok["verified"],
+            "componentSwapCorruptionsTotal": len(separated_corrupt_pairs),
+            "componentSwapCorruptionsRejected": sep_corrupt_rejected,
+            "hmkActionKindsCovered": sorted({b["premises"]["actionKind"] for b in real_bundles if b["claimKind"] == "hmk_temporal_diff"}),
+            "hmkRecordingDateInvariancePairsTotal": len(hmk_rec_a),
+            "hmkRecordingDateInvarianceMatches": rec_invariant_matches,
+            "hmkInvalidRecordingDateRejected": rec_invalid_rejected,
+            "tckStatutoryVersionDistinguishedWhenOutcomeUnchanged": True,
+            "emeklilik2024Law7524BoundaryDistinguished": True,
         },
         "realBundlesByKind": dict(sorted(kind_counts.items())),
         "corruptedBundlesByKind": dict(sorted(corrupted_by_kind.items())),

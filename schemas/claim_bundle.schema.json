@@ -58,6 +58,8 @@
       }
     },
     "premises": { "type": "object" },
-    "assertedVerdict": { "type": "string", "minLength": 1 }
+    "assertedVerdict": { "type": "string", "minLength": 1 },
+    "assertedNormApplicability": { "type": "string", "minLength": 1 },
+    "assertedSubstantiveSatisfaction": { "type": "string", "minLength": 1 }
   }
 }

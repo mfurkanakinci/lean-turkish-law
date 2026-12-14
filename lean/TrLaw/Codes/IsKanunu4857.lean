@@ -156,6 +156,28 @@ theorem severance_respects_cap (w cap d : Nat) (r : TerminationReason) :
   · apply Nat.div_le_div_right
     exact Nat.mul_le_mul_right d (Nat.min_le_right w cap)
 
+/-- 1475 m. 14: Brüt ücret arttıkça kıdem tazminatı asla azalmaz (ücrete göre monotonluk). -/
+theorem severance_monotone_in_wage (w₁ w₂ cap d : Nat) (r : TerminationReason) (h : w₁ ≤ w₂) :
+    computeSeveranceKurus w₁ cap d r ≤ computeSeveranceKurus w₂ cap d r := by
+  unfold computeSeveranceKurus
+  split
+  · exact Nat.le_refl 0
+  · apply Nat.div_le_div_right
+    apply Nat.mul_le_mul_right d
+    simp only [Nat.min_def]
+    split <;> split <;> omega
+
+/-- 1475 m. 14: 20 yıllık (7300 gün) kıdemde tavan sınırında (`cap - 1`, `cap`, `cap + 1`)
+    süreklilik ve tavan sabitlemesi (`by decide`, sıfır `sorry`). -/
+theorem severance_twenty_year_cap_boundary :
+    let cap := 4665543
+    computeSeveranceKurus (cap - 1) cap 7300 .employerWithoutJustCause <
+      computeSeveranceKurus cap cap 7300 .employerWithoutJustCause ∧
+    computeSeveranceKurus cap cap 7300 .employerWithoutJustCause =
+      computeSeveranceKurus (cap + 1) cap 7300 .employerWithoutJustCause ∧
+    computeSeveranceKurus cap cap 7300 .employerWithoutJustCause = 93310860 := by
+  decide
+
 /-- 4857 m. 41: Fazla çalışma ücreti (en az 2 kuruş/saat ve ≥1 saat için) normal ücretten fazladır. -/
 theorem overtime_strictly_exceeds_regular (w h : Nat) (hw : w ≥ 2) (hh : h ≥ 1) :
     overtimePayKurus w h > w * h := by

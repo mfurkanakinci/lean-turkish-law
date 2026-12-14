@@ -1,8 +1,8 @@
 {
   "auditedDate": "2026-12-14",
   "leanVersion": "4.36.0",
-  "totalPublicTheorems": 1685,
-  "axiomCleanTheorems": 1685,
+  "totalPublicTheorems": 1690,
+  "axiomCleanTheorems": 1690,
   "zeroAxiomTheorems": 120,
   "allowedAxioms": [
     "Classical.choice",
@@ -10,24 +10,24 @@
     "propext"
   ],
   "axiomUsageCounts": {
-    "propext": 1565,
-    "Classical.choice": 278,
-    "Quot.sound": 469
+    "propext": 1570,
+    "Classical.choice": 281,
+    "Quot.sound": 473
   },
   "sorryCount": 0,
   "nativeDecideCount": 0,
   "customAxiomCount": 0,
   "threeLayerBreakdown": {
-    "executableUniversalInvariants": 112,
-    "executableConcreteDecideChecks": 49,
-    "executableTotal": 161,
+    "executableUniversalInvariants": 113,
+    "executableConcreteDecideChecks": 50,
+    "executableTotal": 163,
     "reasoningUniversalInvariants": 948,
     "reasoningFiniteExhaustive": 109,
     "reasoningConcreteDecideChecks": 253,
     "reasoningTotal": 1310,
-    "graphAuditUniversalInvariants": 132,
-    "graphAuditConcreteDecideChecks": 82,
-    "graphAuditTotal": 214,
+    "graphAuditUniversalInvariants": 133,
+    "graphAuditConcreteDecideChecks": 84,
+    "graphAuditTotal": 217,
     "compileTimeExamples": 119,
     "fullCorpusRuntimeLinterNote": "TrLaw.FullCorpus (35,025 nodes) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems."
   },
@@ -82,10 +82,10 @@
     },
     {
       "module": "TrLaw.Codes.IsKanunu4857",
-      "theoremCount": 9,
-      "universalCount": 8,
+      "theoremCount": 11,
+      "universalCount": 9,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 1,
+      "concreteDecideCount": 2,
       "exampleCount": 0
     },
     {
@@ -178,10 +178,10 @@
     },
     {
       "module": "TrLaw.LegislativePatch",
-      "theoremCount": 19,
-      "universalCount": 16,
+      "theoremCount": 22,
+      "universalCount": 17,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 3,
+      "concreteDecideCount": 5,
       "exampleCount": 0
     },
     {

@@ -7,8 +7,8 @@
     "provedNodes": 38,
     "totalLeanModulesMapped": 48,
     "moduleCoveragePercent": 100.0,
-    "totalPublicTheorems": 1685,
-    "axiomCleanTheorems": 1685,
+    "totalPublicTheorems": 1690,
+    "axiomCleanTheorems": 1690,
     "verifiedKeyTheorems": 101,
     "totalNegativeControlsMapped": 67,
     "negativeControlCoveragePercent": 100.0,
@@ -18,13 +18,13 @@
       "L1": {
         "nodes": 9,
         "modules": 18,
-        "theorems": 214,
+        "theorems": 217,
         "negativeControls": 17
       },
       "L2": {
         "nodes": 10,
         "modules": 11,
-        "theorems": 161,
+        "theorems": 163,
         "negativeControls": 11
       },
       "L3": {
@@ -63,19 +63,27 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Schema",
-          "theorem": "noCycle_implies_noTwoCycle"
+          "theorem": "noCycle_implies_noTwoCycle",
+          "fullName": "TrLaw.noCycle_implies_noTwoCycle",
+          "typeSha256": "fed67abc16565907d39cdb47f6620b7b9a2e6e557a2b7aecb8bd4b3c37cf1aad"
         },
         {
           "module": "TrLaw.Temporal",
-          "theorem": "effective_annulment_monotone"
+          "theorem": "effective_annulment_monotone",
+          "fullName": "TrLaw.Temporal.effective_annulment_monotone",
+          "typeSha256": "b92b48c899563144061fdd669bf60e99435f2846cdd1c43dadf00c659b34a342"
         },
         {
           "module": "TrLaw.Linter",
-          "theorem": "repeal_orphans_sound"
+          "theorem": "repeal_orphans_sound",
+          "fullName": "TrLaw.repeal_orphans_sound",
+          "typeSha256": "819333f2bc4a8c1671cf24b5484327000c3fb05f5425966c09ae41ab67f874d0"
         },
         {
           "module": "TrLaw.ParagraphImpact",
-          "theorem": "direct_fikra_always_flagged"
+          "theorem": "direct_fikra_always_flagged",
+          "fullName": "TrLaw.ParagraphImpact.direct_fikra_always_flagged",
+          "typeSha256": "7a8cb391d6a4aff764cd300cba7487a991afaacfbf576a53e17300cfa35c0122"
         }
       ],
       "negativeControls": [],
@@ -112,19 +120,27 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Secondary",
-          "theorem": "secondary_dayanak_subset_affected"
+          "theorem": "secondary_dayanak_subset_affected",
+          "fullName": "TrLaw.Secondary.secondary_dayanak_subset_affected",
+          "typeSha256": "e90d8d643b8628c9ee1131f8a2461eb89b3e2192aa1e8329b1f3b150adcae596"
         },
         {
           "module": "TrLaw.LogicalErrors",
-          "theorem": "bentMissingFromTarget_iff"
+          "theorem": "bentMissingFromTarget_iff",
+          "fullName": "TrLaw.LogicalErrors.bentMissingFromTarget_iff",
+          "typeSha256": "8da5b611ca429e045b98c7e9db7f29a6691baea409e057420a628e8af19fe51a"
         },
         {
           "module": "TrLaw.TextReader",
-          "theorem": "tebligat7201_text_matches_calculator"
+          "theorem": "tebligat7201_text_matches_calculator",
+          "fullName": "TrLaw.TextReader.tebligat7201_text_matches_calculator",
+          "typeSha256": "ad687a0a86b018c48f91296b681f3c005ec77fc89714e00175c7ca253ffc7695"
         },
         {
           "module": "TrLaw.ExactFaultLists",
-          "theorem": "exact_repealed_list_spotlight_all"
+          "theorem": "exact_repealed_list_spotlight_all",
+          "fullName": "TrLaw.ExactFaultLists.exact_repealed_list_spotlight_all",
+          "typeSha256": "a89052137a5268d37727a910263e984d5e43821d56907d08ccd34e818f357d4b"
         }
       ],
       "negativeControls": [
@@ -160,19 +176,27 @@
       "keyTheorems": [
         {
           "module": "TrLaw.SubclauseImpact",
-          "theorem": "subclause_partition_complete"
+          "theorem": "subclause_partition_complete",
+          "fullName": "TrLaw.SubclauseImpact.subclause_partition_complete",
+          "typeSha256": "b42711972b79ec5ed66c64f0a1036b506dec2adf191ef7126cffd4712d4c208b"
         },
         {
           "module": "TrLaw.SubclauseImpact",
-          "theorem": "different_subbent_never_exact"
+          "theorem": "different_subbent_never_exact",
+          "fullName": "TrLaw.SubclauseImpact.different_subbent_never_exact",
+          "typeSha256": "b801405f6192a421ec9c0bfef9e60f2ee7907d3d6634e1a3ddc40c6484217cbe"
         },
         {
           "module": "TrLaw.SubclauseImpact",
-          "theorem": "non_high_confidence_never_missing"
+          "theorem": "non_high_confidence_never_missing",
+          "fullName": "TrLaw.SubclauseImpact.non_high_confidence_never_missing",
+          "typeSha256": "9a06e7d7e39f46e0e0cc4b3d73ff0425c8dded8e7f5797e3b33c957f432d3a24"
         },
         {
           "module": "TrLaw.SubclauseImpact",
-          "theorem": "repealed_subclause_active_ref_detected"
+          "theorem": "repealed_subclause_active_ref_detected",
+          "fullName": "TrLaw.SubclauseImpact.repealed_subclause_active_ref_detected",
+          "typeSha256": "419304bdc811b0f70efabbc25658d786df5e5a6b785a585c542840ccf25ba806"
         }
       ],
       "negativeControls": [
@@ -209,19 +233,27 @@
       "keyTheorems": [
         {
           "module": "TrLaw.BillPreAudit",
-          "theorem": "teselsul_map_injective"
+          "theorem": "teselsul_map_injective",
+          "fullName": "TrLaw.BillPreAudit.teselsul_map_injective",
+          "typeSha256": "2bee75e5cc503466e4119f3ac47aa68c3542c07190850290b725792cd8096c37"
         },
         {
           "module": "TrLaw.BillPreAudit",
-          "theorem": "cbk10_m7_default_effective_is_publication"
+          "theorem": "cbk10_m7_default_effective_is_publication",
+          "fullName": "TrLaw.BillPreAudit.cbk10_m7_default_effective_is_publication",
+          "typeSha256": "eb78b10a3fa7dadc24ec4a241cb568ba4299c0b4c9bf0e3453e932534c76d102"
         },
         {
           "module": "TrLaw.BillPreAudit",
-          "theorem": "transitional_coverage_never_viol"
+          "theorem": "transitional_coverage_never_viol",
+          "fullName": "TrLaw.BillPreAudit.transitional_coverage_never_viol",
+          "typeSha256": "498c996d953a5c09c01bd61fbf6d16a651e92022928a3c5b8309027bbb60352e"
         },
         {
           "module": "TrLaw.BillPreAudit",
-          "theorem": "dayanak_unknown_basis_is_undet"
+          "theorem": "dayanak_unknown_basis_is_undet",
+          "fullName": "TrLaw.BillPreAudit.dayanak_unknown_basis_is_undet",
+          "typeSha256": "d9809fe29083bc3aee165f8a50d2d6ca6e73bf03d37f3a8f79144bf968a230c5"
         }
       ],
       "negativeControls": [
@@ -262,19 +294,27 @@
       "keyTheorems": [
         {
           "module": "TrLaw.InstitutionSuccession",
-          "theorem": "asset_transfer_never_resolves_authority_successor"
+          "theorem": "asset_transfer_never_resolves_authority_successor",
+          "fullName": "TrLaw.InstitutionSuccession.asset_transfer_never_resolves_authority_successor",
+          "typeSha256": "9e6778ea3fcc7ca56f39372df3169ca0dbd1c54900b142632be5152d66761ae0"
         },
         {
           "module": "TrLaw.InstitutionSuccession",
-          "theorem": "multiple_active_transitions_yield_undet"
+          "theorem": "multiple_active_transitions_yield_undet",
+          "fullName": "TrLaw.InstitutionSuccession.multiple_active_transitions_yield_undet",
+          "typeSha256": "81e6d7fac2b47ebe47fe3a99a6ae3e0b34687142a57746a87980c9c52e0f6677"
         },
         {
           "module": "TrLaw.InstitutionSuccession",
-          "theorem": "tib_2026_07_30_resolves_btk"
+          "theorem": "tib_2026_07_30_resolves_btk",
+          "fullName": "TrLaw.InstitutionSuccession.tib_2026_07_30_resolves_btk",
+          "typeSha256": "c02e3876ff5cb288ec83fdebc48a0c8dfe60a7fe232a269bcc3c6bddc2a6ee7b"
         },
         {
           "module": "TrLaw.InstitutionSuccession",
-          "theorem": "tib_2026_07_31_resolves_siber_guvenlik"
+          "theorem": "tib_2026_07_31_resolves_siber_guvenlik",
+          "fullName": "TrLaw.InstitutionSuccession.tib_2026_07_31_resolves_siber_guvenlik",
+          "typeSha256": "a57f53fff918f98bad15267fb4f67f225981e48b5ef4155dd48f5760e1cb6c24"
         }
       ],
       "negativeControls": [
@@ -315,39 +355,57 @@
       "keyTheorems": [
         {
           "module": "TrLaw.TemporalDiff",
-          "theorem": "classifyTriple_protected_requires_diff"
+          "theorem": "classifyTriple_protected_requires_diff",
+          "fullName": "TrLaw.TemporalDiff.classifyTriple_protected_requires_diff",
+          "typeSha256": "0a705b17990dc0cf073cff591add6670ead321dd31bf590c46f6667e78b6bcf3"
         },
         {
           "module": "TrLaw.TemporalDiff",
-          "theorem": "classifyTriple_divergent_requires_app_diff"
+          "theorem": "classifyTriple_divergent_requires_app_diff",
+          "fullName": "TrLaw.TemporalDiff.classifyTriple_divergent_requires_app_diff",
+          "typeSha256": "fdfba54a53a1bc51676f6463444d1d7fe5a64cf2d374f9673d833e6f4c1cec8a"
         },
         {
           "module": "TrLaw.TemporalWitnesses",
-          "theorem": "tck31_adult_and_under12_invariant_across_all_versions"
+          "theorem": "tck31_adult_and_under12_invariant_across_all_versions",
+          "fullName": "TrLaw.TemporalWitnesses.tck31_adult_and_under12_invariant_across_all_versions",
+          "typeSha256": "339aadead177c5072d4a0116054cd44664136d828f8286bf298b73497b6cb11f"
         },
         {
           "module": "TrLaw.TemporalWitnesses",
-          "theorem": "hmk7589_gecici1_10_preserves_all_pre_cutoff_m107"
+          "theorem": "hmk7589_gecici1_10_preserves_all_pre_cutoff_m107",
+          "fullName": "TrLaw.TemporalWitnesses.hmk7589_gecici1_10_preserves_all_pre_cutoff_m107",
+          "typeSha256": "eee1ffb29d79273b9626f38db112145e8ed102c9385139a9ff6848921e4e41da"
         },
         {
           "module": "TrLaw.TemporalWitnesses",
-          "theorem": "infaz7593_child_credit_pre_effective_protected"
+          "theorem": "infaz7593_child_credit_pre_effective_protected",
+          "fullName": "TrLaw.TemporalWitnesses.infaz7593_child_credit_pre_effective_protected",
+          "typeSha256": "b87db1185576f3f05103e380888a1b271d70deb59e2d1aabee4a0a552a451505"
         },
         {
           "module": "TrLaw.TemporalWitnesses",
-          "theorem": "infaz7593_child_credit_post_effective_excluded"
+          "theorem": "infaz7593_child_credit_post_effective_excluded",
+          "fullName": "TrLaw.TemporalWitnesses.infaz7593_child_credit_post_effective_excluded",
+          "typeSha256": "26acf951f04a586b5238f19b65e74641aa404844fa4d652fab8a030de8495bd9"
         },
         {
           "module": "TrLaw.TemporalWitnesses",
-          "theorem": "emeklilik_2024_gecici95_employer_subsidy_invariance"
+          "theorem": "emeklilik_2024_gecici95_employer_subsidy_invariance",
+          "fullName": "TrLaw.TemporalWitnesses.emeklilik_2024_gecici95_employer_subsidy_invariance",
+          "typeSha256": "25ec5a77bf22700afb544441197a25dafcdf28563d26fc36e30c409380dfe012"
         },
         {
           "module": "TrLaw.TemporalWitnesses",
-          "theorem": "gvk193_2025_vs_2026_strict_saving_in_min_wage_band"
+          "theorem": "gvk193_2025_vs_2026_strict_saving_in_min_wage_band",
+          "fullName": "TrLaw.TemporalWitnesses.gvk193_2025_vs_2026_strict_saving_in_min_wage_band",
+          "typeSha256": "2f62d402eb4e3e6aa95282ec7b4d9b91683ffef4a9813bf5eff54c904bd8aa2b"
         },
         {
           "module": "TrLaw.TemporalWitnesses",
-          "theorem": "tib7590_historical_context_invariant_across_cutoff"
+          "theorem": "tib7590_historical_context_invariant_across_cutoff",
+          "fullName": "TrLaw.TemporalWitnesses.tib7590_historical_context_invariant_across_cutoff",
+          "typeSha256": "dcecf06035c46f3404bb6469a6dd7fee89e1449dfbebc9d7e4c40d82def69096"
         }
       ],
       "negativeControls": [
@@ -378,28 +436,36 @@
       "leanModules": [
         "TrLaw.LegislativePatch"
       ],
-      "theoremCount": 19,
-      "universalCount": 16,
+      "theoremCount": 22,
+      "universalCount": 17,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 3,
+      "concreteDecideCount": 5,
       "exampleCount": 0,
       "readingSpaceSize": null,
       "keyTheorems": [
         {
           "module": "TrLaw.LegislativePatch",
-          "theorem": "replaceUniqueList_requires_unique_match"
+          "theorem": "replaceUniqueList_requires_unique_match",
+          "fullName": "TrLaw.LegislativePatch.replaceUniqueList_requires_unique_match",
+          "typeSha256": "aa6a1dc703d211e48bfb7e69692c31711f77315d41440f1bed3c43fdaf707e87"
         },
         {
           "module": "TrLaw.LegislativePatch",
-          "theorem": "applyOp_frame_other_articles"
+          "theorem": "applyOp_frame_other_articles",
+          "fullName": "TrLaw.LegislativePatch.applyOp_frame_other_articles",
+          "typeSha256": "0fd27475662a4adc7b12fce470a51e4913a176475e5a70168a468832bd22956d"
         },
         {
           "module": "TrLaw.LegislativePatch",
-          "theorem": "applyBill_composition_sound"
+          "theorem": "applyBill_composition_sound",
+          "fullName": "TrLaw.LegislativePatch.applyBill_composition_sound",
+          "typeSha256": "bcb1efa052441aab78a7c8cd092152364fc5ce277364fb28e12b5aa729c18f4c"
         },
         {
           "module": "TrLaw.LegislativePatch",
-          "theorem": "detectBrokenCitations_complete_shifted_paragraph"
+          "theorem": "detectBrokenCitations_complete_shifted_paragraph",
+          "fullName": "TrLaw.LegislativePatch.detectBrokenCitations_complete_shifted_paragraph",
+          "typeSha256": "2934865c9fc3bd37b8dfe83ab1e66c3445f20c088554459c369670ffcf42b344"
         }
       ],
       "negativeControls": [
@@ -436,19 +502,27 @@
       "keyTheorems": [
         {
           "module": "TrLaw.CohortCharacterization",
-          "theorem": "tck7593_cohort_characterization"
+          "theorem": "tck7593_cohort_characterization",
+          "fullName": "TrLaw.CohortCharacterization.tck7593_cohort_characterization",
+          "typeSha256": "25ce943e6c5507f2c2a4f18b9276a4c3297488636ac2cfd5c4a3d29c101c4996"
         },
         {
           "module": "TrLaw.CohortCharacterization",
-          "theorem": "hmk7589_filing_cohort_characterization"
+          "theorem": "hmk7589_filing_cohort_characterization",
+          "fullName": "TrLaw.CohortCharacterization.hmk7589_filing_cohort_characterization",
+          "typeSha256": "f94897f98005d6a8c5b22cfb766be43c0bfb66d3ba7d5695efc80534f3662679"
         },
         {
           "module": "TrLaw.CohortCharacterization",
-          "theorem": "eyt7438_4a_full_cohort_characterization"
+          "theorem": "eyt7438_4a_full_cohort_characterization",
+          "fullName": "TrLaw.CohortCharacterization.eyt7438_4a_full_cohort_characterization",
+          "typeSha256": "4ef386f66da8fc39c6db4616ca3d4449da1edf3adc0278156ad4a7fc5db478b1"
         },
         {
           "module": "TrLaw.CohortCharacterization",
-          "theorem": "eyt7438_gecici81A_unaffected"
+          "theorem": "eyt7438_gecici81A_unaffected",
+          "fullName": "TrLaw.CohortCharacterization.eyt7438_gecici81A_unaffected",
+          "typeSha256": "742f6823e1a0becfc36900280c04870062490338cf07f2edc3fb4f16fb14ae34"
         }
       ],
       "negativeControls": [
@@ -483,19 +557,27 @@
       "keyTheorems": [
         {
           "module": "TrLaw.ClaimBundle",
-          "theorem": "verifyProvenance_rejects_empty_anchors"
+          "theorem": "verifyProvenance_rejects_empty_anchors",
+          "fullName": "TrLaw.ClaimBundle.verifyProvenance_rejects_empty_anchors",
+          "typeSha256": "37bf5f1b192e10f19a0e78bdafd6c52317f98084a631d999c408ce6e8dfdc360"
         },
         {
           "module": "TrLaw.ClaimBundle",
-          "theorem": "verifyProvenance_rejects_bad_sha256"
+          "theorem": "verifyProvenance_rejects_bad_sha256",
+          "fullName": "TrLaw.ClaimBundle.verifyProvenance_rejects_bad_sha256",
+          "typeSha256": "b5aa9daa56f42a6b071a1223b4a4273e09c19b11819353636122abe6eaa361af"
         },
         {
           "module": "TrLaw.ClaimBundle",
-          "theorem": "verifyClaimCore_accepted_iff"
+          "theorem": "verifyClaimCore_accepted_iff",
+          "fullName": "TrLaw.ClaimBundle.verifyClaimCore_accepted_iff",
+          "typeSha256": "176ad0b66dd51560640fabaf1cc516d7fa65c0c5a2c2752b6f40692252d3094d"
         },
         {
           "module": "TrLaw.ClaimBundle",
-          "theorem": "verifyClaimCore_missing_premise_never_accepted"
+          "theorem": "verifyClaimCore_missing_premise_never_accepted",
+          "fullName": "TrLaw.ClaimBundle.verifyClaimCore_missing_premise_never_accepted",
+          "typeSha256": "6fc019d84ffac266a7b86a0e2f7da83fddf91f82fccba201c1b64f69d5f445e4"
         }
       ],
       "negativeControls": [
@@ -532,11 +614,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Codes.Tatiller2429",
-          "theorem": "fixed_holiday_is_resmi_tatil"
+          "theorem": "fixed_holiday_is_resmi_tatil",
+          "fullName": "TrLaw.Codes.Tatiller2429.fixed_holiday_is_resmi_tatil",
+          "typeSha256": "7be1c00f2cbef50abef2228ce22f1e6802774acc3ad37fa2109e7b71a50d660f"
         },
         {
           "module": "TrLaw.Codes.Tatiller2429",
-          "theorem": "religious_holiday_is_resmi_tatil"
+          "theorem": "religious_holiday_is_resmi_tatil",
+          "fullName": "TrLaw.Codes.Tatiller2429.religious_holiday_is_resmi_tatil",
+          "typeSha256": "b186914b6a495b6adc7e2b8940bb4800a9fb7853cccb3d6be7221a2428e6e72c"
         }
       ],
       "negativeControls": [
@@ -570,11 +656,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.ExecutablePilot",
-          "theorem": "iyukM11_preserves_remaining_days"
+          "theorem": "iyukM11_preserves_remaining_days",
+          "fullName": "TrLaw.Iyuk.iyukM11_preserves_remaining_days",
+          "typeSha256": "0d2f429cae6007bc183cec183e2d6fff8d1018097f9ed8a4440a787b03c494dc"
         },
         {
           "module": "TrLaw.ExecutablePilot",
-          "theorem": "iyukRecess_extends_at_least_7_days"
+          "theorem": "iyukRecess_extends_at_least_7_days",
+          "fullName": "TrLaw.Iyuk.iyukRecess_extends_at_least_7_days",
+          "typeSha256": "baeb8e210ff6ec88c3c0c9a56284a36ab5ca5fe84e7f3b6b5c04049e87933d61"
         }
       ],
       "negativeControls": [],
@@ -607,11 +697,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Codes.Hmk6100",
-          "theorem": "rollForward_fixed_on_workday"
+          "theorem": "rollForward_fixed_on_workday",
+          "fullName": "TrLaw.Codes.Hmk6100.rollForward_fixed_on_workday",
+          "typeSha256": "2a27b85e04824e18e6c9c0eda1a6cbf31ab04f0ed4db0c74a3275963e3acd23b"
         },
         {
           "module": "TrLaw.Codes.Hmk6100",
-          "theorem": "rollForward_is_working_day"
+          "theorem": "rollForward_is_working_day",
+          "fullName": "TrLaw.Codes.Hmk6100.rollForward_is_working_day",
+          "typeSha256": "121277a88a5820d042ae8b378dc908d6b2ec1972cb7efb11366f100ed1aa3b5b"
         }
       ],
       "negativeControls": [
@@ -637,20 +731,24 @@
       "leanModules": [
         "TrLaw.Codes.IsKanunu4857"
       ],
-      "theoremCount": 9,
-      "universalCount": 8,
+      "theoremCount": 11,
+      "universalCount": 9,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 1,
+      "concreteDecideCount": 2,
       "exampleCount": 0,
       "readingSpaceSize": null,
       "keyTheorems": [
         {
           "module": "TrLaw.Codes.IsKanunu4857",
-          "theorem": "noticeWeeks_monotone"
+          "theorem": "noticeWeeks_monotone",
+          "fullName": "TrLaw.Codes.IsKanunu4857.noticeWeeks_monotone",
+          "typeSha256": "12966896c6df439687b74e4e3808f19d1c62d75362631606b1909d2ad8507d67"
         },
         {
           "module": "TrLaw.Codes.IsKanunu4857",
-          "theorem": "noticeWeeks_bounds"
+          "theorem": "noticeWeeks_bounds",
+          "fullName": "TrLaw.Codes.IsKanunu4857.noticeWeeks_bounds",
+          "typeSha256": "7e4d4a5f3531fc60054d82511aa1859221b1ecc19207ddf918a38878ef9d15e8"
         }
       ],
       "negativeControls": [
@@ -682,11 +780,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Codes.IsKanunuM31Istisna",
-          "theorem": "m31_waiting_days_bounds_and_cap"
+          "theorem": "m31_waiting_days_bounds_and_cap",
+          "fullName": "TrLaw.Codes.IsKanunuM31Istisna.m31_waiting_days_bounds_and_cap",
+          "typeSha256": "f5a381ef6255370ba09b8062b93cfe00b7b3b2d9166d82f09938d4e35768798f"
         },
         {
           "module": "TrLaw.Codes.IsKanunuM31Istisna",
-          "theorem": "m31_calendar_two_month_feb_vs_jul"
+          "theorem": "m31_calendar_two_month_feb_vs_jul",
+          "fullName": "TrLaw.Codes.IsKanunuM31Istisna.m31_calendar_two_month_feb_vs_jul",
+          "typeSha256": "b0f0cc89deb15189a567b7dab3e7c118ab271859ff1e4706f479b7039b389db4"
         }
       ],
       "negativeControls": [],
@@ -719,11 +821,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Codes.Tck5237",
-          "theorem": "tck62_never_increases"
+          "theorem": "tck62_never_increases",
+          "fullName": "TrLaw.Codes.Tck5237.tck62_never_increases",
+          "typeSha256": "f2e38130f8a2466acbf76703ce7a6e923c0c2162d46971bffdf81b4f3ba726b9"
         },
         {
           "module": "TrLaw.Codes.Tck5237",
-          "theorem": "tck31_under12_immune"
+          "theorem": "tck31_under12_immune",
+          "fullName": "TrLaw.Codes.Tck5237.tck31_under12_immune",
+          "typeSha256": "d0b272c4a30e52d318d4b4848c9c997ccd8fe42a88e3144c72ea69630cb87125"
         }
       ],
       "negativeControls": [
@@ -759,11 +865,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Codes.Gvk193",
-          "theorem": "taxBasisPoints_eq_excess"
+          "theorem": "taxBasisPoints_eq_excess",
+          "fullName": "TrLaw.Codes.Gvk193.taxBasisPoints_eq_excess",
+          "typeSha256": "e390dcddf05c9c09cf8e6b57c5b0115849f4343d370a1e6cc67d41dc0f8e7790"
         },
         {
           "module": "TrLaw.Codes.Gvk193",
-          "theorem": "tax_le_forty_percent"
+          "theorem": "tax_le_forty_percent",
+          "fullName": "TrLaw.Codes.Gvk193.tax_le_forty_percent",
+          "typeSha256": "4ebd13466344982d2aa59bda74ab3bf8cfcf8705bad2645dda4e4751ec9bc4f8"
         }
       ],
       "negativeControls": [
@@ -797,15 +907,21 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Codes.Tmk4721",
-          "theorem": "legal_shares_sum_to_one"
+          "theorem": "legal_shares_sum_to_one",
+          "fullName": "TrLaw.Codes.Tmk4721.legal_shares_sum_to_one",
+          "typeSha256": "86f8695041608502f4869bab2ac9371c97d35984076a0f333af6fdb2ea5d634c"
         },
         {
           "module": "TrLaw.Codes.MirasTenkis4721",
-          "theorem": "succession_tree_shares_sum_to_one"
+          "theorem": "succession_tree_shares_sum_to_one",
+          "fullName": "TrLaw.Codes.MirasTenkis4721.succession_tree_shares_sum_to_one",
+          "typeSha256": "9e3d0171e38700a79576e99470c2ec37f884fba0c5e7d40ead0929300c69b722"
         },
         {
           "module": "TrLaw.Codes.MirasTenkis4721",
-          "theorem": "succession_reserved_plus_disposable_eq_one"
+          "theorem": "succession_reserved_plus_disposable_eq_one",
+          "fullName": "TrLaw.Codes.MirasTenkis4721.succession_reserved_plus_disposable_eq_one",
+          "typeSha256": "e238acdc8606ddf38c5d38afe94026b9511714ff00a1aa86e550ed40131c685c"
         }
       ],
       "negativeControls": [
@@ -837,11 +953,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Codes.Infaz5275",
-          "theorem": "cr_le_imposed_determinate"
+          "theorem": "cr_le_imposed_determinate",
+          "fullName": "TrLaw.Codes.Infaz5275.cr_le_imposed_determinate",
+          "typeSha256": "4c82882a5167645aa529a12a19c41d84b395298fe45bd50c058ffc4e583d9ffa"
         },
         {
           "module": "TrLaw.Codes.Infaz5275",
-          "theorem": "converted_fine_full_sentence_no_cr_no_ds"
+          "theorem": "converted_fine_full_sentence_no_cr_no_ds",
+          "fullName": "TrLaw.Codes.Infaz5275.converted_fine_full_sentence_no_cr_no_ds",
+          "typeSha256": "bfe7530a6579d2b7c1095ebbcb101401517ae1ae504ec37724baf249458915aa"
         }
       ],
       "negativeControls": [
@@ -878,11 +998,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Codes.Emeklilik5510",
-          "theorem": "status_strict_majority_wins"
+          "theorem": "status_strict_majority_wins",
+          "fullName": "TrLaw.Codes.Emeklilik5510.status_strict_majority_wins",
+          "typeSha256": "6a0698016db77935100fb173c652af6d6af3618e1f03fc2ab20106240d7801f6"
         },
         {
           "module": "TrLaw.Codes.Emeklilik5510",
-          "theorem": "law2829_1261_and_three_way_tie"
+          "theorem": "law2829_1261_and_three_way_tie",
+          "fullName": "TrLaw.Codes.Emeklilik5510.law2829_1261_and_three_way_tie",
+          "typeSha256": "f4604fa839f167dd7876924a882b1e79737c28fe449fce19e9e7fa34a7c2ba1d"
         }
       ],
       "negativeControls": [
@@ -919,11 +1043,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.Verdict",
-          "theorem": "and_preserves_wellFormed"
+          "theorem": "and_preserves_wellFormed",
+          "fullName": "TrLaw.Reasoning.Verdict.and_preserves_wellFormed",
+          "typeSha256": "f6c663e7fe70ca93c6ca0ffce2179bb77427e0f97bafa92e894cabcd34a67aaa"
         },
         {
           "module": "TrLaw.Reasoning.Verdict",
-          "theorem": "or_preserves_wellFormed"
+          "theorem": "or_preserves_wellFormed",
+          "fullName": "TrLaw.Reasoning.Verdict.or_preserves_wellFormed",
+          "typeSha256": "5dbfe085933326c2e6b73422554d3b12a5abb6e04badebce560dae5bfddb9965"
         }
       ],
       "negativeControls": [
@@ -961,11 +1089,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.Kvkk5651Readings",
-          "theorem": "vuk_m253_dec31_active_jan1_expired"
+          "theorem": "vuk_m253_dec31_active_jan1_expired",
+          "fullName": "TrLaw.Reasoning.Kvkk5651Readings.vuk_m253_dec31_active_jan1_expired",
+          "typeSha256": "3fb3b4324bedd4872c631cd42bf35839354b0d81ed2bea462e63cc128302420d"
         },
         {
           "module": "TrLaw.Reasoning.Kvkk5651Readings",
-          "theorem": "vuk_m253_excludes_app_log"
+          "theorem": "vuk_m253_excludes_app_log",
+          "fullName": "TrLaw.Reasoning.Kvkk5651Readings.vuk_m253_excludes_app_log",
+          "typeSha256": "2cfedb00352e9163c1f4a5e443e4e32bc8f0975741edefbf84537d1798344aa2"
         }
       ],
       "negativeControls": [
@@ -1003,11 +1135,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.NormHierarchyTemporal",
-          "theorem": "aym_m153_5_finalized_civil_non_retroactive"
+          "theorem": "aym_m153_5_finalized_civil_non_retroactive",
+          "fullName": "TrLaw.Reasoning.NormHierarchyTemporal.aym_m153_5_finalized_civil_non_retroactive",
+          "typeSha256": "1d0847b27ae1a8e6391ed310bd49e12462af1778e5db2a1ca45c739e48cbccd4"
         },
         {
           "module": "TrLaw.Reasoning.NormHierarchyTemporal",
-          "theorem": "tck_m7_4_temporary_law_retained"
+          "theorem": "tck_m7_4_temporary_law_retained",
+          "fullName": "TrLaw.Reasoning.NormHierarchyTemporal.tck_m7_4_temporary_law_retained",
+          "typeSha256": "721e31655c59dda376cd45cb250472e77b55a39f78b6013fdf82fdba22d884f2"
         }
       ],
       "negativeControls": [
@@ -1044,15 +1180,21 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.DefeasibleDeontic",
-          "theorem": "hohfeld_correlative_involution"
+          "theorem": "hohfeld_correlative_involution",
+          "fullName": "TrLaw.Reasoning.DefeasibleDeontic.hohfeld_correlative_involution",
+          "typeSha256": "d5d3e7839d2876ccd26244432ff144bf885bac0dc67e225f6f34e4686ceb0e79"
         },
         {
           "module": "TrLaw.Reasoning.DefeasibleDeontic",
-          "theorem": "undercutting_exception_blocks_violation"
+          "theorem": "undercutting_exception_blocks_violation",
+          "fullName": "TrLaw.Reasoning.DefeasibleDeontic.undercutting_exception_blocks_violation",
+          "typeSha256": "55b547d59d4efb946389e4a91cf0353a236ae1a867f8b2cdabb17a94be4e3a56"
         },
         {
           "module": "TrLaw.Reasoning.DefeasibleDeontic",
-          "theorem": "accepted_defeats_uncertain_intermediary_restores_downstream"
+          "theorem": "accepted_defeats_uncertain_intermediary_restores_downstream",
+          "fullName": "TrLaw.Reasoning.DefeasibleDeontic.accepted_defeats_uncertain_intermediary_restores_downstream",
+          "typeSha256": "b54a00b024efc98374bb46e4aed1c68da54628b4d1deeed1ea4de1435f3adfad"
         }
       ],
       "negativeControls": [
@@ -1088,11 +1230,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.LaborTerminationDefeasible",
-          "theorem": "imk7036_m3_2_wage_claim_requires_non_agreement_minutes_and_attachment"
+          "theorem": "imk7036_m3_2_wage_claim_requires_non_agreement_minutes_and_attachment",
+          "fullName": "TrLaw.Reasoning.LaborTerminationDefeasible.imk7036_m3_2_wage_claim_requires_non_agreement_minutes_and_attachment",
+          "typeSha256": "b1fbd40bc04447e9ff64e089060dbc88173ad85f9e6b708d8cf763c7c2090297"
         },
         {
           "module": "TrLaw.Reasoning.LaborTerminationDefeasible",
-          "theorem": "sensitivity_R4_ultimaRatioRequired"
+          "theorem": "sensitivity_R4_ultimaRatioRequired",
+          "fullName": "TrLaw.Reasoning.LaborTerminationDefeasible.sensitivity_R4_ultimaRatioRequired",
+          "typeSha256": "624895331a8560602fb966565d386ff0fb75dc05444da54921e0199d3a9fbb3b"
         }
       ],
       "negativeControls": [
@@ -1131,11 +1277,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.ContractsObligationsDefeasible",
-          "theorem": "evalContractClause_never_conf"
+          "theorem": "evalContractClause_never_conf",
+          "fullName": "TrLaw.Reasoning.ContractsObligationsDefeasible.evalContractClause_never_conf",
+          "typeSha256": "20297104888f72e0ee9c497445ef246c1eea76220db4cfa3f09ef4f75da80102"
         },
         {
           "module": "TrLaw.Reasoning.ContractsObligationsDefeasible",
-          "theorem": "tkhk_m5_3_consumer_unknown_negotiation_unfair_term_viol"
+          "theorem": "tkhk_m5_3_consumer_unknown_negotiation_unfair_term_viol",
+          "fullName": "TrLaw.Reasoning.ContractsObligationsDefeasible.tkhk_m5_3_consumer_unknown_negotiation_unfair_term_viol",
+          "typeSha256": "fac4aa4c48e22a0864f6d8a59ecbb4dd97b8338d0e314807b6c83124e1aaab47"
         }
       ],
       "negativeControls": [
@@ -1172,11 +1322,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.AdminJudicialReviewDefeasible",
-          "theorem": "m14_3_a_civil_jurisdiction_precedes_all_later_gates"
+          "theorem": "m14_3_a_civil_jurisdiction_precedes_all_later_gates",
+          "fullName": "TrLaw.Reasoning.AdminJudicialReviewDefeasible.m14_3_a_civil_jurisdiction_precedes_all_later_gates",
+          "typeSha256": "e399543e9b677c6c2a95e90b65c641e49111b0ad77c0a633f8564026b079e42d"
         },
         {
           "module": "TrLaw.Reasoning.AdminJudicialReviewDefeasible",
-          "theorem": "iyuk_m2_1_a_hard_defect_dominates_unknown_maksat"
+          "theorem": "iyuk_m2_1_a_hard_defect_dominates_unknown_maksat",
+          "fullName": "TrLaw.Reasoning.AdminJudicialReviewDefeasible.iyuk_m2_1_a_hard_defect_dominates_unknown_maksat",
+          "typeSha256": "fabddbdbf3024f1f218498035041c75f1355d5ebef32dd941353be006c5c0b0f"
         }
       ],
       "negativeControls": [
@@ -1215,11 +1369,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.HumanRightsIndividualAppDefeasible",
-          "theorem": "aym_public_legal_entity_always_barred"
+          "theorem": "aym_public_legal_entity_always_barred",
+          "fullName": "TrLaw.Reasoning.HumanRightsIndividualAppDefeasible.aym_public_legal_entity_always_barred",
+          "typeSha256": "cc34d51d6f561bac390558b40d1bc79ac247815a0a3a13f43db638759d13d6c5"
         },
         {
           "module": "TrLaw.Reasoning.HumanRightsIndividualAppDefeasible",
-          "theorem": "holiday_guarded_deadline_never_false_viol_out_of_range"
+          "theorem": "holiday_guarded_deadline_never_false_viol_out_of_range",
+          "fullName": "TrLaw.Reasoning.HumanRightsIndividualAppDefeasible.holiday_guarded_deadline_never_false_viol_out_of_range",
+          "typeSha256": "3eeb689a0a64669f642a315eff2ed4a356346b14ead1b5795935164f83385743"
         }
       ],
       "negativeControls": [
@@ -1261,11 +1419,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible",
-          "theorem": "tmk_m1_qualified_silence_reject_claim_is_sat"
+          "theorem": "tmk_m1_qualified_silence_reject_claim_is_sat",
+          "fullName": "TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible.tmk_m1_qualified_silence_reject_claim_is_sat",
+          "typeSha256": "12f2dadc9adf48b7e7e936272911a158477ed2a0824d22d161af9d064098e372"
         },
         {
           "module": "TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible",
-          "theorem": "combined_pipeline_simultaneous_compliance_conf_independent_of_comp_same_issue"
+          "theorem": "combined_pipeline_simultaneous_compliance_conf_independent_of_comp_same_issue",
+          "fullName": "TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible.combined_pipeline_simultaneous_compliance_conf_independent_of_comp_same_issue",
+          "typeSha256": "c7ab729f2041a37c792de1b7fd9a29bc23c238e7dea447ff97f6ae250df8dc6c"
         }
       ],
       "negativeControls": [
@@ -1303,11 +1465,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.CommercialCorporateTaxDefeasible",
-          "theorem": "ga_spkn_m29_6_significant_tx_no_meeting_quorum_two_thirds_sat"
+          "theorem": "ga_spkn_m29_6_significant_tx_no_meeting_quorum_two_thirds_sat",
+          "fullName": "TrLaw.Reasoning.CommercialCorporateTaxDefeasible.ga_spkn_m29_6_significant_tx_no_meeting_quorum_two_thirds_sat",
+          "typeSha256": "e1d3fd19c6ca5ec790158ade0910f00c0cded76472e5d7c61954a7c6d0dd5516"
         },
         {
           "module": "TrLaw.Reasoning.CommercialCorporateTaxDefeasible",
-          "theorem": "m12_kdv_m29_3_vat_deduction_regressions"
+          "theorem": "m12_kdv_m29_3_vat_deduction_regressions",
+          "fullName": "TrLaw.Reasoning.CommercialCorporateTaxDefeasible.m12_kdv_m29_3_vat_deduction_regressions",
+          "typeSha256": "5606c04cde7c26317a03ff6e0d14d92b430a3a91e055bce36510a08e0530c9a9"
         }
       ],
       "negativeControls": [
@@ -1345,11 +1511,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible",
-          "theorem": "tbk_m344_2_unagreed_unknown_equity_stays_undet"
+          "theorem": "tbk_m344_2_unagreed_unknown_equity_stays_undet",
+          "fullName": "TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible.tbk_m344_2_unagreed_unknown_equity_stays_undet",
+          "typeSha256": "193cb06b2973b8b701ea6f4b76593d8084c3c722b7250cd1329bde71a90ae529"
         },
         {
           "module": "TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible",
-          "theorem": "sensitivity_fsekM38ThirdPartyPersonalCopyAllowed"
+          "theorem": "sensitivity_fsekM38ThirdPartyPersonalCopyAllowed",
+          "fullName": "TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible.sensitivity_fsekM38ThirdPartyPersonalCopyAllowed",
+          "typeSha256": "941b3b4d78e30ca93c2d8663caa9c78a2d331bc0787bec495c200b03f3e1bbc5"
         }
       ],
       "negativeControls": [
@@ -1385,11 +1555,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.ExecutionEnforcementDefeasible",
-          "theorem": "m65_2_all_mandatory_elements_yes_timely_sat"
+          "theorem": "m65_2_all_mandatory_elements_yes_timely_sat",
+          "fullName": "TrLaw.Reasoning.ExecutionEnforcementDefeasible.m65_2_all_mandatory_elements_yes_timely_sat",
+          "typeSha256": "3f1586f7107a53b31354d3fcf0ca8a4c1e01e7499f722522742f01357ff2e3ce"
         },
         {
           "module": "TrLaw.Reasoning.ExecutionEnforcementDefeasible",
-          "theorem": "m68_1_statutorily_qualified_official_doc_sat_without_separate_debt_ack"
+          "theorem": "m68_1_statutorily_qualified_official_doc_sat_without_separate_debt_ack",
+          "fullName": "TrLaw.Reasoning.ExecutionEnforcementDefeasible.m68_1_statutorily_qualified_official_doc_sat_without_separate_debt_ack",
+          "typeSha256": "3632c1f7aa657cefe364b0e7f0e6f7e5226a014f7d5e5cbc2530475d5b0c60de"
         }
       ],
       "negativeControls": [
@@ -1428,11 +1602,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.CivilProcedureRemediesDefeasible",
-          "theorem": "jurisdiction_evaluated_before_res_judicata_and_lis_pendens"
+          "theorem": "jurisdiction_evaluated_before_res_judicata_and_lis_pendens",
+          "fullName": "TrLaw.Reasoning.CivilProcedureRemediesDefeasible.jurisdiction_evaluated_before_res_judicata_and_lis_pendens",
+          "typeSha256": "1b3974209bbcf8de6a0d4a043063c4dd928d2d722919acc1ea29da9cb9a774a7"
         },
         {
           "module": "TrLaw.Reasoning.CivilProcedureRemediesDefeasible",
-          "theorem": "temyiz_m362_3_law7589_blocked_when_delta_le_or_costs_only"
+          "theorem": "temyiz_m362_3_law7589_blocked_when_delta_le_or_costs_only",
+          "fullName": "TrLaw.Reasoning.CivilProcedureRemediesDefeasible.temyiz_m362_3_law7589_blocked_when_delta_le_or_costs_only",
+          "typeSha256": "d17e0ca8d9680b500bb601f02733e437a69b698a724f9f9db98e1ee37de35459"
         }
       ],
       "negativeControls": [
@@ -1469,11 +1647,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.ConcordatStayDefeasible",
-          "theorem": "m295_temporary_definitive_equivalence"
+          "theorem": "m295_temporary_definitive_equivalence",
+          "fullName": "TrLaw.Reasoning.ConcordatStayDefeasible.m295_temporary_definitive_equivalence",
+          "typeSha256": "31a5d243412ec1f78c798cbedc07dc13dff7c182841b676fcb30f7d7b1ce741e"
         },
         {
           "module": "TrLaw.Reasoning.ConcordatStayDefeasible",
-          "theorem": "tbk_m585_no_moratorium_unknown_facts_undet"
+          "theorem": "tbk_m585_no_moratorium_unknown_facts_undet",
+          "fullName": "TrLaw.Reasoning.ConcordatStayDefeasible.tbk_m585_no_moratorium_unknown_facts_undet",
+          "typeSha256": "a5ae85c24666c0d047f635f4860efa13ec508dc4ee47c33db86f8a5e628233ba"
         }
       ],
       "negativeControls": [
@@ -1510,11 +1692,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.PartialClaimAmendmentDefeasible",
-          "theorem": "budgetMode_iff_independent"
+          "theorem": "budgetMode_iff_independent",
+          "fullName": "TrLaw.Reasoning.PartialClaimAmendmentDefeasible.budgetMode_iff_independent",
+          "typeSha256": "f4cc958c22f8cbf2a80633f317001b03bd46958595eaabe7faa466a477c0ab68"
         },
         {
           "module": "TrLaw.Reasoning.PartialClaimAmendmentDefeasible",
-          "theorem": "islah_unknown_increases_claim_amount_never_sat"
+          "theorem": "islah_unknown_increases_claim_amount_never_sat",
+          "fullName": "TrLaw.Reasoning.PartialClaimAmendmentDefeasible.islah_unknown_increases_claim_amount_never_sat",
+          "typeSha256": "0d579ddb034b967651a2fb58d711c89a5d749f385a3ef65334095fc32d63fa58"
         }
       ],
       "negativeControls": [
@@ -1550,11 +1736,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.FraudulentConveyanceDefeasible",
-          "theorem": "m279_1_1_prior_security_undertaking_exempt_viol"
+          "theorem": "m279_1_1_prior_security_undertaking_exempt_viol",
+          "fullName": "TrLaw.Reasoning.FraudulentConveyanceDefeasible.m279_1_1_prior_security_undertaking_exempt_viol",
+          "typeSha256": "949a5db028a33f68ca5f653297587d4a071bbde64c50af58535bc463c1455227"
         },
         {
           "module": "TrLaw.Reasoning.FraudulentConveyanceDefeasible",
-          "theorem": "overall_missing_standing_always_viol"
+          "theorem": "overall_missing_standing_always_viol",
+          "fullName": "TrLaw.Reasoning.FraudulentConveyanceDefeasible.overall_missing_standing_always_viol",
+          "typeSha256": "e02b6862ef0a866bf26b2a8739be0fdf0acf69a9ffad0fdb5139e2598114fdb0"
         }
       ],
       "negativeControls": [
@@ -1593,11 +1783,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible",
-          "theorem": "m584_3_definite_exemption_sat_even_when_marital_status_unknown"
+          "theorem": "m584_3_definite_exemption_sat_even_when_marital_status_unknown",
+          "fullName": "TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible.m584_3_definite_exemption_sat_even_when_marital_status_unknown",
+          "typeSha256": "75d2ebf80750c2b1c02d9fa4b0649fef6384162f9389458562bd992132c13e35"
         },
         {
           "module": "TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible",
-          "theorem": "ttk_m701_3_b6_bill_drawee_bare_face_signature_never_sat"
+          "theorem": "ttk_m701_3_b6_bill_drawee_bare_face_signature_never_sat",
+          "fullName": "TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible.ttk_m701_3_b6_bill_drawee_bare_face_signature_never_sat",
+          "typeSha256": "638b9011e87a77662090d89f045c4978af2a2d27bd670b91dfbad04407546fdb"
         }
       ],
       "negativeControls": [
@@ -1633,11 +1827,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.ProvisionalAttachmentDefeasible",
-          "theorem": "m264_2_objection_response_lapse_voids_lifecycle"
+          "theorem": "m264_2_objection_response_lapse_voids_lifecycle",
+          "fullName": "TrLaw.Reasoning.ProvisionalAttachmentDefeasible.m264_2_objection_response_lapse_voids_lifecycle",
+          "typeSha256": "4b28a795355a0b91a75e64417d461eb5555b457041c2ecdab04b3932e1b10e51"
         },
         {
           "module": "TrLaw.Reasoning.ProvisionalAttachmentDefeasible",
-          "theorem": "m265_5_istinaf_admissibility_vs_stay_regression"
+          "theorem": "m265_5_istinaf_admissibility_vs_stay_regression",
+          "fullName": "TrLaw.Reasoning.ProvisionalAttachmentDefeasible.m265_5_istinaf_admissibility_vs_stay_regression",
+          "typeSha256": "e579262d7f7e06d58c07bb4b0119b441ed936e2c7e3073fee9d29c43d72abc9e"
         }
       ],
       "negativeControls": [
@@ -1676,11 +1874,15 @@
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible",
-          "theorem": "mohuk_m50_civil_judgment_final_eligible"
+          "theorem": "mohuk_m50_civil_judgment_final_eligible",
+          "fullName": "TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible.mohuk_m50_civil_judgment_final_eligible",
+          "typeSha256": "fe6b9ab09ddb0c5fd281f5241d74309de721cecdf65dd199abdbaca73dca0d1e"
         },
         {
           "module": "TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible",
-          "theorem": "mohuk_m54_1_c_unknown_public_order_never_sat"
+          "theorem": "mohuk_m54_1_c_unknown_public_order_never_sat",
+          "fullName": "TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible.mohuk_m54_1_c_unknown_public_order_never_sat",
+          "typeSha256": "afb7f076e44e43be6737e496758a3702c76c17d6cb50fb431629be6fb863821c"
         }
       ],
       "negativeControls": [

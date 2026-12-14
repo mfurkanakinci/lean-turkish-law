@@ -486,4 +486,19 @@ assert(
 
 const nonTemporalExpected = goldenVectors.totalVectors - (goldenVectors.temporal?.length ?? 0);
 assert(checked === nonTemporalExpected, `Expected ${nonTemporalExpected} calculator+reasoning vectors, checked ${checked}`);
-console.log(`OK: ${checked}/${nonTemporalExpected} Lean 4 golden calculator+reasoning vectors match TypeScript 1:1 (including ${reasoningSeen.size} Level 3 reasoning vectors; plus ${goldenVectors.temporal?.length ?? 0} temporal vectors in Lean).`);
+
+// Direct single-step month-addition calendar regression (no step-by-step Jan 31 -> Feb 28/29 -> May 28/29 drift!)
+const addSingle2025 = calc.toIsoDate(calc.addMonthsClamped(calc.fromIsoDate('2025-01-31'), 4));
+const addSingle2024 = calc.toIsoDate(calc.addMonthsClamped(calc.fromIsoDate('2024-01-31'), 4));
+let step2025 = calc.fromIsoDate('2025-01-31');
+let step2024 = calc.fromIsoDate('2024-01-31');
+for (let i = 0; i < 4; i += 1) {
+  step2025 = calc.addMonthsClamped(step2025, 1);
+  step2024 = calc.addMonthsClamped(step2024, 1);
+}
+assert(addSingle2025 === '2025-05-31', `Calendar regression 2025-01-31 + 4m expected 2025-05-31, got ${addSingle2025}`);
+assert(addSingle2024 === '2024-05-31', `Calendar regression 2024-01-31 + 4m expected 2024-05-31, got ${addSingle2024}`);
+assert(calc.toIsoDate(step2025) === '2025-05-28', `Expected step-by-step drift witness 2025-05-28, got ${calc.toIsoDate(step2025)}`);
+assert(calc.toIsoDate(step2024) === '2024-05-29', `Expected step-by-step drift witness 2024-05-29, got ${calc.toIsoDate(step2024)}`);
+
+console.log(`OK: ${checked}/${nonTemporalExpected} Lean 4 golden calculator+reasoning vectors match TypeScript 1:1 (including ${reasoningSeen.size} Level 3 reasoning vectors; plus ${goldenVectors.temporal?.length ?? 0} temporal vectors in Lean and 2 Jan-31+4m calendar regressions).`);

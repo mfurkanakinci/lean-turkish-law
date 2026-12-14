@@ -793,6 +793,40 @@ def run_adversarial_suite() -> dict[str, Any]:
             "rejected",
             "invalid_after_ordinal",
         ),
+        (
+            "ADV-40-moveParagraphSlot-occupied-slot-rejected",
+            {
+                "billId": "adv40",
+                "doc": {"articles": [{"articleKey": "5237:m-10", "heading": "", "status": "active", "paragraphs": [{"ordinal": 1, "text": "F1", "status": "active"}, {"ordinal": 2, "text": "F2", "status": "active"}, {"ordinal": 3, "text": "F3", "status": "active"}]}]},
+                "ops": [
+                    {"opId": "m1", "targetArticle": "5237:m-10", "kind": "moveParagraphSlot", "fromOrdinal": 2, "toOrdinal": 3},
+                    {"opId": "m2", "targetArticle": "5237:m-10", "kind": "moveParagraphSlot", "fromOrdinal": 3, "toOrdinal": 4},
+                ],
+            },
+            "rejected",
+            "target_slot_occupied",
+        ),
+        (
+            "ADV-41-silent-target-shift-with-unrelated-citing-edit",
+            {
+                "billId": "adv41",
+                "doc": {
+                    "articles": [
+                        {"articleKey": "5237:m-31", "heading": "", "status": "active", "paragraphs": [{"ordinal": 1, "text": "Birinci.", "status": "active"}, {"ordinal": 2, "text": "Ikinci.", "status": "active"}]},
+                        {"articleKey": "5275:m-107", "heading": "", "status": "active", "paragraphs": [{"ordinal": 1, "text": "5237 m. 31/2 uygulanir; eski sure on gundur.", "status": "active"}]},
+                    ]
+                },
+                "ops": [
+                    {"opId": "s1", "targetArticle": "5237:m-31", "kind": "insertParagraphAfter", "afterOrdinal": 1, "newText": "Yeni ikinci."},
+                    {"opId": "s2", "targetArticle": "5275:m-107", "kind": "replacePhrase", "targetParagraph": 1, "oldPhrase": "on gundur", "newPhrase": "yirmi gundur"},
+                ],
+                "inboundCitations": [
+                    {"citationId": "c_stale", "sourceArticle": "5275:m-107", "targetArticle": "5237:m-31", "targetParagraph": 2},
+                ],
+            },
+            "applied_broken_set",
+            {("c_stale", "target_paragraph_shifted", 2, 3)},
+        ),
     ]
 
     passed = 0
@@ -907,7 +941,23 @@ def run_adversarial_suite() -> dict[str, Any]:
     if oor_daki_ok:
         passed += 1
 
-    return {"total": len(probes) + 4, "passed": passed, "failures": failures}
+    # ADV-42: Ordered multi-move (3->4 then 2->3) succeeds preserving both paragraphs and exact ordinal maps!
+    rc42, out42 = run_lean_apply_bill({
+        "billId": "adv42",
+        "doc": {"articles": [{"articleKey": "5237:m-10", "heading": "", "status": "active", "paragraphs": [{"ordinal": 1, "text": "F1", "status": "active"}, {"ordinal": 2, "text": "F2", "status": "active"}, {"ordinal": 3, "text": "F3", "status": "active"}]}]},
+        "ops": [
+            {"opId": "m1", "targetArticle": "5237:m-10", "kind": "moveParagraphSlot", "fromOrdinal": 3, "toOrdinal": 4},
+            {"opId": "m2", "targetArticle": "5237:m-10", "kind": "moveParagraphSlot", "fromOrdinal": 2, "toOrdinal": 3},
+        ],
+    })
+    p42 = {p["ordinal"]: p["text"] for p in out42.get("doc", {}).get("articles", [{}])[0].get("paragraphs", [])} if rc42 == 0 else {}
+    m42 = {(m["oldOrdinal"], m["newOrdinal"]) for m in out42.get("ordinalMaps", [])} if rc42 == 0 else set()
+    if rc42 == 0 and out42.get("status") == "applied" and p42 == {1: "F1", 3: "F2", 4: "F3"} and m42 == {(2, 3), (3, 4)}:
+        passed += 1
+    else:
+        failures.append(f"ADV-42-ordered-multi-move: unexpected rc={rc42} p42={p42} m42={m42}")
+
+    return {"total": len(probes) + 5, "passed": passed, "failures": failures}
 
 
 def run_benchmark() -> dict[str, Any]:

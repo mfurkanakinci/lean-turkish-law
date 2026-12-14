@@ -20,8 +20,8 @@
     "exactMatchAppliedOperationRate": 0.991213,
     "appliedTextMismatches": 4,
     "silentWrongTargetMisapplications": 0,
-    "adversarialSuiteTotal": 39,
-    "adversarialSuitePassed": 39
+    "adversarialSuiteTotal": 42,
+    "adversarialSuitePassed": 42
   },
   "supportedOpKindBreakdown": {
     "addArticle": 275,
@@ -85,8 +85,8 @@
     }
   ],
   "adversarialSuite": {
-    "total": 39,
-    "passed": 39,
+    "total": 42,
+    "passed": 42,
     "failures": []
   },
   "laws": [

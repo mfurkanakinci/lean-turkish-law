@@ -110,6 +110,7 @@ inductive PatchOpKind where
   | appendParagraph             (newText : String)
   | repealParagraphPreserveSlot (targetParagraph : Nat) (markerText : String)
   | repealParagraphShift        (targetParagraph : Nat)
+  | moveParagraphSlot           (fromOrdinal toOrdinal : Nat)
   | replaceArticle              (newHeading : String) (newParagraphs : List ParagraphNode)
   | addArticle                  (heading : String) (paragraphs : List ParagraphNode)
   | repealArticle
@@ -128,6 +129,7 @@ def PatchOpKind.tag : PatchOpKind → String
   | .appendParagraph ..             => "appendParagraph"
   | .repealParagraphPreserveSlot .. => "repealParagraphPreserveSlot"
   | .repealParagraphShift ..        => "repealParagraphShift"
+  | .moveParagraphSlot ..           => "moveParagraphSlot"
   | .replaceArticle ..              => "replaceArticle"
   | .addArticle ..                  => "addArticle"
   | .repealArticle                  => "repealArticle"
@@ -151,6 +153,7 @@ inductive PatchError where
   | articleAlreadyRepealed   (opId articleKey : String)
   | articleNotRepealed       (opId articleKey : String)
   | invalidAfterOrdinal      (opId articleKey : String) (afterOrdinal : Nat)
+  | targetSlotOccupied       (opId articleKey : String) (ordinal : Nat)
   | unsupportedOperation     (opId articleKey reason : String)
   deriving DecidableEq, Repr
 
@@ -165,6 +168,7 @@ def PatchError.code : PatchError → String
   | .articleAlreadyRepealed ..   => "article_already_repealed"
   | .articleNotRepealed ..       => "article_not_repealed"
   | .invalidAfterOrdinal ..      => "invalid_after_ordinal"
+  | .targetSlotOccupied ..       => "target_slot_occupied"
   | .unsupportedOperation ..     => "unsupported_operation"
 
 def PatchError.message : PatchError → String
@@ -178,6 +182,7 @@ def PatchError.message : PatchError → String
   | .articleAlreadyRepealed op a      => s!"{op}: article '{a}' is already repealed"
   | .articleNotRepealed op a          => s!"{op}: article '{a}' is not repealed (cannot reenact)"
   | .invalidAfterOrdinal op a k       => s!"{op}: afterOrdinal {k} is zero or not an existing paragraph ordinal in '{a}'"
+  | .targetSlotOccupied op a k        => s!"{op}: destination paragraph slot {k} in '{a}' is already occupied"
   | .unsupportedOperation op a r      => s!"{op}: unsupported operation on '{a}': {r}"
 
 /-! ### 4. Sira (Teselsul) Haritasi, Turetme Izi ve Kirik Atif Tipleri -/
@@ -499,6 +504,30 @@ def applyOp (doc : StatuteDoc) (op : PatchOp) : Except PatchError ApplyOpResult 
               | some newO => some { q with ordinal := newO }
             let art' := { art with paragraphs := ps' }
             .ok (mkRes (updateArticleInList key (fun _ => art') doc.articles) omaps)
+  | .moveParagraphSlot fromOrd toOrd =>
+    match findArticle doc key with
+    | none => .error (.targetArticleNotFound op.opId key)
+    | some art =>
+      if art.status != .active then .error (.articleAlreadyRepealed op.opId key)
+      else if toOrd == 0 then .error (.invalidAfterOrdinal op.opId key toOrd)
+      else
+        match findParagraph art fromOrd with
+        | none => .error (.targetParagraphNotFound op.opId key fromOrd)
+        | some _ =>
+          if fromOrd == toOrd then
+            .error (.targetSlotOccupied op.opId key toOrd)
+          else
+            match findParagraph art toOrd with
+            | some _ => .error (.targetSlotOccupied op.opId key toOrd)
+            | none =>
+              let omaps : List OrdinalMapping :=
+                art.paragraphs.map fun q =>
+                  { articleKey := key
+                    oldOrdinal := q.ordinal
+                    newOrdinal := if q.ordinal == fromOrd then some toOrd else some q.ordinal }
+              let ps' := updateParagraphInList fromOrd (fun q => { q with ordinal := toOrd }) art.paragraphs
+              let art' := { art with paragraphs := ps' }
+              .ok (mkRes (updateArticleInList key (fun _ => art') doc.articles) omaps)
   | .replaceArticle newHeading newParagraphs =>
     match findArticle doc key with
     | none => .error (.targetArticleNotFound op.opId key)
@@ -964,6 +993,26 @@ theorem applyOp_frame_other_articles
           · cases hOk
             exact find?_updateArticleInList_ne doc.articles op.targetArticle k _ hNe
               (fun _ _ => hArtKey)
+  | moveParagraphSlot fromOrd toOrd =>
+    simp only [hKind] at hOk
+    cases hA : findArticle doc op.targetArticle with
+    | none => simp [hA] at hOk
+    | some art =>
+      simp only [hA] at hOk
+      have hArtKey : art.articleKey = op.targetArticle := findArticle_key_eq doc op.targetArticle art hA
+      split at hOk
+      · cases hOk
+      · split at hOk
+        · cases hOk
+        · split at hOk
+          · cases hOk
+          · split at hOk
+            · cases hOk
+            · split at hOk
+              · cases hOk
+              · cases hOk
+                exact find?_updateArticleInList_ne doc.articles op.targetArticle k _ hNe
+                  (fun _ _ => hArtKey)
   | replaceArticle newHeading newParagraphs =>
     simp only [hKind] at hOk
     cases hA : findArticle doc op.targetArticle with
@@ -1315,6 +1364,98 @@ theorem multiop_two_inserts_and_reenact_composed :
      | .error _ => false) = true := by
   decide
 
+/-- Evrensel Dolu Yuva Cakisma Korumasi:
+    Hedef fikra yuvasi (`toOrd`) zaten doluysa, `moveParagraphSlot` kesinlikle
+    `.error (.targetSlotOccupied ...)` ile kapali-hata verir; mevcut fikrayi sessizce ezmez. -/
+theorem moveParagraphSlot_occupied_fails_preserving_all
+    (doc : StatuteDoc) (opId artKey : String) (fromOrd toOrd : Nat)
+    (art : ArticleNode) (srcP occP : ParagraphNode)
+    (hArt : findArticle doc artKey = some art)
+    (hActive : art.status = .active)
+    (hToPos : toOrd ≠ 0)
+    (hSrc : findParagraph art fromOrd = some srcP)
+    (hOcc : findParagraph art toOrd = some occP) :
+    applyOp doc { opId := opId, targetArticle := artKey,
+                  kind := .moveParagraphSlot fromOrd toOrd } =
+      .error (.targetSlotOccupied opId artKey toOrd) := by
+  unfold applyOp
+  have hToBeq : (toOrd == 0) = false := beq_false_of_ne hToPos
+  simp only [hArt, hActive, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, hToBeq, hSrc]
+  by_cases hEq : (fromOrd == toOrd) = true
+  · simp [hEq]
+  · simp [hEq, hOcc]
+
+/-- Coklu Tasima Sira Duyarliligi Tanigi:
+    Fikra 3 doluyken once `2 -> 3` tasimasi `.targetSlotOccupied` ile reddedilir;
+    ters sira (`3 -> 4`, sonra `2 -> 3`) her iki fikrayi kayipsiz korur ve bilesimsel
+    `2 -> 3`, `3 -> 4` sira haritasini uretir. -/
+theorem moveParagraphSlot_ordered_sequence_preserves_both :
+    let doc : StatuteDoc := {
+      articles := [{
+        articleKey := "5237:m-10",
+        paragraphs := [
+          { ordinal := 1, text := "F1" },
+          { ordinal := 2, text := "F2" },
+          { ordinal := 3, text := "F3" }
+        ]
+      }]
+    }
+    let naiveOps : List PatchOp := [
+      { opId := "m1", targetArticle := "5237:m-10", kind := .moveParagraphSlot 2 3 },
+      { opId := "m2", targetArticle := "5237:m-10", kind := .moveParagraphSlot 3 4 }
+    ]
+    let orderedOps : List PatchOp := [
+      { opId := "m1", targetArticle := "5237:m-10", kind := .moveParagraphSlot 3 4 },
+      { opId := "m2", targetArticle := "5237:m-10", kind := .moveParagraphSlot 2 3 }
+    ]
+    (match applyBill doc naiveOps with
+     | .error (.targetSlotOccupied "m1" "5237:m-10" 3) => true
+     | _ => false) = true ∧
+    (match applyBill doc orderedOps with
+     | .ok res =>
+       evalOrdinalSteps res.ordinalSteps "5237:m-10" 1 == some 1 &&
+       evalOrdinalSteps res.ordinalSteps "5237:m-10" 2 == some 3 &&
+       evalOrdinalSteps res.ordinalSteps "5237:m-10" 3 == some 4 &&
+       (match findArticle res.doc "5237:m-10" with
+        | some a =>
+          (findParagraph a 3).map (·.text) == some "F2" &&
+          (findParagraph a 4).map (·.text) == some "F3"
+        | none => false)
+     | .error _ => false) = true := by
+  decide
+
+/-- Sessiz Hedef Kaymasi Tespiti Tanigi:
+    Hedef maddede 2. fikra teselsulle 3'e kayarken atif yapan maddede ilgisiz baska bir
+    ibare duzenlense dahi, guncellenmemis `some 2` atfi `targetParagraphShifted 2 3`
+    ile yakalanir; atif `some 3` olarak guncellendiginde uyari temizlenir. -/
+theorem detectBrokenCitations_catches_silent_target_shift_after_other_edit :
+    let doc : StatuteDoc := {
+      articles := [
+        { articleKey := "5237:m-31",
+          paragraphs := [{ ordinal := 1, text := "Birinci." }, { ordinal := 2, text := "Ikinci." }] },
+        { articleKey := "5275:m-107",
+          paragraphs := [{ ordinal := 1, text := "5237 m. 31/2 uygulanir; eski sure on gundur." }] }
+      ]
+    }
+    let ops : List PatchOp := [
+      { opId := "s1", targetArticle := "5237:m-31", kind := .insertParagraphAfter 1 "Yeni ikinci." },
+      { opId := "s2", targetArticle := "5275:m-107", kind := .replacePhrase (some 1) "on gundur" "yirmi gundur" }
+    ]
+    let staleCit : List InboundCitation := [
+      { citationId := "c_stale", sourceArticle := "5275:m-107", targetArticle := "5237:m-31", targetParagraph := some 2 }
+    ]
+    let updatedCit : List InboundCitation := [
+      { citationId := "c_stale", sourceArticle := "5275:m-107", targetArticle := "5237:m-31", targetParagraph := some 3 }
+    ]
+    (match applyBill doc ops with
+     | .ok res =>
+       detectBrokenCitations res staleCit ==
+         [{ citationId := "c_stale", sourceArticle := "5275:m-107", targetArticle := "5237:m-31",
+            targetParagraph := some 2, reason := .targetParagraphShifted 2 3 }] &&
+       detectBrokenCitations res updatedCit == []
+     | .error _ => false) = true := by
+  decide
+
 /-! ### 8. JSON Giris/Cikis Serilestirme ve `lake exe trlaw apply-bill --stdin` -/
 
 private def rejectUnknownKeys (j : Json) (allowed : List String) : Except String Unit :=
@@ -1477,6 +1618,11 @@ private def parsePatchOp (j : Json) : Except String PatchOp := do
       rejectUnknownKeys j ["opId", "targetArticle", "kind", "targetParagraph"]
       let tp ← reqNat j "targetParagraph"
       pure (.repealParagraphShift tp)
+    | "moveParagraphSlot" => do
+      rejectUnknownKeys j ["opId", "targetArticle", "kind", "fromOrdinal", "toOrdinal"]
+      let fo ← reqNat j "fromOrdinal"
+      let to ← reqNat j "toOrdinal"
+      pure (.moveParagraphSlot fo to)
     | "replaceArticle" => do
       rejectUnknownKeys j ["opId", "targetArticle", "kind", "newHeading", "newParagraphs"]
       let nh ← optStr j "newHeading" ""

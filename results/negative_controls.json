@@ -1,8 +1,8 @@
 {
-  "verifiedDate": "2026-12-14",
+  "verifiedDate": "2026-12-15",
   "leanVersion": "4.36.0",
-  "totalNegativeControls": 67,
-  "rejectedByKernel": 67,
+  "totalNegativeControls": 68,
+  "rejectedByKernel": 68,
   "allRejectedAsExpected": true,
   "cases": [
     {
@@ -674,6 +674,16 @@
       "exitCode": 1,
       "kernelRejected": true,
       "errorExcerpt": "NegativeControls/NC67_TemporalDiffGvkExactLowerBoundOrTripleMismatch.lean:16:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC68",
+      "file": "lean/NegativeControls/NC68_Tmk5650SwappedFamilyDisposableAccepted.lean",
+      "statute": "Unknown",
+      "falseClaim": "",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC68_Tmk5650SwappedFamilyDisposableAccepted.lean:15:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

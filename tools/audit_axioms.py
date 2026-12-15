@@ -95,11 +95,13 @@ INFINITE_PARAM_TYPES = (
     "PatchOp", "PatchOpKind", "OrdinalMapEntry", "PatchTraceEntry",
     "BrokenCitationFinding", "TckTripleResult", "HmkTripleResult",
     "EmeklilikTripleResult", "SourceAnchor", "BundleProvenance",
+    "ReformKinGroup",
     "Char", "Array",
 )
 
 FINITE_ONLY_TYPES = (
     "StatusTag", "Bool", "TriBool", "ProfileId", "ScenarioId",
+    "Tmk506Version", "ReformParentSide",
     "KvkkRetentionReading", "RecordFieldKind", "ObligorRole", "DeletionMethod",
     "NormTier", "LegalBranch", "ProceduralStage", "DeonticModality",
     "InfazLawVersion", "Tck31OffenseCategory", "SuitKind", "HmkDeadlineKind",

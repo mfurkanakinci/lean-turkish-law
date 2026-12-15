@@ -505,10 +505,12 @@ BLUEPRINT_NODES: list[dict[str, Any]] = [
         "leanModules": ["TrLaw.Codes.Tmk4721", "TrLaw.Codes.MirasTenkis4721"],
         "keyTheorems": [
             ("TrLaw.Codes.Tmk4721", "legal_shares_sum_to_one"),
+            ("TrLaw.Codes.Tmk4721", "law5650_disposable_monotone"),
+            ("TrLaw.Codes.Tmk4721", "law5650_swapped_family_passes_monotonicity_but_fails_exact_check"),
             ("TrLaw.Codes.MirasTenkis4721", "succession_tree_shares_sum_to_one"),
             ("TrLaw.Codes.MirasTenkis4721", "succession_reserved_plus_disposable_eq_one"),
         ],
-        "negativeControls": ["NC08"],
+        "negativeControls": ["NC08", "NC68"],
         "dependsOn": [],
     },
     {

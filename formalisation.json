@@ -163,9 +163,9 @@
     "data": "CC-BY-4.0"
   },
   "metrics": {
-    "publicTheorems": 1722,
+    "publicTheorems": 1728,
     "zeroAxiomTheorems": 123,
-    "negativeControls": 67,
+    "negativeControls": 68,
     "statuteTextChecks": 158,
     "historicalRgFirstPrintChecks": 16,
     "blueprintNodes": 38,

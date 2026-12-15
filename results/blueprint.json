@@ -7,10 +7,10 @@
     "provedNodes": 38,
     "totalLeanModulesMapped": 48,
     "moduleCoveragePercent": 100.0,
-    "totalPublicTheorems": 1722,
-    "axiomCleanTheorems": 1722,
-    "verifiedKeyTheorems": 123,
-    "totalNegativeControlsMapped": 67,
+    "totalPublicTheorems": 1728,
+    "axiomCleanTheorems": 1728,
+    "verifiedKeyTheorems": 125,
+    "totalNegativeControlsMapped": 68,
     "negativeControlCoveragePercent": 100.0,
     "totalStatuteAnchors": 158,
     "historicalFirstPrintVerified": 16,
@@ -24,8 +24,8 @@
       "L2": {
         "nodes": 10,
         "modules": 11,
-        "theorems": 163,
-        "negativeControls": 11
+        "theorems": 169,
+        "negativeControls": 12
       },
       "L3": {
         "nodes": 19,
@@ -1006,10 +1006,10 @@
         "TrLaw.Codes.Tmk4721",
         "TrLaw.Codes.MirasTenkis4721"
       ],
-      "theoremCount": 23,
-      "universalCount": 14,
+      "theoremCount": 29,
+      "universalCount": 18,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 9,
+      "concreteDecideCount": 11,
       "exampleCount": 0,
       "readingSpaceSize": null,
       "keyTheorems": [
@@ -1018,6 +1018,18 @@
           "theorem": "legal_shares_sum_to_one",
           "fullName": "TrLaw.Codes.Tmk4721.legal_shares_sum_to_one",
           "typeSha256": "86f8695041608502f4869bab2ac9371c97d35984076a0f333af6fdb2ea5d634c"
+        },
+        {
+          "module": "TrLaw.Codes.Tmk4721",
+          "theorem": "law5650_disposable_monotone",
+          "fullName": "TrLaw.Codes.Tmk4721.law5650_disposable_monotone",
+          "typeSha256": "c454ecd75586632020f5530b5a99d0d9dc038cd214aacb08f096eec88138deab"
+        },
+        {
+          "module": "TrLaw.Codes.Tmk4721",
+          "theorem": "law5650_swapped_family_passes_monotonicity_but_fails_exact_check",
+          "fullName": "TrLaw.Codes.Tmk4721.law5650_swapped_family_passes_monotonicity_but_fails_exact_check",
+          "typeSha256": "8c5ce83ceff606d6946b60f43f2f08dd2707d8b1248ce742b9b247ad2585a7d8"
         },
         {
           "module": "TrLaw.Codes.MirasTenkis4721",
@@ -1033,7 +1045,8 @@
         }
       ],
       "negativeControls": [
-        "NC08"
+        "NC08",
+        "NC68"
       ],
       "statuteAnchorCount": 9,
       "dependsOn": [],

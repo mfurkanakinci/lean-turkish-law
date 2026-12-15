@@ -1,8 +1,8 @@
 {
   "auditedDate": "2026-12-15",
   "leanVersion": "4.36.0",
-  "totalPublicTheorems": 1722,
-  "axiomCleanTheorems": 1722,
+  "totalPublicTheorems": 1728,
+  "axiomCleanTheorems": 1728,
   "zeroAxiomTheorems": 123,
   "allowedAxioms": [
     "Classical.choice",
@@ -10,7 +10,7 @@
     "propext"
   ],
   "axiomUsageCounts": {
-    "propext": 1599,
+    "propext": 1605,
     "Classical.choice": 290,
     "Quot.sound": 488
   },
@@ -18,9 +18,9 @@
   "nativeDecideCount": 0,
   "customAxiomCount": 0,
   "threeLayerBreakdown": {
-    "executableUniversalInvariants": 113,
-    "executableConcreteDecideChecks": 50,
-    "executableTotal": 163,
+    "executableUniversalInvariants": 117,
+    "executableConcreteDecideChecks": 52,
+    "executableTotal": 169,
     "reasoningUniversalInvariants": 948,
     "reasoningFiniteExhaustive": 115,
     "reasoningConcreteDecideChecks": 255,
@@ -122,10 +122,10 @@
     },
     {
       "module": "TrLaw.Codes.Tmk4721",
-      "theoremCount": 7,
-      "universalCount": 5,
+      "theoremCount": 13,
+      "universalCount": 9,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 2,
+      "concreteDecideCount": 4,
       "exampleCount": 0
     },
     {

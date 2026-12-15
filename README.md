@@ -228,7 +228,7 @@ CORRECTIONS.md               # Transparent log of historical corrections and rej
 
 ```bash
 cd lean
-lake build
+lake build --wfail
 lake exe trlaw golden > ../results/golden_vectors.json
 ```
 
@@ -239,7 +239,7 @@ python3 tools/audit_axioms.py --check
 python3 tools/run_negative_controls.py --check
 python3 tools/check_blueprint.py --check
 node tools/verify_golden.mjs
-node tools/verify_external_cases.mjs
+node tools/verify_external_cases.mjs --check-lean
 python3 tools/verify_statute_anchors.py
 python3 tools/render_docs.py --check
 ```

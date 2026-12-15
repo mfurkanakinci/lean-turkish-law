@@ -50,10 +50,10 @@ jobs:
           "$HOME/.elan/bin/lean" --version
           "$HOME/.elan/bin/lake" --version
 
-      - name: Build Lean 4 modules (0 errors, 0 sorry)
+      - name: Build Lean 4 modules (0 errors, 0 warnings, 0 sorry)
         working-directory: lean
         run: |
-          lake build
+          lake build --wfail
 
       - name: Verify full #print axioms audit (all public theorems)
         run: |
@@ -101,15 +101,15 @@ jobs:
         run: |
           node tools/verify_golden.mjs
 
-      - name: Verify independent external legal benchmark cases
+      - name: Verify independent external legal benchmark cases (23 direct-input + 24 live Lean 4 showcase)
         run: |
-          node tools/verify_external_cases.mjs
+          node tools/verify_external_cases.mjs --check-lean
 
       - name: Verify comment-stripped Lean statute/treaty anchors & excerpt SHA-256 digests
         run: |
           python3 tools/verify_statute_anchors.py
 
-      - name: Verify TBMM bill parser golden parity (15/15) & CSV formula guard
+      - name: Verify TBMM bill parser golden parity (18/18) & CSV formula guard
         run: |
           node tools/verify_bill_parser_parity.mjs
           node tools/trlaw-tool.mjs call trlaw_lint_bill '{"text":"MADDE 1- 6100 sayılı Kanunun 107 nci maddesi yürürlükten kaldırılmıştır.\nMADDE 2- Bu Kanun yayımı tarihinde yürürlüğe girer."}' > /dev/null
@@ -119,7 +119,7 @@ jobs:
           python3 -m pip install --quiet z3-solver
           python3 tools/smt_temporal_diff.py --check
 
-      - name: Verify Lean 4 Verified Legislative Patch Compiler backtest (50 RG laws, 1,104 clauses, 39 adversarial)
+      - name: Verify Lean 4 Verified Legislative Patch Compiler backtest (50 RG laws, 1,104 clauses, 42 adversarial)
         run: |
           python3 tools/verify_legislative_patch_compiler.py --check
 

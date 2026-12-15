@@ -1,20 +1,57 @@
 #!/usr/bin/env node
 /**
- * Dissal hukuki referans vakalarini (`out/external_legal_cases.json`)
- * Lean 4 ile 1:1 pariteye sahip hesap cekirdeklerine karsi bagimsiz olarak sinirlar.
+ * Dissal hukuki referans vakalarini (`results/external_legal_cases.json`)
+ * iki ayri katmanda dogrular:
+ *   1. `direct_input_calculator` (23 vaka): Lean 4 ile 1:1 pariteye sahip
+ *      hesap cekirdeklerine (`leanCalculators.ts`) dogrudan girdi verilerek.
+ *   2. `compiled_lean_showcase` (24 vaka): `--check-lean` ile canli derlenmis
+ *      Lean 4 ikilisi (`trlaw reasoning`) calistirilarak (bayrak verilmezse
+ *      `results/reasoning.json` uzerinden) durum, cekirdek gerekceleri ve
+ *      hesap ayrintisi kontrol edilerek.
  *
  * Kullanim:
- *   node verify_external_cases.mjs
+ *   node tools/verify_external_cases.mjs
+ *   node tools/verify_external_cases.mjs --check-lean
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as calc from './leanCalculators.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const data = JSON.parse(readFileSync(join(dirname(here), 'results/external_legal_cases.json'), 'utf8'));
-const reasoningData = JSON.parse(readFileSync(join(dirname(here), 'results/reasoning.json'), 'utf8'));
+const rootDir = dirname(here);
+const checkLean = process.argv.includes('--check-lean');
+
+const data = JSON.parse(readFileSync(join(rootDir, 'results/external_legal_cases.json'), 'utf8'));
+const committedReasoning = JSON.parse(readFileSync(join(rootDir, 'results/reasoning.json'), 'utf8'));
+
+function loadLiveReasoning() {
+  const binPath = join(rootDir, 'lean/.lake/build/bin/trlaw');
+  let raw;
+  if (existsSync(binPath)) {
+    raw = execFileSync(binPath, ['reasoning'], {
+      cwd: join(rootDir, 'lean'),
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    });
+  } else {
+    raw = execFileSync('lake', ['exe', 'trlaw', 'reasoning'], {
+      cwd: join(rootDir, 'lean'),
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    });
+  }
+  const live = JSON.parse(raw);
+  if (JSON.stringify(live) !== JSON.stringify(committedReasoning)) {
+    console.error('FAIL: Live `trlaw reasoning` output drifted from results/reasoning.json');
+    process.exit(1);
+  }
+  return live;
+}
+
+const reasoningData = checkLean ? loadLiveReasoning() : committedReasoning;
 const showcaseByKey = new Map();
 for (const mod of reasoningData.expandedReasoningModules || []) {
   for (const sc of mod.cases || []) {
@@ -29,9 +66,35 @@ function assertEq(caseId, field, actual, expected) {
   }
 }
 
+const VALID_LAYERS = new Set(['direct_input_calculator', 'compiled_lean_showcase']);
+const seenIds = new Set();
+let directCount = 0;
+let showcaseCount = 0;
 let passed = 0;
 
 for (const c of data.cases) {
+  if (typeof c.id !== 'string' || c.id.length === 0) {
+    console.error('FAIL: case missing id');
+    process.exit(1);
+  }
+  if (seenIds.has(c.id)) {
+    console.error(`FAIL [${c.id}]: duplicate case id`);
+    process.exit(1);
+  }
+  seenIds.add(c.id);
+
+  if (!VALID_LAYERS.has(c.verificationLayer)) {
+    console.error(`FAIL [${c.id}]: invalid or missing verificationLayer=${JSON.stringify(c.verificationLayer)}`);
+    process.exit(1);
+  }
+  const expectedLayer = c.engine === 'lean_reasoning_showcase' ? 'compiled_lean_showcase' : 'direct_input_calculator';
+  assertEq(c.id, 'verificationLayer', c.verificationLayer, expectedLayer);
+  if (expectedLayer === 'compiled_lean_showcase') {
+    showcaseCount += 1;
+  } else {
+    directCount += 1;
+  }
+
   const inp = c.input;
   const exp = c.expected;
 
@@ -237,4 +300,12 @@ for (const c of data.cases) {
   passed += 1;
 }
 
-console.log(`✓ Dissal hukuki referans dogrulamasi gecti: ${passed}/${data.cases.length} vaka`);
+assertEq('METADATA', 'totalCases', passed, data.totalCases);
+assertEq('METADATA', 'directInputCalculatorCases', directCount, data.directInputCalculatorCases);
+assertEq('METADATA', 'compiledLeanShowcaseCases', showcaseCount, data.compiledLeanShowcaseCases);
+assertEq('METADATA', 'layerSum', directCount + showcaseCount, passed);
+
+const showcaseMode = checkLean ? 'canli Lean 4 ikilisi vitrin' : 'derlenmis Lean 4 vitrin';
+console.log(
+  `✓ Dissal hukuki referans dogrulamasi gecti: ${passed}/${data.cases.length} vaka (${directCount} dogrudan girdi hesaplayici + ${showcaseCount} ${showcaseMode} kontrolu)`,
+);

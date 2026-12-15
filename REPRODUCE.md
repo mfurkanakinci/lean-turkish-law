@@ -14,7 +14,7 @@ This guide explains how to rebuild every Lean 4 theorem in `lean-turkish-law` (*
 
 ```bash
 cd lean
-lake build
+lake build --wfail
 lake exe trlaw golden > ../results/golden_vectors.json
 cd ..
 python3 tools/audit_axioms.py
@@ -27,7 +27,7 @@ The build must finish with **0 errors**, **0 warnings**, and **0 `sorry`**; ever
 
 ```bash
 node tools/verify_golden.mjs
-node tools/verify_external_cases.mjs
+node tools/verify_external_cases.mjs --check-lean
 python3 tools/verify_statute_anchors.py
 python3 tools/render_docs.py --check
 ```

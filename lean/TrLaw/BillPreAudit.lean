@@ -365,4 +365,118 @@ theorem delta_fixed_defects_mem [BEq α] [LawfulBEq α] (beforeDef afterDef : Li
     x ∈ (computeDefectDelta beforeDef afterDef).fixedDefects ↔ (x ∈ beforeDef ∧ x ∉ afterDef) := by
   simp [computeDefectDelta, List.mem_filter]
 
+/-! ### Ikincil Mevzuat Yetki Dayanak (`Dayanak`) vs Siradan Atif Ayrimi -/
+
+/-- Bir ikincil duzenlemenin (yonetmelik/teblig/tuzuk) ust kanun maddesiyle iliski turu:
+    - `enablingDayanak`: yonetmeligin "Dayanak" maddesinde duzenleme yetkisinin kaynagi olarak
+      gosterilen kanun maddesi;
+    - `ordinaryMention`: metnin govdesinde kanun maddesini yalnizca anan siradan atif. -/
+inductive SecondaryReferenceKind where
+  | enablingDayanak
+  | ordinaryMention
+  deriving DecidableEq, Repr
+
+/-- Ikincil duzenlemeden birincil kanun maddesine kurulan iliski kaydi. -/
+structure SecondaryRegulationLink where
+  regulationId             : String
+  targetLawId              : String
+  targetArticle            : String
+  refKind                  : SecondaryReferenceKind
+  alternativeBasisVerified : TriBool := .unknown
+  deriving DecidableEq, Repr
+
+/-- Belirli bir `(lawId, article)` maddesine dogrudan duzenleme yetkisi (`enablingDayanak`)
+    baglantisi kuran TUM ikincil duzenleme kayitlarini dondurur (siradan atiflari dislar). -/
+def findEnablingRegulationsFor (links : List SecondaryRegulationLink)
+    (lawId article : String) : List SecondaryRegulationLink :=
+  links.filter (fun l =>
+    l.targetLawId == lawId && l.targetArticle == article && l.refKind == .enablingDayanak)
+
+/-- Belirli bir `(lawId, article)` maddesini yalnizca siradan atifla anan ikincil duzenleme kayitlari. -/
+def findOrdinaryMentionsFor (links : List SecondaryRegulationLink)
+    (lawId article : String) : List SecondaryRegulationLink :=
+  links.filter (fun l =>
+    l.targetLawId == lawId && l.targetArticle == article && l.refKind == .ordinaryMention)
+
+/-- Bir kanun maddesi degistirildiginde veya kaldirildiginda, o maddeyi `enablingDayanak` olarak
+    kullanan TUM ikincil duzenlemeler icin dayanak etki kararini uretir. -/
+def auditSecondaryEnablingImpact (links : List SecondaryRegulationLink)
+    (lawId article : String) : List (String × Verdict) :=
+  (findEnablingRegulationsFor links lawId article).map (fun l =>
+    (l.regulationId, evalSecondaryDayanakImpact true l.alternativeBasisVerified))
+
+/-- **Evrensel Dislama Teoremi (`ordinaryMention` asla `dayanak` listesine girmez)**:
+    Yalnizca siradan atif (`ordinaryMention`) tasiyan hicbir ikincil duzenleme
+    `findEnablingRegulationsFor` sonucuna dahil edilmez. -/
+theorem enabling_regulations_excludes_ordinary_mentions
+    (links : List SecondaryRegulationLink) (lawId article : String)
+    (l : SecondaryRegulationLink) (hOrd : l.refKind = .ordinaryMention) :
+    l ∉ findEnablingRegulationsFor links lawId article := by
+  simp [findEnablingRegulationsFor, List.mem_filter, hOrd]
+
+/-- **Evrensel Tamlik Teoremi (Birden Cok Yonetmelik Dayanak Baginin Eksiksiz Getirilmesi)**:
+    Ayni kanun maddesini `enablingDayanak` olarak gosteren HER ikincil duzenleme
+    `findEnablingRegulationsFor` sonucunun elemanidir (tek hedefle sinirlandirma yapilmaz). -/
+theorem enabling_regulations_complete
+    (links : List SecondaryRegulationLink) (lawId article : String)
+    (l : SecondaryRegulationLink)
+    (hMem : l ∈ links) (hLaw : l.targetLawId = lawId) (hArt : l.targetArticle = article)
+    (hDay : l.refKind = .enablingDayanak) :
+    l ∈ findEnablingRegulationsFor links lawId article := by
+  simp [findEnablingRegulationsFor, List.mem_filter, hMem, hLaw, hArt, hDay]
+
+/-- **Evrensel Bolumleme Teoremi**:
+    Hedef `(lawId, article)` maddesine giden tum ikincil duzenleme baglari, `enablingDayanak`
+    ve `ordinaryMention` alt kumelerine ayrik ve eksiksiz olarak bolunur. -/
+theorem enabling_and_ordinary_partition_target_links
+    (links : List SecondaryRegulationLink) (lawId article : String) :
+    (findEnablingRegulationsFor links lawId article).length +
+    (findOrdinaryMentionsFor links lawId article).length =
+    (links.filter (fun l => l.targetLawId == lawId && l.targetArticle == article)).length := by
+  unfold findEnablingRegulationsFor findOrdinaryMentionsFor
+  induction links with
+  | nil => rfl
+  | cons l rest ih =>
+    simp only [List.filter_cons]
+    by_cases hT : (l.targetLawId == lawId && l.targetArticle == article) = true
+    · cases hK : l.refKind with
+      | enablingDayanak =>
+        simp [hT]
+        omega
+      | ordinaryMention =>
+        simp [hT]
+        omega
+    · simp [hT]
+      exact ih
+
+/-- **Evrensel Cok-Hedefli Etki Koruma Teoremi**:
+    `auditSecondaryEnablingImpact` ciktisinin uzunlugu tam olarak `findEnablingRegulationsFor`
+    uzunluguna esittir; hicbir yetki-dayanakli yonetmelik kaybolmaz. -/
+theorem enabling_impact_preserves_multi_regulation_count
+    (links : List SecondaryRegulationLink) (lawId article : String) :
+    (auditSecondaryEnablingImpact links lawId article).length =
+    (findEnablingRegulationsFor links lawId article).length := by
+  simp [auditSecondaryEnablingImpact]
+
+/-- **Tanik (Iki Dayanak Yonetmeligi + Bir Siradan Atif)**:
+    Bir kanun maddesinin iki yonetmelikte `enablingDayanak`, ucuncu bir yonetmelikte yalnizca
+    `ordinaryMention` karsiligi oldugunda:
+    - `findEnablingRegulationsFor` tam olarak ilk iki yonetmeligi (`REG_1`, `REG_2`) dondurur;
+    - ucuncu yonetmelik (`REG_3`) dayanak listesine girmez;
+    - etki listesi 2 kayitlidir (`REG_1` -> `.undet`, `REG_2` -> `.viol`). -/
+theorem witness_two_dayanak_regulations_and_one_ordinary_mention :
+    let links : List SecondaryRegulationLink := [
+      { regulationId := "REG_1", targetLawId := "6698", targetArticle := "22",
+        refKind := .enablingDayanak, alternativeBasisVerified := .unknown },
+      { regulationId := "REG_2", targetLawId := "6698", targetArticle := "22",
+        refKind := .enablingDayanak, alternativeBasisVerified := .no },
+      { regulationId := "REG_3", targetLawId := "6698", targetArticle := "22",
+        refKind := .ordinaryMention, alternativeBasisVerified := .no }
+    ]
+    let enabling := findEnablingRegulationsFor links "6698" "22"
+    let impact := auditSecondaryEnablingImpact links "6698" "22"
+    enabling.map (·.regulationId) = ["REG_1", "REG_2"] ∧
+    impact.map (fun p => (p.1, p.2.status)) = [("REG_1", .undet), ("REG_2", .viol)] := by
+  decide
+
 end TrLaw.BillPreAudit

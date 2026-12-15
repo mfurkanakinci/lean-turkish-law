@@ -1,5 +1,5 @@
 {
-  "generatedDate": "2026-12-14",
+  "generatedDate": "2026-12-15",
   "leanVersion": "4.36.0",
   "mathlibFree": true,
   "summary": {
@@ -7,9 +7,9 @@
     "provedNodes": 38,
     "totalLeanModulesMapped": 48,
     "moduleCoveragePercent": 100.0,
-    "totalPublicTheorems": 1709,
-    "axiomCleanTheorems": 1709,
-    "verifiedKeyTheorems": 113,
+    "totalPublicTheorems": 1722,
+    "axiomCleanTheorems": 1722,
+    "verifiedKeyTheorems": 123,
     "totalNegativeControlsMapped": 67,
     "negativeControlCoveragePercent": 100.0,
     "totalStatuteAnchors": 158,
@@ -18,7 +18,7 @@
       "L1": {
         "nodes": 9,
         "modules": 18,
-        "theorems": 228,
+        "theorems": 241,
         "negativeControls": 17
       },
       "L2": {
@@ -224,10 +224,10 @@
       "leanModules": [
         "TrLaw.BillPreAudit"
       ],
-      "theoremCount": 27,
-      "universalCount": 20,
+      "theoremCount": 32,
+      "universalCount": 24,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 7,
+      "concreteDecideCount": 8,
       "exampleCount": 0,
       "readingSpaceSize": null,
       "keyTheorems": [
@@ -254,6 +254,30 @@
           "theorem": "dayanak_unknown_basis_is_undet",
           "fullName": "TrLaw.BillPreAudit.dayanak_unknown_basis_is_undet",
           "typeSha256": "d9809fe29083bc3aee165f8a50d2d6ca6e73bf03d37f3a8f79144bf968a230c5"
+        },
+        {
+          "module": "TrLaw.BillPreAudit",
+          "theorem": "enabling_regulations_excludes_ordinary_mentions",
+          "fullName": "TrLaw.BillPreAudit.enabling_regulations_excludes_ordinary_mentions",
+          "typeSha256": "c4f9a5cb7fcf29286310d385c7d4d7a30331575e1058003a651cf714b739cd4e"
+        },
+        {
+          "module": "TrLaw.BillPreAudit",
+          "theorem": "enabling_regulations_complete",
+          "fullName": "TrLaw.BillPreAudit.enabling_regulations_complete",
+          "typeSha256": "90faed9d13fa19a673afddd50a8e6f8be23de2989504299a10d7a9406cac96da"
+        },
+        {
+          "module": "TrLaw.BillPreAudit",
+          "theorem": "enabling_and_ordinary_partition_target_links",
+          "fullName": "TrLaw.BillPreAudit.enabling_and_ordinary_partition_target_links",
+          "typeSha256": "d9214d6c53570c69895994e722c887d39aea94002363e83e86ee2672fc496512"
+        },
+        {
+          "module": "TrLaw.BillPreAudit",
+          "theorem": "enabling_impact_preserves_multi_regulation_count",
+          "fullName": "TrLaw.BillPreAudit.enabling_impact_preserves_multi_regulation_count",
+          "typeSha256": "02bd522d0a90f144defc2ce7012d4745578617bd6652341b06a262ac319ef645"
         }
       ],
       "negativeControls": [
@@ -346,10 +370,10 @@
         "TrLaw.TemporalDiff",
         "TrLaw.TemporalWitnesses"
       ],
-      "theoremCount": 66,
-      "universalCount": 29,
+      "theoremCount": 74,
+      "universalCount": 36,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 37,
+      "concreteDecideCount": 38,
       "exampleCount": 0,
       "readingSpaceSize": null,
       "keyTheorems": [
@@ -400,6 +424,42 @@
           "theorem": "hmk7589_pre7251_m107_2_separated_consistent",
           "fullName": "TrLaw.TemporalDiff.hmk7589_pre7251_m107_2_separated_consistent",
           "typeSha256": "67057c0be0fc6ba32855e78b06945bb6b9d9973b20e515a8a30533486b6c0bac"
+        },
+        {
+          "module": "TrLaw.TemporalDiff",
+          "theorem": "hmk7589_filingOnly_priorIslah_irrelevant",
+          "fullName": "TrLaw.TemporalDiff.hmk7589_filingOnly_priorIslah_irrelevant",
+          "typeSha256": "fbfe5673d5b08958adfe2623706e6cd9e01cf886ed22e7eab7b8f5ade1077706"
+        },
+        {
+          "module": "TrLaw.TemporalDiff",
+          "theorem": "hmk7589_filingOnly_substantiveFacts_irrelevant",
+          "fullName": "TrLaw.TemporalDiff.hmk7589_filingOnly_substantiveFacts_irrelevant",
+          "typeSha256": "8d81ebdf614068b5dd82d9bff77e342d7c387ed64f8a3abae5e6f33802cb78e1"
+        },
+        {
+          "module": "TrLaw.TemporalDiff",
+          "theorem": "hmk7589_m107_2_m109OnlyFields_irrelevant",
+          "fullName": "TrLaw.TemporalDiff.hmk7589_m107_2_m109OnlyFields_irrelevant",
+          "typeSha256": "d4b4deb2f7ca9ba93cc3c81b122fe659be19efbed3ddbf8a4ad2b741dc2949eb"
+        },
+        {
+          "module": "TrLaw.TemporalDiff",
+          "theorem": "hmk7589_m109_4_m107OnlyFields_irrelevant",
+          "fullName": "TrLaw.TemporalDiff.hmk7589_m109_4_m107OnlyFields_irrelevant",
+          "typeSha256": "9bf412cac9d61c1f6effe59249a1b92c05b423e8bda7fb4aad3a766187cafdb6"
+        },
+        {
+          "module": "TrLaw.TemporalDiff",
+          "theorem": "hmk7589_defendantConsent_irrelevant",
+          "fullName": "TrLaw.TemporalDiff.hmk7589_defendantConsent_irrelevant",
+          "typeSha256": "3d0acf4179877f4bbfb46dbfc5ed05b4578aa4d60d01683282ce0cd730bdae0c"
+        },
+        {
+          "module": "TrLaw.TemporalDiff",
+          "theorem": "hmk7589_m109_4_separateRights_priorIslah_irrelevant",
+          "fullName": "TrLaw.TemporalDiff.hmk7589_m109_4_separateRights_priorIslah_irrelevant",
+          "typeSha256": "2230890a163a10b75b048912ddadad6c01719d787b7b9c2831ba3c6fc17c633b"
         },
         {
           "module": "TrLaw.TemporalWitnesses",

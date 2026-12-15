@@ -90,6 +90,7 @@ def main() -> int:
     lp = json.loads((REPO_ROOT / "results" / "legislative_patch_eval.json").read_text(encoding="utf-8"))
     cc = json.loads((REPO_ROOT / "results" / "cohort_characterization.json").read_text(encoding="utf-8"))
     cb = json.loads((REPO_ROOT / "results" / "claim_bundles_eval.json").read_text(encoding="utf-8"))
+    sd = json.loads((REPO_ROOT / "results" / "secondary_dayanak_audit.json").read_text(encoding="utf-8"))
 
     expected_metrics = {
         "publicTheorems": ax["totalPublicTheorems"],
@@ -111,6 +112,9 @@ def main() -> int:
         "cohortBoundaryWitnesses": cc["summary"]["boundaryWitnessesLeanMatched"],
         "claimBundlesVerified": cb["summary"]["realBundlesVerified"],
         "claimBundlesCorruptedRejected": cb["summary"]["corruptedBundlesRejected"],
+        "secondaryEnablingDayanakEdges": sd["referenceKindPartition"]["enablingDayanakEdges"],
+        "secondaryOrdinaryMentionEdges": sd["referenceKindPartition"]["ordinaryMentionEdges"],
+        "primaryArticlesEnablingMultiRegulations": sd["multiRegulationFanout"]["articlesEnablingAtLeast2Regulations"],
     }
     if f.get("metrics") != expected_metrics:
         errors.append(f"metrics mismatch:\n  formalisation.json={f.get('metrics')}\n  expected={expected_metrics}")

@@ -2439,4 +2439,168 @@ theorem hmk7589_applicability_and_substantive_strictly_orthogonal
         simp only [SeparatedHmkAssessment.mk.injEq]
         exact ⟨by decide, by decide, by decide, trivial, by decide, by decide⟩)
 
+/-! ### 12. Ilgili Eksik Olgu (`Relevance`) ve Etkisiz Alan Degismezligi Teoremleri -/
+
+/-- HMK 7589 degerlendirmesinde maddi olgu veya islah gecmisi alan kimlikleri. -/
+inductive HmkFactField where
+  | priorIslahCount
+  | claimBecameDeterminable
+  | withinJudicialPeriod
+  | investigationClosed
+  | defendantConsentToExpansion
+  | claimDivisible
+  | expressWaiverAtFiling
+  | priorM109_4IncreaseUsed
+  deriving DecidableEq, Repr
+
+def HmkFactField.toCode : HmkFactField → String
+  | .priorIslahCount             => "prior_islah_count"
+  | .claimBecameDeterminable     => "claim_became_determinable"
+  | .withinJudicialPeriod        => "within_judicial_period"
+  | .investigationClosed         => "investigation_closed"
+  | .defendantConsentToExpansion => "defendant_consent_to_expansion"
+  | .claimDivisible              => "claim_divisible"
+  | .expressWaiverAtFiling       => "express_waiver_at_filing"
+  | .priorM109_4IncreaseUsed     => "prior_m109_4_increase_used"
+
+/-- Verilen HMK islem turu (`actionKind`) ve yorum (`reading`) icin yalnizca sonucu gercekten
+    etkileyebilen ve henuz bilinmeyen (`.unknown` / `none`) alanlari dondurur.
+    - `.filingOnly` icin `priorIslahCount` ve maddi olgu alanlari sonuca hic katilmaz (`[]`).
+    - `.m107_2Quantification` icin yalniz m. 107/2 alanlari incelenir; m. 109/4'e ozgu alanlar,
+      `priorIslahCount` ve `defendantConsentToExpansion` (m. 107/2 kanunen iddianin genisletilmesi
+      yasagina tabi degildir) dislanir.
+    - `.m109_4Increase` icin m. 109/4 alanlari incelenir; m. 107/2'ye ozgu alanlar ve
+      `defendantConsentToExpansion` (7589 sonrasi bir defalik artirimda davali rizasi aranmaz)
+      dislanir; `priorIslahCount` yalniz `r_sharedBudget` okumasinda sorulur. -/
+def relevantMissingHmkFacts
+    (reading : PartialAmendmentReading)
+    (actionKind : HmkDiffActionKind)
+    (priorIslahCount : Option Nat)
+    (subst : HmkSubstantiveFacts) : List HmkFactField :=
+  match actionKind with
+  | .filingOnly => []
+  | .m107_2Quantification =>
+    (if subst.claimBecameDeterminable == .unknown then [.claimBecameDeterminable] else []) ++
+    (if subst.withinJudicialPeriod == .unknown then [.withinJudicialPeriod] else []) ++
+    (if subst.investigationClosed == .unknown then [.investigationClosed] else [])
+  | .m109_4Increase =>
+    (if subst.claimDivisible == .unknown then [.claimDivisible] else []) ++
+    (if subst.expressWaiverAtFiling == .unknown then [.expressWaiverAtFiling] else []) ++
+    (if subst.investigationClosed == .unknown then [.investigationClosed] else []) ++
+    (if subst.priorM109_4IncreaseUsed == .unknown then [.priorM109_4IncreaseUsed] else []) ++
+    (if reading == r_sharedBudget && priorIslahCount.isNone then [.priorIslahCount] else [])
+
+/-- **Evrensel Etkisiz Olgu Teoremi 1 (`filingOnly` -> `priorIslahCount` tamamen etkisiz)**:
+    Yalnizca dava acilisi (`.filingOnly`) degerlendirilirken onceki islah sayisi (`p1` vs `p2`,
+    `none` dahil) HMK 7589 zamansal farkini ve ayrik degerlendirmeyi hicbir kosulda degistirmez. -/
+theorem hmk7589_filingOnly_priorIslah_irrelevant
+    (ctx : TemporalAuditContext) (reading : PartialAmendmentReading)
+    (filingForm : ActionFilingForm) (actCompletedBeforeCut : TriBool)
+    (p1 p2 : Option Nat) (subst : HmkSubstantiveFacts) :
+    evalHmk7589Separated ctx reading filingForm .filingOnly actCompletedBeforeCut p1 subst =
+    evalHmk7589Separated ctx reading filingForm .filingOnly actCompletedBeforeCut p2 subst := by
+  rfl
+
+/-- **Evrensel Etkisiz Olgu Teoremi 2 (`filingOnly` -> `HmkSubstantiveFacts` tamamen etkisiz)**:
+    Yalnizca dava acilisi (`.filingOnly`) degerlendirilirken maddi olgu alani (`s1` vs `s2`)
+    HMK 7589 ayrik degerlendirmesini hicbir kosulda degistirmez. -/
+theorem hmk7589_filingOnly_substantiveFacts_irrelevant
+    (ctx : TemporalAuditContext) (reading : PartialAmendmentReading)
+    (filingForm : ActionFilingForm) (actCompletedBeforeCut : TriBool)
+    (priorIslahCount : Option Nat) (s1 s2 : HmkSubstantiveFacts) :
+    evalHmk7589Separated ctx reading filingForm .filingOnly actCompletedBeforeCut priorIslahCount s1 =
+    evalHmk7589Separated ctx reading filingForm .filingOnly actCompletedBeforeCut priorIslahCount s2 := by
+  rfl
+
+/-- **Evrensel Soru Suzgeci Teoremi (`filingOnly`)**:
+    Yalnizca dava acilisi degerlendirilirken `relevantMissingHmkFacts` her zaman bos liste (`[]`)
+    dondurur; `priorIslahCount = none` zorunlu soru olarak uretilmez. -/
+theorem hmk7589_filingOnly_relevant_missing_facts_empty
+    (reading : PartialAmendmentReading) (priorIslahCount : Option Nat)
+    (subst : HmkSubstantiveFacts) :
+    relevantMissingHmkFacts reading .filingOnly priorIslahCount subst = [] := rfl
+
+/-- **Evrensel Capraz-Alan Izolasyonu 1 (`m107_2Quantification` -> m. 109/4 alanlari etkisiz)**:
+    m. 107/2 talep belirlemesi degerlendirilirken yalniz m. 109/4'e ozgu alanlarin (`claimDivisible`,
+    `expressWaiverAtFiling`, `priorM109_4IncreaseUsed`) degismesi sonucu hicbir kosulda degistirmez. -/
+theorem hmk7589_m107_2_m109OnlyFields_irrelevant
+    (ctx : TemporalAuditContext) (reading : PartialAmendmentReading)
+    (filingForm : ActionFilingForm) (actCompletedBeforeCut : TriBool)
+    (priorIslahCount : Option Nat) (s : HmkSubstantiveFacts)
+    (cd ew pm : TriBool) :
+    evalHmk7589Separated ctx reading filingForm .m107_2Quantification actCompletedBeforeCut priorIslahCount
+      { s with claimDivisible := cd, expressWaiverAtFiling := ew, priorM109_4IncreaseUsed := pm } =
+    evalHmk7589Separated ctx reading filingForm .m107_2Quantification actCompletedBeforeCut priorIslahCount s := by
+  rfl
+
+/-- **Evrensel Capraz-Alan Izolasyonu 2 (`m109_4Increase` -> m. 107/2 alanlari etkisiz)**:
+    m. 109/4 talep artirimi degerlendirilirken yalniz m. 107/2'ye ozgu alanlarin
+    (`claimBecameDeterminable`, `withinJudicialPeriod`) degismesi sonucu hicbir kosulda degistirmez. -/
+theorem hmk7589_m109_4_m107OnlyFields_irrelevant
+    (ctx : TemporalAuditContext) (reading : PartialAmendmentReading)
+    (filingForm : ActionFilingForm) (actCompletedBeforeCut : TriBool)
+    (priorIslahCount : Option Nat) (s : HmkSubstantiveFacts)
+    (cbd wjp : TriBool) :
+    evalHmk7589Separated ctx reading filingForm .m109_4Increase actCompletedBeforeCut priorIslahCount
+      { s with claimBecameDeterminable := cbd, withinJudicialPeriod := wjp } =
+    evalHmk7589Separated ctx reading filingForm .m109_4Increase actCompletedBeforeCut priorIslahCount s := by
+  rfl
+
+/-- **Evrensel Etkisiz Olgu Teoremi 3 (`defendantConsentToExpansion` Tum HMK Islem Turlerinde Etkisizdir)**:
+    HMK m. 107/2 belirlemesi ve 7589 sonrasi m. 109/4 bir defalik talep artirimi iddianin
+    genisletilmesi yasagina tabi olmadigindan `defendantConsentToExpansion` degeri tum islem
+    turlerinde (`filingOnly`, `m107_2Quantification`, `m109_4Increase`) sonucu degistirmez. -/
+theorem hmk7589_defendantConsent_irrelevant
+    (ctx : TemporalAuditContext) (reading : PartialAmendmentReading)
+    (filingForm : ActionFilingForm) (actionKind : HmkDiffActionKind)
+    (actCompletedBeforeCut : TriBool) (priorIslahCount : Option Nat)
+    (s : HmkSubstantiveFacts) (dc : TriBool) :
+    evalHmk7589Separated ctx reading filingForm actionKind actCompletedBeforeCut priorIslahCount
+      { s with defendantConsentToExpansion := dc } =
+    evalHmk7589Separated ctx reading filingForm actionKind actCompletedBeforeCut priorIslahCount s := by
+  cases actionKind <;> rfl
+
+/-- **Evrensel Etkisiz Olgu Teoremi 4 (`r_separateRights` Okumasinda `priorIslahCount` m. 109/4 Icin Etkisizdir)**:
+    Ayrık haklar okumasinda (`r_separateRights`) m. 109/4 talep artirimi islah hakkini tuketmez;
+    `priorIslahCount` (`p1` vs `p2`, `none` dahil) sonucu degistirmez. -/
+theorem hmk7589_m109_4_separateRights_priorIslah_irrelevant
+    (ctx : TemporalAuditContext) (filingForm : ActionFilingForm)
+    (actCompletedBeforeCut : TriBool) (p1 p2 : Option Nat)
+    (s : HmkSubstantiveFacts) :
+    evalHmk7589Separated ctx r_separateRights filingForm .m109_4Increase actCompletedBeforeCut p1 s =
+    evalHmk7589Separated ctx r_separateRights filingForm .m109_4Increase actCompletedBeforeCut p2 s := by
+  rfl
+
+/-- **Tanik: `filingOnly` Icin `filingDate` Sonucu Belirlerken `priorIslahCount` Etkisizdir**:
+    `priorIslahCount = none` ve tum maddi alanlar `.unknown` iken dahi:
+    (1) `relevantMissingHmkFacts` bos (`[]`) doner (`priorIslahCount` sorulmaz);
+    (2) `filingDate` `2026-07-30` (esik oncesi) ile `2026-07-31` (esik gunu) arasinda
+        `normApplicability` ve `legacyM107Applicable` degerlerini tersine cevirir (`true` -> `false`). -/
+theorem witness_hmk7589_filingDate_relevant_while_priorIslah_irrelevant :
+    let allUnknown : HmkSubstantiveFacts := {
+      claimBecameDeterminable := .unknown
+      withinJudicialPeriod := .unknown
+      investigationClosed := .unknown
+      defendantConsentToExpansion := .unknown
+      claimDivisible := .unknown
+      expressWaiverAtFiling := .unknown
+      priorM109_4IncreaseUsed := .unknown
+    }
+    let ctxPre : TemporalAuditContext := {
+      eventOrFilingDate := ⟨2026, 7, 30⟩
+      actOrDecisionDate := ⟨2026, 9, 1⟩
+      knowledgeDate := none
+      evaluationDate := ⟨2026, 10, 1⟩
+      recordingDate := ⟨2026, 10, 1⟩
+    }
+    let ctxPost : TemporalAuditContext := { ctxPre with eventOrFilingDate := ⟨2026, 7, 31⟩ }
+    relevantMissingHmkFacts r_separateRights .filingOnly none allUnknown = [] ∧
+    (evalHmk7589Separated ctxPre r_separateRights .unquantifiedM107 .filingOnly .no none allUnknown).map
+      (·.legacyM107Applicable) = some true ∧
+    (evalHmk7589Separated ctxPost r_separateRights .unquantifiedM107 .filingOnly .no none allUnknown).map
+      (·.legacyM107Applicable) = some false ∧
+    evalHmk7589Separated ctxPre r_separateRights .unquantifiedM107 .filingOnly .no none allUnknown =
+    evalHmk7589Separated ctxPre r_separateRights .unquantifiedM107 .filingOnly .no (some 5) allUnknown := by
+  decide
+
 end TrLaw.TemporalDiff

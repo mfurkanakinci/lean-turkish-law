@@ -1,12 +1,12 @@
 {
-  "generatedDate": "2026-12-14",
+  "generatedDate": "2026-12-15",
   "lean": {
     "version": "4.36.0",
     "lakeVersion": "5.0.0",
     "sorryCount": 0,
     "warningCount": 0,
     "lakeBuildTasks": 216,
-    "axiomCleanTheorems": 1709,
+    "axiomCleanTheorems": 1722,
     "unifiedEngineCount": 10,
     "reasoningModuleCount": 19,
     "goldenVectorsCount": 323,
@@ -16,10 +16,10 @@
     "moduleCount": 69,
     "coreModuleCount": 53,
     "shardCount": 16,
-    "theoremCount": 1709,
+    "theoremCount": 1722,
     "executableTheoremCount": 163,
     "reasoningTheoremCount": 1318,
-    "auditCheckCount": 228,
+    "auditCheckCount": 241,
     "exampleCount": 119,
     "threeLayerBreakdown": {
       "executableUniversalInvariants": 113,
@@ -29,9 +29,9 @@
       "reasoningFiniteExhaustive": 115,
       "reasoningConcreteDecideChecks": 255,
       "reasoningTotal": 1318,
-      "graphAuditUniversalInvariants": 143,
-      "graphAuditConcreteDecideChecks": 85,
-      "graphAuditTotal": 228,
+      "graphAuditUniversalInvariants": 154,
+      "graphAuditConcreteDecideChecks": 87,
+      "graphAuditTotal": 241,
       "compileTimeExamples": 119,
       "fullCorpusRuntimeLinterNote": "TrLaw.FullCorpus (35,025 nodes) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems."
     }

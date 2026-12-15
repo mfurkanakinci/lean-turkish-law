@@ -131,6 +131,10 @@ jobs:
         run: |
           python3 tools/verify_claim_bundles.py --check
 
+      - name: Verify secondary-regulation enabling-authority (Dayanak) vs ordinary-mention audit (9,451 regulations, 8,309 Dayanak + 14,689 ordinary edges)
+        run: |
+          python3 tools/verify_secondary_dayanak.py --check
+
       - name: Validate root formalisation.json manifest (STANDARDS.md Section 1, 16/16 RG 64-hex SHA-256 & metrics parity)
         run: |
           python3 tools/verify_formalisation.py --check

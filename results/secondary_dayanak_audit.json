@@ -1,0 +1,404 @@
+{
+  "schemaVersion": "1.0.0",
+  "leanKernelReference": {
+    "module": "TrLaw.BillPreAudit",
+    "types": [
+      "SecondaryReferenceKind",
+      "SecondaryRegulationLink"
+    ],
+    "functions": [
+      "findEnablingRegulationsFor",
+      "findOrdinaryMentionsFor",
+      "auditSecondaryEnablingImpact"
+    ],
+    "theorems": [
+      "enabling_regulations_excludes_ordinary_mentions",
+      "enabling_regulations_complete",
+      "enabling_and_ordinary_partition_target_links",
+      "enabling_impact_preserves_multi_regulation_count",
+      "witness_two_dayanak_regulations_and_one_ordinary_mention"
+    ]
+  },
+  "syntheticUnitChecksPassed": true,
+  "corpusScope": {
+    "secondaryRegulationsTotal": 9451,
+    "primaryStatutesIndexed": 949,
+    "primaryArticlesIndexed": 35025,
+    "unacknowledgedSecondaryToPrimaryEdges": 22998,
+    "rawTextRedistributed": false
+  },
+  "referenceKindPartition": {
+    "enablingDayanakEdges": 8309,
+    "ordinaryMentionEdges": 14689,
+    "partitionExact": true,
+    "enablingDayanakSharePct": 36.13,
+    "distinctRegulationsWithEnablingDayanak": 4535,
+    "distinctRegulationsWithOrdinaryMention": 3795,
+    "enablingEdgesBySecondaryKind": {
+      "teblig": 1987,
+      "tuzuk": 39,
+      "yonetmelik": 6283
+    },
+    "ordinaryEdgesBySecondaryKind": {
+      "teblig": 4573,
+      "tuzuk": 118,
+      "yonetmelik": 9998
+    }
+  },
+  "enablingAuthorityStatusBreakdown": {
+    "AMBIGUOUS_LAW": 1,
+    "AYM_CLIFF": 27,
+    "BROKEN_MISSING_ARTICLE": 24,
+    "BROKEN_REPEALED_TARGET": 521,
+    "MISSING_LAW": 208,
+    "STALE_SUPERSEDED_LAW": 284,
+    "VALID": 7244
+  },
+  "ordinaryMentionStatusBreakdown": {
+    "AYM_CLIFF": 10,
+    "BROKEN_MISSING_ARTICLE": 99,
+    "BROKEN_REPEALED_TARGET": 226,
+    "MISSING_LAW": 646,
+    "STALE_SUPERSEDED_LAW": 251,
+    "VALID": 13457
+  },
+  "multiRegulationFanout": {
+    "distinctPrimaryArticlesWithEnablingDayanak": 3116,
+    "articlesEnablingAtLeast2Regulations": 1073,
+    "articlesEnablingAtLeast2RegulationsIndexedInPrimaryCorpus": 1001,
+    "articlesEnablingAtLeast2RegulationsUnindexedTargets": 72,
+    "articlesEnablingAtLeast5Regulations": 286,
+    "articlesEnablingAtLeast10Regulations": 126,
+    "articlesEnablingAtLeast25Regulations": 43,
+    "maxRegulationsEnabledBySingleArticle": 121
+  },
+  "topEnablingPrimaryArticles": [
+    {
+      "targetArticleId": "t5-657:madde:124:",
+      "lawNumber": "t5-657",
+      "lawShortName": "DEVLET MEMURLARI KANUNU",
+      "articleLabel": "Madde 124",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 121,
+      "ordinaryMentionRegulationCount": 0
+    },
+    {
+      "targetArticleId": "cbk-1:madde:508:",
+      "lawNumber": "cbk-1",
+      "lawShortName": "CUMHURBAŞKANLIĞI TEŞKİLATI HAKKINDA CUMHURBAŞKANLIĞI KARARNAMESİ (KARARNAME NUMARASI: 1)",
+      "articleLabel": "Madde 508",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 106,
+      "ordinaryMentionRegulationCount": 0
+    },
+    {
+      "targetArticleId": "5544:madde:21:",
+      "lawNumber": "5544",
+      "lawShortName": "MESLEKÎ YETERLİLİK KURUMU İLE İLGİLİ BAZI DÜZENLEMELER HAKKINDA KANUN",
+      "articleLabel": "Madde 21",
+      "articleRepealed": true,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 92,
+      "ordinaryMentionRegulationCount": 0
+    },
+    {
+      "targetArticleId": "cbk-1:madde:445:",
+      "lawNumber": "cbk-1",
+      "lawShortName": "CUMHURBAŞKANLIĞI TEŞKİLATI HAKKINDA CUMHURBAŞKANLIĞI KARARNAMESİ (KARARNAME NUMARASI: 1)",
+      "articleLabel": "Madde 445",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 82,
+      "ordinaryMentionRegulationCount": 0
+    },
+    {
+      "targetArticleId": "5326:madde:17:",
+      "lawNumber": "5326",
+      "lawShortName": "KABAHATLER KANUNU",
+      "articleLabel": "Madde 17",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 75,
+      "ordinaryMentionRegulationCount": 60
+    },
+    {
+      "targetArticleId": "4734:madde:3:",
+      "lawNumber": "4734",
+      "lawShortName": "KAMU İHALE KANUNU",
+      "articleLabel": "Madde 3",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 75,
+      "ordinaryMentionRegulationCount": 47
+    },
+    {
+      "targetArticleId": "t5-657:ek:41:",
+      "lawNumber": "t5-657",
+      "lawShortName": "DEVLET MEMURLARI KANUNU",
+      "articleLabel": "Ek Madde 41",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 75,
+      "ordinaryMentionRegulationCount": 5
+    },
+    {
+      "targetArticleId": "6235:madde:39:",
+      "lawNumber": "6235",
+      "lawShortName": "TÜRK MÜHENDİS VE MİMAR ODALARI BİRLİĞİ KANUNU",
+      "articleLabel": "Madde 39",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 71,
+      "ordinaryMentionRegulationCount": 0
+    },
+    {
+      "targetArticleId": "cbk-1:madde:455:",
+      "lawNumber": "cbk-1",
+      "lawShortName": "CUMHURBAŞKANLIĞI TEŞKİLATI HAKKINDA CUMHURBAŞKANLIĞI KARARNAMESİ (KARARNAME NUMARASI: 1)",
+      "articleLabel": "Madde 455",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 70,
+      "ordinaryMentionRegulationCount": 3
+    },
+    {
+      "targetArticleId": "cbk-4:madde:796:",
+      "lawNumber": "cbk-4",
+      "lawShortName": "BAKANLIKLARA BAĞLI, İLGİLİ, İLİŞKİLİ KURUM VE KURULUŞLAR İLE DİĞER KURUM VE KURULUŞLARIN TEŞKİLATI HAKKINDA CUMHURBAŞKAN",
+      "articleLabel": "Madde 796",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 63,
+      "ordinaryMentionRegulationCount": 0
+    },
+    {
+      "targetArticleId": "3359:madde:9:",
+      "lawNumber": "3359",
+      "lawShortName": "SAĞLIK HİZMETLERİ TEMEL KANUNU",
+      "articleLabel": "Madde 9",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 62,
+      "ordinaryMentionRegulationCount": 0
+    },
+    {
+      "targetArticleId": "3289:ek:9:",
+      "lawNumber": "3289",
+      "lawShortName": "GENÇLİK VE SPOR HİZMETLERİ KANUNU",
+      "articleLabel": "Ek Madde 9",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 61,
+      "ordinaryMentionRegulationCount": 6
+    },
+    {
+      "targetArticleId": "4458:madde:10:",
+      "lawNumber": "4458",
+      "lawShortName": "GÜMRÜK KANUNU",
+      "articleLabel": "Madde 10",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 60,
+      "ordinaryMentionRegulationCount": 1
+    },
+    {
+      "targetArticleId": "5411:madde:93:",
+      "lawNumber": "5411",
+      "lawShortName": "BANKACILIK KANUNU",
+      "articleLabel": "Madde 93",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 57,
+      "ordinaryMentionRegulationCount": 0
+    },
+    {
+      "targetArticleId": "3359:madde:3:",
+      "lawNumber": "3359",
+      "lawShortName": "SAĞLIK HİZMETLERİ TEMEL KANUNU",
+      "articleLabel": "Madde 3",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 53,
+      "ordinaryMentionRegulationCount": 0
+    },
+    {
+      "targetArticleId": "khk-655:madde:28:",
+      "lawNumber": "khk-655",
+      "lawShortName": "Ulaştırma ve Altyapı Alanına İlişkin Bazı Düzenlemeler Hakkında Kanun Hükmünde Kararname",
+      "articleLabel": "Madde 28",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 50,
+      "ordinaryMentionRegulationCount": 10
+    },
+    {
+      "targetArticleId": "cbk-1:madde:388:",
+      "lawNumber": "cbk-1",
+      "lawShortName": "CUMHURBAŞKANLIĞI TEŞKİLATI HAKKINDA CUMHURBAŞKANLIĞI KARARNAMESİ (KARARNAME NUMARASI: 1)",
+      "articleLabel": "Madde 388",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 50,
+      "ordinaryMentionRegulationCount": 1
+    },
+    {
+      "targetArticleId": "cbk-4:madde:252:",
+      "lawNumber": "cbk-4",
+      "lawShortName": "BAKANLIKLARA BAĞLI, İLGİLİ, İLİŞKİLİ KURUM VE KURULUŞLAR İLE DİĞER KURUM VE KURULUŞLARIN TEŞKİLATI HAKKINDA CUMHURBAŞKAN",
+      "articleLabel": "Madde 252",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 50,
+      "ordinaryMentionRegulationCount": 0
+    },
+    {
+      "targetArticleId": "5488:madde:19:",
+      "lawNumber": "5488",
+      "lawShortName": "TARIM KANUNU",
+      "articleLabel": "Madde 19",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 48,
+      "ordinaryMentionRegulationCount": 1
+    },
+    {
+      "targetArticleId": "cbk-1:madde:97:",
+      "lawNumber": "cbk-1",
+      "lawShortName": "CUMHURBAŞKANLIĞI TEŞKİLATI HAKKINDA CUMHURBAŞKANLIĞI KARARNAMESİ (KARARNAME NUMARASI: 1)",
+      "articleLabel": "Madde 97",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 45,
+      "ordinaryMentionRegulationCount": 0
+    },
+    {
+      "targetArticleId": "2918:madde:29:",
+      "lawNumber": "2918",
+      "lawShortName": "Karayolları Trafik Kanunu",
+      "articleLabel": "Madde 29",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 43,
+      "ordinaryMentionRegulationCount": 1
+    },
+    {
+      "targetArticleId": "cbk-1:madde:385:",
+      "lawNumber": "cbk-1",
+      "lawShortName": "CUMHURBAŞKANLIĞI TEŞKİLATI HAKKINDA CUMHURBAŞKANLIĞI KARARNAMESİ (KARARNAME NUMARASI: 1)",
+      "articleLabel": "Madde 385",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 43,
+      "ordinaryMentionRegulationCount": 1
+    },
+    {
+      "targetArticleId": "6502:madde:84:",
+      "lawNumber": "6502",
+      "lawShortName": "Tüketicinin Korunması Hakkında Kanun",
+      "articleLabel": "Madde 84",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 42,
+      "ordinaryMentionRegulationCount": 0
+    },
+    {
+      "targetArticleId": "cbk-1:madde:355:",
+      "lawNumber": "cbk-1",
+      "lawShortName": "CUMHURBAŞKANLIĞI TEŞKİLATI HAKKINDA CUMHURBAŞKANLIĞI KARARNAMESİ (KARARNAME NUMARASI: 1)",
+      "articleLabel": "Madde 355",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 38,
+      "ordinaryMentionRegulationCount": 0
+    },
+    {
+      "targetArticleId": "cbk-4:madde:508:",
+      "lawNumber": "cbk-4",
+      "lawShortName": "BAKANLIKLARA BAĞLI, İLGİLİ, İLİŞKİLİ KURUM VE KURULUŞLAR İLE DİĞER KURUM VE KURULUŞLARIN TEŞKİLATI HAKKINDA CUMHURBAŞKAN",
+      "articleLabel": "Madde 508",
+      "articleRepealed": false,
+      "articleAymAnnulled": false,
+      "enablingRegulationCount": 37,
+      "ordinaryMentionRegulationCount": 0
+    }
+  ],
+  "topEnablingPrimaryLaws": [
+    {
+      "lawNumber": "cbk-1",
+      "lawShortName": "CUMHURBAŞKANLIĞI TEŞKİLATI HAKKINDA CUMHURBAŞKANLIĞI KARARNAMESİ (KARARNAME NUMARASI: 1)",
+      "enablingRegulationCount": 732
+    },
+    {
+      "lawNumber": "cbk-4",
+      "lawShortName": "BAKANLIKLARA BAĞLI, İLGİLİ, İLİŞKİLİ KURUM VE KURULUŞLAR İLE DİĞER KURUM VE KURULUŞLARIN TEŞKİLATI HAKKINDA CUMHURBAŞKAN",
+      "enablingRegulationCount": 311
+    },
+    {
+      "lawNumber": "t5-657",
+      "lawShortName": "DEVLET MEMURLARI KANUNU",
+      "enablingRegulationCount": 282
+    },
+    {
+      "lawNumber": "5996",
+      "lawShortName": "Veteriner Hizmetleri, Bitki Sağlığı, Gıda ve Yem Kanunu",
+      "enablingRegulationCount": 171
+    },
+    {
+      "lawNumber": "4734",
+      "lawShortName": "KAMU İHALE KANUNU",
+      "enablingRegulationCount": 114
+    },
+    {
+      "lawNumber": "5544",
+      "lawShortName": "MESLEKÎ YETERLİLİK KURUMU İLE İLGİLİ BAZI DÜZENLEMELER HAKKINDA KANUN",
+      "enablingRegulationCount": 108
+    },
+    {
+      "lawNumber": "3359",
+      "lawShortName": "SAĞLIK HİZMETLERİ TEMEL KANUNU",
+      "enablingRegulationCount": 94
+    },
+    {
+      "lawNumber": "3289",
+      "lawShortName": "GENÇLİK VE SPOR HİZMETLERİ KANUNU",
+      "enablingRegulationCount": 93
+    },
+    {
+      "lawNumber": "5411",
+      "lawShortName": "BANKACILIK KANUNU",
+      "enablingRegulationCount": 86
+    },
+    {
+      "lawNumber": "6362",
+      "lawShortName": "SERMAYE PİYASASI KANUNU",
+      "enablingRegulationCount": 79
+    },
+    {
+      "lawNumber": "4458",
+      "lawShortName": "GÜMRÜK KANUNU",
+      "enablingRegulationCount": 78
+    },
+    {
+      "lawNumber": "2872",
+      "lawShortName": "ÇEVRE KANUNU",
+      "enablingRegulationCount": 77
+    },
+    {
+      "lawNumber": "5326",
+      "lawShortName": "KABAHATLER KANUNU",
+      "enablingRegulationCount": 77
+    },
+    {
+      "lawNumber": "5488",
+      "lawShortName": "TARIM KANUNU",
+      "enablingRegulationCount": 77
+    },
+    {
+      "lawNumber": "6235",
+      "lawShortName": "TÜRK MÜHENDİS VE MİMAR ODALARI BİRLİĞİ KANUNU",
+      "enablingRegulationCount": 73
+    }
+  ]
+}

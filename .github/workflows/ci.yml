@@ -123,6 +123,10 @@ jobs:
         run: |
           python3 tools/verify_legislative_patch_compiler.py --check
 
+      - name: Verify synthetic effective-date +/-1 day mutation suite (8/8 boundary & unaffected-date checks)
+        run: |
+          python3 tools/test_effective_date_mutations.py
+
       - name: Verify Lean 4 + Z3/SMT complete statutory cohort characterization (3 reforms, 20 boundary witnesses)
         run: |
           python3 tools/smt_cohort_characterization.py --check

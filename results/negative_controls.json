@@ -1,8 +1,8 @@
 {
-  "verifiedDate": "2026-12-15",
+  "verifiedDate": "2026-12-16",
   "leanVersion": "4.36.0",
-  "totalNegativeControls": 68,
-  "rejectedByKernel": 68,
+  "totalNegativeControls": 69,
+  "rejectedByKernel": 69,
   "allRejectedAsExpected": true,
   "cases": [
     {
@@ -684,6 +684,16 @@
       "exitCode": 1,
       "kernelRejected": true,
       "errorExcerpt": "NegativeControls/NC68_Tmk5650SwappedFamilyDisposableAccepted.lean:15:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC69",
+      "file": "lean/NegativeControls/NC69_TckPenaltyMinExceedsMaxAccepted.lean",
+      "statute": "Unknown",
+      "falseClaim": "",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC69_TckPenaltyMinExceedsMaxAccepted.lean:16:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

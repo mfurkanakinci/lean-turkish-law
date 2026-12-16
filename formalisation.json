@@ -11,7 +11,7 @@
     "criminal",
     "civil"
   ],
-  "as_of": "2026-12-15",
+  "as_of": "2026-12-16",
   "sources": [
     {
       "id": "mevzuat_consolidated_anchors",
@@ -163,13 +163,13 @@
     "data": "CC-BY-4.0"
   },
   "metrics": {
-    "publicTheorems": 1728,
-    "zeroAxiomTheorems": 123,
-    "negativeControls": 68,
+    "publicTheorems": 1736,
+    "zeroAxiomTheorems": 126,
+    "negativeControls": 69,
     "statuteTextChecks": 158,
     "historicalRgFirstPrintChecks": 16,
     "blueprintNodes": 38,
-    "blueprintModules": 48,
+    "blueprintModules": 49,
     "executableEngines": 10,
     "reasoningModules": 19,
     "goldenVectors": 323,

@@ -1,16 +1,16 @@
 {
-  "auditedDate": "2026-12-15",
+  "auditedDate": "2026-12-16",
   "leanVersion": "4.36.0",
-  "totalPublicTheorems": 1728,
-  "axiomCleanTheorems": 1728,
-  "zeroAxiomTheorems": 123,
+  "totalPublicTheorems": 1736,
+  "axiomCleanTheorems": 1736,
+  "zeroAxiomTheorems": 126,
   "allowedAxioms": [
     "Classical.choice",
     "Quot.sound",
     "propext"
   ],
   "axiomUsageCounts": {
-    "propext": 1605,
+    "propext": 1610,
     "Classical.choice": 290,
     "Quot.sound": 488
   },
@@ -18,9 +18,9 @@
   "nativeDecideCount": 0,
   "customAxiomCount": 0,
   "threeLayerBreakdown": {
-    "executableUniversalInvariants": 117,
-    "executableConcreteDecideChecks": 52,
-    "executableTotal": 169,
+    "executableUniversalInvariants": 121,
+    "executableConcreteDecideChecks": 56,
+    "executableTotal": 177,
     "reasoningUniversalInvariants": 948,
     "reasoningFiniteExhaustive": 115,
     "reasoningConcreteDecideChecks": 255,
@@ -119,6 +119,14 @@
       "finiteExhaustiveCount": 0,
       "concreteDecideCount": 2,
       "exampleCount": 1
+    },
+    {
+      "module": "TrLaw.Codes.TckPenalties5237",
+      "theoremCount": 8,
+      "universalCount": 4,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 4,
+      "exampleCount": 0
     },
     {
       "module": "TrLaw.Codes.Tmk4721",

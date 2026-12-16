@@ -139,6 +139,14 @@ jobs:
         run: |
           python3 tools/verify_secondary_dayanak.py --check
 
+      - name: Verify deterministic 3-class primary fault triage & broken-citation age distribution (1,221 anomalies)
+        run: |
+          python3 tools/audit_fault_triage.py --check
+
+      - name: Verify 5237 TCK Special-Part penalty-range consistency audit (336 imprisonment + 48 judicial fine clauses)
+        run: |
+          python3 tools/extract_tck_penalties.py --check
+
       - name: Validate root formalisation.json manifest (STANDARDS.md Section 1, 16/16 RG 64-hex SHA-256 & metrics parity)
         run: |
           python3 tools/verify_formalisation.py --check

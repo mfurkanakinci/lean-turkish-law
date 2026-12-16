@@ -1,16 +1,16 @@
 {
-  "generatedDate": "2026-12-15",
+  "generatedDate": "2026-12-16",
   "leanVersion": "4.36.0",
   "mathlibFree": true,
   "summary": {
     "totalNodes": 38,
     "provedNodes": 38,
-    "totalLeanModulesMapped": 48,
+    "totalLeanModulesMapped": 49,
     "moduleCoveragePercent": 100.0,
-    "totalPublicTheorems": 1728,
-    "axiomCleanTheorems": 1728,
-    "verifiedKeyTheorems": 125,
-    "totalNegativeControlsMapped": 68,
+    "totalPublicTheorems": 1736,
+    "axiomCleanTheorems": 1736,
+    "verifiedKeyTheorems": 129,
+    "totalNegativeControlsMapped": 69,
     "negativeControlCoveragePercent": 100.0,
     "totalStatuteAnchors": 158,
     "historicalFirstPrintVerified": 16,
@@ -23,9 +23,9 @@
       },
       "L2": {
         "nodes": 10,
-        "modules": 11,
-        "theorems": 169,
-        "negativeControls": 12
+        "modules": 12,
+        "theorems": 177,
+        "negativeControls": 13
       },
       "L3": {
         "nodes": 19,
@@ -914,16 +914,17 @@
       "titleTr": "5237 TCK Yaş Küçüklüğü (m. 31, 7593/2), Zaman (m. 7/2) ve Zamanaşımı",
       "titleEn": "Law No. 5237 Penal Code Juvenile Caps (Art. 31, Law 7593/2), Art. 7/2, and Limitation",
       "statutes": [
-        "5237 TCK m. 7/2, 31, 35, 39, 62, 66",
+        "5237 TCK m. 7/2, 31, 35, 39, 49/1, 52/1, 62, 66, 76-345",
         "7593/2"
       ],
       "leanModules": [
-        "TrLaw.Codes.Tck5237"
+        "TrLaw.Codes.Tck5237",
+        "TrLaw.Codes.TckPenalties5237"
       ],
-      "theoremCount": 25,
-      "universalCount": 23,
+      "theoremCount": 33,
+      "universalCount": 27,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 2,
+      "concreteDecideCount": 6,
       "exampleCount": 1,
       "readingSpaceSize": null,
       "keyTheorems": [
@@ -938,12 +939,37 @@
           "theorem": "tck31_under12_immune",
           "fullName": "TrLaw.Codes.Tck5237.tck31_under12_immune",
           "typeSha256": "d0b272c4a30e52d318d4b4848c9c997ccd8fe42a88e3144c72ea69630cb87125"
+        },
+        {
+          "module": "TrLaw.Codes.TckPenalties5237",
+          "theorem": "imprisonment_wellFormed_implies_bounds",
+          "fullName": "TrLaw.Codes.TckPenalties5237.imprisonment_wellFormed_implies_bounds",
+          "typeSha256": "0a52e8fe8d787f9bfbe9ebd04fb4b7f582fcda4253941e1fd435a45be67d332f"
+        },
+        {
+          "module": "TrLaw.Codes.TckPenalties5237",
+          "theorem": "imprisonment_inverted_range_rejected",
+          "fullName": "TrLaw.Codes.TckPenalties5237.imprisonment_inverted_range_rejected",
+          "typeSha256": "f64ebd4a1d32cfabe07bf10b7fc68ddfb93f7921695fc7f80aa0b078d60486ab"
+        },
+        {
+          "module": "TrLaw.Codes.TckPenalties5237",
+          "theorem": "tck5237_all_imprisonment_wellFormed",
+          "fullName": "TrLaw.Codes.TckPenalties5237.tck5237_all_imprisonment_wellFormed",
+          "typeSha256": "b2563fd324514f6b368aaed8d977b8e0a6526f98aa38b7a8b70d0c2544833049"
+        },
+        {
+          "module": "TrLaw.Codes.TckPenalties5237",
+          "theorem": "tck5237_imprisonment_exceeding_m49_exact",
+          "fullName": "TrLaw.Codes.TckPenalties5237.tck5237_imprisonment_exceeding_m49_exact",
+          "typeSha256": "ebb655f91a55ef5fa6806296f7af05ef84a4aac7512d5ce0c3e9af0e3bf71c3e"
         }
       ],
       "negativeControls": [
         "NC03",
         "NC04",
-        "NC12"
+        "NC12",
+        "NC69"
       ],
       "statuteAnchorCount": 5,
       "dependsOn": [

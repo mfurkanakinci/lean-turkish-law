@@ -95,7 +95,7 @@ INFINITE_PARAM_TYPES = (
     "PatchOp", "PatchOpKind", "OrdinalMapEntry", "PatchTraceEntry",
     "BrokenCitationFinding", "TckTripleResult", "HmkTripleResult",
     "EmeklilikTripleResult", "SourceAnchor", "BundleProvenance",
-    "ReformKinGroup",
+    "ReformKinGroup", "ImprisonmentClause", "JudicialFineClause",
     "Char", "Array",
 )
 

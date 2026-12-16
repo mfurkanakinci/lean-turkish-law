@@ -1,8 +1,8 @@
 {
-  "verifiedDate": "2026-12-16",
+  "verifiedDate": "2026-12-17",
   "leanVersion": "4.36.0",
-  "totalNegativeControls": 69,
-  "rejectedByKernel": 69,
+  "totalNegativeControls": 71,
+  "rejectedByKernel": 71,
   "allRejectedAsExpected": true,
   "cases": [
     {
@@ -694,6 +694,26 @@
       "exitCode": 1,
       "kernelRejected": true,
       "errorExcerpt": "NegativeControls/NC69_TckPenaltyMinExceedsMaxAccepted.lean:16:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC70",
+      "file": "lean/NegativeControls/NC70_ContractLeaseExcessRentAccepted.lean",
+      "statute": "Unknown",
+      "falseClaim": "",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC70_ContractLeaseExcessRentAccepted.lean:25:2: error: Tactic `decide` proved that the proposition"
+    },
+    {
+      "id": "NC71",
+      "file": "lean/NegativeControls/NC71_RuleGroupUnprioritizedConflictResolved.lean",
+      "statute": "Unknown",
+      "falseClaim": "",
+      "expected": "kernel_reject",
+      "exitCode": 1,
+      "kernelRejected": true,
+      "errorExcerpt": "NegativeControls/NC71_RuleGroupUnprioritizedConflictResolved.lean:24:2: error: Tactic `decide` proved that the proposition"
     }
   ]
 }

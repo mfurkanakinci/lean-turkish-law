@@ -147,6 +147,18 @@ jobs:
         run: |
           python3 tools/extract_tck_penalties.py --check
 
+      - name: Verify declarative rule-group gap/conflict/dead-rule Z3 audit (6 groups, 26 rules, 6 mutation probes)
+        run: |
+          python3 tools/smt_rule_group_audit.py --check
+
+      - name: Verify Turkish statutory cliff/notch Z3 scanner (5 regimes + Lean CLI cross-check)
+        run: |
+          python3 tools/smt_cliff_scanner.py --check
+
+      - name: Verify mandatory-statute contract pre-audit CLI & Z3 bounds (30 valid + findings, 14 fail-closed cases)
+        run: |
+          python3 tools/verify_contract_audit.py --check
+
       - name: Validate root formalisation.json manifest (STANDARDS.md Section 1, 16/16 RG 64-hex SHA-256 & metrics parity)
         run: |
           python3 tools/verify_formalisation.py --check

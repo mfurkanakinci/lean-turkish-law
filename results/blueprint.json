@@ -1,25 +1,25 @@
 {
-  "generatedDate": "2026-12-16",
+  "generatedDate": "2026-12-17",
   "leanVersion": "4.36.0",
   "mathlibFree": true,
   "summary": {
-    "totalNodes": 38,
-    "provedNodes": 38,
-    "totalLeanModulesMapped": 49,
+    "totalNodes": 40,
+    "provedNodes": 40,
+    "totalLeanModulesMapped": 51,
     "moduleCoveragePercent": 100.0,
-    "totalPublicTheorems": 1736,
-    "axiomCleanTheorems": 1736,
-    "verifiedKeyTheorems": 129,
-    "totalNegativeControlsMapped": 69,
+    "totalPublicTheorems": 1769,
+    "axiomCleanTheorems": 1769,
+    "verifiedKeyTheorems": 149,
+    "totalNegativeControlsMapped": 71,
     "negativeControlCoveragePercent": 100.0,
     "totalStatuteAnchors": 158,
     "historicalFirstPrintVerified": 16,
     "byLevel": {
       "L1": {
-        "nodes": 9,
-        "modules": 18,
-        "theorems": 241,
-        "negativeControls": 17
+        "nodes": 11,
+        "modules": 20,
+        "theorems": 274,
+        "negativeControls": 19
       },
       "L2": {
         "nodes": 10,
@@ -696,6 +696,195 @@
         "bp-l1-temporal-diff",
         "bp-l1-legislative-patch",
         "bp-l1-institutions"
+      ],
+      "status": "proved",
+      "axiomClean": true
+    },
+    {
+      "id": "bp-l1-rule-group-audit",
+      "level": "L1",
+      "category": "graph_and_audit",
+      "titleTr": "Bildirimsel Sırasız Kural Grubu Semantiği ve Boşluk / Çatışma / Ölü Kural Denetimi (Lean 4 + Z3)",
+      "titleEn": "Declarative Unordered Rule-Group Semantics and Gap / Conflict / Dead-Rule Audit (Lean 4 + Z3)",
+      "statutes": [
+        "4857 m. 17 & m. 53",
+        "6098 TBK m. 344 & Geçici m. 1-2",
+        "193 GVK m. 103",
+        "5237 TCK m. 31",
+        "5510/7438 EYT"
+      ],
+      "leanModules": [
+        "TrLaw.RuleGroupAudit"
+      ],
+      "theoremCount": 16,
+      "universalCount": 11,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 5,
+      "exampleCount": 0,
+      "readingSpaceSize": null,
+      "keyTheorems": [
+        {
+          "module": "TrLaw.RuleGroupAudit",
+          "theorem": "evalRuleGroup_gap_iff",
+          "fullName": "TrLaw.RuleGroupAudit.evalRuleGroup_gap_iff",
+          "typeSha256": "17170e1df68050f902afdf774e6d46c92581ee97d9f7d2e3f80db4dd2fe3176e"
+        },
+        {
+          "module": "TrLaw.RuleGroupAudit",
+          "theorem": "beats_resolves_pairwise_conflict",
+          "fullName": "TrLaw.RuleGroupAudit.beats_resolves_pairwise_conflict",
+          "typeSha256": "06041e44157a7bbc99be79cc5e95605d24c8f465d8d3322d3282dfd6fdcef7c9"
+        },
+        {
+          "module": "TrLaw.RuleGroupAudit",
+          "theorem": "mutual_beats_causes_priorityCycle",
+          "fullName": "TrLaw.RuleGroupAudit.mutual_beats_causes_priorityCycle",
+          "typeSha256": "54a444e486dfef2931bc56f7a081083dba482548aed7218494fedad83e321c8b"
+        },
+        {
+          "module": "TrLaw.RuleGroupAudit",
+          "theorem": "shadowed_rule_is_dead",
+          "fullName": "TrLaw.RuleGroupAudit.shadowed_rule_is_dead",
+          "typeSha256": "30d1c2e348f50de382ac48147f52b858f4a952c659c140020139280e27b141a6"
+        },
+        {
+          "module": "TrLaw.RuleGroupAudit",
+          "theorem": "noticeWeeksRuleGroup_exact_eq",
+          "fullName": "TrLaw.RuleGroupAudit.noticeWeeksRuleGroup_exact_eq",
+          "typeSha256": "cc94ccf6e74d629d5e5978e00e1372f584174b30fc652d08e607577d8d01ab02"
+        },
+        {
+          "module": "TrLaw.RuleGroupAudit",
+          "theorem": "annualLeaveRuleGroup_exact_eq",
+          "fullName": "TrLaw.RuleGroupAudit.annualLeaveRuleGroup_exact_eq",
+          "typeSha256": "7ec28e35badb3fa6506f85edea01b364ef021264fa9a7ac61751923639fcb695"
+        },
+        {
+          "module": "TrLaw.RuleGroupAudit",
+          "theorem": "tbk344RentCapRuleGroup_exact_eq",
+          "fullName": "TrLaw.RuleGroupAudit.tbk344RentCapRuleGroup_exact_eq",
+          "typeSha256": "ffe3a154ff618bc2a1dbff715f63f399e4f0aab7c3a553751b5edea94a81f783"
+        },
+        {
+          "module": "TrLaw.RuleGroupAudit",
+          "theorem": "tbk344RentCapRuleGroup_complete_and_conflictFree",
+          "fullName": "TrLaw.RuleGroupAudit.tbk344RentCapRuleGroup_complete_and_conflictFree",
+          "typeSha256": "7c9648db7849c5d6787fd371aaf519c312e5a83e390f1b494e6acfa436c158be"
+        }
+      ],
+      "negativeControls": [
+        "NC71"
+      ],
+      "statuteAnchorCount": 0,
+      "dependsOn": [
+        "bp-l1-temporal-diff",
+        "bp-l2-is-4857"
+      ],
+      "status": "proved",
+      "axiomClean": true
+    },
+    {
+      "id": "bp-l1-contract-audit",
+      "level": "L1",
+      "category": "graph_and_audit",
+      "titleTr": "Emredici Kanun Hükmü – Sözleşme Ön-Denetim Motoru (Kira, İş, Faiz, KVKK)",
+      "titleEn": "Mandatory-Statute vs. Contract Pre-Audit Engine (TBK Lease, 4857 Labor, Interest, KVKK)",
+      "statutes": [
+        "6098 TBK m. 88, 120, 342, 344, Geçici m. 1-2, 346, 444-445, 648",
+        "4857 m. 15, 17, 41-43, 53, 71",
+        "6102 TTK m. 8/1",
+        "6698 KVKK m. 3/1-a, 5, 6"
+      ],
+      "leanModules": [
+        "TrLaw.ContractAudit"
+      ],
+      "theoremCount": 17,
+      "universalCount": 16,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 1,
+      "exampleCount": 0,
+      "readingSpaceSize": null,
+      "keyTheorems": [
+        {
+          "module": "TrLaw.ContractAudit",
+          "theorem": "lease_invalid_date_or_zero_rent_rejected",
+          "fullName": "TrLaw.ContractAudit.lease_invalid_date_or_zero_rent_rejected",
+          "typeSha256": "d4dfed106ae921292e8400aa2cd2e5ffc669a872050e28e321bdf941c72b979a"
+        },
+        {
+          "module": "TrLaw.ContractAudit",
+          "theorem": "lease_five_year_determination_effective_none",
+          "fullName": "TrLaw.ContractAudit.lease_five_year_determination_effective_none",
+          "typeSha256": "2c004ca6ded6ab8fd4b6f31c900910ef7e26d2b5d9dc19efedda2f8a33789901"
+        },
+        {
+          "module": "TrLaw.ContractAudit",
+          "theorem": "lease_effective_rent_never_exceeds_statutory_cap",
+          "fullName": "TrLaw.ContractAudit.lease_effective_rent_never_exceeds_statutory_cap",
+          "typeSha256": "39e3d342a1c28f196a71038dd42cca8de818496d92eb73e4e8bc4a2c186b5d9a"
+        },
+        {
+          "module": "TrLaw.ContractAudit",
+          "theorem": "lease_residential_25pct_cap_enforced_in_window",
+          "fullName": "TrLaw.ContractAudit.lease_residential_25pct_cap_enforced_in_window",
+          "typeSha256": "4c0d02bd2e3d57a94bfe313e797af43ed5906285dfa559e4037061adb3066484"
+        },
+        {
+          "module": "TrLaw.ContractAudit",
+          "theorem": "lease_tbk346_prohibitions_always_void",
+          "fullName": "TrLaw.ContractAudit.lease_tbk346_prohibitions_always_void",
+          "typeSha256": "473825f1220dee0f4a6c247ffc50fc22e41f170d33e9936d9313b293ae7d54c9"
+        },
+        {
+          "module": "TrLaw.ContractAudit",
+          "theorem": "employment_probation_capped_universally",
+          "fullName": "TrLaw.ContractAudit.employment_probation_capped_universally",
+          "typeSha256": "467a9364190d3a5f223641f865769f9251e2b5d2d7253b5b89ce619bf84dc8e4"
+        },
+        {
+          "module": "TrLaw.ContractAudit",
+          "theorem": "employment_minor_overtime_always_void",
+          "fullName": "TrLaw.ContractAudit.employment_minor_overtime_always_void",
+          "typeSha256": "4758e7b297c42f2c8f94c09b025c67dc8d7208daada4e46c482476fa0b43d7bc"
+        },
+        {
+          "module": "TrLaw.ContractAudit",
+          "theorem": "employment_leave_waiver_always_void",
+          "fullName": "TrLaw.ContractAudit.employment_leave_waiver_always_void",
+          "typeSha256": "1f73f4013cda62a7a6bbbafe77a1c7987f164a64c15935669b12032134a14cd1"
+        },
+        {
+          "module": "TrLaw.ContractAudit",
+          "theorem": "employment_noncompete_scope_never_shadowed",
+          "fullName": "TrLaw.ContractAudit.employment_noncompete_scope_never_shadowed",
+          "typeSha256": "8ad738dae43282f1447e1e1a967d47f9a4ca1d893c870de32beb4d775113b6a7"
+        },
+        {
+          "module": "TrLaw.ContractAudit",
+          "theorem": "interest_noncommercial_tbk88_and_120_enforced",
+          "fullName": "TrLaw.ContractAudit.interest_noncommercial_tbk88_and_120_enforced",
+          "typeSha256": "34c4fb0785190712f4c3e0ac853fbf79db41d8978d90fee1d8cca6b2e6de1f71"
+        },
+        {
+          "module": "TrLaw.ContractAudit",
+          "theorem": "interest_commercial_ttk8_exempt_from_tbk_caps",
+          "fullName": "TrLaw.ContractAudit.interest_commercial_ttk8_exempt_from_tbk_caps",
+          "typeSha256": "13992a2a091577e6596646621514302f51b44f63f57f59ba95e6b519b30346c2"
+        },
+        {
+          "module": "TrLaw.ContractAudit",
+          "theorem": "kvkk_defective_consent_clause_flagged_even_with_statutory_basis",
+          "fullName": "TrLaw.ContractAudit.kvkk_defective_consent_clause_flagged_even_with_statutory_basis",
+          "typeSha256": "8abe74e5aa0e9ef80af1b75b32b3b2970f7267292df178675bb2f338a9fe8811"
+        }
+      ],
+      "negativeControls": [
+        "NC70"
+      ],
+      "statuteAnchorCount": 0,
+      "dependsOn": [
+        "bp-l1-rule-group-audit",
+        "bp-l2-is-4857"
       ],
       "status": "proved",
       "axiomClean": true

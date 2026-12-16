@@ -50,3 +50,5 @@ import TrLaw.TemporalWitnesses
 import TrLaw.LegislativePatch
 import TrLaw.CohortCharacterization
 import TrLaw.ClaimBundle
+import TrLaw.RuleGroupAudit
+import TrLaw.ContractAudit

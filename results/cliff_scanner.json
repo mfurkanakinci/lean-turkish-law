@@ -1,0 +1,338 @@
+{
+  "schemaVersion": "1.0.0",
+  "z3Version": "5.5.0",
+  "summary": {
+    "regimesScanned": 5,
+    "regimesWithAdverseCliffs": 2,
+    "regimesProvedCliffFreeOnPrimaryAxis": 3,
+    "gvkM103NetIncomeCliffs": 0,
+    "gvkM23_18NetIncomeCliffs": 0,
+    "severanceAdverseWageCliffs": 0,
+    "severanceOneDayEligibilityJumpKurus": 4665543,
+    "annualLeaveAge18To19DropDays": 6,
+    "eytPostCutoffFemaleAgeRequirement": 58,
+    "eytPostCutoffMaleAgeRequirement": 60,
+    "leanCliCrossChecksPassed": 6,
+    "leanCliCrossChecksTotal": 6
+  },
+  "scans": [
+    {
+      "scanId": "193_gvk_m103_brackets",
+      "statute": "193 sayili Gelir Vergisi Kanunu m. 103",
+      "leanTheoremRef": "TrLaw.Codes.Gvk193.net_income_monotone",
+      "adverseCliffFound": false,
+      "tariffs": {
+        "2025_wage": {
+          "bracketsTL": [
+            158000,
+            330000,
+            1200000,
+            4300000
+          ],
+          "adverseNetIncomeCliffCheck": "UNSAT_NO_CLIFF",
+          "taxInversionCheck": "UNSAT_MONOTONE",
+          "marginalRateTransitionsPct": [
+            15,
+            20,
+            27,
+            35,
+            40
+          ]
+        },
+        "2025_non_wage": {
+          "bracketsTL": [
+            158000,
+            330000,
+            800000,
+            4300000
+          ],
+          "adverseNetIncomeCliffCheck": "UNSAT_NO_CLIFF",
+          "taxInversionCheck": "UNSAT_MONOTONE",
+          "marginalRateTransitionsPct": [
+            15,
+            20,
+            27,
+            35,
+            40
+          ]
+        },
+        "2026_wage": {
+          "bracketsTL": [
+            190000,
+            400000,
+            1500000,
+            5300000
+          ],
+          "adverseNetIncomeCliffCheck": "UNSAT_NO_CLIFF",
+          "taxInversionCheck": "UNSAT_MONOTONE",
+          "marginalRateTransitionsPct": [
+            15,
+            20,
+            27,
+            35,
+            40
+          ]
+        },
+        "2026_non_wage": {
+          "bracketsTL": [
+            190000,
+            400000,
+            1000000,
+            5300000
+          ],
+          "adverseNetIncomeCliffCheck": "UNSAT_NO_CLIFF",
+          "taxInversionCheck": "UNSAT_MONOTONE",
+          "marginalRateTransitionsPct": [
+            15,
+            20,
+            27,
+            35,
+            40
+          ]
+        }
+      }
+    },
+    {
+      "scanId": "193_gvk_m23_18_exemption",
+      "statute": "193 sayili GVK m. 103 + m. 23/18 (7349/2)",
+      "leanTheoremRef": "TrLaw.Codes.Gvk193.wage_tax_zero_up_to_min_wage",
+      "adverseCliffFound": false,
+      "years": {
+        "2025_wage_m23_18": {
+          "minWageAnnualBaseTL": 265256,
+          "firstBracketCeilingTL": 158000,
+          "adverseNetIncomeCliffCheck": "UNSAT_NO_CLIFF",
+          "firstPayableTaxIncomeTL": 265260,
+          "payableTaxAtFirstTaxableIncomeTL": 1,
+          "effectiveMarginalRateBeforeBasePct": 0,
+          "effectiveMarginalRateImmediatelyAboveBasePct": 20,
+          "modelScopeNote": "Annual whole-TL cumulative model matching TrLaw.Codes.Gvk193; monthly payroll withholding mechanics under GVK m. 23/18 / GIB Communique No. 319 operate per-month and are outside this annual-total model.",
+          "finding": "No net-income cliff (UNSAT) in annual whole-TL model. Because minWageAnnualBase (265256 TL) exceeds the 15% first bracket ceiling (158000 TL), marginal payable tax jumps directly from 0% to 20% above the exempt base (first payable TL: 265260 TL)."
+        },
+        "2026_wage_m23_18": {
+          "minWageAnnualBaseTL": 336906,
+          "firstBracketCeilingTL": 190000,
+          "adverseNetIncomeCliffCheck": "UNSAT_NO_CLIFF",
+          "firstPayableTaxIncomeTL": 336910,
+          "payableTaxAtFirstTaxableIncomeTL": 1,
+          "effectiveMarginalRateBeforeBasePct": 0,
+          "effectiveMarginalRateImmediatelyAboveBasePct": 20,
+          "modelScopeNote": "Annual whole-TL cumulative model matching TrLaw.Codes.Gvk193; monthly payroll withholding mechanics under GVK m. 23/18 / GIB Communique No. 319 operate per-month and are outside this annual-total model.",
+          "finding": "No net-income cliff (UNSAT) in annual whole-TL model. Because minWageAnnualBase (336906 TL) exceeds the 15% first bracket ceiling (190000 TL), marginal payable tax jumps directly from 0% to 20% above the exempt base (first payable TL: 336910 TL)."
+        }
+      }
+    },
+    {
+      "scanId": "1475_m14_severance_pay",
+      "statute": "1475 sayili Is Kanunu m. 14 (4857 m. 120 ile yururlukte)",
+      "leanTheoremRef": "TrLaw.Codes.IsKanunu4857.severance_monotone_in_wage",
+      "adverseWageCliffCheck": "UNSAT_NO_CLIFF",
+      "capSaturationZeroMarginalCheck": "UNSAT_FLAT_ABOVE_CAP",
+      "oneDayEligibilityCliff": {
+        "referenceCapKurus": 4665543,
+        "dayBefore": 364,
+        "dayAfter": 365,
+        "severanceBeforeKurus": 0,
+        "severanceAfterKurus": 4665543,
+        "deltaKurus": 4665543
+      },
+      "adverseCliffFound": false,
+      "thresholdDiscontinuityFound": true
+    },
+    {
+      "scanId": "4857_m53_annual_leave",
+      "statute": "4857 sayili Is Kanunu m. 53/4-5",
+      "leanTheoremRef": "TrLaw.RuleGroupAudit.annualLeave_age18_to_19_cliff_witness",
+      "adverseTenureCliffCheck": "UNSAT_NO_CLIFF",
+      "adverseCliffFound": true,
+      "adverseAgeCliff": {
+        "ageBefore": 18,
+        "ageAfter": 19,
+        "maxDropDays": 6,
+        "affectedTenureYearsRange": [
+          1,
+          5
+        ],
+        "surfaceBeforeDays": 20,
+        "surfaceAfterDays": 14,
+        "undergroundBeforeDays": 24,
+        "undergroundAfterDays": 18,
+        "uniqueAdverseAgeLocusCheck": "UNSAT_UNIQUE_AT_AGE_18",
+        "finding": "Under 4857 m. 53/5, workers aged <=18 receive a 20-day minimum annual leave floor. On turning 19 with 1-5 years of tenure, the statutory floor drops by -6 days (20 -> 14 surface; 24 -> 18 underground) until tenure exceeds 5 years."
+      }
+    },
+    {
+      "scanId": "5510_7438_eyt_and_gradual_age",
+      "statute": "5510 s.K. Gecici m. 95 (7438/1) + m. 28/2",
+      "leanTheoremRef": "TrLaw.CohortCharacterization.eyt7438_4a_full_cohort_characterization",
+      "adverseCliffFound": true,
+      "oneDayEntryDateCliff": {
+        "dateBefore": "1999-09-08",
+        "dateAfter": "1999-09-09",
+        "femaleAgeRequirementBefore": null,
+        "femaleAgeRequirementAfter": 58,
+        "maleDateBefore": "1999-09-08",
+        "maleAgeRequirementBefore": null,
+        "maleAgeRequirementAfter": 60,
+        "interpretationNote": "Transition from `none` (no statutory age condition under 5510 Gecici m. 95 / Law 7438) to `some 58` (female) / `some 60` (male) statutory minimum age threshold; this is the onset of an age condition rather than a 58- or 60-year delay in actual retirement."
+      },
+      "gradualAgeSteps2036To2048": {
+        "femaleStepCount": 7,
+        "femaleSteps": [
+          {
+            "fromYear": 2035,
+            "toYear": 2036,
+            "ageBefore": 58,
+            "ageAfter": 59
+          },
+          {
+            "fromYear": 2037,
+            "toYear": 2038,
+            "ageBefore": 59,
+            "ageAfter": 60
+          },
+          {
+            "fromYear": 2039,
+            "toYear": 2040,
+            "ageBefore": 60,
+            "ageAfter": 61
+          },
+          {
+            "fromYear": 2041,
+            "toYear": 2042,
+            "ageBefore": 61,
+            "ageAfter": 62
+          },
+          {
+            "fromYear": 2043,
+            "toYear": 2044,
+            "ageBefore": 62,
+            "ageAfter": 63
+          },
+          {
+            "fromYear": 2045,
+            "toYear": 2046,
+            "ageBefore": 63,
+            "ageAfter": 64
+          },
+          {
+            "fromYear": 2047,
+            "toYear": 2048,
+            "ageBefore": 64,
+            "ageAfter": 65
+          }
+        ],
+        "maleStepCount": 5,
+        "maleSteps": [
+          {
+            "fromYear": 2035,
+            "toYear": 2036,
+            "ageBefore": 60,
+            "ageAfter": 61
+          },
+          {
+            "fromYear": 2037,
+            "toYear": 2038,
+            "ageBefore": 61,
+            "ageAfter": 62
+          },
+          {
+            "fromYear": 2039,
+            "toYear": 2040,
+            "ageBefore": 62,
+            "ageAfter": 63
+          },
+          {
+            "fromYear": 2041,
+            "toYear": 2042,
+            "ageBefore": 63,
+            "ageAfter": 64
+          },
+          {
+            "fromYear": 2043,
+            "toYear": 2044,
+            "ageBefore": 64,
+            "ageAfter": 65
+          }
+        ]
+      }
+    }
+  ],
+  "leanCliCrossCheck": {
+    "leanBinaryPresent": true,
+    "checksPassed": 6,
+    "checksTotal": 6,
+    "items": [
+      {
+        "checkId": "4857_m53_age18_surface_20d",
+        "args": [
+          "calc",
+          "is",
+          "36",
+          "18",
+          "0"
+        ],
+        "expectedSubstring": "yıllık izin=20 gün",
+        "matched": true
+      },
+      {
+        "checkId": "4857_m53_age19_surface_14d",
+        "args": [
+          "calc",
+          "is",
+          "36",
+          "19",
+          "0"
+        ],
+        "expectedSubstring": "yıllık izin=14 gün",
+        "matched": true
+      },
+      {
+        "checkId": "4857_m53_age18_underground_24d",
+        "args": [
+          "calc",
+          "is",
+          "36",
+          "18",
+          "1"
+        ],
+        "expectedSubstring": "yıllık izin=24 gün",
+        "matched": true
+      },
+      {
+        "checkId": "4857_m53_age19_underground_18d",
+        "args": [
+          "calc",
+          "is",
+          "36",
+          "19",
+          "1"
+        ],
+        "expectedSubstring": "yıllık izin=18 gün",
+        "matched": true
+      },
+      {
+        "checkId": "gvk_2025_b1_158000",
+        "args": [
+          "calc",
+          "gvk",
+          "158000",
+          "wage"
+        ],
+        "expectedSubstring": "net=134300 TL",
+        "matched": true
+      },
+      {
+        "checkId": "gvk_2025_b1_158001",
+        "args": [
+          "calc",
+          "gvk",
+          "158001",
+          "wage"
+        ],
+        "expectedSubstring": "net=134301 TL",
+        "matched": true
+      }
+    ]
+  }
+}

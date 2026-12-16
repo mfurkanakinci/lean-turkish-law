@@ -1,0 +1,560 @@
+{
+  "schemaVersion": "1.1.0",
+  "z3Version": "5.5.0",
+  "leanModule": "TrLaw.ContractAudit",
+  "cliSubcommand": "lake exe trlaw audit-contract --stdin",
+  "summary": {
+    "domainsCovered": 4,
+    "validCasesTotal": 30,
+    "validCasesMatched": 30,
+    "invalidCasesTotal": 14,
+    "invalidCasesRejectedFailClosed": 14,
+    "z3OverrideBoundsAllUnsat": true,
+    "allChecksPassed": true
+  },
+  "z3OverrideInvariants": {
+    "tbk88_120_caps_unsat": "UNSAT",
+    "tbk342_344_gecici25_caps_unsat": "UNSAT",
+    "is4857_m15_m41_minor_caps_unsat": "UNSAT"
+  },
+  "validCases": [
+    {
+      "caseId": "CA-LEASE-01",
+      "domain": "lease_tbk",
+      "description": "2023 residential lease inside Gecici m. 2 (%25 cap overrides %60 clause)",
+      "exitCode": 0,
+      "overallStatus": "partially_void_capped",
+      "findingStatuses": {
+        "lease_deposit_m342": "compliant",
+        "lease_rent_increase_m344": "partially_void_capped",
+        "lease_tenant_protection_m346": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-LEASE-02",
+      "domain": "lease_tbk",
+      "description": "2022-06-11 exact start of Gecici m. 1 (7409/4) residential %25 cap",
+      "exitCode": 0,
+      "overallStatus": "partially_void_capped",
+      "findingStatuses": {
+        "lease_deposit_m342": "compliant",
+        "lease_rent_increase_m344": "partially_void_capped",
+        "lease_tenant_protection_m346": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-LEASE-03",
+      "domain": "lease_tbk",
+      "description": "2022-06-10 day before Gecici m. 1: general TBK m. 344/1 TUFE applies",
+      "exitCode": 0,
+      "overallStatus": "compliant",
+      "findingStatuses": {
+        "lease_deposit_m342": "compliant",
+        "lease_rent_increase_m344": "compliant",
+        "lease_tenant_protection_m346": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-LEASE-04",
+      "domain": "lease_tbk",
+      "description": "2024-07-02 day after Gecici m. 2 expiry: residential returns to TUFE",
+      "exitCode": 0,
+      "overallStatus": "compliant",
+      "findingStatuses": {
+        "lease_deposit_m342": "compliant",
+        "lease_rent_increase_m344": "compliant",
+        "lease_tenant_protection_m346": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-LEASE-05",
+      "domain": "lease_tbk",
+      "description": "Commercial roofed workplace inside 2023 window: exempt from %25 cap, bound by TUFE",
+      "exitCode": 0,
+      "overallStatus": "compliant",
+      "findingStatuses": {
+        "lease_deposit_m342": "compliant",
+        "lease_rent_increase_m344": "compliant",
+        "lease_tenant_protection_m346": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-LEASE-06",
+      "domain": "lease_tbk",
+      "description": "Excess deposit (4 months) capped at 3 months under TBK m. 342/1",
+      "exitCode": 0,
+      "overallStatus": "partially_void_capped",
+      "findingStatuses": {
+        "lease_deposit_m342": "partially_void_capped",
+        "lease_rent_increase_m344": "compliant",
+        "lease_tenant_protection_m346": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-LEASE-07",
+      "domain": "lease_tbk",
+      "description": "Late penalty + acceleration clause void under TBK m. 346",
+      "exitCode": 0,
+      "overallStatus": "void_mandatory",
+      "findingStatuses": {
+        "lease_deposit_m342": "compliant",
+        "lease_rent_increase_m344": "compliant",
+        "lease_tenant_protection_m346": "void_mandatory"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-LEASE-08",
+      "domain": "lease_tbk",
+      "description": "5-year lease renewal: effectiveRentIncreaseBps is null and requiresJudicialReview is true (TBK m. 344/3)",
+      "exitCode": 0,
+      "overallStatus": "needs_judicial_review",
+      "findingStatuses": {
+        "lease_deposit_m342": "compliant",
+        "lease_rent_increase_m344": "needs_judicial_review",
+        "lease_tenant_protection_m346": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-LEASE-09",
+      "domain": "lease_tbk",
+      "description": "5-year determination + excess deposit: deposit capped AND requiresJudicialReview preserved with null rent rate",
+      "exitCode": 0,
+      "overallStatus": "partially_void_capped",
+      "findingStatuses": {
+        "lease_deposit_m342": "partially_void_capped",
+        "lease_rent_increase_m344": "needs_judicial_review",
+        "lease_tenant_protection_m346": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-LEASE-10",
+      "domain": "lease_tbk",
+      "description": "Whole-number JSON floats (3.0000000000 and 30000000000e-10) accepted identically to JSON Schema integer (2012-07-01 TBK effective date)",
+      "exitCode": 0,
+      "overallStatus": "compliant",
+      "findingStatuses": {
+        "lease_deposit_m342": "compliant",
+        "lease_rent_increase_m344": "compliant",
+        "lease_tenant_protection_m346": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-01",
+      "domain": "employment_4857_tbk",
+      "description": "Compliant individual employment contract with valid 12-month non-compete",
+      "exitCode": 0,
+      "overallStatus": "compliant",
+      "findingStatuses": {
+        "emp_probation_m15": "compliant",
+        "emp_notice_m17": "compliant",
+        "emp_overtime_m41": "compliant",
+        "emp_annual_leave_m53": "compliant",
+        "emp_noncompete_duration_tbk445_1": "compliant",
+        "emp_noncompete_scope_tbk445_2": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-02",
+      "domain": "employment_4857_tbk",
+      "description": "Individual 4-month probation capped to 2 months (4857 m. 15/1)",
+      "exitCode": 0,
+      "overallStatus": "partially_void_capped",
+      "findingStatuses": {
+        "emp_probation_m15": "partially_void_capped",
+        "emp_notice_m17": "compliant",
+        "emp_overtime_m41": "compliant",
+        "emp_annual_leave_m53": "compliant",
+        "emp_noncompete_tbk444_445": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-03",
+      "domain": "employment_4857_tbk",
+      "description": "CBA 4-month probation is compliant (4857 m. 15/1)",
+      "exitCode": 0,
+      "overallStatus": "compliant",
+      "findingStatuses": {
+        "emp_probation_m15": "compliant",
+        "emp_notice_m17": "compliant",
+        "emp_overtime_m41": "compliant",
+        "emp_annual_leave_m53": "compliant",
+        "emp_noncompete_tbk444_445": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-04",
+      "domain": "employment_4857_tbk",
+      "description": "Sub-statutory notice (2w for 48m -> 8w floor) and leave (14d for age 52 -> 20d floor)",
+      "exitCode": 0,
+      "overallStatus": "partially_void_floored",
+      "findingStatuses": {
+        "emp_probation_m15": "compliant",
+        "emp_notice_m17": "partially_void_floored",
+        "emp_overtime_m41": "compliant",
+        "emp_annual_leave_m53": "partially_void_floored",
+        "emp_noncompete_tbk444_445": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-05",
+      "domain": "employment_4857_tbk",
+      "description": "Annual leave waiver is strictly void under 4857 m. 53/2",
+      "exitCode": 0,
+      "overallStatus": "void_mandatory",
+      "findingStatuses": {
+        "emp_probation_m15": "compliant",
+        "emp_notice_m17": "compliant",
+        "emp_overtime_m41": "compliant",
+        "emp_annual_leave_m53": "void_mandatory",
+        "emp_noncompete_tbk444_445": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-06",
+      "domain": "employment_4857_tbk",
+      "description": "400h annual overtime capped at 270h under 4857 m. 41/8",
+      "exitCode": 0,
+      "overallStatus": "partially_void_capped",
+      "findingStatuses": {
+        "emp_probation_m15": "compliant",
+        "emp_notice_m17": "compliant",
+        "emp_overtime_m41": "partially_void_capped",
+        "emp_annual_leave_m53": "compliant",
+        "emp_noncompete_tbk444_445": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-07",
+      "domain": "employment_4857_tbk",
+      "description": "Underground mining overtime outside m. 42-43 void under 4857 m. 41/9; +4d leave floor enforced",
+      "exitCode": 0,
+      "overallStatus": "void_mandatory",
+      "findingStatuses": {
+        "emp_probation_m15": "compliant",
+        "emp_notice_m17": "compliant",
+        "emp_overtime_m41": "void_mandatory",
+        "emp_annual_leave_m53": "partially_void_floored",
+        "emp_noncompete_tbk444_445": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-08",
+      "domain": "employment_4857_tbk",
+      "description": "17-year-old worker overtime (20h) strictly void under Fazla Calisma Yon. m. 8/1-a",
+      "exitCode": 0,
+      "overallStatus": "void_mandatory",
+      "findingStatuses": {
+        "emp_probation_m15": "compliant",
+        "emp_notice_m17": "compliant",
+        "emp_overtime_m41": "void_mandatory",
+        "emp_annual_leave_m53": "compliant",
+        "emp_noncompete_tbk444_445": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-09",
+      "domain": "employment_4857_tbk",
+      "description": "Underground mining emergency (4857 m. 42-43) without consent is compliant (Fazla Calisma Yon. m. 9/1)",
+      "exitCode": 0,
+      "overallStatus": "compliant",
+      "findingStatuses": {
+        "emp_probation_m15": "compliant",
+        "emp_notice_m17": "compliant",
+        "emp_overtime_m41": "compliant",
+        "emp_annual_leave_m53": "compliant",
+        "emp_noncompete_tbk444_445": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-10",
+      "domain": "employment_4857_tbk",
+      "description": "36-month non-compete without special circumstances capped at 24m (TBK m. 445/1)",
+      "exitCode": 0,
+      "overallStatus": "partially_void_capped",
+      "findingStatuses": {
+        "emp_probation_m15": "compliant",
+        "emp_notice_m17": "compliant",
+        "emp_overtime_m41": "compliant",
+        "emp_annual_leave_m53": "compliant",
+        "emp_noncompete_duration_tbk445_1": "partially_void_capped",
+        "emp_noncompete_scope_tbk445_2": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-11",
+      "domain": "employment_4857_tbk",
+      "description": "36-month non-compete + unreasonable scope: duration capped AND judicial review preserved (TBK m. 445/1-2)",
+      "exitCode": 0,
+      "overallStatus": "partially_void_capped",
+      "findingStatuses": {
+        "emp_probation_m15": "compliant",
+        "emp_notice_m17": "compliant",
+        "emp_overtime_m41": "compliant",
+        "emp_annual_leave_m53": "compliant",
+        "emp_noncompete_duration_tbk445_1": "partially_void_capped",
+        "emp_noncompete_scope_tbk445_2": "needs_judicial_review"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-12",
+      "domain": "employment_4857_tbk",
+      "description": "Oral non-compete is void under TBK m. 444/1",
+      "exitCode": 0,
+      "overallStatus": "void_mandatory",
+      "findingStatuses": {
+        "emp_probation_m15": "compliant",
+        "emp_notice_m17": "compliant",
+        "emp_overtime_m41": "compliant",
+        "emp_annual_leave_m53": "compliant",
+        "emp_noncompete_tbk444_445": "void_mandatory"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-INT-01",
+      "domain": "interest_tbk_ttk",
+      "description": "Non-commercial interest at exact TBK m. 88/2 (+50%) & m. 120/2 (+100%) caps",
+      "exitCode": 0,
+      "overallStatus": "compliant",
+      "findingStatuses": {
+        "interest_base_tbk88": "compliant",
+        "interest_default_tbk120": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-INT-02",
+      "domain": "interest_tbk_ttk",
+      "description": "Non-commercial excessive interest (50% base, 70% default) capped to 36% and 48%",
+      "exitCode": 0,
+      "overallStatus": "partially_void_capped",
+      "findingStatuses": {
+        "interest_base_tbk88": "partially_void_capped",
+        "interest_default_tbk120": "partially_void_capped"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-INT-03",
+      "domain": "interest_tbk_ttk",
+      "description": "Commercial contract exempt from TBK m. 88/120 caps under 6102 TTK m. 8/1",
+      "exitCode": 0,
+      "overallStatus": "compliant",
+      "findingStatuses": {
+        "interest_commercial_ttk8": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-KVKK-01",
+      "domain": "kvkk_consent",
+      "description": "Specific, informed, freely given, unbundled explicit consent is compliant",
+      "exitCode": 0,
+      "overallStatus": "compliant",
+      "findingStatuses": {
+        "kvkk_processing_basis": "compliant",
+        "kvkk_explicit_consent_clause": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-KVKK-02",
+      "domain": "kvkk_consent",
+      "description": "Service-bundled mandatory consent without statutory basis void on both processing and clause",
+      "exitCode": 0,
+      "overallStatus": "void_mandatory",
+      "findingStatuses": {
+        "kvkk_processing_basis": "void_mandatory",
+        "kvkk_explicit_consent_clause": "void_mandatory"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-KVKK-03",
+      "domain": "kvkk_consent",
+      "description": "Statutory basis WITHOUT separate consent clause is fully compliant",
+      "exitCode": 0,
+      "overallStatus": "compliant",
+      "findingStatuses": {
+        "kvkk_processing_basis": "compliant",
+        "kvkk_explicit_consent_clause": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-KVKK-04",
+      "domain": "kvkk_consent",
+      "description": "Statutory basis WITH defective bundled blanket consent: processingLawful=true, consentClauseValid=false, clause void",
+      "exitCode": 0,
+      "overallStatus": "void_mandatory",
+      "findingStatuses": {
+        "kvkk_processing_basis": "compliant",
+        "kvkk_explicit_consent_clause": "void_mandatory"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-KVKK-05",
+      "domain": "kvkk_consent",
+      "description": "Neither statutory basis nor consent clause: processing unlawful",
+      "exitCode": 0,
+      "overallStatus": "void_mandatory",
+      "findingStatuses": {
+        "kvkk_processing_basis": "void_mandatory",
+        "kvkk_explicit_consent_clause": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    }
+  ],
+  "invalidCases": [
+    {
+      "caseId": "CA-INV-01",
+      "description": "Invalid calendar date (2023-02-29 non-leap year) rejected fail-closed",
+      "exitCode": 1,
+      "error": "invalid_calendar_date:renewalDate",
+      "rejectedFailClosed": true
+    },
+    {
+      "caseId": "CA-INV-02",
+      "description": "Pre-TBK-6098 date (1910-01-01 before 2012-07-01) rejected fail-closed",
+      "exitCode": 1,
+      "error": "date_before_tbk6098_effective:renewalDate",
+      "rejectedFailClosed": true
+    },
+    {
+      "caseId": "CA-INV-03",
+      "description": "Zero monthly rent rejected fail-closed",
+      "exitCode": 1,
+      "error": "invalid_monthly_rent:zero",
+      "rejectedFailClosed": true
+    },
+    {
+      "caseId": "CA-INV-04",
+      "description": "Unknown extra field rejected fail-closed (matches schema additionalProperties:false)",
+      "exitCode": 1,
+      "error": "unknown_field:extra",
+      "rejectedFailClosed": true
+    },
+    {
+      "caseId": "CA-INV-05",
+      "description": "hasNonCompeteClause=true with missing ncWrittenForm rejected fail-closed (no silent compliant default)",
+      "exitCode": 1,
+      "error": "missing_or_invalid_bool:ncWrittenForm",
+      "rejectedFailClosed": true
+    },
+    {
+      "caseId": "CA-INV-06",
+      "description": "Positive non-emergency overtime with missing hasWorkerOvertimeConsent rejected fail-closed",
+      "exitCode": 1,
+      "error": "missing_or_invalid_bool:hasWorkerOvertimeConsent",
+      "rejectedFailClosed": true
+    },
+    {
+      "caseId": "CA-INV-07",
+      "description": "hasConsentClause=true with missing isSpecificTopic rejected fail-closed",
+      "exitCode": 1,
+      "error": "missing_or_invalid_bool:isSpecificTopic",
+      "rejectedFailClosed": true
+    },
+    {
+      "caseId": "CA-INV-08",
+      "description": "Fractional number 3.5 rejected fail-closed",
+      "exitCode": 1,
+      "error": "invalid_nat:depositKurus",
+      "rejectedFailClosed": true
+    },
+    {
+      "caseId": "CA-INV-09",
+      "description": "Unknown domain rejected fail-closed",
+      "exitCode": 1,
+      "error": "unknown_contract_domain:crypto_swap_unknown",
+      "rejectedFailClosed": true
+    },
+    {
+      "caseId": "CA-INV-10",
+      "description": "Missing required isCommercialBusiness field in interest_tbk_ttk rejected",
+      "exitCode": 1,
+      "error": "missing_or_invalid_bool:isCommercialBusiness",
+      "rejectedFailClosed": true
+    },
+    {
+      "caseId": "CA-INV-11",
+      "description": "Negative integer rejected fail-closed",
+      "exitCode": 1,
+      "error": "invalid_nat:contractBaseInterestBps",
+      "rejectedFailClosed": true
+    },
+    {
+      "caseId": "CA-INV-12",
+      "description": "Malformed JSON rejected fail-closed",
+      "exitCode": 1,
+      "error": "json_parse_error:offset 1: expected \"",
+      "rejectedFailClosed": true
+    },
+    {
+      "caseId": "CA-INV-13",
+      "description": "April 31 invalid calendar date rejected fail-closed",
+      "exitCode": 1,
+      "error": "invalid_calendar_date:renewalDate",
+      "rejectedFailClosed": true
+    },
+    {
+      "caseId": "CA-INV-14",
+      "description": "Bad ISO date format (non-zero-padded) rejected fail-closed",
+      "exitCode": 1,
+      "error": "invalid_iso_date:renewalDate",
+      "rejectedFailClosed": true
+    }
+  ]
+}

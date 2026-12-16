@@ -163,13 +163,13 @@
     "data": "CC-BY-4.0"
   },
   "metrics": {
-    "publicTheorems": 1736,
-    "zeroAxiomTheorems": 126,
-    "negativeControls": 69,
+    "publicTheorems": 1769,
+    "zeroAxiomTheorems": 129,
+    "negativeControls": 71,
     "statuteTextChecks": 158,
     "historicalRgFirstPrintChecks": 16,
-    "blueprintNodes": 38,
-    "blueprintModules": 49,
+    "blueprintNodes": 40,
+    "blueprintModules": 51,
     "executableEngines": 10,
     "reasoningModules": 19,
     "goldenVectors": 323,

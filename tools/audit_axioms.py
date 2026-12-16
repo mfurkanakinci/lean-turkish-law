@@ -96,6 +96,9 @@ INFINITE_PARAM_TYPES = (
     "BrokenCitationFinding", "TckTripleResult", "HmkTripleResult",
     "EmeklilikTripleResult", "SourceAnchor", "BundleProvenance",
     "ReformKinGroup", "ImprisonmentClause", "JudicialFineClause",
+    "LegalRule", "RuleGroup", "AnnualLeaveQuery", "RentCapQuery",
+    "LeaseContractInput", "EmploymentContractInput", "InterestClauseInput",
+    "KvkkConsentClauseInput", "ClauseFinding",
     "Char", "Array",
 )
 
@@ -121,6 +124,7 @@ FINITE_ONLY_TYPES = (
     "ProposedJudicialAction", "ConcordatRegime", "SuretyType",
     "PersonalSecurityInstrument", "AccelerationTarget", "ArbitrationRegime",
     "TemyizCategory", "WithdrawalExemptionM15", "CloseRelationCategoryM278",
+    "ClauseStatus",
 )
 
 

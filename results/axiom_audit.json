@@ -1,18 +1,18 @@
 {
-  "auditedDate": "2026-12-16",
+  "auditedDate": "2026-12-17",
   "leanVersion": "4.36.0",
-  "totalPublicTheorems": 1736,
-  "axiomCleanTheorems": 1736,
-  "zeroAxiomTheorems": 126,
+  "totalPublicTheorems": 1769,
+  "axiomCleanTheorems": 1769,
+  "zeroAxiomTheorems": 129,
   "allowedAxioms": [
     "Classical.choice",
     "Quot.sound",
     "propext"
   ],
   "axiomUsageCounts": {
-    "propext": 1610,
-    "Classical.choice": 290,
-    "Quot.sound": 488
+    "propext": 1640,
+    "Classical.choice": 312,
+    "Quot.sound": 512
   },
   "sorryCount": 0,
   "nativeDecideCount": 0,
@@ -25,9 +25,9 @@
     "reasoningFiniteExhaustive": 115,
     "reasoningConcreteDecideChecks": 255,
     "reasoningTotal": 1318,
-    "graphAuditUniversalInvariants": 154,
-    "graphAuditConcreteDecideChecks": 87,
-    "graphAuditTotal": 241,
+    "graphAuditUniversalInvariants": 181,
+    "graphAuditConcreteDecideChecks": 93,
+    "graphAuditTotal": 274,
     "compileTimeExamples": 119,
     "fullCorpusRuntimeLinterNote": "TrLaw.FullCorpus (35,025 nodes) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems."
   },
@@ -142,6 +142,14 @@
       "universalCount": 9,
       "finiteExhaustiveCount": 0,
       "concreteDecideCount": 0,
+      "exampleCount": 0
+    },
+    {
+      "module": "TrLaw.ContractAudit",
+      "theoremCount": 17,
+      "universalCount": 16,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 1,
       "exampleCount": 0
     },
     {
@@ -367,6 +375,14 @@
       "finiteExhaustiveCount": 7,
       "concreteDecideCount": 0,
       "exampleCount": 3
+    },
+    {
+      "module": "TrLaw.RuleGroupAudit",
+      "theoremCount": 16,
+      "universalCount": 11,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 5,
+      "exampleCount": 0
     },
     {
       "module": "TrLaw.Schema",

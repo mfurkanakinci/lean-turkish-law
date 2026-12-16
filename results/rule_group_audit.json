@@ -1,0 +1,464 @@
+{
+  "schemaVersion": "1.0.0",
+  "z3Version": "5.5.0",
+  "leanModule": "TrLaw.RuleGroupAudit",
+  "summary": {
+    "ruleGroupsAudited": 6,
+    "totalRulesAudited": 26,
+    "groupsWithGaps": 0,
+    "groupsWithPriorityCycles": 0,
+    "totalConflictPairs": 0,
+    "totalDeadRules": 0,
+    "allStatutoryGroupsSound": true,
+    "mutationProbesTotal": 6,
+    "mutationProbesDetected": 6,
+    "allMutationProbesDetected": true
+  },
+  "statutoryGroups": [
+    {
+      "groupId": "4857_m17_notice_weeks",
+      "statute": "4857 sayili Is Kanunu m. 17/2",
+      "leanModule": "TrLaw.RuleGroupAudit",
+      "ruleCount": 4,
+      "beatsCount": 0,
+      "gapCheck": "UNSAT_NO_GAP",
+      "gapWitness": null,
+      "priorityCycleCheck": "UNSAT_NO_CYCLE",
+      "priorityCycleWitness": null,
+      "activeBeatsCycles": [],
+      "conflictPairCount": 0,
+      "conflicts": [],
+      "deadRuleCount": 0,
+      "deadRuleIds": [],
+      "rules": [
+        {
+          "ruleId": "4857_m17_2_a",
+          "citation": "4857 s.K. m. 17/2-a (<6 ay)",
+          "live": true,
+          "witness": {
+            "tenureMonths": 0
+          },
+          "outcome": 2
+        },
+        {
+          "ruleId": "4857_m17_2_b",
+          "citation": "4857 s.K. m. 17/2-b (6-17 ay)",
+          "live": true,
+          "witness": {
+            "tenureMonths": 6
+          },
+          "outcome": 4
+        },
+        {
+          "ruleId": "4857_m17_2_c",
+          "citation": "4857 s.K. m. 17/2-c (18-36 ay)",
+          "live": true,
+          "witness": {
+            "tenureMonths": 18
+          },
+          "outcome": 6
+        },
+        {
+          "ruleId": "4857_m17_2_d",
+          "citation": "4857 s.K. m. 17/2-d (>36 ay)",
+          "live": true,
+          "witness": {
+            "tenureMonths": 37
+          },
+          "outcome": 8
+        }
+      ]
+    },
+    {
+      "groupId": "4857_m53_annual_leave",
+      "statute": "4857 sayili Is Kanunu m. 53",
+      "leanModule": "TrLaw.RuleGroupAudit",
+      "ruleCount": 6,
+      "beatsCount": 5,
+      "gapCheck": "UNSAT_NO_GAP",
+      "gapWitness": null,
+      "priorityCycleCheck": "UNSAT_NO_CYCLE",
+      "priorityCycleWitness": null,
+      "activeBeatsCycles": [],
+      "conflictPairCount": 0,
+      "conflicts": [],
+      "deadRuleCount": 0,
+      "deadRuleIds": [],
+      "rules": [
+        {
+          "ruleId": "4857_m53_1_under_1y",
+          "citation": "4857 s.K. m. 53/1 (<1 yil)",
+          "live": true,
+          "witness": {
+            "tenureYears": 0,
+            "age": 14,
+            "underground": false
+          },
+          "outcome": 0
+        },
+        {
+          "ruleId": "4857_m53_4_a_base",
+          "citation": "4857 s.K. m. 53/4-a (1-5 yil)",
+          "live": true,
+          "witness": {
+            "tenureYears": 1,
+            "age": 19,
+            "underground": false
+          },
+          "outcome": 14
+        },
+        {
+          "ruleId": "4857_m53_5_age_floor",
+          "citation": "4857 s.K. m. 53/5 (<=18 veya >=50 yas)",
+          "live": true,
+          "witness": {
+            "tenureYears": 1,
+            "age": 14,
+            "underground": false
+          },
+          "outcome": 20
+        },
+        {
+          "ruleId": "4857_m53_4_b_mid",
+          "citation": "4857 s.K. m. 53/4-b (>5 ve <15 yil)",
+          "live": true,
+          "witness": {
+            "tenureYears": 6,
+            "age": 14,
+            "underground": false
+          },
+          "outcome": 20
+        },
+        {
+          "ruleId": "4857_m53_4_c_senior",
+          "citation": "4857 s.K. m. 53/4-c (>=15 yil)",
+          "live": true,
+          "witness": {
+            "tenureYears": 15,
+            "age": 14,
+            "underground": false
+          },
+          "outcome": 26
+        },
+        {
+          "ruleId": "4857_m53_4_underground_bonus",
+          "citation": "4857 s.K. m. 53/4 yeralti (+4 gun)",
+          "live": true,
+          "witness": {
+            "tenureYears": 1,
+            "age": 14,
+            "underground": true
+          },
+          "outcome": 24
+        }
+      ]
+    },
+    {
+      "groupId": "193_gvk_m103_2026_wage_brackets",
+      "statute": "193 sayili GVK m. 103 (2026 ucret tarifesi)",
+      "leanModule": "TrLaw.Codes.Gvk193",
+      "ruleCount": 5,
+      "beatsCount": 0,
+      "gapCheck": "UNSAT_NO_GAP",
+      "gapWitness": null,
+      "priorityCycleCheck": "UNSAT_NO_CYCLE",
+      "priorityCycleWitness": null,
+      "activeBeatsCycles": [],
+      "conflictPairCount": 0,
+      "conflicts": [],
+      "deadRuleCount": 0,
+      "deadRuleIds": [],
+      "rules": [
+        {
+          "ruleId": "gvk_m103_b1_15",
+          "citation": "GVK m. 103 dilim 1 (<=190.000 TL -> %15)",
+          "live": true,
+          "witness": {
+            "annualTaxBaseTL": 0
+          },
+          "outcome": 15
+        },
+        {
+          "ruleId": "gvk_m103_b2_20",
+          "citation": "GVK m. 103 dilim 2 (190.001-400.000 TL -> %20)",
+          "live": true,
+          "witness": {
+            "annualTaxBaseTL": 190001
+          },
+          "outcome": 20
+        },
+        {
+          "ruleId": "gvk_m103_b3_27",
+          "citation": "GVK m. 103 dilim 3 (400.001-1.500.000 TL -> %27)",
+          "live": true,
+          "witness": {
+            "annualTaxBaseTL": 400001
+          },
+          "outcome": 27
+        },
+        {
+          "ruleId": "gvk_m103_b4_35",
+          "citation": "GVK m. 103 dilim 4 (1.500.001-5.300.000 TL -> %35)",
+          "live": true,
+          "witness": {
+            "annualTaxBaseTL": 1500001
+          },
+          "outcome": 35
+        },
+        {
+          "ruleId": "gvk_m103_b5_40",
+          "citation": "GVK m. 103 dilim 5 (>5.300.000 TL -> %40)",
+          "live": true,
+          "witness": {
+            "annualTaxBaseTL": 5300001
+          },
+          "outcome": 40
+        }
+      ]
+    },
+    {
+      "groupId": "5237_tck_m31_age_bands",
+      "statute": "5237 sayili TCK m. 31 yas gruplari",
+      "leanModule": "TrLaw.Codes.Tck5237",
+      "ruleCount": 4,
+      "beatsCount": 0,
+      "gapCheck": "UNSAT_NO_GAP",
+      "gapWitness": null,
+      "priorityCycleCheck": "UNSAT_NO_CYCLE",
+      "priorityCycleWitness": null,
+      "activeBeatsCycles": [],
+      "conflictPairCount": 0,
+      "conflicts": [],
+      "deadRuleCount": 0,
+      "deadRuleIds": [],
+      "rules": [
+        {
+          "ruleId": "tck_m31_1_under12",
+          "citation": "TCK m. 31/1 (<12 yas: ceza sorumlulugu yok)",
+          "live": true,
+          "witness": {
+            "ageAtOffense": 0
+          },
+          "outcome": 0
+        },
+        {
+          "ruleId": "tck_m31_2_12_14",
+          "citation": "TCK m. 31/2 (12-14 yas: 1/2 indirim)",
+          "live": true,
+          "witness": {
+            "ageAtOffense": 12
+          },
+          "outcome": 50
+        },
+        {
+          "ruleId": "tck_m31_3_15_17",
+          "citation": "TCK m. 31/3 (15-17 yas: 1/3 indirim)",
+          "live": true,
+          "witness": {
+            "ageAtOffense": 15
+          },
+          "outcome": 33
+        },
+        {
+          "ruleId": "tck_adult_18plus",
+          "citation": "TCK genel rejim (>=18 yas: yas indirimi yok)",
+          "live": true,
+          "witness": {
+            "ageAtOffense": 18
+          },
+          "outcome": 100
+        }
+      ]
+    },
+    {
+      "groupId": "6098_tbk_m344_rent_cap_windows",
+      "statute": "6098 sayili TBK m. 344/1 + Gecici m. 1 (7409/4) + Gecici m. 2 (7456/23)",
+      "leanModule": "TrLaw.RuleGroupAudit",
+      "ruleCount": 3,
+      "beatsCount": 2,
+      "gapCheck": "UNSAT_NO_GAP",
+      "gapWitness": null,
+      "priorityCycleCheck": "UNSAT_NO_CYCLE",
+      "priorityCycleWitness": null,
+      "activeBeatsCycles": [],
+      "conflictPairCount": 0,
+      "conflicts": [],
+      "deadRuleCount": 0,
+      "deadRuleIds": [],
+      "rules": [
+        {
+          "ruleId": "tbk_6098_m344_1_tufe",
+          "citation": "6098 TBK m. 344/1 (TUFE 12 aylik ort.)",
+          "live": true,
+          "witness": {
+            "renewalYear": 2013,
+            "renewalMonth": 1,
+            "renewalDay": 1,
+            "isResidential": false,
+            "tufe12mAvgBps": 0
+          },
+          "outcome": 0
+        },
+        {
+          "ruleId": "tbk_6098_gecici1_7409_cap25",
+          "citation": "6098 TBK Gecici m. 1 (11.06.2022-01.07.2023)",
+          "live": true,
+          "witness": {
+            "renewalYear": 2023,
+            "renewalMonth": 1,
+            "renewalDay": 1,
+            "isResidential": true,
+            "tufe12mAvgBps": 0
+          },
+          "outcome": 0
+        },
+        {
+          "ruleId": "tbk_6098_gecici2_7456_cap25",
+          "citation": "6098 TBK Gecici m. 2 (02.07.2023-01.07.2024)",
+          "live": true,
+          "witness": {
+            "renewalYear": 2024,
+            "renewalMonth": 1,
+            "renewalDay": 1,
+            "isResidential": true,
+            "tufe12mAvgBps": 0
+          },
+          "outcome": 0
+        }
+      ]
+    },
+    {
+      "groupId": "5510_7438_eyt_cohorts",
+      "statute": "5510 s.K. Gecici m. 95 (7438/1) + m. 28 + 506 Gecici m. 81",
+      "leanModule": "TrLaw.CohortCharacterization",
+      "ruleCount": 4,
+      "beatsCount": 0,
+      "gapCheck": "UNSAT_NO_GAP",
+      "gapWitness": null,
+      "priorityCycleCheck": "UNSAT_NO_CYCLE",
+      "priorityCycleWitness": null,
+      "activeBeatsCycles": [],
+      "conflictPairCount": 0,
+      "conflicts": [],
+      "deadRuleCount": 0,
+      "deadRuleIds": [],
+      "rules": [
+        {
+          "ruleId": "eyt_pre_19990909",
+          "citation": "7438 s.K. Gecici m. 95 (<=08.09.1999: yas sarti yok)",
+          "live": true,
+          "witness": {
+            "firstInsuredYear": 1970,
+            "firstInsuredMonth": 1,
+            "firstInsuredDay": 1,
+            "premiumFulfillmentYear": 2023
+          },
+          "outcome": 0
+        },
+        {
+          "ruleId": "post4447_1999_2008",
+          "citation": "4447 s.K. rejimi (09.09.1999-30.04.2008: 58/60 yas)",
+          "live": true,
+          "witness": {
+            "firstInsuredYear": 2000,
+            "firstInsuredMonth": 1,
+            "firstInsuredDay": 1,
+            "premiumFulfillmentYear": 2023
+          },
+          "outcome": 1
+        },
+        {
+          "ruleId": "law5510_pre2036",
+          "citation": "5510 s.K. m. 28 (>=01.05.2008, prim<=2035: 58/60 yas)",
+          "live": true,
+          "witness": {
+            "firstInsuredYear": 2009,
+            "firstInsuredMonth": 1,
+            "firstInsuredDay": 1,
+            "premiumFulfillmentYear": 2023
+          },
+          "outcome": 2
+        },
+        {
+          "ruleId": "law5510_2036_gradual",
+          "citation": "5510 s.K. m. 28/2 (>=01.05.2008, prim>=2036: kademeli 59-65 yas)",
+          "live": true,
+          "witness": {
+            "firstInsuredYear": 2009,
+            "firstInsuredMonth": 1,
+            "firstInsuredDay": 1,
+            "premiumFulfillmentYear": 2036
+          },
+          "outcome": 3
+        }
+      ]
+    }
+  ],
+  "mutationProbes": [
+    {
+      "probeId": "MUT-GAP-TBK-344",
+      "expectedDefect": "gap",
+      "detected": true,
+      "witness": {
+        "renewalYear": 2023,
+        "renewalMonth": 7,
+        "renewalDay": 2
+      }
+    },
+    {
+      "probeId": "MUT-CONFLICT-4857-M53",
+      "expectedDefect": "conflict",
+      "detected": true,
+      "witness": {
+        "ruleA": "m53_base",
+        "ruleB": "m53_age_floor",
+        "outcomeA": 14,
+        "outcomeB": 20,
+        "witness": {
+          "tenureYears": 1,
+          "age": 14
+        }
+      }
+    },
+    {
+      "probeId": "MUT-DEAD-GVK-103",
+      "expectedDefect": "dead_rule",
+      "detected": true,
+      "deadRuleIds": [
+        "shadowed"
+      ]
+    },
+    {
+      "probeId": "MUT-CYCLE-TBK",
+      "expectedDefect": "priority_cycle",
+      "detected": true,
+      "witness": {
+        "x": 10
+      }
+    },
+    {
+      "probeId": "MUT-PARTIAL-CYCLE-WITH-WINNER",
+      "expectedDefect": "partial_priority_cycle",
+      "detected": true,
+      "witness": {
+        "x": 10
+      },
+      "activeBeatsCycles": [
+        {
+          "cycleRuleIds": [
+            "a",
+            "b"
+          ],
+          "witness": {
+            "x": 10
+          }
+        }
+      ]
+    },
+    {
+      "probeId": "MUT-DUPLICATE-RULE-ID",
+      "expectedDefect": "duplicate_rule_id_rejected",
+      "detected": true
+    }
+  ]
+}

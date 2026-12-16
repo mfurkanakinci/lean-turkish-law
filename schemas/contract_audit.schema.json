@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mfurkanakinci/lean-turkish-law/schemas/contract_audit.schema.json",
+  "title": "Turkish Mandatory-Statute Contract Pre-Audit Request",
+  "description": "Strict fail-closed input schema aligned 1:1 with `lake exe trlaw audit-contract --stdin` (TrLaw.ContractAudit). Rejects unknown fields, non-integer numbers, missing conditional prerequisites, and invalid/pre-2012-07-01 lease dates.",
+  "type": "object",
+  "oneOf": [
+    {
+      "properties": {
+        "domain": { "const": "lease_tbk" },
+        "renewalDate": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:2012-(?:(?:0[78]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:09|11)-(?:0[1-9]|[12][0-9]|30))|(?:201[3-9]|20[2-9][0-9]|21[0-9]{2}|2200)-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:20(?:16|20|24|28|32|36|40|44|48|52|56|60|64|68|72|76|80|84|88|92|96)|21(?:04|08|12|16|20|24|28|32|36|40|44|48|52|56|60|64|68|72|76|80|84|88|92|96))-02-29)$",
+          "description": "Strict valid Gregorian calendar date YYYY-MM-DD in 2012-07-01..2200-12-31 (6098 TBK m. 648 effective date, exact days-in-month and leap-year validation enforced directly in both regex and Lean CLI)."
+        },
+        "isResidential": { "type": "boolean" },
+        "isFiveYearDetermination": { "type": "boolean" },
+        "monthlyRentKurus": { "type": "integer", "minimum": 1 },
+        "depositKurus": { "type": "integer", "minimum": 0 },
+        "proposedIncreaseBps": { "type": "integer", "minimum": 0 },
+        "tufe12mAvgBps": { "type": "integer", "minimum": 0 },
+        "hasLatePenaltyClause": { "type": "boolean" },
+        "hasAccelerationClause": { "type": "boolean" },
+        "hasExtraPaymentObligation": { "type": "boolean" }
+      },
+      "required": [
+        "domain",
+        "renewalDate",
+        "isResidential",
+        "monthlyRentKurus",
+        "depositKurus",
+        "proposedIncreaseBps",
+        "tufe12mAvgBps"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "properties": {
+        "domain": { "const": "employment_4857_tbk" },
+        "isCollectiveBargaining": { "type": "boolean" },
+        "probationMonths": { "type": "integer", "minimum": 0 },
+        "tenureMonths": { "type": "integer", "minimum": 0 },
+        "contractNoticeWeeks": { "type": "integer", "minimum": 0 },
+        "annualOvertimeCapHours": { "type": "integer", "minimum": 0 },
+        "hasWorkerOvertimeConsent": { "type": "boolean" },
+        "isUndergroundMining": { "type": "boolean" },
+        "isEmergencyM42_43": { "type": "boolean" },
+        "workerAge": { "type": "integer", "minimum": 0 },
+        "waivesAnnualLeave": { "type": "boolean" },
+        "contractAnnualLeaveDays": { "type": "integer", "minimum": 0 },
+        "isSeasonalUnderOneYear": { "type": "boolean" },
+        "hasNonCompeteClause": { "type": "boolean" },
+        "ncWrittenForm": { "type": "boolean" },
+        "ncWorkerHasCapacity": { "type": "boolean" },
+        "ncProtectedInfoAndRisk": { "type": "boolean" },
+        "ncDurationMonths": { "type": "integer", "minimum": 0 },
+        "ncHasSpecialCircumstances": { "type": "boolean" },
+        "ncUnreasonableScope": { "type": "boolean" }
+      },
+      "required": [
+        "domain",
+        "probationMonths",
+        "tenureMonths",
+        "contractNoticeWeeks",
+        "annualOvertimeCapHours",
+        "workerAge",
+        "contractAnnualLeaveDays"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "annualOvertimeCapHours": { "minimum": 1 },
+              "isEmergencyM42_43": { "const": false }
+            },
+            "required": ["annualOvertimeCapHours"]
+          },
+          "then": {
+            "required": ["hasWorkerOvertimeConsent"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "hasNonCompeteClause": { "const": true }
+            },
+            "required": ["hasNonCompeteClause"]
+          },
+          "then": {
+            "required": [
+              "ncWrittenForm",
+              "ncWorkerHasCapacity",
+              "ncProtectedInfoAndRisk",
+              "ncDurationMonths"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    {
+      "properties": {
+        "domain": { "const": "interest_tbk_ttk" },
+        "isCommercialBusiness": { "type": "boolean" },
+        "legalBaseInterestBps": { "type": "integer", "minimum": 0 },
+        "contractBaseInterestBps": { "type": "integer", "minimum": 0 },
+        "legalDefaultInterestBps": { "type": "integer", "minimum": 0 },
+        "contractDefaultInterestBps": { "type": "integer", "minimum": 0 }
+      },
+      "required": [
+        "domain",
+        "isCommercialBusiness",
+        "legalBaseInterestBps",
+        "contractBaseInterestBps",
+        "legalDefaultInterestBps",
+        "contractDefaultInterestBps"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "properties": {
+        "domain": { "const": "kvkk_consent" },
+        "isSpecialCategoryData": { "type": "boolean" },
+        "hasNonConsentStatutoryBasis": { "type": "boolean" },
+        "hasConsentClause": { "type": "boolean" },
+        "isSpecificTopic": { "type": "boolean" },
+        "isInformed": { "type": "boolean" },
+        "isFreelyGiven": { "type": "boolean" },
+        "isBundledAsMandatoryCondition": { "type": "boolean" }
+      },
+      "required": [
+        "domain",
+        "hasConsentClause"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": { "hasConsentClause": { "const": true } },
+            "required": ["hasConsentClause"]
+          },
+          "then": {
+            "required": [
+              "isSpecificTopic",
+              "isInformed",
+              "isFreelyGiven",
+              "isBundledAsMandatoryCondition"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

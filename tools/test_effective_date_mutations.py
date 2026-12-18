@@ -955,6 +955,51 @@ class EffectiveDateShiftMutationTests(unittest.TestCase):
             self.assertEqual(resp_c_old["result"]["classification"], "unchanged")
             self.assertEqual(resp_c_new["result"]["classification"], "unchanged")
 
+    def test_09_shared_boundary_inclusive_inforce_vs_strict_waiting_period(self) -> None:
+        """Ayni tarih (2020-07-28) hem dahil yururluk baslangici (`d >= T`, 7251 m. 7) hem
+        varsayimsal bir bekleme suresinin son gunu (`d > T`, sure ancak ertesi gun dolar)
+        oldugunda iki kosul tam olarak 2020-07-28 gununde ayrisir.
+
+        - 2020-07-27: 7251 m. 7 yururlukte=False (`sat`), bekleme doldu=False
+        - 2020-07-28: 7251 m. 7 yururlukte=True (`viol`), bekleme doldu=False
+        - 2020-07-29: 7251 m. 7 yururlukte=True (`viol`), bekleme doldu=True
+        """
+        boundary = date(2020, 7, 28)
+        matrix = [
+            (date(2020, 7, 27), False, False, "sat"),
+            (date(2020, 7, 28), True, False, "viol"),
+            (date(2020, 7, 29), True, True, "viol"),
+        ]
+        for query_d, exp_in_force, exp_waiting_elapsed, exp_verdict in matrix:
+            # 1. Gercek Lean 4 ikilisi: 7251 m. 7 dahil yururluk siniri (`d >= 2020-07-28`)
+            q = {
+                "regime": "hmk_109_4_law7589",
+                "reading": "separateStatutoryRights",
+                "filingForm": "unquantifiedM107",
+                "actionKind": "m107_2Quantification",
+                "filingDate": "2020-06-01",
+                "actDate": query_d.isoformat(),
+                "evaluationDate": query_d.isoformat(),
+                "actCompletedBefore7589Cutoff": "yes",
+                "claimBecameDeterminable": "yes",
+                "withinJudicialPeriod": "no",
+            }
+            rc, resp = run_trlaw_json("temporal-diff", q)
+            self.assertEqual(rc, 0, f"{query_d}: {resp}")
+            got_verdict = resp["result"]["applicable"]["verdictStatus"]
+            self.assertEqual(got_verdict, exp_verdict, f"{query_d}: {resp}")
+
+            # 2. Dahil yururluk (`>=`) vs kesin sonrasi bekleme suresi tamamlanmasi (`>`)
+            in_force = query_d >= boundary
+            waiting_elapsed = query_d > boundary
+            self.assertEqual(in_force, exp_in_force)
+            self.assertEqual(waiting_elapsed, exp_waiting_elapsed)
+            self.assertEqual(got_verdict == "viol", in_force)
+
+            # 3. Yanlislikla iki kosulda da ayni karsilastirma kullanilirsa hata tam 2020-07-28'de cikar
+            conflated_mismatch = (in_force != waiting_elapsed)
+            self.assertEqual(conflated_mismatch, query_d == boundary)
+
 
 def build_summary_report() -> dict[str, Any]:
     """Baslica sentetik +/-1 gun mutasyon senaryolarinin ozet JSON ciktisini uretir."""

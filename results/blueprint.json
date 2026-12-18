@@ -1,5 +1,5 @@
 {
-  "generatedDate": "2026-12-17",
+  "generatedDate": "2026-12-18",
   "leanVersion": "4.36.0",
   "mathlibFree": true,
   "summary": {
@@ -7,9 +7,9 @@
     "provedNodes": 40,
     "totalLeanModulesMapped": 51,
     "moduleCoveragePercent": 100.0,
-    "totalPublicTheorems": 1769,
-    "axiomCleanTheorems": 1769,
-    "verifiedKeyTheorems": 149,
+    "totalPublicTheorems": 1772,
+    "axiomCleanTheorems": 1772,
+    "verifiedKeyTheorems": 151,
     "totalNegativeControlsMapped": 71,
     "negativeControlCoveragePercent": 100.0,
     "totalStatuteAnchors": 158,
@@ -18,7 +18,7 @@
       "L1": {
         "nodes": 11,
         "modules": 20,
-        "theorems": 274,
+        "theorems": 277,
         "negativeControls": 19
       },
       "L2": {
@@ -370,10 +370,10 @@
         "TrLaw.TemporalDiff",
         "TrLaw.TemporalWitnesses"
       ],
-      "theoremCount": 74,
-      "universalCount": 36,
+      "theoremCount": 77,
+      "universalCount": 38,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 38,
+      "concreteDecideCount": 39,
       "exampleCount": 0,
       "readingSpaceSize": null,
       "keyTheorems": [
@@ -388,6 +388,18 @@
           "theorem": "classifyTriple_divergent_requires_app_diff",
           "fullName": "TrLaw.TemporalDiff.classifyTriple_divergent_requires_app_diff",
           "typeSha256": "fdfba54a53a1bc51676f6463444d1d7fe5a64cf2d374f9673d833e6f4c1cec8a"
+        },
+        {
+          "module": "TrLaw.TemporalDiff",
+          "theorem": "shared_boundary_inForce_vs_waitingElapsed_separation",
+          "fullName": "TrLaw.TemporalDiff.shared_boundary_inForce_vs_waitingElapsed_separation",
+          "typeSha256": "95aaf45faed1d4ae0b5c5a17fe6f74d858499dcabb4f14e1f520016e1579709d"
+        },
+        {
+          "module": "TrLaw.TemporalDiff",
+          "theorem": "waitingElapsed_implies_inForce_same_boundary",
+          "fullName": "TrLaw.TemporalDiff.waitingElapsed_implies_inForce_same_boundary",
+          "typeSha256": "657f306d193209e41639ebb402ea3ad5220f0c2c8acb98a6337eb55171549b4c"
         },
         {
           "module": "TrLaw.TemporalDiff",

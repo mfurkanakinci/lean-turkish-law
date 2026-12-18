@@ -313,6 +313,8 @@ BLUEPRINT_NODES: list[dict[str, Any]] = [
         "keyTheorems": [
             ("TrLaw.TemporalDiff", "classifyTriple_protected_requires_diff"),
             ("TrLaw.TemporalDiff", "classifyTriple_divergent_requires_app_diff"),
+            ("TrLaw.TemporalDiff", "shared_boundary_inForce_vs_waitingElapsed_separation"),
+            ("TrLaw.TemporalDiff", "waitingElapsed_implies_inForce_same_boundary"),
             ("TrLaw.TemporalDiff", "hmk7589_separated_recordingDate_invariant"),
             ("TrLaw.TemporalDiff", "hmk7589_filingDate_crossing_flips_applicability"),
             ("TrLaw.TemporalDiff", "hmk7589_applicability_and_substantive_strictly_orthogonal"),

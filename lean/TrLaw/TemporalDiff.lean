@@ -52,6 +52,46 @@ def diffDateKey (d : SimpleDate) : Nat :=
 def diffDateLe (a b : SimpleDate) : Bool :=
   diffDateKey a ≤ diffDateKey b
 
+/-- Kesin kronolojik oncelik (`a < b`, yani `a` gunu bitip ertesi gun veya sonrasi). -/
+def diffDateLt (a b : SimpleDate) : Bool :=
+  diffDateKey a < diffDateKey b
+
+/-- Dahil yururluk kosulu (`effectiveDate <= queryDate`): hukum yururluk gunu `T`'de yururluktedir. -/
+def isInForceInclusive (effectiveDate queryDate : SimpleDate) : Bool :=
+  diffDateLe effectiveDate queryDate
+
+/-- Kesin sonrası bekleme suresi tamamlanma kosulu (`waitingEndDate < queryDate`):
+    bekleme suresinin son gunu `T`'de sure henuz dolmamistir; `T + 1` gununden itibaren dolmustur. -/
+def isWaitingPeriodElapsedStrict (waitingEndDate queryDate : SimpleDate) : Bool :=
+  diffDateLt waitingEndDate queryDate
+
+/-- Ayni sinir tarihi `t` hem dahil yururluk baslangici hem bekleme suresinin son gunu
+    oldugunda `t` gununde iki kosul birbirinden kesin bicimde ayrilir (`true` vs `false`). -/
+theorem shared_boundary_inForce_vs_waitingElapsed_separation (t : SimpleDate) :
+    isInForceInclusive t t = true ∧ isWaitingPeriodElapsedStrict t t = false := by
+  unfold isInForceInclusive isWaitingPeriodElapsedStrict diffDateLe diffDateLt
+  simp
+
+/-- Ayni sinir tarihine gore bekleme suresinin dolmus olmasi (`d > t`), dahil yururluk
+    kosulunu (`d >= t`) evrensel olarak icerir. -/
+theorem waitingElapsed_implies_inForce_same_boundary (t d : SimpleDate)
+    (hElapsed : isWaitingPeriodElapsedStrict t d = true) :
+    isInForceInclusive t d = true := by
+  unfold isInForceInclusive isWaitingPeriodElapsedStrict diffDateLe diffDateLt at *
+  simp only [decide_eq_true_eq] at *
+  omega
+
+/-- 28 Temmuz 2020 (7251 s.K. m. 7 yururlugu) ortak sinirinda uc gunluk ayrisma tanigi:
+    - 2020-07-27: yururlukte=false, bekleme doldu=false
+    - 2020-07-28: yururlukte=true,  bekleme doldu=false
+    - 2020-07-29: yururlukte=true,  bekleme doldu=true -/
+theorem shared_boundary_2020_07_28_three_day_separation :
+    let t : SimpleDate := ⟨2020, 7, 28⟩
+    isInForceInclusive t ⟨2020, 7, 27⟩ = false ∧ isWaitingPeriodElapsedStrict t ⟨2020, 7, 27⟩ = false ∧
+    isInForceInclusive t ⟨2020, 7, 28⟩ = true  ∧ isWaitingPeriodElapsedStrict t ⟨2020, 7, 28⟩ = false ∧
+    isInForceInclusive t ⟨2020, 7, 29⟩ = true  ∧ isWaitingPeriodElapsedStrict t ⟨2020, 7, 29⟩ = true := by
+  decide
+
 /-- Uc-sonuclu zamansal fark siniflandirmasi:
     - `unchanged`: eski, yeni ve uygulanabilir sonuc ucunun tamaminda esittir (`old == new ∧ applicable == old`).
     - `transitionalDivergent`: eski ve yeni rejim esit gorunse dahi ozel gecis hukmu nedeniyle

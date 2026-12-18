@@ -159,6 +159,10 @@ jobs:
         run: |
           python3 tools/verify_contract_audit.py --check
 
+      - name: Verify schema-validated MCP & CLI normative proposal staging queue (8 valid + dedup, 16 fail-closed + MCP stdio)
+        run: |
+          python3 tools/verify_proposals.py --check
+
       - name: Validate root formalisation.json manifest (STANDARDS.md Section 1, 16/16 RG 64-hex SHA-256 & metrics parity)
         run: |
           python3 tools/verify_formalisation.py --check

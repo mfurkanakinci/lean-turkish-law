@@ -14,8 +14,9 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, resolve, sep } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import {
@@ -214,10 +215,146 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: 'trlaw_validate_proposal',
+    description:
+      'Norm catismasi, zimni istisna, yetki dayanagi ve karsilastirmali islevsel esdegerlik aday kayitlarini schemas/proposal.schema.json kurallarina, Kelsen kademe sirasina ve yerel mevzuat dizinine gore diske yazmadan dogrular.',
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: [
+        'proposalKind',
+        'asOfDate',
+        'sourceProvision',
+        'targetProvision',
+        'sourceExcerpt',
+        'confidence',
+        'rationale',
+      ],
+      properties: {
+        proposalKind: {
+          type: 'string',
+          enum: ['norm_conflict', 'implicit_exception', 'enabling_basis', 'functional_equivalence'],
+          description: 'Aday iliski turu.',
+        },
+        asOfDate: {
+          type: 'string',
+          description: 'YYYY-MM-DD biciminde degerlendirme tarihi (1920-01-01..2100-12-31).',
+        },
+        sourceProvision: {
+          type: 'object',
+          description: 'Kaynak hukum kimligi (jurisdiction, instrumentType, instrumentNumber, article, opsiyonel paragraph/clause/title).',
+        },
+        targetProvision: {
+          type: 'object',
+          description: 'Hedef hukum kimligi (jurisdiction, instrumentType, instrumentNumber, article, opsiyonel paragraph/clause/title).',
+        },
+        conflictCriterion: {
+          type: 'string',
+          enum: [
+            'lex_superior',
+            'lex_specialis',
+            'lex_posterior',
+            'ay_m90_5_fundamental_rights',
+            'ay_m104_17_statute_over_cbk',
+            'unresolved_open_texture',
+          ],
+          description: 'Yalniz proposalKind=norm_conflict icin zorunlu catisma cozum ilkesi.',
+        },
+        sourceExcerpt: {
+          type: 'string',
+          description: 'Kaynak hukmun dogrudan metin alintisi (12-2000 karakter).',
+        },
+        targetExcerpt: {
+          type: 'string',
+          description: 'Opsiyonel hedef hukum dogrudan metin alintisi (12-2000 karakter).',
+        },
+        confidence: {
+          type: 'string',
+          enum: ['high', 'medium', 'exploratory'],
+        },
+        rationale: {
+          type: 'string',
+          description: 'Hukuki gerekce ve inceleme notu (15-3000 karakter).',
+        },
+      },
+    },
+  },
+  {
+    name: 'trlaw_stage_proposal',
+    description:
+      'Sema ve Kelsen kademe dogrulamasindan gecen norm iliskisi adayini dogrudan veri tabanina yazmadan proposals/ inceleme kuyruguna reviewStatus=pending_human_review ile kaydeder (icerik SHA-256 ile tekillestirir).',
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      required: [
+        'proposalKind',
+        'asOfDate',
+        'sourceProvision',
+        'targetProvision',
+        'sourceExcerpt',
+        'confidence',
+        'rationale',
+      ],
+      properties: {
+        proposalKind: {
+          type: 'string',
+          enum: ['norm_conflict', 'implicit_exception', 'enabling_basis', 'functional_equivalence'],
+        },
+        asOfDate: { type: 'string', description: 'YYYY-MM-DD biciminde degerlendirme tarihi.' },
+        sourceProvision: { type: 'object' },
+        targetProvision: { type: 'object' },
+        conflictCriterion: {
+          type: 'string',
+          enum: [
+            'lex_superior',
+            'lex_specialis',
+            'lex_posterior',
+            'ay_m90_5_fundamental_rights',
+            'ay_m104_17_statute_over_cbk',
+            'unresolved_open_texture',
+          ],
+        },
+        sourceExcerpt: { type: 'string' },
+        targetExcerpt: { type: 'string' },
+        confidence: { type: 'string', enum: ['high', 'medium', 'exploratory'] },
+        rationale: { type: 'string' },
+      },
+    },
+  },
+  {
+    name: 'trlaw_list_proposals',
+    description:
+      'proposals/ inceleme kuyrugunda bekleyen aday norm iliskilerini listeler ve tur, hukuk duzeni veya mevzuat numarasina gore filtreler.',
+    inputSchema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        proposalKind: {
+          type: 'string',
+          enum: ['norm_conflict', 'implicit_exception', 'enabling_basis', 'functional_equivalence'],
+        },
+        jurisdiction: {
+          type: 'string',
+          enum: ['TR', 'ECHR', 'EU', 'UN_ICCPR', 'COE'],
+        },
+        instrumentNumber: {
+          type: 'string',
+          description: 'Kaynak veya hedef mevzuat numarasi filtresi (orn. 4857, 2709, ECHR).',
+        },
+        limit: {
+          type: 'integer',
+          description: 'Dondurulecek azami kayit sayisi (1-200, varsayilan 50).',
+        },
+      },
+    },
+  },
 ];
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
-const LEAN_TRLAW_BIN = resolve(SCRIPT_DIR, '../lean/.lake/build/bin/trlaw');
+const REPO_ROOT = resolve(SCRIPT_DIR, '..');
+const LEAN_TRLAW_BIN = resolve(REPO_ROOT, 'lean/.lake/build/bin/trlaw');
+const DEFAULT_PROPOSALS_DIR = resolve(REPO_ROOT, 'proposals');
 
 function isValidIsoCalendarDate(raw) {
   if (typeof raw !== 'string') return false;
@@ -230,6 +367,698 @@ function isValidIsoCalendarDate(raw) {
   const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
   const dim = [0, 31, isLeap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month];
   return day <= dim;
+}
+
+const PROPOSAL_KINDS = new Set([
+  'norm_conflict',
+  'implicit_exception',
+  'enabling_basis',
+  'functional_equivalence',
+]);
+const PROPOSAL_JURISDICTIONS = new Set(['TR', 'ECHR', 'EU', 'UN_ICCPR', 'COE']);
+const PROPOSAL_INSTRUMENT_TYPES = new Set([
+  'anayasa',
+  'kanun',
+  'khk',
+  'cbk',
+  'tuzuk',
+  'yonetmelik',
+  'teblig',
+  'treaty',
+  'supranational_act',
+]);
+const CONFLICT_CRITERIA = new Set([
+  'lex_superior',
+  'lex_specialis',
+  'lex_posterior',
+  'ay_m90_5_fundamental_rights',
+  'ay_m104_17_statute_over_cbk',
+  'unresolved_open_texture',
+]);
+const PROPOSAL_CONFIDENCE = new Set(['high', 'medium', 'exploratory']);
+const KELSEN_TIER_RANK = {
+  teblig: 1,
+  yonetmelik: 2,
+  tuzuk: 3,
+  cbk: 4,
+  kanun: 5,
+  khk: 5,
+  anayasa: 6,
+  treaty: 6,
+  supranational_act: 6,
+};
+
+const PROPOSAL_TOP_KEYS = new Set([
+  'proposalKind',
+  'asOfDate',
+  'sourceProvision',
+  'targetProvision',
+  'conflictCriterion',
+  'sourceExcerpt',
+  'targetExcerpt',
+  'confidence',
+  'rationale',
+]);
+const PROVISION_REF_KEYS = new Set([
+  'jurisdiction',
+  'instrumentType',
+  'instrumentNumber',
+  'article',
+  'paragraph',
+  'clause',
+  'title',
+]);
+
+let cachedCorpusInstruments = null;
+
+function stripLeadingPrefix(rawId) {
+  return String(rawId)
+    .trim()
+    .replace(/^t[0-9]+-/i, '')
+    .toLowerCase();
+}
+
+function loadKnownCorpusInstruments() {
+  if (cachedCorpusInstruments !== null) return cachedCorpusInstruments;
+  const known = new Set();
+  let indexed = false;
+
+  const addLawKey = (rawKey, defaultType = 'kanun') => {
+    if (!rawKey) return;
+    const clean = stripLeadingPrefix(rawKey);
+    if (clean === '2709') {
+      known.add('TR:anayasa:2709');
+      known.add('TR:kanun:2709');
+    } else if (clean.startsWith('cbk-')) {
+      const num = clean.slice(4);
+      known.add(`TR:cbk:${num}`);
+      known.add(`TR:cbk:${clean}`);
+    } else if (clean.startsWith('khk-')) {
+      const num = clean.slice(4);
+      known.add(`TR:khk:${num}`);
+      known.add(`TR:khk:${clean}`);
+    } else if (clean.startsWith('yon-') || clean.startsWith('yon:')) {
+      const num = clean.slice(4);
+      known.add(`TR:yonetmelik:${num}`);
+      known.add(`TR:yonetmelik:yon-${num}`);
+    } else {
+      known.add(`TR:${defaultType}:${clean}`);
+    }
+  };
+
+  const resultsDir = existsSync(resolve(REPO_ROOT, 'results'))
+    ? resolve(REPO_ROOT, 'results')
+    : resolve(REPO_ROOT, 'out');
+  const anchorsPath = resolve(resultsDir, 'statute_anchors.json');
+  if (existsSync(anchorsPath)) {
+    try {
+      const doc = JSON.parse(readFileSync(anchorsPath, 'utf8'));
+      indexed = true;
+      for (const a of doc.anchors ?? doc.items ?? []) {
+        const law = String(a.law ?? '').trim();
+        const st = String(a.sourceType ?? 'primary_statute');
+        if (st === 'international_treaty') {
+          if (law.toUpperCase() === 'ECHR') known.add('ECHR:treaty:echr');
+          if (law.toUpperCase() === 'ICCPR') known.add('UN_ICCPR:treaty:iccpr');
+        } else if (st === 'secondary_regulation') {
+          addLawKey(law, 'yonetmelik');
+        } else {
+          addLawKey(law, 'kanun');
+        }
+      }
+    } catch {
+      // Fall through cleanly if optional file is malformed
+    }
+  }
+
+  for (const [relFile, extractFn] of [
+    [
+      resolve(resultsDir, 'secondary_dayanak_audit.json'),
+      (doc) => [
+        ...(doc.topEnablingPrimaryLaws ?? []).map((x) => x.lawNumber),
+        ...(doc.topEnablingPrimaryArticles ?? []).map((x) => x.lawNumber),
+      ],
+    ],
+    [
+      resolve(resultsDir, 'fault_triage_and_age.json'),
+      (doc) =>
+        (doc.records ?? []).flatMap((r) => [
+          String(r.sourceId ?? '').split(':')[0],
+          String(r.targetId ?? '').split(':')[0],
+        ]),
+    ],
+    [
+      resolve(resultsDir, 'verified_cases_primary.json'),
+      (doc) => (doc.cases ?? doc.verified20 ?? []).flatMap((c) => [c.sourceLaw, c.targetLaw]),
+    ],
+    [
+      resolve(REPO_ROOT, 'public/data/linter-index.json'),
+      (doc) => Object.keys(doc.laws ?? {}),
+    ],
+  ]) {
+    const p = relFile;
+    if (existsSync(p)) {
+      try {
+        const doc = JSON.parse(readFileSync(p, 'utf8'));
+        indexed = true;
+        for (const k of extractFn(doc)) addLawKey(k);
+      } catch {
+        // Ignore optional index errors
+      }
+    }
+  }
+
+  cachedCorpusInstruments = { indexed, known };
+  return cachedCorpusInstruments;
+}
+
+function canonicalJson(val) {
+  if (val === null || typeof val !== 'object') return JSON.stringify(val);
+  if (Array.isArray(val)) return `[${val.map(canonicalJson).join(',')}]`;
+  const keys = Object.keys(val).sort();
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(val[k])}`).join(',')}}`;
+}
+
+function hasControlChars(str) {
+  return /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(str);
+}
+
+function buildCanonicalProvisionId(prov) {
+  const num = prov.instrumentNumber.toLowerCase();
+  const artRaw = prov.article.trim().replace(/\s+/g, ' ');
+  const artLower = artRaw.toLowerCase();
+  let artSegment = `madde:${artLower}`;
+  if (artLower.startsWith('ek ')) {
+    artSegment = `ek:${artLower.slice(3).trim()}`;
+  } else if (artLower.startsWith('gecici ')) {
+    artSegment = `gecici:${artLower.slice(7).trim()}`;
+  }
+  const sub = [
+    prov.paragraph ? `f${prov.paragraph.toLowerCase()}` : '',
+    prov.clause ? `b${prov.clause.toLowerCase()}` : '',
+  ]
+    .filter(Boolean)
+    .join(':');
+  const suffix = sub ? `:${sub}` : '';
+  if (prov.jurisdiction === 'TR') {
+    const prefix =
+      prov.instrumentType === 'cbk' && !num.startsWith('cbk-')
+        ? `cbk-${num}`
+        : prov.instrumentType === 'khk' && !num.startsWith('khk-')
+          ? `khk-${num}`
+          : prov.instrumentType === 'yonetmelik' || prov.instrumentType === 'tuzuk' || prov.instrumentType === 'teblig'
+            ? `${prov.instrumentType}:${num}`
+            : num;
+    return `TR:${prefix}:${artSegment}${suffix}`;
+  }
+  return `${prov.jurisdiction}:${prov.instrumentType}:${num}:art:${artLower}${suffix}`;
+}
+
+function validateProvisionRef(raw, fieldName, errors) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    errors.push(`${fieldName}:expected_object`);
+    return null;
+  }
+  for (const k of Object.keys(raw)) {
+    if (!PROVISION_REF_KEYS.has(k)) {
+      errors.push(`${fieldName}:unknown_field:${k}`);
+    }
+  }
+  const { jurisdiction, instrumentType, instrumentNumber, article, paragraph, clause, title } = raw;
+  if (typeof jurisdiction !== 'string' || !PROPOSAL_JURISDICTIONS.has(jurisdiction)) {
+    errors.push(`${fieldName}.jurisdiction:invalid_enum:${String(jurisdiction)}`);
+  }
+  if (typeof instrumentType !== 'string' || !PROPOSAL_INSTRUMENT_TYPES.has(instrumentType)) {
+    errors.push(`${fieldName}.instrumentType:invalid_enum:${String(instrumentType)}`);
+  }
+  if (
+    typeof instrumentNumber !== 'string' ||
+    !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(instrumentNumber)
+  ) {
+    errors.push(`${fieldName}.instrumentNumber:invalid_pattern`);
+  }
+  if (
+    typeof article !== 'string' ||
+    article !== article.trim() ||
+    /\s{2,}/.test(article) ||
+    !/^[A-Za-z0-9][A-Za-z0-9/_ -]{0,39}$/.test(article)
+  ) {
+    errors.push(`${fieldName}.article:invalid_pattern`);
+  }
+  if (paragraph !== undefined) {
+    if (typeof paragraph !== 'string' || !/^[A-Za-z0-9/_-]{1,16}$/.test(paragraph)) {
+      errors.push(`${fieldName}.paragraph:invalid_pattern`);
+    }
+  }
+  if (clause !== undefined) {
+    if (typeof clause !== 'string' || !/^[A-Za-z0-9/_-]{1,16}$/.test(clause)) {
+      errors.push(`${fieldName}.clause:invalid_pattern`);
+    }
+  }
+  if (title !== undefined) {
+    if (
+      typeof title !== 'string' ||
+      hasControlChars(title) ||
+      title.trim().length < 2 ||
+      title.trim().length > 240
+    ) {
+      errors.push(`${fieldName}.title:invalid_length_or_chars`);
+    }
+  }
+
+  if (typeof jurisdiction === 'string' && typeof instrumentType === 'string') {
+    if (instrumentType === 'anayasa' && jurisdiction !== 'TR') {
+      errors.push(`${fieldName}:anayasa_requires_TR_jurisdiction`);
+    }
+    if (
+      jurisdiction !== 'TR' &&
+      instrumentType !== 'treaty' &&
+      instrumentType !== 'supranational_act'
+    ) {
+      errors.push(`${fieldName}:foreign_jurisdiction_requires_treaty_or_supranational_act`);
+    }
+  }
+
+  if (errors.some((e) => e.startsWith(`${fieldName}`))) {
+    return null;
+  }
+
+  const normalized = {
+    jurisdiction,
+    instrumentType,
+    instrumentNumber,
+    article,
+  };
+  if (paragraph !== undefined) normalized.paragraph = paragraph;
+  if (clause !== undefined) normalized.clause = clause;
+  if (title !== undefined) normalized.title = title.trim();
+  return normalized;
+}
+
+function validateProposalPayload(rawArgs) {
+  const errors = [];
+  if (!rawArgs || typeof rawArgs !== 'object' || Array.isArray(rawArgs)) {
+    return { valid: false, errors: ['payload:expected_json_object'] };
+  }
+
+  for (const k of Object.keys(rawArgs)) {
+    if (k === 'reviewStatus') {
+      errors.push('reviewStatus:caller_override_forbidden_always_pending_human_review');
+    } else if (!PROPOSAL_TOP_KEYS.has(k)) {
+      errors.push(`payload:unknown_field:${k}`);
+    }
+  }
+
+  const {
+    proposalKind,
+    asOfDate,
+    sourceProvision: rawSource,
+    targetProvision: rawTarget,
+    conflictCriterion,
+    sourceExcerpt,
+    targetExcerpt,
+    confidence,
+    rationale,
+  } = rawArgs;
+
+  if (typeof proposalKind !== 'string' || !PROPOSAL_KINDS.has(proposalKind)) {
+    errors.push(`proposalKind:invalid_enum:${String(proposalKind)}`);
+  }
+
+  if (!isValidIsoCalendarDate(asOfDate)) {
+    errors.push(`asOfDate:invalid_iso_calendar_date:${String(asOfDate)}`);
+  } else if (asOfDate < '1920-01-01' || asOfDate > '2100-12-31') {
+    errors.push(`asOfDate:out_of_supported_range:${asOfDate}`);
+  }
+
+  const sourceProvision = validateProvisionRef(rawSource, 'sourceProvision', errors);
+  const targetProvision = validateProvisionRef(rawTarget, 'targetProvision', errors);
+
+  if (proposalKind === 'norm_conflict') {
+    if (typeof conflictCriterion !== 'string' || !CONFLICT_CRITERIA.has(conflictCriterion)) {
+      errors.push(`conflictCriterion:required_valid_enum_for_norm_conflict:${String(conflictCriterion)}`);
+    } else if (sourceProvision && targetProvision) {
+      const types = new Set([sourceProvision.instrumentType, targetProvision.instrumentType]);
+      if (conflictCriterion === 'ay_m90_5_fundamental_rights') {
+        const hasTreaty = types.has('treaty');
+        const hasPrimaryLaw =
+          (sourceProvision.jurisdiction === 'TR' &&
+            (sourceProvision.instrumentType === 'kanun' || sourceProvision.instrumentType === 'khk')) ||
+          (targetProvision.jurisdiction === 'TR' &&
+            (targetProvision.instrumentType === 'kanun' || targetProvision.instrumentType === 'khk'));
+        if (!hasTreaty || !hasPrimaryLaw) {
+          errors.push('conflictCriterion:ay_m90_5_requires_treaty_and_TR_kanun_or_khk');
+        }
+      } else if (conflictCriterion === 'ay_m104_17_statute_over_cbk') {
+        const bothTr = sourceProvision.jurisdiction === 'TR' && targetProvision.jurisdiction === 'TR';
+        const hasCbk = types.has('cbk');
+        const hasLawOrConst = types.has('kanun') || types.has('anayasa');
+        if (!bothTr || !hasCbk || !hasLawOrConst) {
+          errors.push('conflictCriterion:ay_m104_17_requires_TR_cbk_and_TR_kanun_or_anayasa');
+        }
+      }
+    }
+  } else if (conflictCriterion !== undefined) {
+    errors.push('conflictCriterion:forbidden_unless_norm_conflict');
+  }
+
+  if (sourceProvision && targetProvision) {
+    const srcId = buildCanonicalProvisionId(sourceProvision);
+    const tgtId = buildCanonicalProvisionId(targetProvision);
+    if (srcId === tgtId) {
+      errors.push(`self_loop_forbidden:${srcId}`);
+    }
+
+    if (proposalKind === 'enabling_basis') {
+      if (sourceProvision.jurisdiction !== 'TR' || targetProvision.jurisdiction !== 'TR') {
+        errors.push('enabling_basis:requires_TR_jurisdiction_on_both_sides');
+      } else {
+        const srcRank = KELSEN_TIER_RANK[sourceProvision.instrumentType] ?? 0;
+        const tgtRank = KELSEN_TIER_RANK[targetProvision.instrumentType] ?? 0;
+        if (!(srcRank < tgtRank)) {
+          errors.push(
+            `enabling_basis:kelsen_tier_inversion:${sourceProvision.instrumentType}_cannot_derive_authority_from_${targetProvision.instrumentType}`,
+          );
+        }
+      }
+    }
+
+    if (proposalKind === 'functional_equivalence') {
+      const sameInstrument =
+        sourceProvision.jurisdiction === targetProvision.jurisdiction &&
+        sourceProvision.instrumentType === targetProvision.instrumentType &&
+        sourceProvision.instrumentNumber.toLowerCase() === targetProvision.instrumentNumber.toLowerCase();
+      if (sameInstrument) {
+        errors.push('functional_equivalence:requires_distinct_instruments_or_jurisdictions');
+      }
+    }
+  }
+
+  if (typeof sourceExcerpt !== 'string' || hasControlChars(sourceExcerpt)) {
+    errors.push('sourceExcerpt:expected_clean_string');
+  } else {
+    const trimmed = sourceExcerpt.trim();
+    if (trimmed.length < 12 || trimmed.length > 2000) {
+      errors.push(`sourceExcerpt:length_must_be_12_to_2000_got_${trimmed.length}`);
+    }
+  }
+
+  if (targetExcerpt !== undefined) {
+    if (typeof targetExcerpt !== 'string' || hasControlChars(targetExcerpt)) {
+      errors.push('targetExcerpt:expected_clean_string');
+    } else {
+      const trimmedTgt = targetExcerpt.trim();
+      if (trimmedTgt.length < 12 || trimmedTgt.length > 2000) {
+        errors.push(`targetExcerpt:length_must_be_12_to_2000_got_${trimmedTgt.length}`);
+      }
+    }
+  }
+
+  if (typeof confidence !== 'string' || !PROPOSAL_CONFIDENCE.has(confidence)) {
+    errors.push(`confidence:invalid_enum:${String(confidence)}`);
+  }
+
+  if (typeof rationale !== 'string' || hasControlChars(rationale)) {
+    errors.push('rationale:expected_clean_string');
+  } else {
+    const trimmedRat = rationale.trim();
+    if (trimmedRat.length < 15 || trimmedRat.length > 3000) {
+      errors.push(`rationale:length_must_be_15_to_3000_got_${trimmedRat.length}`);
+    }
+  }
+
+  if (errors.length > 0 || !sourceProvision || !targetProvision) {
+    return { valid: false, errors };
+  }
+
+  const cleanSourceExcerpt = sourceExcerpt.trim();
+  const cleanTargetExcerpt = targetExcerpt !== undefined ? targetExcerpt.trim() : undefined;
+  const cleanRationale = rationale.trim();
+
+  const hashBasis = {
+    asOfDate,
+    conflictCriterion: conflictCriterion ?? null,
+    proposalKind,
+    sourceExcerpt: cleanSourceExcerpt,
+    sourceProvision: {
+      article: sourceProvision.article.toLowerCase(),
+      clause: sourceProvision.clause ? sourceProvision.clause.toLowerCase() : null,
+      instrumentNumber: sourceProvision.instrumentNumber.toLowerCase(),
+      instrumentType: sourceProvision.instrumentType,
+      jurisdiction: sourceProvision.jurisdiction,
+      paragraph: sourceProvision.paragraph ? sourceProvision.paragraph.toLowerCase() : null,
+    },
+    targetProvision: {
+      article: targetProvision.article.toLowerCase(),
+      clause: targetProvision.clause ? targetProvision.clause.toLowerCase() : null,
+      instrumentNumber: targetProvision.instrumentNumber.toLowerCase(),
+      instrumentType: targetProvision.instrumentType,
+      jurisdiction: targetProvision.jurisdiction,
+      paragraph: targetProvision.paragraph ? targetProvision.paragraph.toLowerCase() : null,
+    },
+  };
+  const contentSha256 = createHash('sha256').update(canonicalJson(hashBasis), 'utf8').digest('hex');
+
+  const corpus = loadKnownCorpusInstruments();
+  const lookupInstrument = (prov) => {
+    const key = `${prov.jurisdiction}:${prov.instrumentType}:${stripLeadingPrefix(prov.instrumentNumber)}`;
+    if (corpus.known.has(key)) return true;
+    if (!corpus.indexed || prov.jurisdiction !== 'TR') return null;
+    if (
+      prov.instrumentType === 'yonetmelik' ||
+      prov.instrumentType === 'tuzuk' ||
+      prov.instrumentType === 'teblig' ||
+      prov.instrumentType === 'treaty'
+    ) {
+      return null;
+    }
+    return false;
+  };
+
+  const corpusCheck = {
+    corpusIndexed: corpus.indexed,
+    sourceInstrumentFound: lookupInstrument(sourceProvision),
+    targetInstrumentFound: lookupInstrument(targetProvision),
+    sourceCanonicalId: buildCanonicalProvisionId(sourceProvision),
+    targetCanonicalId: buildCanonicalProvisionId(targetProvision),
+  };
+
+  const normalizedInput = {
+    proposalKind,
+    asOfDate,
+    sourceProvision,
+    targetProvision,
+    ...(conflictCriterion !== undefined ? { conflictCriterion } : {}),
+    sourceExcerpt: cleanSourceExcerpt,
+    ...(cleanTargetExcerpt !== undefined ? { targetExcerpt: cleanTargetExcerpt } : {}),
+    confidence,
+    rationale: cleanRationale,
+  };
+
+  return {
+    valid: true,
+    errors: [],
+    contentSha256,
+    corpusCheck,
+    normalizedInput,
+  };
+}
+
+function resolveProposalsDir() {
+  const override = process.env.TRLAW_PROPOSALS_DIR;
+  if (override && override.trim()) {
+    const raw = override.trim();
+    if (hasControlChars(raw)) {
+      throw new Error('proposal_queue_error:invalid_proposals_dir_env');
+    }
+    return resolve(raw);
+  }
+  return DEFAULT_PROPOSALS_DIR;
+}
+
+function formatUtcTimestamp(now = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  const y = now.getUTCFullYear();
+  const m = pad(now.getUTCMonth() + 1);
+  const d = pad(now.getUTCDate());
+  const hh = pad(now.getUTCHours());
+  const mm = pad(now.getUTCMinutes());
+  const ss = pad(now.getUTCSeconds());
+  return {
+    isoUtc: `${y}-${m}-${d}T${hh}:${mm}:${ss}Z`,
+    compactUtc: `${y}${m}${d}T${hh}${mm}${ss}Z`,
+  };
+}
+
+function readStagedProposals(proposalsDir) {
+  if (!existsSync(proposalsDir)) return [];
+  const entries = readdirSync(proposalsDir).filter((f) => f.endsWith('.json') && !f.startsWith('.'));
+  const items = [];
+  for (const fname of entries) {
+    const full = resolve(proposalsDir, fname);
+    if (!full.startsWith(`${proposalsDir}${sep}`)) continue;
+    try {
+      if (!statSync(full).isFile()) continue;
+      const doc = JSON.parse(readFileSync(full, 'utf8'));
+      if (doc && typeof doc === 'object' && typeof doc.proposalId === 'string') {
+        items.push(doc);
+      }
+    } catch {
+      // Skip unreadable file
+    }
+  }
+  items.sort((a, b) => {
+    const c = String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? ''));
+    return c !== 0 ? c : String(b.proposalId).localeCompare(String(a.proposalId));
+  });
+  return items;
+}
+
+function stageProposalToQueue(rawArgs) {
+  const check = validateProposalPayload(rawArgs);
+  if (!check.valid) {
+    throw new Error(`proposal_validation_error:${check.errors.join(';')}`);
+  }
+  const proposalsDir = resolveProposalsDir();
+  mkdirSync(proposalsDir, { recursive: true });
+
+  const existingItems = readStagedProposals(proposalsDir);
+  const dup = existingItems.find((it) => it.contentSha256 === check.contentSha256);
+  if (dup) {
+    return {
+      status: 'ok',
+      staged: true,
+      deduplicated: true,
+      proposalId: dup.proposalId,
+      reviewStatus: 'pending_human_review',
+      contentSha256: dup.contentSha256,
+      fileName: `${dup.proposalId}.json`,
+      proposal: dup,
+    };
+  }
+
+  const { isoUtc, compactUtc } = formatUtcTimestamp();
+  const { normalizedInput } = check;
+  const proposalId = `prop-${normalizedInput.proposalKind}-${compactUtc}-${check.contentSha256.slice(0, 12)}`;
+  if (!/^prop-(norm_conflict|implicit_exception|enabling_basis|functional_equivalence)-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{12}$/.test(proposalId)) {
+    throw new Error('proposal_queue_error:generated_id_failed_pattern');
+  }
+
+  const outPath = resolve(proposalsDir, `${proposalId}.json`);
+  const tmpPath = resolve(proposalsDir, `.${proposalId}.${process.pid}.tmp`);
+  if (!outPath.startsWith(`${proposalsDir}${sep}`) || !tmpPath.startsWith(`${proposalsDir}${sep}`)) {
+    throw new Error('proposal_queue_error:path_escape_blocked');
+  }
+
+  const envelope = {
+    schemaVersion: '1.0.0',
+    proposalId,
+    proposalKind: normalizedInput.proposalKind,
+    reviewStatus: 'pending_human_review',
+    createdAt: isoUtc,
+    asOfDate: normalizedInput.asOfDate,
+    sourceProvision: normalizedInput.sourceProvision,
+    targetProvision: normalizedInput.targetProvision,
+    ...(normalizedInput.conflictCriterion !== undefined
+      ? { conflictCriterion: normalizedInput.conflictCriterion }
+      : {}),
+    sourceExcerpt: normalizedInput.sourceExcerpt,
+    ...(normalizedInput.targetExcerpt !== undefined
+      ? { targetExcerpt: normalizedInput.targetExcerpt }
+      : {}),
+    confidence: normalizedInput.confidence,
+    rationale: normalizedInput.rationale,
+    corpusCheck: check.corpusCheck,
+    contentSha256: check.contentSha256,
+  };
+
+  writeFileSync(tmpPath, `${JSON.stringify(envelope, null, 2)}\n`, 'utf8');
+  renameSync(tmpPath, outPath);
+
+  return {
+    status: 'ok',
+    staged: true,
+    deduplicated: false,
+    proposalId,
+    reviewStatus: 'pending_human_review',
+    contentSha256: check.contentSha256,
+    fileName: `${proposalId}.json`,
+    proposal: envelope,
+  };
+}
+
+function listProposalsFromQueue(rawArgs = {}) {
+  if (!rawArgs || typeof rawArgs !== 'object' || Array.isArray(rawArgs)) {
+    throw new Error('proposal_list_error:expected_json_object');
+  }
+  const allowed = new Set(['proposalKind', 'jurisdiction', 'instrumentNumber', 'limit']);
+  for (const k of Object.keys(rawArgs)) {
+    if (!allowed.has(k)) {
+      throw new Error(`proposal_list_error:unknown_field:${k}`);
+    }
+  }
+  if (rawArgs.proposalKind !== undefined && !PROPOSAL_KINDS.has(rawArgs.proposalKind)) {
+    throw new Error(`proposal_list_error:invalid_proposalKind:${String(rawArgs.proposalKind)}`);
+  }
+  if (rawArgs.jurisdiction !== undefined && !PROPOSAL_JURISDICTIONS.has(rawArgs.jurisdiction)) {
+    throw new Error(`proposal_list_error:invalid_jurisdiction:${String(rawArgs.jurisdiction)}`);
+  }
+  if (
+    rawArgs.instrumentNumber !== undefined &&
+    (typeof rawArgs.instrumentNumber !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(rawArgs.instrumentNumber))
+  ) {
+    throw new Error('proposal_list_error:invalid_instrumentNumber');
+  }
+  let limit = 50;
+  if (rawArgs.limit !== undefined) {
+    if (!Number.isInteger(rawArgs.limit) || rawArgs.limit < 1 || rawArgs.limit > 200) {
+      throw new Error(`proposal_list_error:invalid_limit:${String(rawArgs.limit)}`);
+    }
+    limit = rawArgs.limit;
+  }
+
+  const proposalsDir = resolveProposalsDir();
+  const allItems = readStagedProposals(proposalsDir);
+  const countsByKind = {
+    norm_conflict: 0,
+    implicit_exception: 0,
+    enabling_basis: 0,
+    functional_equivalence: 0,
+  };
+  for (const it of allItems) {
+    if (Object.hasOwn(countsByKind, it.proposalKind)) {
+      countsByKind[it.proposalKind] += 1;
+    }
+  }
+
+  const instFilter =
+    rawArgs.instrumentNumber !== undefined ? rawArgs.instrumentNumber.toLowerCase() : null;
+  const filtered = allItems.filter((it) => {
+    if (rawArgs.proposalKind && it.proposalKind !== rawArgs.proposalKind) return false;
+    if (
+      rawArgs.jurisdiction &&
+      it.sourceProvision?.jurisdiction !== rawArgs.jurisdiction &&
+      it.targetProvision?.jurisdiction !== rawArgs.jurisdiction
+    ) {
+      return false;
+    }
+    if (
+      instFilter &&
+      String(it.sourceProvision?.instrumentNumber ?? '').toLowerCase() !== instFilter &&
+      String(it.targetProvision?.instrumentNumber ?? '').toLowerCase() !== instFilter
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  return {
+    status: 'ok',
+    totalCount: allItems.length,
+    filteredCount: filtered.length,
+    countsByKind,
+    items: filtered.slice(0, limit),
+  };
 }
 
 function runTemporalDiffFallback(args) {
@@ -556,6 +1385,18 @@ function executeTool(name, args = {}) {
         throw err;
       }
       return runTemporalDiffFallback(args);
+    }
+
+    case 'trlaw_validate_proposal': {
+      return validateProposalPayload(args);
+    }
+
+    case 'trlaw_stage_proposal': {
+      return stageProposalToQueue(args);
+    }
+
+    case 'trlaw_list_proposals': {
+      return listProposalsFromQueue(args);
     }
 
     default:

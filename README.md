@@ -202,12 +202,18 @@ results/
 schemas/
   bill_ops_schema.json       # Versioned contract for 26 atomic bill ops, tree & institution relations
   bill_parser_golden.json    # 18 shared bill parser golden vectors (incl. omnibus multi-target & compound frames)
+  claim_bundle.schema.json   # Draft 2020-12 offline proof-carrying claim bundle schema
+  contract_audit.schema.json # Draft 2020-12 mandatory-statute contract pre-audit schema
   institution_registry.json  # 19 dated & subject-scoped obsolete institution succession records
+  proposal.schema.json       # Draft 2020-12 human-reviewable normative proposal staging schema (4 kinds)
+proposals/
+  .gitkeep                   # Local staging queue directory (reviewStatus='pending_human_review', never auto-merged)
 tools/
   leanCalculators.ts         # Browser/Node TypeScript calculators verified against Lean golden vectors
   billParser.ts              # TBMM frame-article parser, Lean-parity timeline check & trim-aware CSV guard
   draftingChecker.ts         # Document-type-aware drafting checker (Yonetmelik m.13 multi-letter bents & m.1/3)
-  trlaw-tool.mjs             # Zero-dependency CLI JSON + stdio MCP server (Node 22+, incl. trlaw_lint_bill)
+  trlaw-tool.mjs             # Zero-dependency CLI JSON + stdio MCP server (Node 22+, incl. trlaw_lint_bill & proposal queue)
+  verify_proposals.py        # Verifies proposal.schema.json, 8 valid proposals + dedup, 16 fail-closed cases & MCP stdio
   verify_golden.mjs          # Verifies 315/315 Lean-TS parity vectors (+ 8 Lean temporal vectors = 323 total)
   verify_external_cases.mjs  # Verifies 47 external legal benchmark cases (status, kernel reasons & computed details)
   verify_bill_parser_parity.mjs # Verifies 18/18 TypeScript bill parser golden suite + trim-aware CSV guard + timeline parity
@@ -252,6 +258,10 @@ python3 tools/render_docs.py --check
 node tools/trlaw-tool.mjs list
 node tools/trlaw-tool.mjs call trlaw_tmk_inheritance \
   '{"hasSpouse":true,"zumre":"second","heads":1,"motherSide":"alive","fatherSide":"descendantsOnly"}'
+
+# Stage or dry-run validate a human-reviewable normative relation proposal (never auto-merged):
+node tools/trlaw-tool.mjs call trlaw_validate_proposal \
+  '{"proposalKind":"enabling_basis","asOfDate":"2026-12-18","sourceProvision":{"jurisdiction":"TR","instrumentType":"yonetmelik","instrumentNumber":"30224","article":"2"},"targetProvision":{"jurisdiction":"TR","instrumentType":"kanun","instrumentNumber":"6698","article":"7","paragraph":"3"},"sourceExcerpt":"Bu Yonetmelik 24/3/2016 tarihli ve 6698 sayili Kisisel Verilerin Korunmasi Kanununun 7 nci maddesinin ucuncu fikrasina dayanilarak hazirlanmistir.","confidence":"high","rationale":"Yonetmelik Dayanak maddesi ile 6698 m. 7/3 yetki hukmu eslestirmesi."}'
 
 # Run as a stdio MCP JSON-RPC 2.0 server:
 node tools/trlaw-tool.mjs --mcp

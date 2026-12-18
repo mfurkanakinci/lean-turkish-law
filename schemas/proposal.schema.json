@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mfurkanakinci/lean-turkish-law/schemas/proposal.schema.json",
+  "title": "Human-Reviewed Normative Graph & Reasoning Proposal (v1.0.0)",
+  "description": "Fail-closed staging schema for candidate normative links (norm_conflict, implicit_exception, enabling_basis, functional_equivalence) submitted via trlaw-tool.mjs CLI or MCP. Staged proposals always carry reviewStatus='pending_human_review' and never mutate canonical Lean 4 modules or verified results/*.json ledgers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "proposalId",
+    "proposalKind",
+    "reviewStatus",
+    "createdAt",
+    "asOfDate",
+    "sourceProvision",
+    "targetProvision",
+    "sourceExcerpt",
+    "confidence",
+    "rationale",
+    "corpusCheck",
+    "contentSha256"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "proposalId": {
+      "type": "string",
+      "pattern": "^prop-(norm_conflict|implicit_exception|enabling_basis|functional_equivalence)-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{12}$"
+    },
+    "proposalKind": {
+      "type": "string",
+      "enum": [
+        "norm_conflict",
+        "implicit_exception",
+        "enabling_basis",
+        "functional_equivalence"
+      ]
+    },
+    "reviewStatus": {
+      "const": "pending_human_review",
+      "description": "Mandatory human-review gate. Automated tools cannot emit approved or merged records."
+    },
+    "createdAt": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "asOfDate": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^(19[2-9][0-9]|20[0-9]{2}|2100)-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "sourceProvision": {
+      "$ref": "#/$defs/ProvisionRef"
+    },
+    "targetProvision": {
+      "$ref": "#/$defs/ProvisionRef"
+    },
+    "conflictCriterion": {
+      "type": "string",
+      "enum": [
+        "lex_superior",
+        "lex_specialis",
+        "lex_posterior",
+        "ay_m90_5_fundamental_rights",
+        "ay_m104_17_statute_over_cbk",
+        "unresolved_open_texture"
+      ]
+    },
+    "sourceExcerpt": {
+      "type": "string",
+      "minLength": 12,
+      "maxLength": 2000
+    },
+    "targetExcerpt": {
+      "type": "string",
+      "minLength": 12,
+      "maxLength": 2000
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "exploratory"
+      ]
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 15,
+      "maxLength": 3000
+    },
+    "corpusCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "corpusIndexed",
+        "sourceInstrumentFound",
+        "targetInstrumentFound",
+        "sourceCanonicalId",
+        "targetCanonicalId"
+      ],
+      "properties": {
+        "corpusIndexed": {
+          "type": "boolean"
+        },
+        "sourceInstrumentFound": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "targetInstrumentFound": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sourceCanonicalId": {
+          "type": "string",
+          "minLength": 3
+        },
+        "targetCanonicalId": {
+          "type": "string",
+          "minLength": 3
+        }
+      }
+    },
+    "contentSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "proposalKind": {
+            "const": "norm_conflict"
+          }
+        },
+        "required": [
+          "proposalKind"
+        ]
+      },
+      "then": {
+        "required": [
+          "conflictCriterion"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "conflictCriterion"
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "ProvisionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jurisdiction",
+        "instrumentType",
+        "instrumentNumber",
+        "article"
+      ],
+      "properties": {
+        "jurisdiction": {
+          "type": "string",
+          "enum": [
+            "TR",
+            "ECHR",
+            "EU",
+            "UN_ICCPR",
+            "COE"
+          ]
+        },
+        "instrumentType": {
+          "type": "string",
+          "enum": [
+            "anayasa",
+            "kanun",
+            "khk",
+            "cbk",
+            "tuzuk",
+            "yonetmelik",
+            "teblig",
+            "treaty",
+            "supranational_act"
+          ]
+        },
+        "instrumentNumber": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+        },
+        "article": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9/_ -]{0,39}$"
+        },
+        "paragraph": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9/_-]{1,16}$"
+        },
+        "clause": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9/_-]{1,16}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240
+        }
+      }
+    }
+  }
+}

@@ -3,3 +3,5 @@ lean/.lake/
 __pycache__/
 *.pyc
 .env
+proposals/*.json
+proposals/*.tmp

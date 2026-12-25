@@ -5061,6 +5061,7 @@ export function evaluateCaseApplicationTs(
       aymDecisionArrived: boolean;
       mainJudgmentFinalized: boolean;
       priorRejectionWithinTenYrs: boolean;
+      reviewedNorm?: 'statute' | 'presidentialDecree';
     } | null;
     annulledProvisionApplies?: boolean;
   },
@@ -5072,7 +5073,13 @@ export function evaluateCaseApplicationTs(
   if (posture.stage === 'pendingConcreteNormReviewM152') {
     const m = posture.m152;
     if (!m) return 'invalidInput';
-    if (m.priorRejectionWithinTenYrs) return 'barredByTenYearRuleM152_4';
+    if (m.reviewedNorm === 'presidentialDecree' && !dateLeTs({ year: 2018, month: 7, day: 9 }, evalDate)) {
+      return 'invalidInput';
+    }
+    // AY m. 152/4 ve 6216 m. 41/1: on yil yasagi yalniz kanun hukmu icindir.
+    if (m.priorRejectionWithinTenYrs && m.reviewedNorm !== 'presidentialDecree') {
+      return 'barredByTenYearRuleM152_4';
+    }
     if (m.aymDecisionArrived && !m.mainJudgmentFinalized) return 'mustApplyAymDecisionM152_3';
     if (!m.mainJudgmentFinalized) {
       // AY m. 152/3: bes ay icinde karar gelmezse dava yururlukteki kanuna gore sonuclandirilir.

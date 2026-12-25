@@ -211,11 +211,22 @@ inductive ProceduralStage where
   | criminalExecutionOngoing
   deriving DecidableEq, Repr
 
+/-- Itiraz yoluyla denetlenen normun turu. AY m. 152/1 hem kanunu hem Cumhurbaskanligi
+    kararnamesini kapsar; m. 152/4 ve 6216 m. 41/1 on yil yasagini yalniz "kanun hukmu"
+    icin ongorur. -/
+inductive M152ReviewedNorm where
+  | statute
+  | presidentialDecree
+  deriving DecidableEq, Repr
+
 structure M152Posture where
   fiveMonthsElapsed          : Bool
   aymDecisionArrived         : Bool
   mainJudgmentFinalized      : Bool
-  priorRejectionWithinTenYrs : Bool := false -- AY m. 152/4
+  /-- AY m. 152/4: ayni hukum hakkinda esastan red kararinin Resmi Gazetede yayimlanmasindan
+      sonra on yil gecmedi mi? -/
+  priorRejectionWithinTenYrs : Bool := false
+  reviewedNorm               : M152ReviewedNorm := .statute
   deriving DecidableEq, Repr
 
 structure CasePosture where
@@ -249,7 +260,11 @@ def evaluateCaseApplication (posture : CasePosture) (tev : TypedAymEvent)
   else
     match posture.stage, posture.m152 with
     | .pendingConcreteNormReviewM152, some m =>
-        if m.priorRejectionWithinTenYrs then .barredByTenYearRuleM152_4
+        -- Kararname icin itiraz yolu 6771 sayili Kanunla 09.07.2018'de acildi.
+        if decide (m.reviewedNorm = .presidentialDecree) && !dateLe ⟨2018, 7, 9⟩ evalDate then
+          .invalidInput
+        else if m.priorRejectionWithinTenYrs && decide (m.reviewedNorm = .statute) then
+          .barredByTenYearRuleM152_4
         else if m.aymDecisionArrived && !m.mainJudgmentFinalized then .mustApplyAymDecisionM152_3
         else if !m.mainJudgmentFinalized then
           if m.fiveMonthsElapsed then .decideUnderExistingLawFiveMonthsElapsedM152_3
@@ -429,14 +444,36 @@ theorem tck_m7_3_execution_regime_immediate (inp : CriminalChangeInput)
     evaluateCriminalChange inp = .executionRegimeImmediateM7_3 := by
   simp [evaluateCriminalChange, ht, he, hx]
 
-/-- AY m. 152/4: red kararindan itibaren on yil gecmeden yeniden basvuru yapilamaz. -/
+/-- AY m. 152/4 ve 6216 m. 41/1: red kararinin Resmi Gazetede yayimlanmasindan itibaren on yil
+    gecmeden ayni kanun hukmu icin yeniden basvuru yapilamaz. -/
 theorem ay_m152_4_ten_year_bar (tev : TypedAymEvent) (evalD : SimpleDate) (m : M152Posture)
     (h1 : isValidAymEvent tev.event = true) (h2 : isValidDate evalD = true)
-    (ht : m.priorRejectionWithinTenYrs = true) :
+    (ht : m.priorRejectionWithinTenYrs = true) (hk : m.reviewedNorm = .statute) :
     evaluateCaseApplication
       { branch := .civilOrAdmin, stage := .pendingConcreteNormReviewM152, m152 := some m }
       tev evalD none = .barredByTenYearRuleM152_4 := by
-  simp [evaluateCaseApplication, h1, h2, ht]
+  simp [evaluateCaseApplication, h1, h2, ht, hk]
+
+/-- On yil yasagi metinde kanun hukmuyle sinirlidir: Cumhurbaskanligi kararnamesi hukmu icin
+    onceki red kararina dayanilarak basvuru engellenmez. -/
+theorem ay_m152_4_ten_year_bar_not_for_decree (tev : TypedAymEvent) (evalD : SimpleDate)
+    (m : M152Posture) (hk : m.reviewedNorm = .presidentialDecree) :
+    evaluateCaseApplication
+      { branch := .civilOrAdmin, stage := .pendingConcreteNormReviewM152, m152 := some m }
+      tev evalD none ≠ .barredByTenYearRuleM152_4 := by
+  unfold evaluateCaseApplication
+  repeat' split
+  all_goals simp_all
+
+/-- 09.07.2018 oncesinde Cumhurbaskanligi kararnamesi icin itiraz basvurusu girdisi gecersizdir. -/
+theorem ay_m152_decree_review_before_20180709_invalid (tev : TypedAymEvent)
+    (evalD : SimpleDate) (m : M152Posture)
+    (h1 : isValidAymEvent tev.event = true) (h2 : isValidDate evalD = true)
+    (hk : m.reviewedNorm = .presidentialDecree) (hold : dateLe ⟨2018, 7, 9⟩ evalD = false) :
+    evaluateCaseApplication
+      { branch := .civilOrAdmin, stage := .pendingConcreteNormReviewM152, m152 := some m }
+      tev evalD none = .invalidInput := by
+  simp [evaluateCaseApplication, h1, h2, hk, hold]
 
 /-- AY m. 152/3: bes ay dolup karar gelmediyse dava yururlukteki kanuna gore sonuclandirilir;
     sure dolmadiysa beklenir. -/

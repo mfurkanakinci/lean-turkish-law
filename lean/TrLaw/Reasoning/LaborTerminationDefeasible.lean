@@ -266,28 +266,33 @@ def isValidOrderedDatePair (d1 d2 : SimpleDate) : Bool :=
 def m109WrittenNoticeInForce (terminationDate : SimpleDate) : Bool :=
   dateLe ⟨2025, 7, 24⟩ terminationDate
 
-/-- Isverenin derhal feshinde m. 109 yazili bildirim kapisi. Metin yazili sekli emreder, fakat
+/-- Derhal fesihte (isveren m. 25 veya isci m. 24/II) m. 109 yazili bildirim kapisi. Metin
+    bildirimi kimin yaptigini ayirmadan yazili sekli emreder, fakat
     uymamanin sonucu (ispat sarti, gecersizlik ya da feshin haksiz sayilmasi) yeni metin icin
     ictihatla belirlenmemistir; onceki kararlar m. 109'u ispat sarti saymisti (HGK E. 2014/2165,
-    K. 2017/141). Bu yuzden yazisiz bildirim ne `.sat` ne `.viol` uretir. Iscinin derhal feshi
-    (m. 24/II) bu modulde denetlenmez. -/
+    K. 2017/141). Bu yuzden yazisiz bildirim ne `.sat` ne `.viol` uretir. -/
 def evalM109WrittenNotice (inp : TerminationFacts) : Verdict :=
   if m109WrittenNoticeInForce inp.terminationDate && !inp.writtenNotice then
     Verdict.mkUndet (.openTexture (.custom "is4857_m109_written_notice_sanction_unsettled"))
   else
     Verdict.mkSat
 
-/-- 4857 m. 19/1 ve m. 19/2 usul kapisi degerlendiricisi (yalniz is guvencesi kapsaminda etkindir).
+/-- 4857 m. 19/1 ve m. 19/2 usul kapisi degerlendiricisi. M. 19 yalniz is guvencesi kapsaminda
+    etkindir; m. 109 yazili bildirim sarti ise is guvencesine bagli degildir, isveren veya isci
+    derhal feshinde kapsam disinda da denetlenir.
     M. 19/2 savunmayi "davranisi veya verimi" ile ilgili nedenlerde arar; m. 18/1 ise
     "yeterliliginden veya davranislarindan" der. `validCauseConductOrPerformance` turu salt
     yeterlilik nedeni icin kullanilirsa savunma sarti metnin otesinde uygulanmis olur. -/
 def evalM19Procedure (r : LaborReading) (inp : TerminationFacts) : Verdict :=
   if !inJobSecurityScope r inp.scope then
-    Verdict.mkSat
+    match inp.groundKind with
+    | .immediateEmployerM25_II | .immediateEmployerM25_Other | .immediateEmployeeM24_II =>
+        evalM109WrittenNotice inp
+    | _ => Verdict.mkSat
   else
     match inp.groundKind with
     | .immediateEmployeeM24_II =>
-        Verdict.mkSat
+        evalM109WrittenNotice inp
     | .validCauseConductOrPerformance =>
         let v19_1 :=
           if inp.writtenNotice && inp.reasonClearAndPrecise then Verdict.mkSat
@@ -503,6 +508,10 @@ structure ReinstatementProcedureFacts where
   /-- 7036 m. 3/2: son tutanagin asli veya arabulucu onayli ornegi dava dilekcesine
       eklendi mi veya 1 haftalik kesin surede sunuldu mu? -/
   finalMinutesAttachedOrCured           : Bool := true
+  /-- 7036 m. 3/2: mahkemenin ihtarli davetiyesi teblig edildi ve bir haftalik kesin sure
+      tutanak sunulmadan doldu mu? Tutanak eksik ama bu sure dolmadiysa dava henuz
+      reddedilemez. -/
+  cureNoticeLapsed                      : Bool := false
   /-- 4857 m. 20/1: anlasmama son tutanaginin duzenlendigi tarih. -/
   finalMinutesDate                      : SimpleDate := ⟨2026, 3, 2⟩
   /-- 4857 m. 20/1: ise iade davasinin acildigi tarih. -/
@@ -517,9 +526,28 @@ def timelyM20MediationApplication (p : ReinstatementProcedureFacts) : Bool :=
     (p.finalDismissalOfficiallyServed && p.withinTwoWeeksOfFinalDismissalService)
 
 /-- 7036 m. 3, 01.01.2018'de yururluge girdi (m. 38/1-a) ve o tarihte derdest davalara
-    uygulanmaz (gecici m. 1/2). -/
+    uygulanmaz (gecici m. 1/2). Gecersiz dava tarihi de uygulanabilirligi kurmaz. -/
 def isBefore7036M3 (filing : SimpleDate) : Bool :=
-  isValidDate filing && !dateLe ⟨2018, 1, 1⟩ filing
+  !isValidDate filing || !dateLe ⟨2018, 1, 1⟩ filing
+
+/-- `isBefore7036M3` dogru oldugunda eksik olgunun kodu: gecersiz tarihte m. 3'un
+    uygulanabilirligi belirlenemez. -/
+def m3NotApplicableCode (filing : SimpleDate) : String :=
+  if isValidDate filing then "imk7036_m3_not_in_force_before_2018"
+  else "invalid_lawsuit_filing_date"
+
+/-- 7036 m. 3/2: son tutanak hic yoksa dava sarti gerceklesmemistir. Tutanak duzenlenmis fakat
+    dilekceye eklenmemisse mahkeme once bir haftalik kesin sure verir; ret ancak bu sure
+    belgesiz dolarsa mumkundur. -/
+def evalM3_2Minutes (p : ReinstatementProcedureFacts) : Verdict :=
+  if !p.finalMinutesNoAgreement then
+    Verdict.mkViol "is7036_m3_2_no_final_non_agreement_minutes"
+  else if p.finalMinutesAttachedOrCured then
+    Verdict.mkSat
+  else if p.cureNoticeLapsed then
+    Verdict.mkViol "is7036_m3_2_no_final_non_agreement_minutes"
+  else
+    Verdict.mkUndet (.missingFact "is7036_m3_2_one_week_cure_pending")
 
 /-- 4857 m. 20/1 ve 7036 m. 3/1-2-3 usuli kabul edilebilirlik degerlendiricisi. -/
 def evalReinstatementProcedure (p : ReinstatementProcedureFacts) : Verdict :=
@@ -528,25 +556,21 @@ def evalReinstatementProcedure (p : ReinstatementProcedureFacts) : Verdict :=
       Verdict.mkSat
   | .wageOrSeveranceClaim =>
       if isBefore7036M3 p.lawsuitFilingDate then
-        Verdict.mkUndet (.missingFact "imk7036_m3_not_in_force_before_2018")
+        Verdict.mkUndet (.missingFact (m3NotApplicableCode p.lawsuitFilingDate))
       else if !p.mediationApplied then
         Verdict.mkViol "imk7036_m3_2_mandatory_mediation_missing"
-      else if !(p.finalMinutesNoAgreement && p.finalMinutesAttachedOrCured) then
-        Verdict.mkViol "is7036_m3_2_no_final_non_agreement_minutes"
       else
-        Verdict.mkSat
+        evalM3_2Minutes p
   | .reinstatementM20 =>
       if isBefore7036M3 p.lawsuitFilingDate then
-        Verdict.mkUndet (.missingFact "imk7036_m3_not_in_force_before_2018")
+        Verdict.mkUndet (.missingFact (m3NotApplicableCode p.lawsuitFilingDate))
       else if !p.mediationApplied then
         Verdict.mkViol "imk7036_m3_2_mandatory_mediation_missing"
       else
         let vMedTimely :=
           if timelyM20MediationApplication p then Verdict.mkSat
           else Verdict.mkViol "is4857_m20_1_mediation_after_one_month_or_unserved_remedy"
-        let vMinutes :=
-          if p.finalMinutesNoAgreement && p.finalMinutesAttachedOrCured then Verdict.mkSat
-          else Verdict.mkViol "is7036_m3_2_no_final_non_agreement_minutes"
+        let vMinutes := evalM3_2Minutes p
         let vTwoWeeks :=
           if !(isValidDate p.finalMinutesDate && isValidDate p.lawsuitFilingDate) then
             Verdict.mkUndet (.missingFact "invalid_m20_calendar_date")
@@ -1046,7 +1070,8 @@ theorem m25_son_m18_3_f_sickness_waiting_period_viol_in_m25_other
 
 /-- 4857 m. 18/5 + m. 25/II tutarliligi: is guvencesi kapsamindan cikarilan isveren vekilinin
     (`inJobSecurityScope = false`) `m. 25/II` feshinde `m. 18/3` is guvencesi engeli uygulanmaz;
-    `m. 26/1` sure kapisi ve `m. 25/II` hakli nedeni temiz bicimde degerlendirilir. -/
+    `m. 26/1` sure kapisi ve `m. 25/II` hakli nedeni temiz bicimde degerlendirilir. M. 109 yazili
+    bildirim sarti kapsamdan bagimsiz oldugu icin ayrica saglanmis olmalidir (`hform`). -/
 theorem m18_outside_scope_m25_II_ignores_m18_3_and_evaluates_m26_and_cause
     (r : LaborReading) (inp : TerminationFacts)
     (hout   : inJobSecurityScope r inp.scope = false)
@@ -1055,7 +1080,8 @@ theorem m18_outside_scope_m25_II_ignores_m18_3_and_evaluates_m26_and_cause
     (h6     : inp.workingDaysSinceLearned ≤ 6)
     (hyear  : exceedsOneCalendarYear inp.actDate inp.terminationDate = false ∨
               inp.workerGainedMaterialBenefit = true)
-    (hcause : inp.substantiveCause = .yes) :
+    (hcause : inp.substantiveCause = .yes)
+    (hform  : evalM109WrittenNotice inp = Verdict.mkSat) :
     (evaluateTermination r inp).status? = some .sat := by
   have hgt6 : ¬ inp.workingDaysSinceLearned > 6 := Nat.not_lt.mpr h6
   have hm26 : evalM26Forfeiture inp = Verdict.mkSat := by
@@ -1063,7 +1089,7 @@ theorem m18_outside_scope_m25_II_ignores_m18_3_and_evaluates_m26_and_cause
     · simp [evalM26Forfeiture, hkind, hdates, hgt6, hy, Verdict.and, Verdict.mkSat, statusAnd]
     · simp [evalM26Forfeiture, hkind, hdates, hgt6, hmb, Verdict.and, Verdict.mkSat, statusAnd]
   simp [evaluateTermination, JobSecurityEvalResult.status?, JobSecurityEvalResult.verdict?,
-        evalM19Procedure, evalImmediateSubstantive, hm26, hout, hkind, hcause,
+        evalM19Procedure, evalImmediateSubstantive, hm26, hout, hkind, hcause, hform,
         Verdict.and, Verdict.mkSat, statusAnd]
 
 /-- 4857 m. 18 kapsam disi ayrimi: is guvencesi disinda kalan isciye yonelik olagan fesihte
@@ -1258,12 +1284,13 @@ theorem imk7036_m3_2_wage_claim_requires_non_agreement_minutes_and_attachment
       p.mediationApplied = true ∧
       p.finalMinutesNoAgreement = true ∧
       p.finalMinutesAttachedOrCured = true := by
-  unfold evalReinstatementProcedure
+  unfold evalReinstatementProcedure evalM3_2Minutes
   simp only [hkind, h2018, Bool.false_eq_true, ↓reduceIte]
   cases p.mediationApplied <;>
     cases p.finalMinutesNoAgreement <;>
     cases p.finalMinutesAttachedOrCured <;>
-    simp [Verdict.mkSat, Verdict.mkViol]
+    cases p.cureNoticeLapsed <;>
+    simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
 
 /-- 7036 m. 3/2: isci alacaginda arabulucuya basvurulsa ve belge sunulsa dahi anlasmama
     son tutanagi yoksa (`finalMinutesNoAgreement = false`), sonuc asla `.sat` olmaz,
@@ -1275,7 +1302,34 @@ theorem imk7036_m3_2_wage_claim_without_non_agreement_minutes_viol
     (hmed  : p.mediationApplied = true)
     (hno   : p.finalMinutesNoAgreement = false) :
     evalReinstatementProcedure p = Verdict.mkViol "is7036_m3_2_no_final_non_agreement_minutes" := by
-  simp [evalReinstatementProcedure, h2018, hkind, hmed, hno]
+  simp [evalReinstatementProcedure, evalM3_2Minutes, h2018, hkind, hmed, hno]
+
+/-- 7036 m. 3/2: tutanak duzenlenmis fakat eklenmemisse, bir haftalik kesin sure dolmadan
+    dava sarti eksikligi nedeniyle ihlal sonucu verilmez. -/
+theorem imk7036_m3_2_wage_claim_cure_pending_undetermined
+    (p : ReinstatementProcedureFacts)
+    (h2018 : isBefore7036M3 p.lawsuitFilingDate = false)
+    (hkind : p.claimKind = .wageOrSeveranceClaim)
+    (hmed  : p.mediationApplied = true)
+    (hmin  : p.finalMinutesNoAgreement = true)
+    (hatt  : p.finalMinutesAttachedOrCured = false)
+    (hlap  : p.cureNoticeLapsed = false) :
+    (evalReinstatementProcedure p).status = .undet := by
+  simp [evalReinstatementProcedure, evalM3_2Minutes, h2018, hkind, hmed, hmin, hatt, hlap,
+    Verdict.mkUndet]
+
+/-- 7036 m. 3/2: ihtarli kesin sure tutanak sunulmadan dolmussa sonuc ihlaldir. -/
+theorem imk7036_m3_2_wage_claim_cure_lapsed_viol
+    (p : ReinstatementProcedureFacts)
+    (h2018 : isBefore7036M3 p.lawsuitFilingDate = false)
+    (hkind : p.claimKind = .wageOrSeveranceClaim)
+    (hmed  : p.mediationApplied = true)
+    (hmin  : p.finalMinutesNoAgreement = true)
+    (hatt  : p.finalMinutesAttachedOrCured = false)
+    (hlap  : p.cureNoticeLapsed = true) :
+    (evalReinstatementProcedure p).status = .viol := by
+  simp [evalReinstatementProcedure, evalM3_2Minutes, h2018, hkind, hmed, hmin, hatt, hlap,
+    Verdict.mkViol]
 
 /-- 7036 m. 3/3: is kazasi veya meslek hastaligindan kaynaklanan maddi ve manevi tazminat
     ile bunlarla ilgili tespit, itiraz ve rucu davalarinda zorunlu arabuluculuk uygulanmaz. -/
@@ -1302,15 +1356,16 @@ theorem is4857_m20_1_lawsuit_after_rolled_two_week_deadline_always_barred
     simp only [decide_eq_true_eq] at hlate
     simp only [decide_eq_false_iff_not]
     omega
-  unfold evalReinstatementProcedure
+  unfold evalReinstatementProcedure evalM3_2Minutes
   simp only [h2018, hkind, hvalid.1, hvalid.2, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   cases p.mediationApplied
   · simp [Verdict.mkViol]
   · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, hnotLe, hEve, Verdict.and, Verdict.mkViol]
     cases timelyM20MediationApplication p <;>
-      cases (p.finalMinutesNoAgreement && p.finalMinutesAttachedOrCured) <;>
+      cases p.finalMinutesNoAgreement <;> cases p.finalMinutesAttachedOrCured <;>
+      cases p.cureNoticeLapsed <;>
       cases dateLe p.finalMinutesDate p.lawsuitFilingDate <;>
-      simp [Verdict.mkSat, statusAnd]
+      simp [Verdict.mkSat, Verdict.mkUndet, statusAnd]
 
 /-- 4857 m. 20/1 tarih siralamasi kapisi: gecerli takvim tarihlerinde son tutanak tarihinden
     once acilan ise iade davasi (`lawsuitFilingDate < finalMinutesDate`) daima `.viol` doner. -/
@@ -1326,15 +1381,16 @@ theorem is4857_m20_1_lawsuit_before_final_minutes_always_viol
     simp only [decide_eq_true_eq] at hinv
     simp only [decide_eq_false_iff_not]
     omega
-  unfold evalReinstatementProcedure
+  unfold evalReinstatementProcedure evalM3_2Minutes
   simp only [h2018, hkind, hvalid.1, hvalid.2, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   cases p.mediationApplied
   · simp [Verdict.mkViol]
   · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, hnotLe, Bool.not_false,
                Verdict.and, Verdict.mkViol]
     cases timelyM20MediationApplication p <;>
-      cases (p.finalMinutesNoAgreement && p.finalMinutesAttachedOrCured) <;>
-      simp [Verdict.mkSat, statusAnd]
+      cases p.finalMinutesNoAgreement <;> cases p.finalMinutesAttachedOrCured <;>
+      cases p.cureNoticeLapsed <;>
+      simp [Verdict.mkSat, Verdict.mkUndet, statusAnd]
 
 /-- 4857 m. 20/1 takvim gecerliligi kapisi: son tutanak veya dava acilis tarihi gecersiz bir
     takvim tarihi ise ise iade usul kapisi asla `.sat` uretmez. -/
@@ -1344,13 +1400,14 @@ theorem is4857_m20_1_invalid_calendar_dates_never_sat
     (hkind : p.claimKind = .reinstatementM20)
     (hbad  : (isValidDate p.finalMinutesDate && isValidDate p.lawsuitFilingDate) = false) :
     (evalReinstatementProcedure p).status ≠ .sat := by
-  unfold evalReinstatementProcedure
+  unfold evalReinstatementProcedure evalM3_2Minutes
   simp only [h2018, hkind, hbad, Bool.not_false, ↓reduceIte]
   cases p.mediationApplied
   · simp [Verdict.mkViol]
   · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, Verdict.and, Verdict.mkUndet]
     cases timelyM20MediationApplication p <;>
-      cases (p.finalMinutesNoAgreement && p.finalMinutesAttachedOrCured) <;>
+      cases p.finalMinutesNoAgreement <;> cases p.finalMinutesAttachedOrCured <;>
+      cases p.cureNoticeLapsed <;>
       simp [Verdict.mkSat, Verdict.mkViol, statusAnd]
 
 /-- 4857 m. 20/1 c. 5: 1 aylik basvuru suresi kacirildiginda, kesinlesen usulden ret kararinin
@@ -1365,12 +1422,13 @@ theorem is4857_m20_1_reapplication_requires_official_service_of_final_dismissal
     (evalReinstatementProcedure p).status = .viol := by
   have htimely : timelyM20MediationApplication p = false := by
     simp [timelyM20MediationApplication, hno1m, hunserv]
-  unfold evalReinstatementProcedure
+  unfold evalReinstatementProcedure evalM3_2Minutes
   simp only [hkind, h2018, Bool.false_eq_true, ↓reduceIte]
   cases p.mediationApplied
   · simp [Verdict.mkViol]
   · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, htimely, Verdict.and, Verdict.mkViol]
-    cases (p.finalMinutesNoAgreement && p.finalMinutesAttachedOrCured) <;>
+    cases p.finalMinutesNoAgreement <;> cases p.finalMinutesAttachedOrCured <;>
+      cases p.cureNoticeLapsed <;>
       cases (isValidDate p.finalMinutesDate && isValidDate p.lawsuitFilingDate) <;>
       cases dateLe p.finalMinutesDate p.lawsuitFilingDate <;>
       cases dateLe p.lawsuitFilingDate (m20LawsuitDeadline p.finalMinutesDate) <;>
@@ -1397,7 +1455,7 @@ theorem is4857_m20_1_reapplication_within_two_weeks_of_official_service_passes
     simp [timelyM20MediationApplication, hserv, h2w]
   unfold isValidOrderedDatePair at hdates
   simp only [Bool.and_eq_true] at hdates
-  simp [evalReinstatementProcedure, h2018, hkind, hmed, htimely, hnoAgr, hatt,
+  simp [evalReinstatementProcedure, evalM3_2Minutes, h2018, hkind, hmed, htimely, hnoAgr, hatt,
         hdates.1.1, hdates.1.2, hdates.2, hfile, Verdict.and, Verdict.mkSat, statusAnd]
 
 /-- 4857 m. 20/1 + HMK m. 92-93 tatil uzamasi dogrulanmis sinirlar:
@@ -1689,6 +1747,32 @@ theorem m109_oral_25II_after_amendment_is_open :
     (evaluateTermination ⟨false, false, true, true⟩
       { w_R3_facts with actDate := ⟨2025, 8, 1⟩, terminationDate := ⟨2025, 8, 10⟩ }).status?
         = some .viol := by
+  decide
+
+/-- 24.07.2025'ten itibaren yazisiz derhal fesih (isveren veya isci), isci sayisi, kidem,
+    sozlesme turu ve okuma ne olursa olsun usul kapisindan `.sat` ile gecmez. -/
+theorem m109_unwritten_immediate_never_sat (r : LaborReading) (inp : TerminationFacts)
+    (hk : inp.groundKind = .immediateEmployerM25_II ∨ inp.groundKind = .immediateEmployerM25_Other ∨
+          inp.groundKind = .immediateEmployeeM24_II)
+    (hm : m109WrittenNoticeInForce inp.terminationDate = true)
+    (hw : inp.writtenNotice = false) :
+    (evalM19Procedure r inp).status ≠ .sat := by
+  unfold evalM19Procedure evalM109WrittenNotice
+  rcases hk with hk | hk | hk <;> simp only [hk, hm, hw] <;> (repeat' split) <;>
+    simp_all [Verdict.and, Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet, statusAnd]
+
+/-- 29 ve 30 isci: is guvencesi esigi m. 109 sonucunu degistirmez. -/
+theorem m109_headcount_29_30_same_procedure_status :
+    let mk (n : Nat) : TerminationFacts :=
+      { scope := { workplaceHeadcount := n, tenureMonthsCurrentWorkplace := 24 }
+        groundKind := .immediateEmployerM25_II
+        writtenNotice := false
+        actDate := ⟨2025, 9, 1⟩
+        terminationDate := ⟨2025, 9, 2⟩ }
+    inJobSecurityScope r_statutory (mk 29).scope = false ∧
+      inJobSecurityScope r_statutory (mk 30).scope = true ∧
+      (evalM19Procedure r_statutory (mk 29)).status = .undet ∧
+      (evalM19Procedure r_statutory (mk 30)).status = .undet := by
   decide
 
 /-- m. 25/II feshinde yazili sekil arayan okuma sonucu degistirir, fakat kabul edilen

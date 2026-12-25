@@ -7,8 +7,8 @@
     "provedNodes": 40,
     "totalLeanModulesMapped": 51,
     "moduleCoveragePercent": 100.0,
-    "totalPublicTheorems": 1834,
-    "axiomCleanTheorems": 1834,
+    "totalPublicTheorems": 1840,
+    "axiomCleanTheorems": 1840,
     "verifiedKeyTheorems": 151,
     "totalNegativeControlsMapped": 71,
     "negativeControlCoveragePercent": 100.0,
@@ -30,7 +30,7 @@
       "L3": {
         "nodes": 19,
         "modules": 19,
-        "theorems": 1344,
+        "theorems": 1350,
         "negativeControls": 39
       }
     }
@@ -1498,8 +1498,8 @@
       "leanModules": [
         "TrLaw.Reasoning.NormHierarchyTemporal"
       ],
-      "theoremCount": 9,
-      "universalCount": 7,
+      "theoremCount": 11,
+      "universalCount": 9,
       "finiteExhaustiveCount": 0,
       "concreteDecideCount": 2,
       "exampleCount": 3,
@@ -1593,8 +1593,8 @@
       "leanModules": [
         "TrLaw.Reasoning.LaborTerminationDefeasible"
       ],
-      "theoremCount": 57,
-      "universalCount": 43,
+      "theoremCount": 61,
+      "universalCount": 47,
       "finiteExhaustiveCount": 2,
       "concreteDecideCount": 12,
       "exampleCount": 6,

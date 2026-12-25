@@ -121,7 +121,7 @@ inductive LifeSentenceKind where
   | life
   deriving DecidableEq, Repr
 
-/-- m. 50/3: daha önce hapis cezasına mahkûm edilmemiş kişinin 30 gün ve daha az hapis cezası ile
+/-- m. 50/3: daha önce hapis cezasına mahkum edilmemiş kişinin 30 gün ve daha az hapis cezası ile
     18 yaşını doldurmamış veya 65 yaşını bitirmiş olanın 1 yıl ve daha az hapis cezası seçenek
     yaptırıma çevrilir. -/
 def tck50_3MandatoryConversion (sentenceDays age : Nat) (priorPrisonSentence : Bool)

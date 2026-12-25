@@ -650,7 +650,7 @@ export function calculateProceduralDeadline(params: {
         throw new RangeError('İvedi yargılama usulünde İYUK m.11 uygulanmaz (m.20/A/2-b).');
       }
       if (params.iyukSuit === 'merkeziSinav') {
-        throw new RangeError('Merkezî sınav davalarında İYUK m.11 uygulanmaz (m.20/B/1-b).');
+        throw new RangeError('Merkezi sınav davalarında İYUK m.11 uygulanmaz (m.20/B/1-b).');
       }
       if (!Number.isInteger(elapsed) || elapsed < 0 || elapsed >= suitBase) {
         throw new RangeError('Geçen gün sayısı dava süresinden küçük ve negatif olmayan bir tam sayı olmalı.');
@@ -825,7 +825,7 @@ export function calculateProceduralDeadline(params: {
             ? 'HMK m.394 İhtiyati Tedbire İtiraz Süresi (1 Hafta = 7 Gün)'
             : params.hmkKind === 'hmkKanuniGun'
               ? `HMK'nın tayin ettiği süre (${baseDays} Gün)`
-              : `HMK m.90-92 Hâkim veya Başka Kanun Süresi (${baseDays} Gün)`;
+              : `HMK m.90-92 Hakim veya Başka Kanun Süresi (${baseDays} Gün)`;
 
   steps.push({
     rule: kindRuleLabel,

@@ -24,7 +24,7 @@ def isFixedNationalHoliday (d : SimpleDate) : Bool :=
 def isNonWorkingDay (d : SimpleDate) : Bool :=
   isNonWorkingDeadlineDay d
 
-/-- HMK m. 93: Son gün hafta sonuna veya tam gün resmî tatile rastlarsa takip eden ilk
+/-- HMK m. 93: Son gün hafta sonuna veya tam gün resmi tatile rastlarsa takip eden ilk
     çalışma gününe uzatır (paylaşılan 2429 motoru). -/
 def rollForwardBusinessDay (d : SimpleDate) : SimpleDate :=
   nextBusinessDay d
@@ -39,7 +39,7 @@ inductive HmkDeadlineKind where
   | istinafBasvurusu    -- HMK m. 345: 2 hafta (14 gün)
   | temyizBasvurusu     -- HMK m. 361: 2 hafta (14 gün)
   | ihtiyatiTedbirItiraz -- HMK m. 394: 1 hafta (7 gün, adli tatilde de işler — m. 103/1-a)
-  | ozelGun (days : Nat) -- hâkimin veya başka bir kanunun belirlediği süre (m. 104 uzatmaz)
+  | ozelGun (days : Nat) -- hakimin veya başka bir kanunun belirlediği süre (m. 104 uzatmaz)
   | hmkKanuniGun (days : Nat) -- HMK'nın kendisinin gün olarak tayin ettiği süre (m. 104 uygulanır)
   deriving DecidableEq, Repr
 
@@ -137,7 +137,7 @@ def hmkBaseDays : HmkDeadlineKind → Nat
   | .ozelGun n            => n
   | .hmkKanuniGun n       => n
 
-/-- HMK m. 104 yalnız "bu Kanunun tayin ettiği süreler"i uzatır: hâkimin veya başka bir
+/-- HMK m. 104 yalnız "bu Kanunun tayin ettiği süreler"i uzatır: hakimin veya başka bir
     kanunun (ör. İİK) belirlediği süre (`ozelGun`) uzamaz. m. 103'teki iş ve davalar ayrıca
     `urgent := true` ile dışlanır. -/
 def subjectToHmkRecess : HmkDeadlineKind → Bool
@@ -150,7 +150,7 @@ def subjectToHmkRecess : HmkDeadlineKind → Bool
     2. Süre HMK'nın tayin ettiği bir süreyse, iş m. 103'te sayılmıyorsa (`urgent = false`) ve
        son gün 20 Temmuz - 31 Ağustos aralığına düşerse m. 104 uyarınca 7 Eylül'e uzar
        (HGK sayımı 8 Eylül için `computeHmkDeadlineDetail` ve `hmkLatestReadingDeadline`).
-    3. Son gün hafta sonu veya tam gün resmî tatile denk gelirse ilk iş gününe kayar. -/
+    3. Son gün hafta sonu veya tam gün resmi tatile denk gelirse ilk iş gününe kayar. -/
 def computeHmkDeadline (served : SimpleDate) (kind : HmkDeadlineKind) (urgent : Bool := false) : SimpleDate :=
   let raw := addDays served (hmkBaseDays kind)
   rollForwardBusinessDay (applyHmkRecess raw (!urgent && subjectToHmkRecess kind))
@@ -222,7 +222,7 @@ theorem rollForward_fixed_on_workday (d : SimpleDate)
   exact nextBusinessDay_fixed_on_working_day d h
 
 /-- HMK m. 93 güvenlik teoremi: 14 gün içinde bir iş günü bulunduğunda `rollForwardBusinessDay`
-    sonucu hafta sonu veya tam gün resmî tatil değildir. -/
+    sonucu hafta sonu veya tam gün resmi tatil değildir. -/
 theorem rollForward_is_working_day (d : SimpleDate)
     (hExists : ∃ k, k ≤ 14 ∧ isNonWorkingDay (addDays d k) = false) :
     isNonWorkingDay (rollForwardBusinessDay d) = false := by
@@ -294,7 +294,7 @@ theorem hmk_roll_into_recess_reading_reported :
     (computeHmkDeadlineDetail ⟨2025, 7, 5⟩ .istinafBasvurusu).recessAlternative = some ⟨2025, 9, 8⟩ := by
   decide
 
-/-- m. 104 yalnız HMK'nın tayin ettiği sürelere uygulanır: başka kanunun veya hâkimin
+/-- m. 104 yalnız HMK'nın tayin ettiği sürelere uygulanır: başka kanunun veya hakimin
     belirlediği süre adli tatilde uzamaz. -/
 theorem hmk_m104_does_not_extend_non_hmk_periods :
     computeHmkDeadline ⟨2026, 7, 13⟩ (.ozelGun 7) = ⟨2026, 7, 20⟩ ∧

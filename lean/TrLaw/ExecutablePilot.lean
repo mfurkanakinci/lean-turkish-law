@@ -2,7 +2,7 @@
   TrLaw/ExecutablePilot.lean
   Aşama 3 Köprüsü: Çalıştırılabilir Türk İdari Yargı Süre Hesaplama Çekirdeği
   (2577 sayılı İYUK m. 7, m. 8, m. 10, m. 11, m. 20/A ve m. 61 Adli Tatil + 2429 sayılı
-  Kanun resmî tatilleri, dini bayramlar ve yarım gün arefeler).
+  Kanun resmi tatilleri, dini bayramlar ve yarım gün arefeler).
 
   Kaynak kanun hükümleri (kanonik mevzuat arşivi):
     - İYUK m. 7/1: Dava açma süresi, özel kanunlarında ayrı süre gösterilmeyen
@@ -53,7 +53,7 @@ inductive SuitKind where
   | ozel (days : Nat)
   /-- İvedi yargılama usulü (İYUK m. 20/A): 30 gün; m. 11 uygulanmaz. -/
   | ivedi
-  /-- Merkezî ve ortak sınavlar (İYUK m. 20/B): 10 gün; m. 11 uygulanmaz. -/
+  /-- Merkezi ve ortak sınavlar (İYUK m. 20/B): 10 gün; m. 11 uygulanmaz. -/
   | merkeziSinav
   /-- İYUK dışındaki bir kanunda yazılı dava süresi. m. 8/3 "bu Kanunda yazılı süreler"
       dediğinden uzamanın uygulanıp uygulanmadığı tartışmalıdır (Danıştay VDDK E.1999/447
@@ -176,7 +176,7 @@ def iyukM11RemainingDays (suit : SuitKind) (elapsedBeforeAppeal : Nat) : Nat :=
 
 /-- İYUK m. 11 sonrasında durmuş sürenin kaldığı yerden işlemesi.
 
-    - İvedi yargılamada (m. 20/A/2-b) ve merkezî sınavlarda (m. 20/B/1-b) m. 11 uygulanmaz: `none`.
+    - İvedi yargılamada (m. 20/A/2-b) ve merkezi sınavlarda (m. 20/B/1-b) m. 11 uygulanmaz: `none`.
     - Başvurudan önce süre dolmuşsa (`elapsed ≥ baseDays`): `none`. (Son gün tatil veya ara
       verme nedeniyle uzamışsa bunu tebliğ tarihinden hesaplayan
       `computeIyukM11FromNotification` kullanılmalıdır.)

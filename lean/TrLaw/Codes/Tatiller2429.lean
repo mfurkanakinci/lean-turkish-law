@@ -150,7 +150,7 @@ instance : ToString HolidayKind where
     | .religious  => "Dini Bayram (2429 s. K. m. 2/B)"
     | .halfDayEve => "Yarım Gün Arefe (2429 s. K. — 13.00'ten itibaren)"
 
-/-- 2429 sayılı Kanun sabit yıllık resmî tatilleri (tam gün).
+/-- 2429 sayılı Kanun sabit yıllık resmi tatilleri (tam gün).
     Sonradan eklenen günler eklendikleri yıldan önce tatil sayılmaz:
     - 1 Mayıs, 5892 sayılı Kanunla 2009'da eklendi (yayım tarihinde yürürlüğe girdi).
     - 15 Temmuz, 6752 sayılı Kanunla (RG 29.10.2016) eklendi; ilk kez 2017'de uygulanır.
@@ -166,7 +166,7 @@ def fixedHolidayName? (d : Date) : Option String :=
       else none
   | 5,  19 => some "Atatürk'ü Anma, Gençlik ve Spor Bayramı (19 Mayıs — 2429 s. K. m. 2/A)"
   | 7,  15 =>
-      if 2017 ≤ d.year then some "Demokrasi ve Millî Birlik Günü (15 Temmuz — 2429 s. K. m. 2/C)"
+      if 2017 ≤ d.year then some "Demokrasi ve Milli Birlik Günü (15 Temmuz — 2429 s. K. m. 2/C)"
       else none
   | 8,  30 => some "Zafer Bayramı (30 Ağustos — 2429 s. K. m. 2/A)"
   | 10, 29 => some "Cumhuriyet Bayramı (29 Ekim — 2429 s. K. m. 1)"
@@ -425,12 +425,12 @@ def nextBusinessDayLoop (fuel : Nat) (extraStatutoryHolidays : List Date) (cur :
     else
       cur
 
-/-- HMK m. 93 / İYUK m. 8/2 ortak iş günü uzaması: son gün hafta sonuna veya tam gün resmî
+/-- HMK m. 93 / İYUK m. 8/2 ortak iş günü uzaması: son gün hafta sonuna veya tam gün resmi
     tatile rastlarsa takip eden ilk çalışma gününe uzatır. Yarım gün arefe yalnız
     `eve := .roll` okumasında uzatır.
 
     `extraStatutoryHolidays` yalnız kanunla tatil ilan edilen ek günler içindir. İdari izin
-    günleri verilmez: idari izin usul süresini uzatmaz (HMK m. 93 "resmî tatil günü",
+    günleri verilmez: idari izin usul süresini uzatmaz (HMK m. 93 "resmi tatil günü",
     İYUK m. 8/2 "tatil günü"). Yakıt ek tatil sayısı kadar artırılır. -/
 def nextBusinessDay (d : Date) (extraStatutoryHolidays : List Date := [])
     (eve : EveRule := .noRoll) : Date :=
@@ -492,7 +492,7 @@ def explainExtension (start : Date) (extraStatutoryHolidays : List Date := [])
     | 0 => acc.reverse
     | f + 1 =>
       if isNonWorkingDeadlineDay cur eve || extraStatutoryHolidays.contains cur then
-        let reason := (nonWorkingReason? cur extraStatutoryHolidays).getD "Resmî tatil"
+        let reason := (nonWorkingReason? cur extraStatutoryHolidays).getD "Resmi tatil"
         go f (nextDay cur) ((cur, reason) :: acc)
       else
         acc.reverse
@@ -515,7 +515,7 @@ theorem half_day_eve_is_resmi_tatil (d : Date) (h : isHalfDayEve d = true) :
     isResmiTatil d = true := by
   simp [isResmiTatil, h]
 
-/-- Arefenin de tatil sayıldığı okumada her 2429 resmî tatili (tam veya yarım gün) süre son
+/-- Arefenin de tatil sayıldığı okumada her 2429 resmi tatili (tam veya yarım gün) süre son
     günü olamayan tatil günüdür. -/
 theorem resmi_tatil_is_non_working (d : Date) (h : isResmiTatil d = true) :
     isNonWorkingDeadlineDay d .roll = true := by
@@ -594,7 +594,7 @@ theorem nextBusinessDay_is_working_day (d : Date)
     exact ⟨k, hk, hnw, rfl⟩)
   exact h.1
 
-/-- `nextBusinessDay` çıktısı tam gün resmî tatil veya hafta sonu değildir (varsayılan okumada
+/-- `nextBusinessDay` çıktısı tam gün resmi tatil veya hafta sonu değildir (varsayılan okumada
     yarım gün arefe olabilir). -/
 theorem nextBusinessDay_not_resmi_tatil (d : Date)
     (hExists : ∃ k, k ≤ 14 ∧ isNonWorkingDeadlineDay (addDays d k) = false) :

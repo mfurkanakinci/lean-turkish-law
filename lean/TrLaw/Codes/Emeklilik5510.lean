@@ -17,6 +17,14 @@
       eşit hizmet sürelerinden sonuncusunun tabi olduğu statü seçilir.
     - 506 Geçici m. 81/(A) kapsamındaki kazanılmış haklar (08.09.1999'da kadın >= 18 yıl,
       erkek >= 23 yıl) hem tam yolda hem 3.600 günlük kısmi yolda (50/55 yaş, 15 yıl) korunur.
+      81/(A) ve 81/(B) "sigortalılık süresi"ne bakar; süre, tescil tarihinden değil sigortalılık
+      süresi başlangıcından (506 m. 60/G, 01.04.1981 öncesi tescil istisnasıyla; 5510 m. 38/2 ve
+      Geçici m. 6/1) ölçülür. EYT kapsamı (kohort) ise tescil tarihine göre belirlenir.
+    - 30.04.2008 sonrasında 5434'e göre ilk defa iştirakçi olanların yaşlılık aylığında
+      5510 Geçici m. 7 uyarınca m. 28/2-3 uygulanır.
+    - 01.10.2008 (m. 108/d) öncesi aylık talebine m. 28/5 ve Geçici m. 4 rakamları uygulanmaz.
+    - Kapsam dışı: m. 28/4, m. 28/6, m. 28/7, Geçici m. 9/5-7, Geçici m. 10/1 engellilik yolu ve
+      2925 sayılı Kanun sigortalıları (`InsuranceStatus` 2925 değeri taşımaz).
     - 1479 Geçici m. 10/3 kısmi yaşlılık basamakları 01.10.1999 referans tarihinden sayılır;
       03.03.2023 öncesi 4/b ve 4/c tam emeklilik talepleri 1479 G.10/2 ve 5434 G.205 tablolarıyla
       hesaplanır (2002 hizmet günü girilmemişse kesin hak sonucu yerine `needs2002ServiceData` döner).
@@ -123,8 +131,10 @@ inductive RetirementOutcomeKind where
   | needs2002ServiceData     -- 03.03.2023 öncesi 4/b veya 4/c EYT-dönemi talebi: 2002 referans hizmet günü gerekli
   | needs1999ServiceData     -- 03.03.2023 öncesi 4/b veya 4/c talebinde 2002 hizmeti 1999 eşiğiyle örtüşüyor: 1999 referans hizmeti gerekli
   | needsTaxDeductionRight   -- 15.01.2025 öncesi 4/a engellilik yolunda vergi indiriminden yararlanma hakkı gerekli (mülga 506 m. 60/C-b & G.87)
+  | needsLast7YearsData      -- Karma hizmette 2829 m. 8 için son 7 yılın statü dağılımı gerekli
   | requires4cAtClaim        -- 5510 Geçici m. 4/6 & SSİY G.14 engellilik yolu aylık talep tarihinde fiilen 4/c sigortalılığı arar
   | contradictoryFulfillment -- Prim tamamlama tarihi talep tarihinden ileri seçilmiş (çelişkili girdi)
+  | claimBeforeCommencement -- 5510 m. 108/d: talep tarihinde m. 28/5 ve Geçici m. 4 henüz yürürlükte değil
   deriving DecidableEq, Repr
 
 /-- Emeklilik matrisi girdisi. -/
@@ -134,10 +144,10 @@ structure RetirementInput where
   firstInsuranceDate       : SimpleDate
   firstEntryStatus         : InsuranceStatus := .s4a -- İlk tescil statüsü (G.7/7 ve G.6/1 için)
   paidOn15th               : Bool := false           -- Ayın 15'inde aylık alan 4/c için 15.10.2008 eşiği (m. 108/d)
-  emancipatedMinorStart    : Bool := false           -- 5510 m. 6 / SSİY m. 10 kazai rüşt + meslek/sanat okulu (yalnız 4/b ve 4/c)
+  emancipatedMinorStart    : Bool := false           -- Kazai rüşt + meslek/sanat okulu okuması (yalnız 4/b ve 4/c; m. 38/2 metni istisna tanımaz)
   hasPre2008Law5434Status  : Bool := false           -- Ekim 2008 öncesi 5434 iştirakçiliği var mı? (Geçici m. 4/6 için; ilk tescil Ekim 2008 öncesi 4/c ise otomatik true)
   disabilityBeforeWork     : Bool := false           -- Geçici m. 4/6: göreve başlamadan önce usulüne uygun %40+ engelli raporu (5.400 gün yolu)
-  hasTaxDeductionRight     : Bool := true            -- 15.01.2025 öncesi 4/a engellilikte vergi indirimi hakkı tespiti (mülga 506 m. 60/C-b & G.87)
+  hasTaxDeductionRight     : Bool := false           -- hak tespit edilmedikçe var sayılmaz; 15.01.2025 öncesi 4/a engellilikte vergi indirimi hakkı tespiti (mülga 506 m. 60/C-b & G.87)
   preStartBorrowDays       : Nat := 0                -- İlk tescil öncesi askerlik vb. borçlanma (m. 41/3, SGK 30/360 gün)
   path                     : RetirementPath := .full
   -- Statü belirleme günleri (son 7 yıl = 2520 gün penceresi ve toplam günler)
@@ -160,6 +170,9 @@ structure RetirementInput where
   -- 5510 m. 28/8: Sürekli bakıma muhtaç ağır engelli çocuğu olan kadın sigortalı (Ekim 2008 sonrası fiili gün)
   hasSeverelyDisabledChild : Bool := false
   post2008CareDays         : Nat := 0
+  -- m. 28/2-(a) prim gün sayısının (7200 / 9000) dolduğu tarih; yalnız m. 28/3 kısmi yolda
+  -- yaş basamağının diğer okumasını raporlamak için
+  fullDaysFulfillmentDate  : Option SimpleDate := none
   deriving DecidableEq, Repr
 
 /-- Emeklilik matrisi sonucu. -/
@@ -188,6 +201,11 @@ structure RetirementResult where
   eligibleNow                 : Bool              -- Yalnız yaş, sigortalılık süresi ve prim günü koşullarının sağlandığını gösterir
   earliestAgeDate             : Option SimpleDate -- Yaş şartının dolduğu (indirimli) tarih
   earliestPeriodDate          : Option SimpleDate -- Sigortalılık süresinin dolduğu tarih
+  emancipationExceptionReadingApplied : Bool      -- Sonuç, m. 38/2 metninde olmayan kazai rüşt istisnasına dayanıyor
+  eytBoundaryDayFlag          : Bool              -- Talep tam 03.03.2023'te: Geçici m. 95 "yürürlük tarihinden sonra" der
+  partialAgeAlternativeReadingYears : Option Nat  -- m. 28/3 yaşının 7200/9000 gün tarihine göre okunması (farklıysa)
+  gecici4StatusReadingFlag    : Bool              -- Talepte 4/c, belirlenen statü farklı: Geçici m. 4 okuması tartışmalı
+  fullAgeLastRowReadingFlag   : Bool              -- 4/b: 3 tam yıldan az hizmet; lafzi okuma 55/58, uygulama 58/60
   deriving DecidableEq, Repr
 
 /-- Üç statü arasında çoğunluğu, eşitlikte eşit hizmet sürelerinden sonuncusunun tabi olduğu statüyü seçer
@@ -229,11 +247,13 @@ def classifyCohort (effStart : SimpleDate) : EntryCohort :=
 def isApril30OverlapDate (effStart : SimpleDate) : Bool :=
   effStart == date2008Apr30
 
-/-- 5510 m. 38/2, m. 6/1-h, SSİY m. 10 ve Geçici m. 6/1:
+/-- 5510 m. 38/2, 506 m. 60/G ve Geçici m. 6/1:
     - 01.04.1981 öncesi **506 kapsamlı (4/a)** ilk tescillerde sigortalılık süresi `effStart` tarihinde başlar.
-    - **4/b ve 4/c** kapsamında (5510 m. 6 & SSİY m. 10) meslek/sanat okulunu bitirip kazai rüşt kararıyla
-      öğrenimle ilgili görevde çalışanlarda (`emancipatedMinorStart && firstEntryStatus != .s4a`) 18 yaş öncesi başlar.
-    - Diğer tüm tescillerde (4/a dahil) sigortalılık süresi 18 yaşın doldurulduğu tarihten başlar. -/
+    - Diğer tüm tescillerde (4/a dahil) sigortalılık süresi 18 yaşın doldurulduğu tarihten başlar.
+    - `emancipatedMinorStart && firstEntryStatus != .s4a` ayrı bir okumadır: m. 38/2 metni istisna
+      tanımaz. 2829 sayılı Kanunun uygulama yönetmeliği m. 4, meslek öğrenimi sonrası kazai rüşt ile
+      5434'e tabi göreve girenlerin haklarını saklı tutar; 4/b için aynı açıklıkta bir metin yoktur.
+      Seçildiğinde `emancipationExceptionReadingApplied` ile raporlanır. -/
 def computeInsurancePeriodStart (birthDate effStart : SimpleDate)
     (firstEntryStatus : InsuranceStatus) (emancipatedMinorStart : Bool) : SimpleDate :=
   if (emancipatedMinorStart && firstEntryStatus != .s4a) ||
@@ -243,16 +263,20 @@ def computeInsurancePeriodStart (birthDate effStart : SimpleDate)
     dateMax effStart (addYearsClamped birthDate 18)
 
 /-- 506 Geçici m. 81/(A) kapsamı kontrolü:
-    08.09.1999 tarihinde kadında 18 yıl ve üzeri (`<= 08.09.1981`), erkekte 23 yıl ve üzeri (`<= 08.09.1976`). -/
-def is506Gecici81A (gender : Gender) (effStart : SimpleDate) : Bool :=
+    08.09.1999 tarihinde kadında 18 yıl ve üzeri (`<= 08.09.1981`), erkekte 23 yıl ve üzeri (`<= 08.09.1976`).
+    `periodStart` sigortalılık süresi başlangıcıdır (`computeInsurancePeriodStart`), tescil tarihi değil. -/
+def is506Gecici81A (gender : Gender) (periodStart : SimpleDate) : Bool :=
   match gender with
-  | .female => dateLe effStart ⟨1981, 9, 8⟩
-  | .male   => dateLe effStart ⟨1976, 9, 8⟩
+  | .female => dateLe periodStart ⟨1981, 9, 8⟩
+  | .male   => dateLe periodStart ⟨1976, 9, 8⟩
 
 /-- 506 Geçici m. 81 (A) ve (B) tam kademe tablosu (kadın 18, erkek 15 basamak).
-    Dönen çift: `(preEytAge : Option Nat, requiredPremiumDays : Nat)`. -/
-def table506Gecici81AB (gender : Gender) (effStart : SimpleDate) : Option Nat × Nat :=
-  let k := dateKey effStart
+    Dönen çift: `(preEytAge : Option Nat, requiredPremiumDays : Nat)`.
+    `periodStart` sigortalılık süresi başlangıcıdır. 18 yaş kuralıyla süresi 23.05.2002'de en alt
+    bendin de altında kalan (veya henüz başlamamış) sigortalıya son basamak uygulanır; metin bu hali
+    ayrıca düzenlemez. -/
+def table506Gecici81AB (gender : Gender) (periodStart : SimpleDate) : Option Nat × Nat :=
+  let k := dateKey periodStart
   match gender with
   | .female =>
     if k ≤ 19810908 then (none, 5000)       -- Geçici 81/(A): 08.09.1999'da >= 18 yıl -> yaş şartı yok!
@@ -314,8 +338,12 @@ def age506Gecici81C (gender : Gender) (milestoneDate : SimpleDate) : Nat :=
     - `serviceDaysAt1999Ref`: 5434 G.205 için 08.09.1999 (20/25 yıl tamam ise `none`; < 2 yıl kalan kadın 38, erkek 43),
       1479 G.10/1 için 01.10.1999 (<= 2 yıl kalan tam yaşlılık hakkı saklı -> `none`).
     - `serviceDaysAt2002Ref`: 4/b için 01.06.2002, 4/c için 23.05.2002 tarihindeki fiili hizmet/prim günü (360 gün = 1 yıl).
-      Kalan süre <= 17 tam yıl (kadın, >= 1.080 gün) -> 40..55; > 17 tam yıl (< 3 tam yıl hizmet) -> 58 yaş!
-      Kalan süre <= 22 tam yıl (erkek, >= 1.080 gün) -> 44..58; > 22 tam yıl (< 3 tam yıl hizmet) -> 60 yaş! -/
+      23.05.2002 (4/c) veya 01.06.2002 (4/b) tarihinde 3 tam yıldan az hizmeti olanların yaşı
+      kademelendirilmez; EYT öncesi talepte kadın 58, erkek 60 yaş aranır (SGK 2023/13 Genelgesi).
+      4/c'de son bent "17 (22) tam yıl kalan" ile kapalıdır (5434 G.205/(p),(r)).
+      4/b'de 1479 G.10/2-(o),(p) "... fazla veya 22 (17) tam yıl kalan" der; lafzi okuma daha uzun
+      kalan süreyi de son bende (55/58) sokabilir. Kurum uygulaması izlenir, diğer okuma sonuçta
+      `fullAgeLastRowReadingFlag` ile raporlanır. -/
 def agePreEyt4b4cFull (status : InsuranceStatus) (gender : Gender)
     (serviceDaysAt2002Ref : Nat) (serviceDaysAt1999Ref : Option Nat := none) : Option Nat :=
   let target := if gender == .female then 7200 else 9000
@@ -347,7 +375,7 @@ def agePreEyt4b4cFull (status : InsuranceStatus) (gender : Gender)
         else if rem ≤ 5400 then some 53
         else if rem ≤ 5760 then some 54
         else if rem ≤ 6120 then some 55
-        else some 58 -- 2002'de 3 tam yıldan az hizmet (> 17 tam yıl kalan) -> 58 yaş
+        else some 58 -- 2002'de 3 tam yıldan az hizmet: yaş kademelendirilmez
       | .male =>
         if rem ≤ 720 then some 44
         else if rem ≤ 1260 then some 45
@@ -364,7 +392,7 @@ def agePreEyt4b4cFull (status : InsuranceStatus) (gender : Gender)
         else if rem ≤ 7200 then some 56
         else if rem ≤ 7740 then some 57
         else if rem ≤ 7920 then some 58
-        else some 60 -- 2002'de 3 tam yıldan az hizmet (> 22 tam yıl kalan) -> 60 yaş
+        else some 60 -- 2002'de 3 tam yıldan az hizmet: yaş kademelendirilmez
   | none =>
     let rem := target - serviceDaysAt2002Ref
     match gender with
@@ -481,8 +509,19 @@ def disability4aPre7538ThirdDegree (effStart : SimpleDate) : Nat × Nat :=
 /-- 5510 m. 53/6 (Ekim 2008 sonrası) veya 2829 m. 8 (Ekim 2008 öncesi) statü seçici. -/
 def resolveStatusForRule (inp : RetirementInput) (rule : StatusRuleKind) : InsuranceStatus :=
   match rule with
-  | .law2829Last7Years    => pickMajorityStatus inp.last7y4a inp.last7y4b inp.last7y4c inp.lastStatus inp.secondLastStatus
+  | .law2829Last7Years    =>
+    -- Son 7 yıl dağılımı girilmemişse toplam hizmet kullanılır (tek statüde sonuç kesindir;
+    -- karma hizmette hesap `needsLast7YearsData` ile durur).
+    if inp.last7y4a + inp.last7y4b + inp.last7y4c == 0 then
+      pickMajorityStatus inp.total4a inp.total4b inp.total4c inp.lastStatus inp.secondLastStatus
+    else
+      pickMajorityStatus inp.last7y4a inp.last7y4b inp.last7y4c inp.lastStatus inp.secondLastStatus
   | .law5510TotalMajority => pickMajorityStatus inp.total4a inp.total4b inp.total4c inp.lastStatus inp.secondLastStatus
+
+/-- 2829 m. 8 uygulanacak karma hizmette son 7 yıl dağılımının girilmemiş olması. -/
+def lacksLast7YearsData (inp : RetirementInput) (rule : StatusRuleKind) : Bool :=
+  rule == .law2829Last7Years && inp.last7y4a + inp.last7y4b + inp.last7y4c == 0 &&
+    ([inp.total4a, inp.total4b, inp.total4c].filter (· > 0)).length > 1
 
 /-- Tam 5510 Emeklilik ve EYT Matrisi hesaplayıcısı. -/
 def computeRetirement (inp : RetirementInput) : RetirementResult :=
@@ -528,7 +567,9 @@ def computeRetirement (inp : RetirementInput) : RetirementResult :=
       if status == .s4c && isOld5434Participant then
         -- 5510 Geçici m. 4/6 & SSİY G.14: aylık talep tarihinde fiilen 4/c sigortalılığı arar
         let pr := if inp.disabilityBeforeWork then 5400 else 5760
-        if inp.lastStatus == .s4c then
+        if dateLt inp.claimDate octCutoff then
+          (.claimBeforeCommencement, pr, 0, none, none, false, false)
+        else if inp.lastStatus == .s4c then
           (.computed, pr, 0, none, none, false, false)
         else
           (.requires4cAtClaim, pr, 0, none, none, false, false)
@@ -541,12 +582,15 @@ def computeRetirement (inp : RetirementInput) : RetirementResult :=
           (.needsTaxDeductionRight, pOld, yOld, none, none, false, true)
       else
         let pr := if status == .s4a then disability4aPremiumPost7538 true effStart.year else 4320
-        (.computed, pr, 16, none, none, false, false)
+        (if dateLt inp.claimDate octCutoff then .claimBeforeCommencement else .computed,
+          pr, 16, none, none, false, false)
     | .disability40to49 =>
       if status == .s4c && isOld5434Participant then
         -- 5510 Geçici m. 4/6 & SSİY G.14: aylık talep tarihinde fiilen 4/c sigortalılığı arar
         let pr := if inp.disabilityBeforeWork then 5400 else 6480
-        if inp.lastStatus == .s4c then
+        if dateLt inp.claimDate octCutoff then
+          (.claimBeforeCommencement, pr, 0, none, none, false, false)
+        else if inp.lastStatus == .s4c then
           (.computed, pr, 0, none, none, false, false)
         else
           (.requires4cAtClaim, pr, 0, none, none, false, false)
@@ -558,13 +602,14 @@ def computeRetirement (inp : RetirementInput) : RetirementResult :=
           (.needsTaxDeductionRight, pOld, yOld, none, none, false, true)
       else
         let pr := if status == .s4a then disability4aPremiumPost7538 false effStart.year else 4680
-        (.computed, pr, 18, none, none, false, false)
+        (if dateLt inp.claimDate octCutoff then .claimBeforeCommencement else .computed,
+          pr, 18, none, none, false, false)
     | .full =>
       match cohort with
       | .pre1999Sep8 =>
         match status with
         | .s4a =>
-          let (preA, pr) := table506Gecici81AB inp.gender effStart
+          let (preA, pr) := table506Gecici81AB inp.gender periodStart
           let yrs := if inp.gender == .female then 20 else 25
           if eytInForce then (.computed, pr, yrs, none, preA, preA.isSome, false)
           else (.computed, pr, yrs, preA, preA, false, false)
@@ -602,20 +647,16 @@ def computeRetirement (inp : RetirementInput) : RetirementResult :=
         let pr := if status == .s4a then 7000 else 9000
         (.computed, pr, 0, some baseAge, some baseAge, false, false)
       | .post2008May1 =>
-        if status == .s4c && isOld5434Participant then
-          -- 5510 Geçici m. 4/4-5 & m. 108/d: 01.05.2008 ile 01/15.10.2008 arası 5434 iştirakçileri 58/60 yaşa tabidir
-          let baseAge := if inp.gender == .female then 58 else 60
-          (.computed, 9000, 0, some baseAge, some baseAge, false, false)
-        else
-          let pr := if status == .s4a then 7200 else 9000
-          let stepAge := age5510M28Step inp.gender inp.premiumFulfillmentDate
-          (.computed, pr, 0, some stepAge, some stepAge, false, false)
+        -- 5510 Geçici m. 7: 30.04.2008 sonrası ilk tescillerde (5434 iştirakçileri dahil) m. 28/2
+        let pr := if status == .s4a then 7200 else 9000
+        let stepAge := age5510M28Step inp.gender inp.premiumFulfillmentDate
+        (.computed, pr, 0, some stepAge, some stepAge, false, false)
     | .partialAge =>
       match cohort with
       | .pre1999Sep8 =>
         match status with
         | .s4a =>
-          if is506Gecici81A inp.gender effStart then
+          if is506Gecici81A inp.gender periodStart then
             -- 506 Geçici m. 81/(A) kazanılmış hak: 50/55 yaş, 15 yıl, 3.600 gün (81/C kademesine girmez!)
             let preservedAge := if inp.gender == .female then 50 else 55
             (.computed, 3600, 15, some preservedAge, some preservedAge, false, false)
@@ -646,19 +687,19 @@ def computeRetirement (inp : RetirementInput) : RetirementResult :=
         | .s4c =>
           (.computed, 5400, 0, some 61, some 61, false, false)
       | .post2008May1 =>
-        if status == .s4c && isOld5434Participant then
-          -- 5510 Geçici m. 4/4-5: Ekim 2008 öncesi 5434 iştirakçisi kısmi yaşlılıkta 5.400 gün ve 61 yaşa tabidir
-          (.computed, 5400, 0, some 61, some 61, false, false)
-        else
-          let pr := if status == .s4a then partial4aPremium5510Gecici6 effStart.year else 5400
-          let rAge := Nat.min 65 (age5510M28Step inp.gender inp.premiumFulfillmentDate + 3)
-          (.computed, pr, 0, some rAge, some rAge, false, false)
+        -- 5510 Geçici m. 7: 30.04.2008 sonrası ilk tescillerde (5434 iştirakçileri dahil) m. 28/3
+        let pr := if status == .s4a then partial4aPremium5510Gecici6 effStart.year else 5400
+        let rAge := Nat.min 65 (age5510M28Step inp.gender inp.premiumFulfillmentDate + 3)
+        (.computed, pr, 0, some rAge, some rAge, false, false)
 
   -- 7. Çelişkili prim tamamlama tarihi kontrolü (TÜM yollarda ve diğer önkoşullardan önce)
   let fulfillContradiction :=
     effTotalDays ≥ reqPrem && dateLt inp.claimDate inp.premiumFulfillmentDate
+  let missingLast7Years := lacksLast7YearsData inp statusRule
   let finalOutcome :=
-    if fulfillContradiction then .contradictoryFulfillment else outcomeBase
+    if fulfillContradiction then .contradictoryFulfillment
+    else if missingLast7Years then .needsLast7YearsData
+    else outcomeBase
 
   -- 8. En erken yaş (SGK 30/360 m. 28/8 indirimi düşülmüş) ve sigortalılık süresi dolum tarihleri
   let earliestAgeDate : Option SimpleDate :=
@@ -703,7 +744,24 @@ def computeRetirement (inp : RetirementInput) : RetirementResult :=
   , ageSatisfied := ageOk
   , eligibleNow := eligible
   , earliestAgeDate := earliestAgeDate
-  , earliestPeriodDate := earliestPeriodDate }
+  , earliestPeriodDate := earliestPeriodDate
+  , emancipationExceptionReadingApplied :=
+      periodStart != computeInsurancePeriodStart inp.birthDate effStart inp.firstEntryStatus false
+  , eytBoundaryDayFlag := inp.claimDate == dateEytEffective
+  , partialAgeAlternativeReadingYears :=
+      match inp.fullDaysFulfillmentDate with
+      | none => none
+      | some d =>
+        let alt := Nat.min 65 (age5510M28Step inp.gender d + 3)
+        if inp.path == .partialAge && cohort == .post2008May1 && statAge != some alt then some alt
+        else none
+  , gecici4StatusReadingFlag :=
+      (inp.path == .disability50to59 || inp.path == .disability40to49) &&
+        isOld5434Participant && inp.lastStatus == .s4c && status != .s4c
+  , fullAgeLastRowReadingFlag :=
+      inp.path == .full && cohort == .pre1999Sep8 && status == .s4b && statAge.isSome &&
+        inp.serviceDaysAt2002Ref.any fun d =>
+          if inp.gender == .female then 7200 - d > 17 * 360 else 9000 - d > 22 * 360 }
 
 /-! ### Evrensel 5510 Emeklilik ve EYT Teoremleri (Sıfır `sorry`) -/
 
@@ -763,10 +821,6 @@ theorem m28_step_age_monotone (g : Gender) (d1 d2 : SimpleDate)
     age5510M28Step g d1 ≤ age5510M28Step g d2 := by
   cases g <;> unfold age5510M28Step <;> dsimp only <;> repeat (first | omega | split)
 
-private theorem ite_some_le_65 {c : Bool} {a b : Nat} (hb : b ≤ 65)
-    (h : (if c = true then some 61 else some b) = some a) : a ≤ 65 := by
-  cases c <;> simp at h <;> omega
-
 /-- 5. 5510 m. 28/3 kısmi yaşlılık tavan teoremi: 01.05.2008 sonrası kısmi yaşlılık
     yolunda `computeRetirement` çıktısındaki yaş şartı hiçbir girdide 65 yaşı aşmaz. -/
 theorem m28_partial_age_le_65 (inp : RetirementInput)
@@ -777,8 +831,8 @@ theorem m28_partial_age_le_65 (inp : RetirementInput)
   unfold computeRetirement at hPost08 ha
   dsimp only at hPost08 ha
   rw [hPartial, hPost08] at ha
-  simp only [apply_ite Prod.fst, apply_ite Prod.snd] at ha
-  exact ite_some_le_65 (Nat.min_le_left 65 _) ha
+  simp only [Option.some.injEq] at ha
+  exact ha ▸ Nat.min_le_left 65 _
 
 /-- 6. 5510 Geçici m. 6/7-(b) kısmi 4/a prim basamakları sınır ve monotonluk teoremi. -/
 theorem gecici6_partial4a_bounds_and_monotone (y1 y2 : Nat) (h : y1 ≤ y2) :
@@ -1027,11 +1081,11 @@ theorem anomaly_gecici9_4b_vs_4c_partial_asymmetry :
   decide
 
 /-- ANOMALİ 8 (7538/14 15.01.2025 eşiği, 5510 Geçici m. 4/6 [5.400/5.760/6.480 vs 4.680],
-    06.08.1994 3. derece eşiği, 1479 G.10/2 <3 yıl -> 58 yaş ve 506 G.81/A 3.600 gün 50 yaş). -/
+    06.08.1994 3. derece eşiği, 1479 G.10/2 son bent (<3 yıl hizmet -> 55 yaş) ve 506 G.81/A 3.600 gün 50 yaş). -/
 theorem anomaly_disability_7538_gecici4_and_81a_3600 :
     let pre7538 := computeRetirement {
       gender := .male, birthDate := ⟨1980, 1, 1⟩, firstInsuranceDate := ⟨2004, 1, 1⟩,
-      path := .disability40to49, last7y4a := 2520, total4a := 4100, lastStatus := .s4a,
+      hasTaxDeductionRight := true, path := .disability40to49, last7y4a := 2520, total4a := 4100, lastStatus := .s4a,
       premiumFulfillmentDate := ⟨2025, 1, 14⟩, claimDate := ⟨2025, 1, 14⟩
     }
     let post7538 := computeRetirement {
@@ -1041,7 +1095,7 @@ theorem anomaly_disability_7538_gecici4_and_81a_3600 :
     }
     let aug6 := computeRetirement {
       gender := .male, birthDate := ⟨1976, 1, 1⟩, firstInsuranceDate := ⟨1994, 8, 6⟩,
-      path := .disability40to49, last7y4a := 2520, total4a := 3760, lastStatus := .s4a,
+      hasTaxDeductionRight := true, path := .disability40to49, last7y4a := 2520, total4a := 3760, lastStatus := .s4a,
       premiumFulfillmentDate := ⟨2025, 1, 14⟩, claimDate := ⟨2025, 1, 14⟩
     }
     let old4c := computeRetirement {
@@ -1083,6 +1137,121 @@ theorem anomaly_disability_7538_gecici4_and_81a_3600 :
     post084cFrom4a.eligibleNow = true ∧
     keep81a.statutoryAgeYears = some 50 ∧ keep81a.eligibleNow = true ∧
     under3y4b.statutoryAgeYears = some 58 ∧ under3y4b.eligibleNow = false := by
+  decide
+
+/-! ### Regresyon Tanıkları -/
+
+/-- 506 Geçici m. 81 yaş basamağı ve (A) muafiyeti sigortalılık süresinden ölçülür (506 m. 60/G):
+    (1) 18 yaş altında tescil edilen kadında basamak 18 yaşından başlar (5.075 gün);
+    (2) tescili 81/(A) sınırından önce, süresi sonra başlayan kadına yaş koşulu uygulanır;
+    (3) aynı kişi 3.600 günlük yolda 81/(C) kademesine girer. -/
+theorem gecici81_measured_from_insurance_period :
+    let w1 := computeRetirement {
+      gender := .female, birthDate := ⟨1968, 1, 1⟩, firstInsuranceDate := ⟨1984, 1, 1⟩,
+      last7y4a := 2520, total4a := 5000, lastStatus := .s4a
+    }
+    let w2 := computeRetirement {
+      gender := .female, birthDate := ⟨1965, 6, 1⟩, firstInsuranceDate := ⟨1981, 6, 1⟩,
+      last7y4a := 2520, total4a := 5000, lastStatus := .s4a,
+      premiumFulfillmentDate := ⟨2003, 1, 1⟩, claimDate := ⟨2004, 1, 1⟩
+    }
+    let w3 := computeRetirement {
+      gender := .female, birthDate := ⟨1965, 6, 1⟩, firstInsuranceDate := ⟨1981, 6, 1⟩,
+      path := .partialAge, last7y4a := 2520, total4a := 3600, lastStatus := .s4a,
+      premiumFulfillmentDate := ⟨2015, 1, 1⟩, claimDate := ⟨2016, 1, 1⟩
+    }
+    w1.insurancePeriodStartDate = ⟨1986, 1, 1⟩ ∧ w1.requiredPremiumDays = 5075 ∧ w1.eligibleNow = false ∧
+    w2.statutoryAgeYears = some 40 ∧ w2.eligibleNow = false ∧
+    w3.statutoryAgeYears = some 58 ∧ w3.eligibleNow = false := by
+  decide
+
+/-- 1479 G.10/2 ve 5434 G.205 son bentleri (3 tam yıl hizmet: kadın 55, erkek 58) ile
+    3 tam yıldan az hizmet (yaş kademelendirilmez: 58/60). -/
+theorem pre_eyt_4b4c_last_rows :
+    agePreEyt4b4cFull .s4b .female 1080 = some 55 ∧ agePreEyt4b4cFull .s4b .male 1080 = some 58 ∧
+    agePreEyt4b4cFull .s4c .female 1080 = some 55 ∧ agePreEyt4b4cFull .s4c .male 1080 = some 58 ∧
+    agePreEyt4b4cFull .s4b .female 1079 = some 58 ∧ agePreEyt4b4cFull .s4b .male 1079 = some 60 ∧
+    agePreEyt4b4cFull .s4c .female 960 = some 58 ∧ agePreEyt4b4cFull .s4c .male 960 = some 60 := by
+  decide
+
+-- 3 tam yıldan az hizmet: yaş 58'dir; lafzi okuma bayrağı yalnız 4/b için kalkar.
+example :
+    let mk (st : InsuranceStatus) (d2002 : Nat) := computeRetirement {
+      gender := .female, birthDate := ⟨1965, 1, 1⟩, firstInsuranceDate := ⟨1990, 1, 1⟩,
+      firstEntryStatus := st, total4b := if st == .s4b then 7200 else 0,
+      total4c := if st == .s4c then 7200 else 0,
+      last7y4b := if st == .s4b then 2520 else 0, last7y4c := if st == .s4c then 2520 else 0,
+      lastStatus := st, serviceDaysAt2002Ref := some d2002, serviceDaysAt1999Ref := some 360,
+      premiumFulfillmentDate := ⟨2021, 1, 1⟩, claimDate := ⟨2022, 1, 1⟩ }
+    (mk .s4b 960).statutoryAgeYears = some 58 ∧ (mk .s4b 960).fullAgeLastRowReadingFlag = true ∧
+    (mk .s4b 960).eligibleNow = false ∧
+    (mk .s4c 960).statutoryAgeYears = some 58 ∧ (mk .s4c 960).fullAgeLastRowReadingFlag = false ∧
+    (mk .s4c 960).eligibleNow = false ∧
+    (mk .s4b 1080).statutoryAgeYears = some 55 ∧ (mk .s4b 1080).fullAgeLastRowReadingFlag = false := by
+  decide
+
+-- 2829 m. 8: son 7 yıl dağılımı yoksa tek statülü hizmet o statüde değerlendirilir,
+-- karma hizmette sonuç verilmez.
+example :
+    let only4b := computeRetirement {
+      gender := .female, birthDate := ⟨1960, 1, 1⟩, firstInsuranceDate := ⟨1999, 9, 1⟩,
+      firstEntryStatus := .s4b, total4b := 6000,
+      premiumFulfillmentDate := ⟨2023, 3, 3⟩, claimDate := ⟨2023, 3, 3⟩ }
+    let mixed := computeRetirement {
+      gender := .female, birthDate := ⟨1960, 1, 1⟩, firstInsuranceDate := ⟨1999, 9, 1⟩,
+      firstEntryStatus := .s4b, total4a := 100, total4b := 6000,
+      premiumFulfillmentDate := ⟨2023, 3, 3⟩, claimDate := ⟨2023, 3, 3⟩ }
+    only4b.determinedStatus = .s4b ∧ only4b.requiredPremiumDays = 7200 ∧ only4b.eligibleNow = false ∧
+    mixed.outcomeKind = .needsLast7YearsData ∧ mixed.eligibleNow = false := by
+  decide
+
+/-- 5510 Geçici m. 7: 30.04.2008 sonrası ilk defa 5434 iştirakçisi olana m. 28/2-3 uygulanır. -/
+theorem post_april_2008_5434_entrants_follow_m28 :
+    let full := computeRetirement {
+      gender := .male, birthDate := ⟨1977, 6, 1⟩, firstInsuranceDate := ⟨2008, 7, 1⟩,
+      firstEntryStatus := .s4c, last7y4c := 2520, total4c := 9000, lastStatus := .s4c,
+      premiumFulfillmentDate := ⟨2038, 1, 1⟩, claimDate := ⟨2038, 1, 2⟩
+    }
+    let part := computeRetirement {
+      gender := .male, birthDate := ⟨1975, 1, 1⟩, firstInsuranceDate := ⟨2008, 7, 1⟩,
+      firstEntryStatus := .s4c, path := .partialAge, last7y4c := 2520, total4c := 5400, lastStatus := .s4c,
+      premiumFulfillmentDate := ⟨2030, 1, 1⟩, claimDate := ⟨2036, 6, 1⟩
+    }
+    full.statutoryAgeYears = some 62 ∧ full.eligibleNow = false ∧
+    part.statutoryAgeYears = some 63 ∧ part.eligibleNow = false := by
+  decide
+
+/-- 5510 m. 108/d: Ekim 2008 öncesi talepte m. 28/5 rakamlarıyla hak sonucu üretilmez. -/
+theorem disability_claim_before_commencement :
+    let r := computeRetirement {
+      gender := .male, birthDate := ⟨1960, 1, 1⟩, firstInsuranceDate := ⟨1985, 1, 1⟩,
+      firstEntryStatus := .s4b, path := .disability50to59, last7y4b := 2520, total4b := 4320,
+      lastStatus := .s4b, premiumFulfillmentDate := ⟨2005, 1, 1⟩, claimDate := ⟨2005, 6, 1⟩
+    }
+    r.outcomeKind = .claimBeforeCommencement ∧ r.eligibleNow = false := by
+  decide
+
+/-- Kayıtlı belirsizliklerin raporlanması: kazai rüşt okuması, 03.03.2023 sınır günü ve
+    m. 28/3 yaşının 7200 gün tarihine göre diğer okuması. -/
+theorem retirement_reading_flags :
+    let emanc := computeRetirement {
+      gender := .male, birthDate := ⟨1995, 1, 1⟩, firstInsuranceDate := ⟨2012, 1, 1⟩,
+      firstEntryStatus := .s4b, emancipatedMinorStart := true, total4b := 100, lastStatus := .s4b
+    }
+    let eytDay := computeRetirement {
+      gender := .male, birthDate := ⟨1976, 1, 1⟩, firstInsuranceDate := ⟨1999, 9, 8⟩,
+      last7y4a := 2520, total4a := 6000, lastStatus := .s4a,
+      premiumFulfillmentDate := ⟨2023, 3, 3⟩, claimDate := ⟨2023, 3, 3⟩
+    }
+    let partial28 := computeRetirement {
+      gender := .female, birthDate := ⟨1980, 1, 1⟩, firstInsuranceDate := ⟨2010, 1, 1⟩,
+      path := .partialAge, total4a := 7200, lastStatus := .s4a,
+      premiumFulfillmentDate := ⟨2035, 12, 31⟩, claimDate := ⟨2048, 1, 1⟩,
+      fullDaysFulfillmentDate := some ⟨2040, 6, 1⟩
+    }
+    emanc.emancipationExceptionReadingApplied = true ∧ emanc.insurancePeriodStartDate = ⟨2012, 1, 1⟩ ∧
+    eytDay.eytBoundaryDayFlag = true ∧ eytDay.eytApplies = true ∧
+    partial28.statutoryAgeYears = some 61 ∧ partial28.partialAgeAlternativeReadingYears = some 64 := by
   decide
 
 end TrLaw.Codes.Emeklilik5510

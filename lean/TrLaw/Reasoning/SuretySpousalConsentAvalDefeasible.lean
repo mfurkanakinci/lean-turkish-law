@@ -487,7 +487,7 @@ def evalM584_2TriggeredTri (r : SuretyAvalReading) (inp : SpousalConsentInputM58
 /-- `m. 584/3` ticari, esnaf, 5570 ve kooperatif muafiyetlerinin uc degerli birlesimi.
     KRITIK: Ticari isletme sahibi veya sirket ortagi/yoneticisi olmak tek basina yetmez;
     `suretyRelatesToEnterpriseOrCompany = .yes` baglantisi sarttir. -/
-def evalM584_3ExemptionTri (inp : SpousalConsentInputM584) : TriBool :=
+def m584_3RawTri (inp : SpousalConsentInputM584) : TriBool :=
   let exCommercial :=
     triAnd
       (triOr inp.isRegisteredCommercialEnterpriseOwner inp.isCommercialCompanyShareholderOrManager)
@@ -496,6 +496,14 @@ def evalM584_3ExemptionTri (inp : SpousalConsentInputM584) : TriBool :=
     triAnd inp.isRegisteredArtisanOrTradesperson inp.suretyRelatesToProfessionalActivity
   triOr (triOr exCommercial exArtisan)
     (triOr inp.isLaw5570InterestSupportedPublicBankLoan inp.isCooperativeMemberCreditLoan)
+
+/-- `m. 584/3` muafiyetleri 6455 sayili Kanunla eklendi ve 11.04.2013'te yururluge girdi;
+    daha once kurulan kefalete uygulanmaz. Kurulus tarihi bilinmiyorsa iddia edilen muafiyet
+    `.unknown` kalir. -/
+def evalM584_3ExemptionTri (inp : SpousalConsentInputM584) : TriBool :=
+  match inp.formationDate with
+  | some fd => if lexDateLe ⟨2013, 4, 11⟩ fd then m584_3RawTri inp else .no
+  | none => if m584_3RawTri inp == .no then .no else .unknown
 
 /-- `m. 584/1` yazili es rizasi ve zamanlama denetimi (en gec sozlesmenin kurulma aninda).
     Ayni takvim gununde `sameDayConsentTiming` denetlenir (B2); `formationDate` veya
@@ -519,8 +527,15 @@ def evalConsentSubmissionM584_1 (inp : SpousalConsentInputM584) : Verdict :=
   | .no      => Verdict.mkViol "tbk6098_m584_1_spousal_consent_missing"
   | .unknown => Verdict.mkUndet (.missingFact "tbk6098_m584_1_spousal_consent_unknown")
 
-/-- 6098 TBK m. 584/1-3 es rizasi ve muafiyetler degerlendiricisi. -/
-def evalSpousalConsentM584 (r : SuretyAvalReading) (inp : SpousalConsentInputM584) :
+/-- TBK yururlugunden (01.07.2012) once kurulan gercek kisi kefaleti mi? -/
+def isPre2012NaturalSurety (inp : SpousalConsentInputM584) : Bool :=
+  inp.guarantorKind == .naturalPerson &&
+    match inp.formationDate with
+    | some fd => isValidSimpleDate fd && !lexDateLe ⟨2012, 7, 1⟩ fd
+    | none => false
+
+/-- TBK m. 584 kurallarinin (kurulus tarihi kapsamindaki) uygulanmasi. -/
+def evalSpousalConsentM584Core (r : SuretyAvalReading) (inp : SpousalConsentInputM584) :
     SpousalConsentEvalResult :=
   if !(optDateValid inp.formationDate && optDateValid inp.spousalConsentDate) then
     ⟨Verdict.mkViol "tbk6098_m584_invalid_calendar_date", .invalidDate⟩
@@ -594,6 +609,32 @@ def evalSpousalConsentM584 (r : SuretyAvalReading) (inp : SpousalConsentInputM58
                       ⟨consentV, .invalidRetroactiveConsent⟩
                 | _ =>
                     ⟨consentV, .undeterminedConsentOrExemption⟩
+
+/-- 6098 TBK m. 584/1-3 es rizasi ve muafiyetler degerlendiricisi. 01.07.2012 oncesi kefalet
+    eski kanuna tabidir (6101 s.K. m. 1); es rizasi kurali uygulanmaz, sonuc `.undet`. -/
+def evalSpousalConsentM584 (r : SuretyAvalReading) (inp : SpousalConsentInputM584) :
+    SpousalConsentEvalResult :=
+  if isPre2012NaturalSurety inp then
+    ⟨Verdict.mkUndet (.missingFact "tbk6101_pre_2012_old_law"), .undeterminedConsentOrExemption⟩
+  else
+    evalSpousalConsentM584Core r inp
+
+theorem evalSpousalConsentM584_eq_core (r : SuretyAvalReading) (inp : SpousalConsentInputM584)
+    (h : isPre2012NaturalSurety inp = false) :
+    evalSpousalConsentM584 r inp = evalSpousalConsentM584Core r inp := by
+  simp [evalSpousalConsentM584, h]
+
+private theorem evalM584_3ExemptionTri_no_of_raw (inp : SpousalConsentInputM584)
+    (h : m584_3RawTri inp = .no) : evalM584_3ExemptionTri inp = .no := by
+  unfold evalM584_3ExemptionTri
+  split
+  · split <;> simp [h]
+  · simp [h]
+
+private theorem evalM584_3ExemptionTri_yes_of_raw (inp : SpousalConsentInputM584)
+    (h : m584_3RawTri inp = .yes) (fd : SimpleDate) (hf : inp.formationDate = some fd)
+    (hd : lexDateLe ⟨2013, 4, 11⟩ fd = true) : evalM584_3ExemptionTri inp = .yes := by
+  simp [evalM584_3ExemptionTri, hf, hd, h]
 
 /-! ### 4. Alt Sistem 3: `TBK m. 603` kisisel guvenceler vs. `TTK m. 700-702, 794/2` aval & `Yargitay IBBGK 2018/5` -/
 
@@ -994,6 +1035,16 @@ structure SimpleSuretyPursuitInputM585 where
   /-- M7 (`TBK m. 590/1`): Belirlenen sozlesmesel vade tarihi (iflas halinde dahi bu tarihten
       once kefile karsi takibat yapilamaz). -/
   agreedDueDate                              : Option SimpleDate := none
+  /-- Kefalet sozlesmesinin kuruldugu tarih (m. 598/3 on yillik sure; verilmezse bu sure
+      denetlenmez). -/
+  formationDate                              : Option SimpleDate := none
+  /-- Kefil gercek kisi mi, tuzel kisi mi (m. 598/3 yalniz gercek kisi)? -/
+  guarantorKind                              : GuarantorKind := .naturalPerson
+  /-- m. 598/5 uyarinca uzatilmis kefalet suresinin son gunu. -/
+  extendedUntil                              : Option SimpleDate := none
+  /-- 6502 m. 4/6: teminat tuketicinin edimine karsilik mi? (her ne isim altinda olursa
+      olsun adi kefalet sayilir) -/
+  guaranteesConsumerObligation               : Bool := false
   deriving DecidableEq, Repr
 
 /-- TBK m. 585 & m. 590/1 kefalet takip sonucu kategorisi. -/
@@ -1004,6 +1055,7 @@ inductive SimpleSuretyPursuitOutcome where
   | barredByLossGuaranteeDefenseM585_3
   | barredByPledgeDefenseM585_2
   | invalidDateOrPrematurePursuit
+  | expiredTenYearsM598_3
   | undeterminedPursuitPrerequisites
   deriving DecidableEq, Repr
 
@@ -1067,9 +1119,25 @@ def evalPursuitTimingM590_1 (inp : SimpleSuretyPursuitInputM585) : Verdict :=
                   else
                     Verdict.mkUndet (.missingFact "tbk6098_m590_1_due_date_or_bankruptcy_unknown")
 
+/-- 6502 m. 4/6 uyarinca uygulanacak kefalet turu. -/
+def effectiveSuretyTypeM4_6 (inp : SimpleSuretyPursuitInputM585) : SuretyType :=
+  if inp.guaranteesConsumerObligation then .simpleSurety else inp.suretyType
+
+/-- m. 598/3: gercek kisinin kefaleti kurulustan on yil sonra (uzatma yoksa) sona erer. -/
+def suretyTenYearStatusM598 (inp : SimpleSuretyPursuitInputM585) : Option Verdict :=
+  match inp.guarantorKind, inp.formationDate, inp.pursuitDate with
+  | .naturalPerson, some fd, some pd =>
+      if !lexDateLe ⟨2012, 7, 1⟩ fd then
+        some (Verdict.mkUndet (.missingFact "tbk6101_pre_2012_old_law"))
+      else
+        let endDate := inp.extendedUntil.getD ⟨fd.year + 10, fd.month, fd.day⟩
+        if lexDateLe pd endDate then none
+        else some (Verdict.mkViol "tbk6098_m598_3_ten_year_expiry")
+  | _, _, _ => none
+
 /-- 6098 TBK m. 585/1-3 & m. 590/1 adi kefalet, acigin kapatilmasi kefaleti, rehin defi ve
     belirlenen vade oncesi takip yasagi degerlendiricisi. -/
-def evalSimpleSuretyDirectPursuitM585 (inp : SimpleSuretyPursuitInputM585) :
+def evalSimpleSuretyDirectPursuitM585Core (inp : SimpleSuretyPursuitInputM585) :
     SimpleSuretyPursuitResult :=
   if !(optDateValid inp.pursuitDate && optDateValid inp.principalDebtDueDate && optDateValid inp.agreedDueDate) then
     ⟨Verdict.mkViol "tbk6098_m585_invalid_calendar_date", .invalidDateOrPrematurePursuit⟩
@@ -1081,7 +1149,10 @@ def evalSimpleSuretyDirectPursuitM585 (inp : SimpleSuretyPursuitInputM585) :
       match inp.suretyType with
       | .jointSurety =>
           if vTiming.status == .sat then
-            ⟨Verdict.mkSat, .outsideSimpleSuretyScope⟩
+            -- m. 586 kosullari (gecikme ve sonucsuz ihtar veya aciz; rehin sirasi) burada
+            -- denetlenmez
+            ⟨Verdict.mkUndet (.missingFact "tbk6098_m586_prerequisites_not_assessed"),
+              .outsideSimpleSuretyScope⟩
           else
             ⟨vTiming, .undeterminedPursuitPrerequisites⟩
       | .simpleSurety =>
@@ -1146,6 +1217,57 @@ def evalSimpleSuretyDirectPursuitM585 (inp : SimpleSuretyPursuitInputM585) :
             | .sat, .sat, .sat  => .directPursuitPermitted
             | _, _, _           => .undeterminedPursuitPrerequisites
           ⟨comb, out⟩
+
+/-- Takip degerlendirmesi: 6502 m. 4/6 (tuketici teminati adi kefalettir) ve TBK m. 598/3
+    (gercek kisi kefaletinde on yil) uygulandiktan sonra m. 585 ve m. 590/1. -/
+def evalSimpleSuretyDirectPursuitM585 (inp : SimpleSuretyPursuitInputM585) :
+    SimpleSuretyPursuitResult :=
+  if !(optDateValid inp.formationDate && optDateValid inp.extendedUntil) then
+    ⟨Verdict.mkViol "tbk6098_m585_invalid_calendar_date", .invalidDateOrPrematurePursuit⟩
+  else match suretyTenYearStatusM598 inp with
+  | some v => ⟨v, .expiredTenYearsM598_3⟩
+  | none =>
+      evalSimpleSuretyDirectPursuitM585Core
+        { inp with suretyType := effectiveSuretyTypeM4_6 inp }
+
+/-- Kurulus tarihi, uzatma ve tuketici teminati girilmemis (yalin) takip girdisi. -/
+def isPlainPursuit (inp : SimpleSuretyPursuitInputM585) : Bool :=
+  inp.formationDate.isNone && inp.extendedUntil.isNone && !inp.guaranteesConsumerObligation
+
+theorem evalSimpleSuretyDirectPursuitM585_eq_core (inp : SimpleSuretyPursuitInputM585)
+    (h : isPlainPursuit inp = true) :
+    evalSimpleSuretyDirectPursuitM585 inp = evalSimpleSuretyDirectPursuitM585Core inp := by
+  unfold isPlainPursuit at h
+  simp only [Bool.and_eq_true, Option.isNone_iff_eq_none, Bool.not_eq_eq_eq_not,
+    Bool.not_true] at h
+  obtain ⟨⟨hf, he⟩, hc⟩ := h
+  have hst : effectiveSuretyTypeM4_6 inp = inp.suretyType := by
+    simp [effectiveSuretyTypeM4_6, hc]
+  have hten : suretyTenYearStatusM598 inp = none := by
+    unfold suretyTenYearStatusM598
+    rw [hf]
+    cases inp.guarantorKind <;> rfl
+  unfold evalSimpleSuretyDirectPursuitM585
+  rw [hten, hst, hf, he]
+  rfl
+
+/-- 6502 m. 4/6 ve TBK m. 598/3 taniklari. -/
+theorem surety_consumer_and_ten_year_witnesses :
+    (evalSimpleSuretyDirectPursuitM585
+      { suretyType := .jointSurety, guaranteesConsumerObligation := true, pursuitDate := some ⟨2025, 3, 3⟩,
+        agreedDueDate := some ⟨2025, 1, 6⟩, definitiveInsolvencyCertificate := .no,
+        pursuitInTurkiyeImpossible := .no, pursuitInTurkiyeSignificantlyDifficult := .no,
+        principalDebtorBankrupt := .no, principalDebtorConcordatMoratorium := .no }).verdict.status = .viol ∧
+    (evalSimpleSuretyDirectPursuitM585
+      { formationDate := some ⟨2013, 1, 10⟩, pursuitDate := some ⟨2024, 1, 10⟩,
+        agreedDueDate := some ⟨2014, 1, 10⟩ }).outcome = .expiredTenYearsM598_3 ∧
+    (evalSimpleSuretyDirectPursuitM585
+      { formationDate := some ⟨2013, 1, 10⟩, pursuitDate := some ⟨2024, 1, 10⟩,
+        agreedDueDate := some ⟨2014, 1, 10⟩ }).verdict.status = .viol ∧
+    (evalSimpleSuretyDirectPursuitM585
+      { suretyType := .jointSurety, pursuitDate := some ⟨2025, 3, 3⟩,
+        agreedDueDate := some ⟨2025, 1, 6⟩ }).verdict.status = .undet := by
+  decide
 
 /-! ### 6. Kanonik senaryolar, duyarlilik taniklari ve negatif kontrol tabanlari -/
 
@@ -1476,6 +1598,9 @@ private theorem evalSpousalConsentM584_ne_conf (r : SuretyAvalReading)
     (inp : SpousalConsentInputM584) :
     (evalSpousalConsentM584 r inp).verdict.status ≠ .conf := by
   unfold evalSpousalConsentM584
+  split
+  · simp [Verdict.mkUndet]
+  unfold evalSpousalConsentM584Core
   cases hd : (optDateValid inp.formationDate && optDateValid inp.spousalConsentDate)
   · simp [Verdict.mkViol]
   · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
@@ -1714,8 +1839,9 @@ theorem pre1970_four_subsystem_counterexamples :
         principalDebtDueDate := some ⟨1969, 1, 1⟩
         agreedDueDate := some ⟨1969, 1, 1⟩ }
     (evalSuretyFormM583 r_bindingIbbgk2018 amend1968).requestedTypeVerdict.status = .viol ∧
-    (evalSpousalConsentM584 r_bindingIbbgk2018 consent1969).verdict.status = .viol ∧
-    (evalSpousalConsentM584 r_bindingIbbgk2018 consent1969).outcome = .invalidRetroactiveConsent ∧
+    (evalSpousalConsentM584Core r_bindingIbbgk2018 consent1969).verdict.status = .viol ∧
+    (evalSpousalConsentM584Core r_bindingIbbgk2018 consent1969).outcome = .invalidRetroactiveConsent ∧
+    (evalSpousalConsentM584 r_bindingIbbgk2018 consent1969).verdict.status = .undet ∧
     (evalAvalTtkM700_702 r_bindingIbbgk2018 .naturalPerson aval1968 {}).verdict.status = .undet ∧
     (evalSimpleSuretyDirectPursuitM585 pursuit1968).verdict.status = .viol ∧
     (evalSimpleSuretyDirectPursuitM585 pursuit1968).outcome = .invalidDateOrPrematurePursuit := by
@@ -2156,65 +2282,71 @@ theorem m583_default_input_is_undetermined_never_sat (r : SuretyAvalReading) :
 
 /-- 29. Gecersiz takvim tarihi (`formationDate` veya `spousalConsentDate`) `TBK m. 584`
     altinda `.viol` uretir. -/
-theorem m584_invalid_calendar_date_viol (r : SuretyAvalReading) (inp : SpousalConsentInputM584)
+theorem m584_invalid_calendar_date_viol (r : SuretyAvalReading) (inp : SpousalConsentInputM584) (hNew : isPre2012NaturalSurety inp = false)
     (hInv : (optDateValid inp.formationDate && optDateValid inp.spousalConsentDate) = false) :
     (evalSpousalConsentM584 r inp).verdict.status = .viol ∧
     (evalSpousalConsentM584 r inp).outcome = .invalidDate := by
-  simp [evalSpousalConsentM584, hInv, Verdict.mkViol]
+  rw [evalSpousalConsentM584_eq_core r inp hNew]
+  simp [evalSpousalConsentM584Core, hInv, Verdict.mkViol]
 
 /-- 30. `TBK m. 584/1`: Tuzel kisi kefiller es rizasina tabi degildir (`.sat`). -/
-theorem m584_1_legal_entity_exempt (r : SuretyAvalReading) (inp : SpousalConsentInputM584)
+theorem m584_1_legal_entity_exempt (r : SuretyAvalReading) (inp : SpousalConsentInputM584) (hNew : isPre2012NaturalSurety inp = false)
     (hDates : optDateValid inp.formationDate = true ∧ optDateValid inp.spousalConsentDate = true)
     (hLE : inp.guarantorKind = .legalEntity) :
     (evalSpousalConsentM584 r inp).verdict.status = .sat ∧
     (evalSpousalConsentM584 r inp).outcome = .exemptLegalEntity := by
-  simp [evalSpousalConsentM584, hDates.1, hDates.2, hLE, Verdict.mkSat]
+  rw [evalSpousalConsentM584_eq_core r inp hNew]
+  simp [evalSpousalConsentM584Core, hDates.1, hDates.2, hLE, Verdict.mkSat]
 
 /-- 31. `TBK m. 584/1`: Evli olmayan (bekar) gercek kisi kefil es rizasina tabi degildir. -/
-theorem m584_1_unmarried_natural_person_exempt (r : SuretyAvalReading) (inp : SpousalConsentInputM584)
+theorem m584_1_unmarried_natural_person_exempt (r : SuretyAvalReading) (inp : SpousalConsentInputM584) (hNew : isPre2012NaturalSurety inp = false)
     (hDates : optDateValid inp.formationDate = true ∧ optDateValid inp.spousalConsentDate = true)
     (hNP : inp.guarantorKind = .naturalPerson)
     (hUnm : inp.isMarried = .no) :
     (evalSpousalConsentM584 r inp).verdict.status = .sat ∧
     (evalSpousalConsentM584 r inp).outcome = .exemptUnmarried := by
-  simp [evalSpousalConsentM584, hDates.1, hDates.2, hNP, hUnm, Verdict.mkSat]
+  rw [evalSpousalConsentM584_eq_core r inp hNew]
+  simp [evalSpousalConsentM584Core, hDates.1, hDates.2, hNP, hUnm, Verdict.mkSat]
 
 /-- 32. `TBK m. 584/1`: Mahkemece verilmis ayrilik karari varsa es rizasi aranmaz. -/
-theorem m584_1_court_separation_decree_exempt (r : SuretyAvalReading) (inp : SpousalConsentInputM584)
+theorem m584_1_court_separation_decree_exempt (r : SuretyAvalReading) (inp : SpousalConsentInputM584) (hNew : isPre2012NaturalSurety inp = false)
     (hDates : optDateValid inp.formationDate = true ∧ optDateValid inp.spousalConsentDate = true)
     (hNP : inp.guarantorKind = .naturalPerson)
     (hMar : inp.isMarried = .yes)
     (hSep : inp.hasCourtSeparationDecree = .yes) :
     (evalSpousalConsentM584 r inp).verdict.status = .sat ∧
     (evalSpousalConsentM584 r inp).outcome = .exemptSeparationOrSeparateLiving := by
-  simp [evalSpousalConsentM584, hDates.1, hDates.2, hNP, hMar, hSep, triOr, Verdict.mkSat]
+  rw [evalSpousalConsentM584_eq_core r inp hNew]
+  simp [evalSpousalConsentM584Core, hDates.1, hDates.2, hNP, hMar, hSep, triOr, Verdict.mkSat]
 
 /-- 33. `TBK m. 584/1`: Yasal olarak ayri yasama hakki dogmussa es rizasi aranmaz. -/
 theorem m584_1_legal_right_separate_living_exempt (r : SuretyAvalReading)
-    (inp : SpousalConsentInputM584)
+    (inp : SpousalConsentInputM584) (hNew : isPre2012NaturalSurety inp = false)
     (hDates : optDateValid inp.formationDate = true ∧ optDateValid inp.spousalConsentDate = true)
     (hNP : inp.guarantorKind = .naturalPerson)
     (hMar : inp.isMarried = .yes)
     (hLive : inp.hasLegalRightToLiveSeparately = .yes) :
     (evalSpousalConsentM584 r inp).verdict.status = .sat ∧
     (evalSpousalConsentM584 r inp).outcome = .exemptSeparationOrSeparateLiving := by
+  rw [evalSpousalConsentM584_eq_core r inp hNew]
   have hTri : triOr inp.hasCourtSeparationDecree .yes = .yes := by
     cases inp.hasCourtSeparationDecree <;> rfl
-  simp [evalSpousalConsentM584, hDates.1, hDates.2, hNP, hMar, hLive, hTri, Verdict.mkSat]
+  simp [evalSpousalConsentM584Core, hDates.1, hDates.2, hNP, hMar, hLive, hTri, Verdict.mkSat]
 
 /-- 34. `TBK m. 584/1`: Sozlesmenin kurulma gununden ONCE (`lexDateLt cd fd = true`)
     yazili es rizasi verilmisse sonuc daima `.sat`. -/
 theorem m584_1_prior_written_consent_before_formation_sat (r : SuretyAvalReading)
-    (inp : SpousalConsentInputM584) (fd cd : SimpleDate)
+    (inp : SpousalConsentInputM584) (hNew : isPre2012NaturalSurety inp = false) (fd cd : SimpleDate)
     (hFDate : inp.formationDate = some fd)
     (hCDate : inp.spousalConsentDate = some cd)
     (hDates : isValidSimpleDate fd = true ∧ isValidSimpleDate cd = true)
     (hWritten : inp.spousalConsentWritten = .yes)
     (hPrior : lexDateLt cd fd = true) :
     (evalSpousalConsentM584 r inp).verdict.status = .sat := by
+  rw [evalSpousalConsentM584_eq_core r inp hNew]
   have hConsSat : (evalConsentSubmissionM584_1 inp).status = .sat := by
     simp [evalConsentSubmissionM584_1, hWritten, hFDate, hCDate, hPrior, Verdict.mkSat]
-  unfold evalSpousalConsentM584
+  unfold evalSpousalConsentM584Core
   simp only [hFDate, hCDate, optDateValid, hDates.1, hDates.2, Bool.and_self, Bool.not_true,
     Bool.false_eq_true, ↓reduceIte]
   cases inp.guarantorKind
@@ -2243,7 +2375,7 @@ theorem m584_1_prior_written_consent_before_formation_sat (r : SuretyAvalReading
     - `sameDayConsentTiming = .afterFormation` -> `.viol` (`invalidRetroactiveConsent`, sonradan icazet gecersiz),
     - `sameDayConsentTiming = .unknown` -> `.undet` (`tbk6098_m584_1_same_day_consent_timing_unknown`). -/
 theorem m584_1_same_day_consent_timing_three_way (r : SuretyAvalReading)
-    (inp : SpousalConsentInputM584) (d : SimpleDate)
+    (inp : SpousalConsentInputM584) (hNew : isPre2012NaturalSurety inp = false) (d : SimpleDate)
     (hFDate : inp.formationDate = some d)
     (hCDate : inp.spousalConsentDate = some d)
     (hValid : isValidSimpleDate d = true)
@@ -2265,26 +2397,27 @@ theorem m584_1_same_day_consent_timing_three_way (r : SuretyAvalReading)
       (evalSpousalConsentM584 r inp).outcome = .undeterminedConsentOrExemption ∧
       UncertaintyItem.missingFact "tbk6098_m584_1_same_day_consent_timing_unknown" ∈
         (evalSpousalConsentM584 r inp).verdict.uncertain) := by
+  rw [evalSpousalConsentM584_eq_core r inp hNew]
   have hNotLt : lexDateLt d d = false := by
     simp [lexDateLt]
   refine ⟨?_, ?_, ?_⟩
   · intro hBef
-    simp [evalSpousalConsentM584, evalConsentSubmissionM584_1, evalM584_2TriggeredTri,
+    simp [evalSpousalConsentM584Core, evalConsentSubmissionM584_1, evalM584_2TriggeredTri,
       hFDate, hCDate, optDateValid, hValid, hNP, hMar, hNoSep.1, hNoSep.2, hNotAmend,
       hNoM584_3, hWritten, hNotLt, hBef, triOr, Verdict.mkSat]
   · intro hAft
-    simp [evalSpousalConsentM584, evalConsentSubmissionM584_1, evalM584_2TriggeredTri,
+    simp [evalSpousalConsentM584Core, evalConsentSubmissionM584_1, evalM584_2TriggeredTri,
       hFDate, hCDate, optDateValid, hValid, hNP, hMar, hNoSep.1, hNoSep.2, hNotAmend,
       hNoM584_3, hWritten, hNotLt, hAft, triOr, Verdict.mkViol]
   · intro hUnk
-    simp [evalSpousalConsentM584, evalConsentSubmissionM584_1, evalM584_2TriggeredTri,
+    simp [evalSpousalConsentM584Core, evalConsentSubmissionM584_1, evalM584_2TriggeredTri,
       hFDate, hCDate, optDateValid, hValid, hNP, hMar, hNoSep.1, hNoSep.2, hNotAmend,
       hNoM584_3, hWritten, hNotLt, hUnk, triOr, Verdict.mkUndet]
 
 /-- 36. `TBK m. 584/1`: Sozlesme kurulduktan SONRA verilen geriye etkili yazili icazet
     (`lexDateLe cd fd = false`), muafiyet yoksa KESIN HUKUMSUZDUR (`.viol`). -/
 theorem m584_1_retroactive_consent_after_formation_void (r : SuretyAvalReading)
-    (inp : SpousalConsentInputM584) (fd cd : SimpleDate)
+    (inp : SpousalConsentInputM584) (hNew : isPre2012NaturalSurety inp = false) (fd cd : SimpleDate)
     (hFDate : inp.formationDate = some fd)
     (hCDate : inp.spousalConsentDate = some cd)
     (hDates : isValidSimpleDate fd = true ∧ isValidSimpleDate cd = true)
@@ -2298,6 +2431,7 @@ theorem m584_1_retroactive_consent_after_formation_void (r : SuretyAvalReading)
     (evalSpousalConsentM584 r inp).verdict.status = .viol ∧
     (evalSpousalConsentM584 r inp).outcome = .invalidRetroactiveConsent ∧
     "tbk6098_m584_1_retroactive_spousal_consent_void" ∈ (evalSpousalConsentM584 r inp).verdict.violations := by
+  rw [evalSpousalConsentM584_eq_core r inp hNew]
   have hNotLt : lexDateLt cd fd = false := by
     unfold lexDateLe at hLate
     unfold lexDateLt
@@ -2318,13 +2452,13 @@ theorem m584_1_retroactive_consent_after_formation_void (r : SuretyAvalReading)
     · have heq := eq_of_beq h
       cases heq
       omega
-  simp [evalSpousalConsentM584, evalConsentSubmissionM584_1, evalM584_2TriggeredTri,
+  simp [evalSpousalConsentM584Core, evalConsentSubmissionM584_1, evalM584_2TriggeredTri,
     hFDate, hCDate, hDates.1, hDates.2, hNP, hMar, hNoSep.1, hNoSep.2, hNotAmend,
     hNoM584_3, hWritten, hNotLt, hNeq, optDateValid, triOr, Verdict.mkViol]
 
 /-- 37. `TBK m. 584/1`: Muafiyeti olmayan evli gercek kiside yazili es rizasi hic yoksa `.viol`. -/
 theorem m584_1_missing_consent_without_exemption_void (r : SuretyAvalReading)
-    (inp : SpousalConsentInputM584)
+    (inp : SpousalConsentInputM584) (hNew : isPre2012NaturalSurety inp = false)
     (hDates : optDateValid inp.formationDate = true ∧ optDateValid inp.spousalConsentDate = true)
     (hNP : inp.guarantorKind = .naturalPerson)
     (hMar : inp.isMarried = .yes)
@@ -2335,14 +2469,15 @@ theorem m584_1_missing_consent_without_exemption_void (r : SuretyAvalReading)
     (evalSpousalConsentM584 r inp).verdict.status = .viol ∧
     (evalSpousalConsentM584 r inp).outcome = .invalidMissingConsent ∧
     "tbk6098_m584_1_spousal_consent_missing" ∈ (evalSpousalConsentM584 r inp).verdict.violations := by
-  simp [evalSpousalConsentM584, evalConsentSubmissionM584_1, evalM584_2TriggeredTri,
+  rw [evalSpousalConsentM584_eq_core r inp hNew]
+  simp [evalSpousalConsentM584Core, evalConsentSubmissionM584_1, evalM584_2TriggeredTri,
     hDates.1, hDates.2, hNP, hMar, hNoSep.1, hNoSep.2, hNotAmend, hNoM584_3, hNoCons,
     triOr, Verdict.mkViol]
 
 /-- 38. `TBK m. 584/2`: Azami miktari artirmayan, adi kefaleti muteselsile cevirmeyen ve
     guvenceleri onemli olcude azaltmayan degisiklikte es rizasi aranmaz (`.sat`). -/
 theorem m584_2_non_aggravating_amendment_exempt (r : SuretyAvalReading)
-    (inp : SpousalConsentInputM584)
+    (inp : SpousalConsentInputM584) (hNew : isPre2012NaturalSurety inp = false)
     (hDates : optDateValid inp.formationDate = true ∧ optDateValid inp.spousalConsentDate = true)
     (hNP : inp.guarantorKind = .naturalPerson)
     (hMar : inp.isMarried = .yes)
@@ -2353,13 +2488,14 @@ theorem m584_2_non_aggravating_amendment_exempt (r : SuretyAvalReading)
     (hNoRed : inp.amendmentSignificantlyReducesSecurities = .no) :
     (evalSpousalConsentM584 r inp).verdict.status = .sat ∧
     (evalSpousalConsentM584 r inp).outcome = .exemptAmendmentM584_2 := by
-  simp [evalSpousalConsentM584, evalM584_2TriggeredTri, hDates.1, hDates.2, hNP, hMar,
+  rw [evalSpousalConsentM584_eq_core r inp hNew]
+  simp [evalSpousalConsentM584Core, evalM584_2TriggeredTri, hDates.1, hDates.2, hNP, hMar,
     hNoSep.1, hNoSep.2, hAmend, hNoInc, hNoConv, hNoRed, triOr, Verdict.mkSat]
 
 /-- 39. `TBK m. 584/2`: Uc agirlastirici degisiklik tetikleyicisinden herhangi biri `.yes` ise
     muafiyetsiz evli kefilde es rizasi olmadan degisiklik `.viol` olur. -/
 theorem m584_2_aggravating_amendment_requires_consent (r : SuretyAvalReading)
-    (inp : SpousalConsentInputM584)
+    (inp : SpousalConsentInputM584) (hNew : isPre2012NaturalSurety inp = false)
     (hDates : optDateValid inp.formationDate = true ∧ optDateValid inp.spousalConsentDate = true)
     (hNP : inp.guarantorKind = .naturalPerson)
     (hMar : inp.isMarried = .yes)
@@ -2371,6 +2507,7 @@ theorem m584_2_aggravating_amendment_requires_consent (r : SuretyAvalReading)
              inp.amendmentSignificantlyReducesSecurities = .yes)
     (hNoCons : inp.spousalConsentWritten = .no) :
     (evalSpousalConsentM584 r inp).verdict.status = .viol := by
+  rw [evalSpousalConsentM584_eq_core r inp hNew]
   have hM2 : evalM584_2TriggeredTri r inp = .yes := by
     unfold evalM584_2TriggeredTri
     simp only [hAmend, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
@@ -2379,13 +2516,13 @@ theorem m584_2_aggravating_amendment_requires_consent (r : SuretyAvalReading)
     · cases inp.amendmentIncreasesMaxAmount <;> simp [h2, triOr]
     · cases inp.amendmentIncreasesMaxAmount <;> cases inp.amendmentConvertsSimpleToJoint <;>
         simp [h3, triOr]
-  simp [evalSpousalConsentM584, evalConsentSubmissionM584_1, hDates.1, hDates.2,
+  simp [evalSpousalConsentM584Core, evalConsentSubmissionM584_1, hDates.1, hDates.2,
     hNP, hMar, hNoSep.1, hNoSep.2, hAmend, hNoM584_3, hNoCons, hM2, triOr, Verdict.mkViol]
 
 /-- 40. `TBK m. 584/2` acik doku korunumu: Guvencelerin onemli olcude azalmasi `.unknown`
     kaldikca kabul edilen okumalarda sonuc `.undet` ve acik doku gerekcelidir. -/
 theorem m584_2_unknown_security_reduction_preserves_open_texture (r : SuretyAvalReading)
-    (inp : SpousalConsentInputM584)
+    (inp : SpousalConsentInputM584) (hNew : isPre2012NaturalSurety inp = false)
     (hOpen : r.m584_2SecurityReductionOpenTexture = true)
     (hDates : optDateValid inp.formationDate = true ∧ optDateValid inp.spousalConsentDate = true)
     (hNP : inp.guarantorKind = .naturalPerson)
@@ -2400,7 +2537,8 @@ theorem m584_2_unknown_security_reduction_preserves_open_texture (r : SuretyAval
     (evalSpousalConsentM584 r inp).verdict.status = .undet ∧
     UncertaintyItem.openTexture (.custom "tbk584_2_guvence_onemli_azalma") ∈
       (evalSpousalConsentM584 r inp).verdict.uncertain := by
-  simp [evalSpousalConsentM584, evalConsentSubmissionM584_1, evalM584_2TriggeredTri,
+  rw [evalSpousalConsentM584_eq_core r inp hNew]
+  simp [evalSpousalConsentM584Core, evalConsentSubmissionM584_1, evalM584_2TriggeredTri,
     hOpen, hDates.1, hDates.2, hNP, hMar, hNoSep.1, hNoSep.2, hNoM584_3, hAmend,
     hNoInc, hNoConv, hUnkRed, hNoCons, triOr, Verdict.mkViol, Verdict.mkUndet]
 
@@ -2409,7 +2547,7 @@ theorem m584_2_unknown_security_reduction_preserves_open_texture (r : SuretyAval
     (`suretyRelatesToEnterpriseOrCompany = .no`) ve diger muafiyetler yoksa es rizasi
     olmadan kefalet `.viol` (GECERSIZ) olur. -/
 theorem m584_3_shareholder_for_unrelated_personal_debt_not_exempt (r : SuretyAvalReading)
-    (inp : SpousalConsentInputM584)
+    (inp : SpousalConsentInputM584) (hNew : isPre2012NaturalSurety inp = false)
     (hDates : optDateValid inp.formationDate = true ∧ optDateValid inp.spousalConsentDate = true)
     (hNP : inp.guarantorKind = .naturalPerson)
     (hMar : inp.isMarried = .yes)
@@ -2423,32 +2561,38 @@ theorem m584_3_shareholder_for_unrelated_personal_debt_not_exempt (r : SuretyAva
     (hNoCons : inp.spousalConsentWritten = .no) :
     (evalSpousalConsentM584 r inp).verdict.status = .viol ∧
     (evalSpousalConsentM584 r inp).outcome = .invalidMissingConsent := by
+  rw [evalSpousalConsentM584_eq_core r inp hNew]
   have hEx : evalM584_3ExemptionTri inp = .no := by
-    unfold evalM584_3ExemptionTri
+    apply evalM584_3ExemptionTri_no_of_raw
+    unfold m584_3RawTri
     have hCom : triAnd (triOr inp.isRegisteredCommercialEnterpriseOwner .yes) .no = .no := by
       cases inp.isRegisteredCommercialEnterpriseOwner <;> rfl
     rw [hShareholder, hUnrelated, hCom, hNoArtisan, hNo5570, hNoCoop]
     rfl
-  have h := m584_1_missing_consent_without_exemption_void r inp hDates hNP hMar hNoSep hNotAmend hEx hNoCons
+  have h := m584_1_missing_consent_without_exemption_void r inp hNew hDates hNP hMar hNoSep hNotAmend hEx hNoCons
+  rw [evalSpousalConsentM584_eq_core r inp hNew] at h
   exact ⟨h.1, h.2.1⟩
 
 /-- 42. `TBK m. 584/3`: Ticari isletme sahibi veya ticaret sirketi ortagi/yoneticisinin
     isletme veya sirketle ilgili olarak verdigi kefalet es rizasindan muaftir (`.sat`). -/
 theorem m584_3_owner_or_shareholder_company_related_exempt (r : SuretyAvalReading)
-    (inp : SpousalConsentInputM584)
+    (inp : SpousalConsentInputM584) (hNew : isPre2012NaturalSurety inp = false)
     (hDates : optDateValid inp.formationDate = true ∧ optDateValid inp.spousalConsentDate = true)
     (hNP : inp.guarantorKind = .naturalPerson)
     (hMar : inp.isMarried = .yes)
     (hRole : inp.isRegisteredCommercialEnterpriseOwner = .yes ∨
              inp.isCommercialCompanyShareholderOrManager = .yes)
-    (hRel : inp.suretyRelatesToEnterpriseOrCompany = .yes) :
+    (hRel : inp.suretyRelatesToEnterpriseOrCompany = .yes)
+    (fd : SimpleDate) (hFd : inp.formationDate = some fd) (h2013 : lexDateLe ⟨2013, 4, 11⟩ fd = true) :
     (evalSpousalConsentM584 r inp).verdict.status = .sat := by
+  rw [evalSpousalConsentM584_eq_core r inp hNew]
   have hEx : evalM584_3ExemptionTri inp = .yes := by
-    unfold evalM584_3ExemptionTri
+    refine evalM584_3ExemptionTri_yes_of_raw inp ?_ fd hFd h2013
+    unfold m584_3RawTri
     rcases hRole with h1 | h2
     · simp [h1, hRel, triOr, triAnd]
     · cases inp.isRegisteredCommercialEnterpriseOwner <;> simp [h2, hRel, triOr, triAnd]
-  unfold evalSpousalConsentM584
+  unfold evalSpousalConsentM584Core
   simp only [hDates.1, hDates.2, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
     hNP, hMar, hEx]
   split
@@ -2458,24 +2602,27 @@ theorem m584_3_owner_or_shareholder_company_related_exempt (r : SuretyAvalReadin
 /-- 43. `TBK m. 584/3`: Esnaf/sanatkarin mesleki faaliyetiyle ilgili kefaleti, 5570 sayili
     Kanun faiz destekli kamu bankasi kredisi ve kooperatif ortagi kredisi kefaletleri muaftir. -/
 theorem m584_3_artisan_law5570_and_coop_exemptions (r : SuretyAvalReading)
-    (inp : SpousalConsentInputM584)
+    (inp : SpousalConsentInputM584) (hNew : isPre2012NaturalSurety inp = false)
     (hDates : optDateValid inp.formationDate = true ∧ optDateValid inp.spousalConsentDate = true)
     (hNP : inp.guarantorKind = .naturalPerson)
     (hMar : inp.isMarried = .yes)
     (hExGround : (inp.isRegisteredArtisanOrTradesperson = .yes ∧
                   inp.suretyRelatesToProfessionalActivity = .yes) ∨
                  inp.isLaw5570InterestSupportedPublicBankLoan = .yes ∨
-                 inp.isCooperativeMemberCreditLoan = .yes) :
+                 inp.isCooperativeMemberCreditLoan = .yes)
+    (fd : SimpleDate) (hFd : inp.formationDate = some fd) (h2013 : lexDateLe ⟨2013, 4, 11⟩ fd = true) :
     (evalSpousalConsentM584 r inp).verdict.status = .sat := by
+  rw [evalSpousalConsentM584_eq_core r inp hNew]
   have hTriOrRight : ∀ x : TriBool, triOr x .yes = .yes := by intro x; cases x <;> rfl
   have hTriOrLeft  : ∀ x : TriBool, triOr .yes x = .yes := by intro x; cases x <;> rfl
   have hEx : evalM584_3ExemptionTri inp = .yes := by
-    unfold evalM584_3ExemptionTri
+    refine evalM584_3ExemptionTri_yes_of_raw inp ?_ fd hFd h2013
+    unfold m584_3RawTri
     rcases hExGround with ⟨hA, hP⟩ | h5570 | hCoop
     · rw [hA, hP]; simp only [triAnd]; rw [hTriOrRight, hTriOrLeft]
     · rw [h5570, hTriOrLeft, hTriOrRight]
     · rw [hCoop, hTriOrRight, hTriOrRight]
-  unfold evalSpousalConsentM584
+  unfold evalSpousalConsentM584Core
   simp only [hDates.1, hDates.2, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
     hNP, hMar, hEx]
   split
@@ -2486,13 +2633,14 @@ theorem m584_3_artisan_law5570_and_coop_exemptions (r : SuretyAvalReading)
     muafiyetlerinden biri (5570 kredisi, ticaret sicili/sirket, esnaf, kooperatif) kesin
     `.yes` ise, kisi evli olsa muaf, bekar olsa zaten riza gereksiz olacagindan sonuc `.sat` olur. -/
 theorem m584_3_definite_exemption_sat_even_when_marital_status_unknown (r : SuretyAvalReading)
-    (inp : SpousalConsentInputM584)
+    (inp : SpousalConsentInputM584) (hNew : isPre2012NaturalSurety inp = false)
     (hDates : optDateValid inp.formationDate = true ∧ optDateValid inp.spousalConsentDate = true)
     (hNP : inp.guarantorKind = .naturalPerson)
     (hMarUnk : inp.isMarried = .unknown)
     (hEx : evalM584_3ExemptionTri inp = .yes) :
     (evalSpousalConsentM584 r inp).verdict.status = .sat := by
-  unfold evalSpousalConsentM584
+  rw [evalSpousalConsentM584_eq_core r inp hNew]
+  unfold evalSpousalConsentM584Core
   simp only [hDates.1, hDates.2, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
     hNP, hMarUnk, hEx]
   split
@@ -2513,9 +2661,9 @@ theorem m584_default_and_missing_formation_date_never_sat (r : SuretyAvalReading
         spousalConsentDate := some cd
         formationDate := none }).verdict.status = .undet := by
   refine ⟨?_, ?_⟩
-  · simp [evalSpousalConsentM584, evalM584_2TriggeredTri, evalM584_3ExemptionTri,
+  · simp [evalSpousalConsentM584, isPre2012NaturalSurety, evalSpousalConsentM584Core, evalM584_2TriggeredTri, evalM584_3ExemptionTri, m584_3RawTri,
       evalConsentSubmissionM584_1, optDateValid, triOr, triAnd, Verdict.mkUndet]
-  · simp [evalSpousalConsentM584, evalM584_2TriggeredTri, evalM584_3ExemptionTri,
+  · simp [evalSpousalConsentM584, isPre2012NaturalSurety, evalSpousalConsentM584Core, evalM584_2TriggeredTri, evalM584_3ExemptionTri, m584_3RawTri,
       evalConsentSubmissionM584_1, optDateValid, hValid, triOr, triAnd, Verdict.mkUndet]
 
 /-! #### Grup D: Alt Sistem 3 - `TBK m. 603` vs. `TTK m. 700-702, 794/2` aval & `Yargitay IBBGK 2018/5` -/
@@ -3240,7 +3388,7 @@ private theorem evalPursuitTimingM590_1_eq_sat (inp : SimpleSuretyPursuitInputM5
 
 /-- 64. `TBK m. 585` & `m. 590/1`: Gecersiz takvim tarihi, asil borc muacceliyetinden once
     takip veya belirlenen sozlesmesel vadeden once takip daima `.viol` uretir. -/
-theorem m585_invalid_date_or_premature_pursuit_viol (inp : SimpleSuretyPursuitInputM585)
+theorem m585_invalid_date_or_premature_pursuit_viol (inp : SimpleSuretyPursuitInputM585) (hPlain : isPlainPursuit inp = true)
     (hBad : (optDateValid inp.pursuitDate && optDateValid inp.principalDebtDueDate && optDateValid inp.agreedDueDate) = false ∨
             (∃ pd agreedD, inp.pursuitDate = some pd ∧ inp.agreedDueDate = some agreedD ∧
               lexDateLe agreedD pd = false) ∨
@@ -3248,7 +3396,8 @@ theorem m585_invalid_date_or_premature_pursuit_viol (inp : SimpleSuretyPursuitIn
               lexDateLe dueD pd = false)) :
     (evalSimpleSuretyDirectPursuitM585 inp).verdict.status = .viol ∧
     (evalSimpleSuretyDirectPursuitM585 inp).outcome = .invalidDateOrPrematurePursuit := by
-  unfold evalSimpleSuretyDirectPursuitM585
+  rw [evalSimpleSuretyDirectPursuitM585_eq_core inp hPlain]
+  unfold evalSimpleSuretyDirectPursuitM585Core
   rcases hBad with hInv | ⟨pd, agreedD, hP, hA, hOrd⟩ | ⟨pd, dueD, hP, hD, hOrd⟩
   · simp [hInv, Verdict.mkViol]
   · cases hd : (optDateValid inp.pursuitDate && optDateValid inp.principalDebtDueDate && optDateValid inp.agreedDueDate)
@@ -3265,7 +3414,7 @@ theorem m585_invalid_date_or_premature_pursuit_viol (inp : SimpleSuretyPursuitIn
 /-- 65. M7 (`TBK m. 590/1`): Borclunun iflasi asil borcu muaccel kilsa dahi belirlenen
     sozlesmesel vadeden (`agreedDueDate`) once kefile karsi takibat YAPILAMAZ (`.viol`). -/
 theorem tbk_m590_1_bankruptcy_still_bars_pursuit_before_agreed_due_date
-    (inp : SimpleSuretyPursuitInputM585) (pd agreedD : SimpleDate)
+    (inp : SimpleSuretyPursuitInputM585) (hPlain : isPlainPursuit inp = true) (pd agreedD : SimpleDate)
     (hDates : optDateValid inp.pursuitDate = true ∧ optDateValid inp.principalDebtDueDate = true ∧
               optDateValid inp.agreedDueDate = true)
     (hBank : inp.principalDebtorBankrupt = .yes)
@@ -3276,8 +3425,9 @@ theorem tbk_m590_1_bankruptcy_still_bars_pursuit_before_agreed_due_date
     (evalSimpleSuretyDirectPursuitM585 inp).outcome = .invalidDateOrPrematurePursuit ∧
     "tbk6098_m590_1_pursuit_before_agreed_due_date" ∈
       (evalSimpleSuretyDirectPursuitM585 inp).verdict.violations := by
+  rw [evalSimpleSuretyDirectPursuitM585_eq_core inp hPlain]
   have _ := hBank
-  unfold evalSimpleSuretyDirectPursuitM585
+  unfold evalSimpleSuretyDirectPursuitM585Core
   simp only [hDates.1, hDates.2.1, hDates.2.2, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   simp [evalPursuitTimingM590_1, hP, hA, hBeforeAgreed, Verdict.mkViol]
 
@@ -3297,9 +3447,9 @@ private theorem evalPledgeDefenseM585_2_ne_conf (inp : SimpleSuretyPursuitInputM
     cases inp.claimSecuredByPriorOrContemporaneousPledge <;> cases inp.pledgeExhaustedFirst <;>
     simp [triOr, Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
 
-/-- 66. `TBK m. 585`: Tartisma ve rehin defi yalniz adi kefalet / acigin kapatilmasi kefaleti
-    icindir; vadesi gelmis muteselsil kefalette `outsideSimpleSuretyScope` doner. -/
-theorem m585_joint_surety_outside_subsidiarity_scope (inp : SimpleSuretyPursuitInputM585)
+/-- 66. `TBK m. 585-586`: Tartisma defi adi kefalet icindir; vadesi gelmis muteselsil kefalette
+    sonuc `outsideSimpleSuretyScope` olur, ancak m. 586 kosullari denetlenmediginden `.undet`. -/
+theorem m585_joint_surety_outside_subsidiarity_scope (inp : SimpleSuretyPursuitInputM585) (hPlain : isPlainPursuit inp = true)
     (pd agreedD : SimpleDate)
     (hP : inp.pursuitDate = some pd)
     (hA : inp.agreedDueDate = some agreedD)
@@ -3308,17 +3458,18 @@ theorem m585_joint_surety_outside_subsidiarity_scope (inp : SimpleSuretyPursuitI
     (hAgreedOk : lexDateLe agreedD pd = true)
     (hDueOk : match inp.principalDebtDueDate with | some dueD => lexDateLe dueD pd = true | none => True)
     (hJoint : inp.suretyType = .jointSurety) :
-    (evalSimpleSuretyDirectPursuitM585 inp).verdict.status = .sat ∧
+    (evalSimpleSuretyDirectPursuitM585 inp).verdict.status = .undet ∧
     (evalSimpleSuretyDirectPursuitM585 inp).outcome = .outsideSimpleSuretyScope := by
+  rw [evalSimpleSuretyDirectPursuitM585_eq_core inp hPlain]
   have hD := pursuitDatesValid inp pd agreedD hP hA hDates
   have hT := evalPursuitTimingM590_1_eq_sat inp pd agreedD hP hA hAgreedOk hDueOk
-  unfold evalSimpleSuretyDirectPursuitM585
-  simp [hD, hT, hJoint, Verdict.mkSat]
+  unfold evalSimpleSuretyDirectPursuitM585Core
+  simp [hD, hT, hJoint, Verdict.mkSat, Verdict.mkUndet]
 
 /-- 67. `TBK m. 585/1`: Olagan adi kefalette dort istisnanin hicbiri yoksa alacakli asil
     borcluya basvurmadan kefili dogrudan takip edemez (`.viol`, `barredBySubsidiarityDefenseM585_1`). -/
 theorem m585_1_simple_surety_direct_pursuit_barred_when_no_exception
-    (inp : SimpleSuretyPursuitInputM585) (pd agreedD : SimpleDate)
+    (inp : SimpleSuretyPursuitInputM585) (hPlain : isPlainPursuit inp = true) (pd agreedD : SimpleDate)
     (hP : inp.pursuitDate = some pd)
     (hA : inp.agreedDueDate = some agreedD)
     (hDates : isValidSimpleDate pd = true ∧ optDateValid inp.principalDebtDueDate = true ∧
@@ -3333,9 +3484,10 @@ theorem m585_1_simple_surety_direct_pursuit_barred_when_no_exception
     (h4 : inp.principalDebtorConcordatMoratorium = .no) :
     (evalSimpleSuretyDirectPursuitM585 inp).verdict.status = .viol ∧
     (evalSimpleSuretyDirectPursuitM585 inp).outcome = .barredBySubsidiarityDefenseM585_1 := by
+  rw [evalSimpleSuretyDirectPursuitM585_eq_core inp hPlain]
   have hD := pursuitDatesValid inp pd agreedD hP hA hDates
   have hT := evalPursuitTimingM590_1_eq_sat inp pd agreedD hP hA hAgreedOk hDueOk
-  unfold evalSimpleSuretyDirectPursuitM585
+  unfold evalSimpleSuretyDirectPursuitM585Core
   simp only [hD, hT, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hSimple, h1, h2a, h2b, h3, h4,
     evalPledgeDefenseM585_2, triToVerdict, triOr, Verdict.orAll, List.foldl]
   cases inp.claimSecuredByPriorOrContemporaneousPledge <;>
@@ -3346,7 +3498,7 @@ theorem m585_1_simple_surety_direct_pursuit_barred_when_no_exception
 /-- 68. `TBK m. 585/1`: Olagan adi kefalette dort istisnadan herhangi biri varsa, vade gelmisse
     ve alacak rehinle teminat altina alinmamissa dogrudan basvuru mumkundur (`.sat`). -/
 theorem m585_1_direct_pursuit_allowed_with_exception_and_no_pledge
-    (inp : SimpleSuretyPursuitInputM585) (pd agreedD : SimpleDate)
+    (inp : SimpleSuretyPursuitInputM585) (hPlain : isPlainPursuit inp = true) (pd agreedD : SimpleDate)
     (hP : inp.pursuitDate = some pd)
     (hA : inp.agreedDueDate = some agreedD)
     (hDates : isValidSimpleDate pd = true ∧ optDateValid inp.principalDebtDueDate = true ∧
@@ -3362,6 +3514,7 @@ theorem m585_1_direct_pursuit_allowed_with_exception_and_no_pledge
     (hNoPledge : inp.claimSecuredByPriorOrContemporaneousPledge = .no) :
     (evalSimpleSuretyDirectPursuitM585 inp).verdict.status = .sat ∧
     (evalSimpleSuretyDirectPursuitM585 inp).outcome = .directPursuitPermitted := by
+  rw [evalSimpleSuretyDirectPursuitM585_eq_core inp hPlain]
   have hD := pursuitDatesValid inp pd agreedD hP hA hDates
   have hT := evalPursuitTimingM590_1_eq_sat inp pd agreedD hP hA hAgreedOk hDueOk
   have hPl : evalPledgeDefenseM585_2 inp = Verdict.mkSat := by
@@ -3405,7 +3558,7 @@ theorem m585_1_direct_pursuit_allowed_with_exception_and_no_pledge
       · exact ⟨triToVerdict "tbk6098_m585_1_4_concordat_unknown" "tbk6098_m585_1_4_no_concordat_moratorium"
           inp.principalDebtorConcordatMoratorium, by simp, by simp [h, triToVerdict, Verdict.mkSat]⟩
   have hSatNotViol : (Verdict.mkSat.status == .viol) = false := rfl
-  unfold evalSimpleSuretyDirectPursuitM585
+  unfold evalSimpleSuretyDirectPursuitM585Core
   simp only [hD, hT, hSatNotViol, hSimple, hPl, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
     Verdict.andAll, List.foldl, Verdict.and]
   rw [hDirSat]
@@ -3415,7 +3568,7 @@ theorem m585_1_direct_pursuit_allowed_with_exception_and_no_pledge
     kefaletten once/sirasinda verilmis ve paraya cevrilmemis rehin adi kefil aleyhine
     dogrudan takibi engeller (`.viol`, `barredByPledgeDefenseM585_2`). -/
 theorem m585_2_pledge_defense_bars_insolvency_cert_without_bankruptcy_or_concordat
-    (inp : SimpleSuretyPursuitInputM585) (pd agreedD : SimpleDate)
+    (inp : SimpleSuretyPursuitInputM585) (hPlain : isPlainPursuit inp = true) (pd agreedD : SimpleDate)
     (hP : inp.pursuitDate = some pd)
     (hA : inp.agreedDueDate = some agreedD)
     (hDates : isValidSimpleDate pd = true ∧ optDateValid inp.principalDebtDueDate = true ∧
@@ -3432,11 +3585,12 @@ theorem m585_2_pledge_defense_bars_insolvency_cert_without_bankruptcy_or_concord
     (evalSimpleSuretyDirectPursuitM585 inp).outcome = .barredByPledgeDefenseM585_2 ∧
     "tbk6098_m585_2_pledge_must_be_exhausted_first" ∈
       (evalSimpleSuretyDirectPursuitM585 inp).verdict.violations := by
+  rw [evalSimpleSuretyDirectPursuitM585_eq_core inp hPlain]
   have hD := pursuitDatesValid inp pd agreedD hP hA hDates
   have hT := evalPursuitTimingM590_1_eq_sat inp pd agreedD hP hA hAgreedOk hDueOk
   have hPl : evalPledgeDefenseM585_2 inp = Verdict.mkViol "tbk6098_m585_2_pledge_must_be_exhausted_first" := by
     simp [evalPledgeDefenseM585_2, hNoBank, hNoConc, hPledge, hNotExh, triOr]
-  unfold evalSimpleSuretyDirectPursuitM585
+  unfold evalSimpleSuretyDirectPursuitM585Core
   simp only [hD, hT, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hSimple, hAciz, hNoBank, hNoConc, hPl]
   cases inp.pursuitInTurkiyeImpossible <;> cases inp.pursuitInTurkiyeSignificantlyDifficult <;>
     simp [triToVerdict, Verdict.orAll, Verdict.andAll, List.foldl, Verdict.and, Verdict.or,
@@ -3446,7 +3600,7 @@ theorem m585_2_pledge_defense_bars_insolvency_cert_without_bankruptcy_or_concord
     belirlenen vadenin gelmesi kosuluyla): Borclunun iflasina karar verilmesi hem tartisma
     defini hem rehnin paraya cevrilmesi defini yener. -/
 theorem m585_2_bankruptcy_defeats_both_subsidiarity_and_pledge_defense_simple_surety
-    (inp : SimpleSuretyPursuitInputM585) (pd agreedD : SimpleDate)
+    (inp : SimpleSuretyPursuitInputM585) (hPlain : isPlainPursuit inp = true) (pd agreedD : SimpleDate)
     (hP : inp.pursuitDate = some pd)
     (hA : inp.agreedDueDate = some agreedD)
     (hDates : isValidSimpleDate pd = true ∧ optDateValid inp.principalDebtDueDate = true ∧
@@ -3457,6 +3611,7 @@ theorem m585_2_bankruptcy_defeats_both_subsidiarity_and_pledge_defense_simple_su
     (hBank : inp.principalDebtorBankrupt = .yes) :
     (evalSimpleSuretyDirectPursuitM585 inp).verdict.status = .sat ∧
     (evalSimpleSuretyDirectPursuitM585 inp).outcome = .directPursuitPermitted := by
+  rw [evalSimpleSuretyDirectPursuitM585_eq_core inp hPlain]
   have hD := pursuitDatesValid inp pd agreedD hP hA hDates
   have hT := evalPursuitTimingM590_1_eq_sat inp pd agreedD hP hA hAgreedOk hDueOk
   have hPl : evalPledgeDefenseM585_2 inp = Verdict.mkSat := by
@@ -3485,7 +3640,7 @@ theorem m585_2_bankruptcy_defeats_both_subsidiarity_and_pledge_defense_simple_su
     · exact ⟨triToVerdict "tbk6098_m585_1_3_bankruptcy_unknown" "tbk6098_m585_1_3_not_bankrupt" .yes,
         by simp, by simp [triToVerdict, Verdict.mkSat]⟩
   have hSatNotViol : (Verdict.mkSat.status == .viol) = false := rfl
-  unfold evalSimpleSuretyDirectPursuitM585
+  unfold evalSimpleSuretyDirectPursuitM585Core
   simp only [hD, hT, hSatNotViol, hSimple, hBank, hPl, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
     Verdict.andAll, List.foldl, Verdict.and]
   rw [hDirSat]
@@ -3495,7 +3650,7 @@ theorem m585_2_bankruptcy_defeats_both_subsidiarity_and_pledge_defense_simple_su
     belirlenen vadenin gelmesi kosuluyla): Borcluya konkordato mehli verilmesi hem tartisma
     defini hem rehnin paraya cevrilmesi defini yener. -/
 theorem m585_2_concordat_defeats_both_subsidiarity_and_pledge_defense_simple_surety
-    (inp : SimpleSuretyPursuitInputM585) (pd agreedD : SimpleDate)
+    (inp : SimpleSuretyPursuitInputM585) (hPlain : isPlainPursuit inp = true) (pd agreedD : SimpleDate)
     (hP : inp.pursuitDate = some pd)
     (hA : inp.agreedDueDate = some agreedD)
     (hDates : isValidSimpleDate pd = true ∧ optDateValid inp.principalDebtDueDate = true ∧
@@ -3506,6 +3661,7 @@ theorem m585_2_concordat_defeats_both_subsidiarity_and_pledge_defense_simple_sur
     (hConc : inp.principalDebtorConcordatMoratorium = .yes) :
     (evalSimpleSuretyDirectPursuitM585 inp).verdict.status = .sat ∧
     (evalSimpleSuretyDirectPursuitM585 inp).outcome = .directPursuitPermitted := by
+  rw [evalSimpleSuretyDirectPursuitM585_eq_core inp hPlain]
   have hD := pursuitDatesValid inp pd agreedD hP hA hDates
   have hT := evalPursuitTimingM590_1_eq_sat inp pd agreedD hP hA hAgreedOk hDueOk
   have hTri : triOr inp.principalDebtorBankrupt .yes = .yes := by
@@ -3536,7 +3692,7 @@ theorem m585_2_concordat_defeats_both_subsidiarity_and_pledge_defense_simple_sur
     · exact ⟨triToVerdict "tbk6098_m585_1_4_concordat_unknown" "tbk6098_m585_1_4_no_concordat_moratorium" .yes,
         by simp, by simp [triToVerdict, Verdict.mkSat]⟩
   have hSatNotViol : (Verdict.mkSat.status == .viol) = false := rfl
-  unfold evalSimpleSuretyDirectPursuitM585
+  unfold evalSimpleSuretyDirectPursuitM585Core
   simp only [hD, hT, hSatNotViol, hSimple, hConc, hPl, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
     Verdict.andAll, List.foldl, Verdict.and]
   rw [hDirSat]
@@ -3546,7 +3702,7 @@ theorem m585_2_concordat_defeats_both_subsidiarity_and_pledge_defense_simple_sur
     Turkiye'de takibin onemli olcude guclesmesi birlikte `.yes` olsa dahi; kesin aciz belgesi,
     Turkiye'de takibin imkansizligi ve konkordatonun kesinlesmesi `.no` ise dogrudan takip `.viol` olur. -/
 theorem m585_3_loss_guarantee_bankruptcy_moratorium_and_difficulty_insufficient
-    (inp : SimpleSuretyPursuitInputM585) (pd agreedD : SimpleDate)
+    (inp : SimpleSuretyPursuitInputM585) (hPlain : isPlainPursuit inp = true) (pd agreedD : SimpleDate)
     (hP : inp.pursuitDate = some pd)
     (hA : inp.agreedDueDate = some agreedD)
     (hDates : isValidSimpleDate pd = true ∧ optDateValid inp.principalDebtDueDate = true ∧
@@ -3562,13 +3718,14 @@ theorem m585_3_loss_guarantee_bankruptcy_moratorium_and_difficulty_insufficient
     (hMor : inp.principalDebtorConcordatMoratorium = .yes) :
     (evalSimpleSuretyDirectPursuitM585 inp).verdict.status = .viol ∧
     (evalSimpleSuretyDirectPursuitM585 inp).outcome = .barredByLossGuaranteeDefenseM585_3 := by
+  rw [evalSimpleSuretyDirectPursuitM585_eq_core inp hPlain]
   let _ := hDiff
   let _ := hMor
   have hD := pursuitDatesValid inp pd agreedD hP hA hDates
   have hT := evalPursuitTimingM590_1_eq_sat inp pd agreedD hP hA hAgreedOk hDueOk
   have hPl : evalPledgeDefenseM585_2 inp = Verdict.mkSat := by
     simp [evalPledgeDefenseM585_2, hBank, triOr]
-  unfold evalSimpleSuretyDirectPursuitM585
+  unfold evalSimpleSuretyDirectPursuitM585Core
   simp only [hD, hT, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hLoss, hNoAciz, hNoImp, hNoConf, hPl]
   cases inp.contractRequiresPriorDebtorPursuit <;>
     simp [triToVerdict, Verdict.orAll, Verdict.andAll, List.foldl, Verdict.and, Verdict.or,
@@ -3578,7 +3735,7 @@ theorem m585_3_loss_guarantee_bankruptcy_moratorium_and_difficulty_insufficient
     imkansizligi veya konkordatonun kesinlesmesi (`.yes`) ile sozlesmede oncelik kaydi yoksa (`.no`),
     rehin yoksa ve vade gelmisse dogrudan takip `.sat` olur. -/
 theorem m585_3_loss_guarantee_allowed_with_statutory_ground
-    (inp : SimpleSuretyPursuitInputM585) (pd agreedD : SimpleDate)
+    (inp : SimpleSuretyPursuitInputM585) (hPlain : isPlainPursuit inp = true) (pd agreedD : SimpleDate)
     (hP : inp.pursuitDate = some pd)
     (hA : inp.agreedDueDate = some agreedD)
     (hDates : isValidSimpleDate pd = true ∧ optDateValid inp.principalDebtDueDate = true ∧
@@ -3593,6 +3750,7 @@ theorem m585_3_loss_guarantee_allowed_with_statutory_ground
     (hNoPledge : inp.claimSecuredByPriorOrContemporaneousPledge = .no) :
     (evalSimpleSuretyDirectPursuitM585 inp).verdict.status = .sat ∧
     (evalSimpleSuretyDirectPursuitM585 inp).outcome = .directPursuitPermitted := by
+  rw [evalSimpleSuretyDirectPursuitM585_eq_core inp hPlain]
   have hD := pursuitDatesValid inp pd agreedD hP hA hDates
   have hT := evalPursuitTimingM590_1_eq_sat inp pd agreedD hP hA hAgreedOk hDueOk
   have hPl : evalPledgeDefenseM585_2 inp = Verdict.mkSat := by
@@ -3617,7 +3775,7 @@ theorem m585_3_loss_guarantee_allowed_with_statutory_ground
           inp.pursuitInTurkiyeImpossible, by simp, by simp [h, triToVerdict, Verdict.mkSat]⟩
       · exact ⟨triToVerdict "tbk6098_m585_3_concordat_confirmed_unknown" "tbk6098_m585_3_concordat_not_confirmed"
           inp.concordatConfirmed, by simp, by simp [h, triToVerdict, Verdict.mkSat]⟩
-  unfold evalSimpleSuretyDirectPursuitM585
+  unfold evalSimpleSuretyDirectPursuitM585Core
   simp only [hD, hT, hLoss, hNoClause, hPl, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
     Verdict.andAll, List.foldl, Verdict.and]
   simp [hLossSat, Verdict.mkSat, statusAnd]
@@ -3626,7 +3784,7 @@ theorem m585_3_loss_guarantee_allowed_with_statutory_ground
     kararlastirilmissa (`contractRequiresPriorDebtorPursuit = .yes`), konkordatonun kesinlesmesi
     veya diger istisnalar olsa dahi dogrudan takip `.viol` olur. -/
 theorem m585_3_loss_guarantee_contract_clause_bars_direct_pursuit
-    (inp : SimpleSuretyPursuitInputM585) (pd agreedD : SimpleDate)
+    (inp : SimpleSuretyPursuitInputM585) (hPlain : isPlainPursuit inp = true) (pd agreedD : SimpleDate)
     (hP : inp.pursuitDate = some pd)
     (hA : inp.agreedDueDate = some agreedD)
     (hDates : isValidSimpleDate pd = true ∧ optDateValid inp.principalDebtDueDate = true ∧
@@ -3639,6 +3797,7 @@ theorem m585_3_loss_guarantee_contract_clause_bars_direct_pursuit
     (evalSimpleSuretyDirectPursuitM585 inp).outcome = .barredByLossGuaranteeDefenseM585_3 ∧
     "tbk6098_m585_3_contract_requires_prior_debtor_pursuit" ∈
       (evalSimpleSuretyDirectPursuitM585 inp).verdict.violations := by
+  rw [evalSimpleSuretyDirectPursuitM585_eq_core inp hPlain]
   have hD := pursuitDatesValid inp pd agreedD hP hA hDates
   have hT := evalPursuitTimingM590_1_eq_sat inp pd agreedD hP hA hAgreedOk hDueOk
   have hPlNc := evalPledgeDefenseM585_2_ne_conf inp
@@ -3662,7 +3821,7 @@ theorem m585_3_loss_guarantee_contract_clause_bars_direct_pursuit
         inp.concordatConfirmed])
       (Verdict.mkViol "tbk6098_m585_3_contract_requires_prior_debtor_pursuit")).status = .viol :=
     verdict_and_status_viol_of_right _ _ hLgNc rfl
-  unfold evalSimpleSuretyDirectPursuitM585
+  unfold evalSimpleSuretyDirectPursuitM585Core
   simp only [hD, hT, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hLoss, hClause, hDL]
   have hSatNotViol : (Verdict.mkSat.status == .viol) = false := rfl
   simp only [hSatNotViol, Bool.false_eq_true, ↓reduceIte]
@@ -3678,6 +3837,19 @@ theorem m585_3_loss_guarantee_contract_clause_bars_direct_pursuit
 theorem m585_default_input_is_undetermined_never_sat :
     (evalSimpleSuretyDirectPursuitM585 {}).verdict.status = .undet ∧
     (evalSimpleSuretyDirectPursuitM585 {}).outcome = .undeterminedPursuitPrerequisites := by
+  decide
+
+/-- A11 taniklari: 6455 (11.04.2013) oncesi sirket yoneticisi kefaletinde m. 584/3 muafiyeti
+    yoktur; 01.07.2012 oncesi kefalette TBK es rizasi kurali uygulanmaz. -/
+theorem spousal_consent_transition_witnesses :
+    let managerSurety : SpousalConsentInputM584 :=
+      { guarantorKind := .naturalPerson, isMarried := .yes
+        hasCourtSeparationDecree := .no, hasLegalRightToLiveSeparately := .no
+        isCommercialCompanyShareholderOrManager := .yes, suretyRelatesToEnterpriseOrCompany := .yes
+        spousalConsentWritten := .no, formationDate := some ⟨2012, 10, 1⟩ }
+    (evalSpousalConsentM584 r_bindingIbbgk2018 managerSurety).verdict.status = .viol ∧
+    (evalSpousalConsentM584 r_bindingIbbgk2018 { managerSurety with formationDate := some ⟨2013, 4, 11⟩ }).verdict.status = .sat ∧
+    (evalSpousalConsentM584 r_bindingIbbgk2018 { managerSurety with formationDate := some ⟨2010, 10, 1⟩ }).verdict.status = .undet := by
   decide
 
 /-! #### Grup F: Duyarlilik taniklari ve negatif kontrol yalitim / pozitif ikiz teoremleri -/
@@ -3754,6 +3926,7 @@ example :
     let unknownMarital5570 : SpousalConsentInputM584 :=
       { guarantorKind := .naturalPerson
         isMarried := .unknown
+        formationDate := some ⟨2026, 5, 10⟩
         isLaw5570InterestSupportedPublicBankLoan := .yes }
     (evalSpousalConsentM584 r_bindingIbbgk2018 personalDebt).verdict.status = .viol ∧
     (evalSpousalConsentM584 r_bindingIbbgk2018 companyDebt).verdict.status = .sat ∧

@@ -72,12 +72,15 @@ inductive ParentSide where
     - `secondZumre mother father`: 2. zumre (anne ve baba taraflari ayri ayri).
     - `thirdZumre`: 3. zumre (buyuk ana ve buyuk babalar ile — es varken yalniz — cocuklari, TMK m. 497 & m. 499/3).
       Kok ve taraf ici halefiyet dagilimi bu modelde varsayilmaz, yalniz zumre toplami hesaplanir.
-    - `noKin`: Kan hisimi mirasci yok (es tek basina veya Devlet). -/
+    - `noKin`: Kan hisimi mirasci yok (es tek basina veya Devlet).
+    - `cousinsOnly`: 3. zumrede yalniz buyuk ana-babanin torunlari ve daha alt soyu (kuzenler).
+      TMK m. 497 uyarinca es yoksa mirasci olurlar; es varsa miras tamamen ese kalir (m. 499/3). -/
 inductive KinGroup where
   | firstZumre  (childCount : Nat)
   | secondZumre (mother : ParentSide) (father : ParentSide)
   | thirdZumre
   | noKin
+  | cousinsOnly
   deriving DecidableEq, Repr
 
 /-- Ikinci zumrede iki taraf da bossa kan hisimi yoktur. -/
@@ -101,6 +104,7 @@ structure InheritanceShares where
   fatherSideReserved  : Frac
   totalReserved       : Frac
   disposablePortion   : Frac
+  invalidInput        : Bool := false -- `firstZumre 0`: altsoy yoksa uygun zumre secilmelidir
   deriving DecidableEq, Repr
 
 /-- TMK m. 499: Sag kalan esin yasal miras payi.
@@ -117,6 +121,7 @@ def spouseLegalShare (hasSpouse : Bool) (kin : KinGroup) : Frac :=
     | .secondZumre _ _           => ⟨1, 2⟩
     | .thirdZumre                => ⟨3, 4⟩
     | .noKin                     => ⟨1, 1⟩
+    | .cousinsOnly               => ⟨1, 1⟩
 
 /-- Kan hisimi zumresinin toplam yasal payi (TMK m. 495-497). -/
 def kinGroupTotalShare (hasSpouse : Bool) (kin : KinGroup) : Frac :=
@@ -126,6 +131,7 @@ def kinGroupTotalShare (hasSpouse : Bool) (kin : KinGroup) : Frac :=
   | .firstZumre _              => if hasSpouse then ⟨3, 4⟩ else ⟨1, 1⟩
   | .secondZumre _ _           => if hasSpouse then ⟨1, 2⟩ else ⟨1, 1⟩
   | .thirdZumre                => if hasSpouse then ⟨1, 4⟩ else ⟨1, 1⟩
+  | .cousinsOnly               => if hasSpouse then Frac.zero else ⟨1, 1⟩
 
 /-- TMK m. 501: Mirasci birakmaksizin olen kimsenin mirasi Devlete gecer. -/
 def stateLegalShare (hasSpouse : Bool) (kin : KinGroup) : Frac :=
@@ -144,6 +150,7 @@ def spouseReservedShare (hasSpouse : Bool) (kin : KinGroup) : Frac :=
     | .secondZumre _ _           => legal
     | .thirdZumre                => Frac.mul legal ⟨3, 4⟩
     | .noKin                     => Frac.mul legal ⟨3, 4⟩
+    | .cousinsOnly               => Frac.mul legal ⟨3, 4⟩
 
 /-- Ikinci zumrede (anne tarafi, baba tarafi) yasal paylari (TMK m. 496). -/
 def secondZumreSideLegals (hasSpouse : Bool) (mother father : ParentSide) : Frac × Frac :=
@@ -171,6 +178,7 @@ def kinGroupTotalReserved (hasSpouse : Bool) (kin : KinGroup) : Frac :=
     Frac.add (parentSideReserved m mL) (parentSideReserved f fL)
   | .thirdZumre => Frac.zero
   | .noKin      => Frac.zero
+  | .cousinsOnly => Frac.zero
 
 /-- Toplam sakli pay orani (es + kan hisimi). -/
 def totalReservedShare (hasSpouse : Bool) (kin : KinGroup) : Frac :=
@@ -184,6 +192,13 @@ def disposableShare (hasSpouse : Bool) (kin : KinGroup) : Frac :=
     Not: 3. zumrede kok basina sabit 1/4 bolunmesi yapilmaz (`perKinHeadLegal = 0/1`);
     kok ve taraf ici halefiyet dagilimi TMK m. 497/3-5 uyarinca ayrica belirlenir. -/
 def computeInheritance (hasSpouse : Bool) (kin : KinGroup) : InheritanceShares :=
+  if kin == .firstZumre 0 then
+    { spouseLegal := Frac.zero, kinGroupTotalLegal := Frac.zero, perKinHeadLegal := Frac.zero
+    , stateLegal := Frac.zero, spouseReserved := Frac.zero, kinGroupTotalRes := Frac.zero
+    , perKinHeadReserved := Frac.zero, motherSideLegal := Frac.zero, motherSideReserved := Frac.zero
+    , fatherSideLegal := Frac.zero, fatherSideReserved := Frac.zero, totalReserved := Frac.zero
+    , disposablePortion := Frac.zero, invalidInput := true }
+  else
   let spL  := spouseLegalShare hasSpouse kin
   let kinL := kinGroupTotalShare hasSpouse kin
   let stL  := stateLegalShare hasSpouse kin
@@ -230,6 +245,7 @@ theorem legal_shares_sum_to_one (hasSpouse : Bool) (kin : KinGroup) :
       (dsimp [spouseLegalShare, kinGroupTotalShare, stateLegalShare, KinGroup.isEffectivelyEmpty]; decide)
   | thirdZumre => dsimp [spouseLegalShare, kinGroupTotalShare, stateLegalShare, KinGroup.isEffectivelyEmpty]; decide
   | noKin => dsimp [spouseLegalShare, kinGroupTotalShare, stateLegalShare, KinGroup.isEffectivelyEmpty]; decide
+  | cousinsOnly => dsimp [spouseLegalShare, kinGroupTotalShare, stateLegalShare, KinGroup.isEffectivelyEmpty]; decide
 
 /-- TMK m. 506/4: Sag kalan es altsoy veya en az bir tarafi dolu ana-baba zumresiyle
     birlikte mirasci oldugunda sakli payi yasal miras payinin tamamidir. -/
@@ -259,6 +275,7 @@ theorem state_inherits_iff_no_heirs (hasSpouse : Bool) (kin : KinGroup) :
   | secondZumre m f => cases m <;> cases f <;> simp [stateLegalShare, KinGroup.isEffectivelyEmpty, Frac.one, Frac.zero]
   | thirdZumre => simp [stateLegalShare, KinGroup.isEffectivelyEmpty, Frac.one, Frac.zero]
   | noKin => simp [stateLegalShare, KinGroup.isEffectivelyEmpty, Frac.one, Frac.zero]
+  | cousinsOnly => simp [stateLegalShare, KinGroup.isEffectivelyEmpty, Frac.one, Frac.zero]
 
 /-- Sakli pay sinir teoremi: Tum olasi es ve zumre kombinasyonlarinda (karma 2. zumre dahil)
     toplam sakli pay 1'i asmaz ve toplam sakli pay ile tasarruf nisabinin toplami tam 1'dir. -/
@@ -278,6 +295,9 @@ theorem reserved_plus_disposable_eq_one (hasSpouse : Bool) (kin : KinGroup) :
     dsimp [totalReservedShare, disposableShare, spouseReservedShare, spouseLegalShare,
            kinGroupTotalReserved, kinGroupTotalShare, Frac.le, Frac.one]; decide
   | noKin =>
+    dsimp [totalReservedShare, disposableShare, spouseReservedShare, spouseLegalShare,
+           kinGroupTotalReserved, kinGroupTotalShare, Frac.le, Frac.one]; decide
+  | cousinsOnly =>
     dsimp [totalReservedShare, disposableShare, spouseReservedShare, spouseLegalShare,
            kinGroupTotalReserved, kinGroupTotalShare, Frac.le, Frac.one]; decide
 
@@ -308,6 +328,16 @@ theorem tmk_verified_examples :
     (computeInheritance true .thirdZumre).perKinHeadLegal = ⟨0, 1⟩ ∧
     (computeInheritance true .thirdZumre).disposablePortion = ⟨7, 16⟩ ∧
     (computeInheritance true .noKin).disposablePortion = ⟨1, 4⟩ := by
+  decide
+
+/-- Yalniz kuzen: es yoksa miras kuzenlere (Devlete degil), es varsa tamami ese.
+    `firstZumre 0` gecersiz girdidir. -/
+theorem tmk_cousins_only_and_empty_first_zumre :
+    (computeInheritance false .cousinsOnly).kinGroupTotalLegal = ⟨1, 1⟩ ∧
+    (computeInheritance false .cousinsOnly).stateLegal = ⟨0, 1⟩ ∧
+    (computeInheritance true .cousinsOnly).spouseLegal = ⟨1, 1⟩ ∧
+    (computeInheritance true .cousinsOnly).kinGroupTotalLegal = ⟨0, 1⟩ ∧
+    (computeInheritance true (.firstZumre 0)).invalidInput = true := by
   decide
 
 /-! ### 5650 Sayili Kanun (10.05.2007) Oncesi/Sonrasi Sakli Pay Reformu ve Aile-Ozgu Denetim -/

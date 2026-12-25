@@ -42,7 +42,7 @@
         },
         {
           "ruleId": "4857_m17_2_b",
-          "citation": "4857 s.K. m. 17/2-b (6-17 ay)",
+          "citation": "4857 s.K. m. 17/2-b (6-18 ay; tam 18 ay varsayilan okuma)",
           "live": true,
           "witness": {
             "tenureMonths": 6
@@ -51,10 +51,10 @@
         },
         {
           "ruleId": "4857_m17_2_c",
-          "citation": "4857 s.K. m. 17/2-c (18-36 ay)",
+          "citation": "4857 s.K. m. 17/2-c (19-36 ay)",
           "live": true,
           "witness": {
-            "tenureMonths": 18
+            "tenureMonths": 19
           },
           "outcome": 6
         },
@@ -291,7 +291,7 @@
           "citation": "6098 TBK m. 344/1 (TUFE 12 aylik ort.)",
           "live": true,
           "witness": {
-            "renewalYear": 2013,
+            "renewalYear": 2019,
             "renewalMonth": 1,
             "renewalDay": 1,
             "isResidential": false,

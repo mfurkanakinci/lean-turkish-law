@@ -204,7 +204,13 @@ theorem emeklilik_2024_gecici95_employer_subsidy_invariance (inp : RetirementInp
   have hEytSep : dateLe dateEytEffective ⟨2024, 9, 2⟩ = true := by decide
   have h7538Aug : dateLe dateLaw7538Eff ⟨2024, 8, 1⟩ = false := by decide
   have h7538Sep : dateLe dateLaw7538Eff ⟨2024, 9, 2⟩ = false := by decide
-  simp only [hEytAug, hEytSep, h7538Aug, h7538Sep]
+  have hOctAug : ∀ (c : Prop) [Decidable c],
+      dateLt ⟨2024, 8, 1⟩ (if c then date2008Oct15 else date2008Oct1) = false := by
+    intro c _; split <;> decide
+  have hOctSep : ∀ (c : Prop) [Decidable c],
+      dateLt ⟨2024, 9, 2⟩ (if c then date2008Oct15 else date2008Oct1) = false := by
+    intro c _; split <;> decide
+  simp only [hEytAug, hEytSep, h7538Aug, h7538Sep, hOctAug, hOctSep]
   exact ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Evrensel etki sinifi 11 (193 GVK m. 23/18 2025 vs 2026 — kesin tam sayi alt siniri):
@@ -459,7 +465,7 @@ theorem witness_hmk_02_m107_repeal_outcome_changed :
     `r_separateRights` altinda HMK m. 448/1 derhal uygulamasiyla `.sat` kazanir. -/
 theorem witness_hmk_03_m109_4_separate_rights_outcome_changed :
     (evalHmkTemporalDiff r_separateRights .partialM109 .m109_4Increase
-      ⟨2026, 5, 1⟩ ⟨2026, 8, 10⟩ ⟨2026, 8, 10⟩ .no (some 1)).map
+      ⟨2026, 5, 1⟩ ⟨2026, 8, 10⟩ ⟨2026, 8, 10⟩ .no (some 1) HmkSubstantiveFacts.allMet).map
       (fun r => (r.oldOutcome.verdictStatus, r.newOutcome.verdictStatus,
                  r.applicableOutcome.verdictStatus, r.diffClass)) =
     some (.viol, .sat, .sat, .outcomeChanged) := by decide
@@ -468,7 +474,7 @@ theorem witness_hmk_03_m109_4_separate_rights_outcome_changed :
     onceki islah tek defalik butceyi tukettigi icin sonuc `.viol` olarak degismez. -/
 theorem witness_hmk_04_m109_4_shared_budget_unchanged :
     (evalHmkTemporalDiff r_sharedBudget .partialM109 .m109_4Increase
-      ⟨2026, 5, 1⟩ ⟨2026, 8, 10⟩ ⟨2026, 8, 10⟩ .no (some 1)).map
+      ⟨2026, 5, 1⟩ ⟨2026, 8, 10⟩ ⟨2026, 8, 10⟩ .no (some 1) HmkSubstantiveFacts.allMet).map
       (fun r => (r.oldOutcome.verdictStatus, r.newOutcome.verdictStatus,
                  r.applicableOutcome.verdictStatus, r.diffClass)) =
     some (.viol, .viol, .viol, .unchanged) := by decide
@@ -816,7 +822,7 @@ theorem witness_tib_05_historical_context_unchanged :
 theorem witness_hmk_substantive_unknown_yields_undet :
     (evalHmkTemporalDiff r_separateRights .partialM109 .m109_4Increase
       ⟨2026, 5, 1⟩ ⟨2026, 8, 10⟩ ⟨2026, 8, 10⟩ .no (some 0)
-      { claimDivisible := .unknown }).map (fun r => r.applicableOutcome.verdictStatus) =
+      { HmkSubstantiveFacts.allMet with claimDivisible := .unknown }).map (fun r => r.applicableOutcome.verdictStatus) =
     some .undet := by decide
 
 /-- Regresyon teoremi (M4): `old == new` iken `applicable != old` olursa `classifyTriple`

@@ -115,6 +115,8 @@ def evalHolidayGuardedDeadline (filingDate rawDeadline : SimpleDate)
     Verdict.mkUndet (.missingFact "pre_1970_business_day_calendar_unsupported")
   else if dateLe filingDate (nextBusinessDay rawDeadline) then
     Verdict.mkSat
+  else if dateLe filingDate (latestReadingBusinessDay rawDeadline) then
+    Verdict.mkHalfDayEveUndet
   else if nextBusinessDayCalendarStatus rawDeadline == .verified2020_2035 then
     Verdict.mkViol expiredCode
   else
@@ -130,6 +132,8 @@ def evalTrDeadlineWithGuards (startDate filingDate effectiveRawDeadline : Simple
     Verdict.mkUndet (.missingFact "pre_1970_business_day_calendar_unsupported")
   else if dateLe filingDate (nextBusinessDay effectiveRawDeadline) then
     Verdict.mkSat
+  else if dateLe filingDate (latestReadingBusinessDay effectiveRawDeadline) then
+    Verdict.mkHalfDayEveUndet
   else if overlapsTrPandemic2020 startDate (nextBusinessDay effectiveRawDeadline) then
     Verdict.mkUndet (.missingFact "pandemic_2020_statutory_suspension_window")
   else if nextBusinessDayCalendarStatus effectiveRawDeadline == .verified2020_2035 then
@@ -836,6 +840,16 @@ def aymRawExcuseFifteenDayDeadline (excuseCessationDate : SimpleDate) : SimpleDa
 def aymExcuseFifteenDayDeadline (excuseCessationDate : SimpleDate) : SimpleDate :=
   nextBusinessDay (aymRawExcuseFifteenDayDeadline excuseCessationDate)
 
+/-- Mazeret yolu basvuruyu erken (`noRoll`) okumada zaten suresinde sayiyor mu? Boyleyse
+    30 gunluk surenin arefe okumasi sonucu degistirmez. -/
+def aymExcuseTimelyAccepted (startDate filingDate : SimpleDate)
+    (validExcuse : Option ExcuseFacts) : Bool :=
+  validExcuse.any fun ex =>
+    ex.evidenceSubmitted && ex.excuseMerits == .yes &&
+      isValidSimpleDate ex.excuseCessationDate &&
+      dateLe startDate ex.excuseCessationDate && dateLe ex.excuseCessationDate filingDate &&
+      dateLe filingDate (nextBusinessDay (aymRawExcuseFifteenDayDeadline ex.excuseCessationDate))
+
 /-- 6216 m. 47/5 sure ve hakli mazeret degerlendiricisi.
     - Takvim gecerliligi ve kronolojik sira (`startDate ≤ filingDate`) denetlenir.
     - 1970 oncesi ham son gunlerde `Tatiller2429.daysBeforeYear` guvenli olmadigindan
@@ -859,6 +873,9 @@ def evalAymDeadline (startDate filingDate : SimpleDate)
       let end30 := nextBusinessDay raw30
       if dateLe filingDate end30 then
         Verdict.mkSat
+      else if dateLe filingDate (latestReadingBusinessDay raw30) &&
+          !aymExcuseTimelyAccepted startDate filingDate validExcuse then
+        Verdict.mkHalfDayEveUndet
       else if overlapsTrPandemic2020 startDate end30 then
         Verdict.mkUndet (.missingFact "pandemic_2020_statutory_suspension_window")
       else if nextBusinessDayCalendarStatus raw30 != .verified2020_2035 then
@@ -885,6 +902,8 @@ def evalAymDeadline (startDate filingDate : SimpleDate)
                   | .yes     => Verdict.mkSat
                   | .no      => Verdict.mkViol "kanun6216_m47_5_excuse_merits_rejected"
                   | .unknown => Verdict.mkUndet (.openTexture (.custom "kanun6216_m47_5_excuse_merits_discretion"))
+                else if dateLe filingDate (latestReadingBusinessDay raw15) then
+                  Verdict.mkHalfDayEveUndet
                 else if overlapsTrPandemic2020 ex.excuseCessationDate end15 then
                   Verdict.mkUndet (.missingFact "pandemic_2020_statutory_suspension_window")
                 else if nextBusinessDayCalendarStatus raw15 == .verified2020_2035 then
@@ -923,6 +942,9 @@ def evalAymDefectCure (filingDate : SimpleDate) (dc : DefectCureFacts) : Verdict
             Verdict.mkUndet (.missingFact "pandemic_2020_statutory_suspension_window")
           else if nextBusinessDayCalendarStatus rawCure != .verified2020_2035 then
             Verdict.mkUndet (.missingFact "kanun6216_m47_6_cure_calendar_out_of_coverage")
+          else if dc.validExcuseForUncuredDefect == .no &&
+              dateLe curedDate (latestReadingBusinessDay rawCure) then
+            Verdict.mkHalfDayEveUndet
           else
             match dc.validExcuseForUncuredDefect with
             | .yes     => Verdict.mkSat
@@ -2244,6 +2266,10 @@ private theorem evalAymDeadline_ne_conf (s d : SimpleDate) (ex : Option ExcuseFa
         by_cases h4 : dateLe d (nextBusinessDay (aymRawThirtyDayDeadline s)) = true
         · rw [ite_eq_left h4]; decide
         · rw [ite_eq_right h4]
+          by_cases hE : (dateLe d (latestReadingBusinessDay (aymRawThirtyDayDeadline s)) &&
+              !aymExcuseTimelyAccepted s d ex) = true
+          · rw [ite_eq_left hE]; decide
+          rw [ite_eq_right hE]
           by_cases h5 : overlapsTrPandemic2020 s (nextBusinessDay (aymRawThirtyDayDeadline s)) = true
           · rw [ite_eq_left h5]; decide
           · rw [ite_eq_right h5]
@@ -2270,6 +2296,9 @@ private theorem evalAymDeadline_ne_conf (s d : SimpleDate) (ex : Option ExcuseFa
                           · rw [ite_eq_left h11]
                             cases ex.excuseMerits <;> (dsimp only; decide)
                           · rw [ite_eq_right h11]
+                            by_cases hE15 : dateLe d (latestReadingBusinessDay (aymRawExcuseFifteenDayDeadline ex.excuseCessationDate)) = true
+                            · rw [ite_eq_left hE15]; decide
+                            rw [ite_eq_right hE15]
                             by_cases h12 : overlapsTrPandemic2020 ex.excuseCessationDate (nextBusinessDay (aymRawExcuseFifteenDayDeadline ex.excuseCessationDate)) = true
                             · rw [ite_eq_left h12]; decide
                             · rw [ite_eq_right h12]
@@ -2279,9 +2308,31 @@ private theorem evalAymDeadline_ne_conf (s d : SimpleDate) (ex : Option ExcuseFa
 
 private theorem evalAymDefectCure_ne_conf (d : SimpleDate) (dc : DefectCureFacts) :
     (evalAymDefectCure d dc).status ≠ .conf := by
+  have step : ∀ {c : Prop} [Decidable c] {a b : Verdict},
+      a.status ≠ .conf → b.status ≠ .conf → (if c then a else b).status ≠ .conf := by
+    intro c _ a b ha hb
+    split <;> assumption
   unfold evalAymDefectCure
-  repeat (any_goals ((try dsimp only); split))
-  all_goals (intro h; cases h)
+  refine step (by decide) ?_
+  refine step (by decide) ?_
+  refine step (by decide) ?_
+  refine step (by decide) ?_
+  dsimp only
+  refine step (by decide) ?_
+  cases dc.defectCuredDate with
+  | some c =>
+      dsimp only
+      refine step (by decide) ?_
+      refine step (by decide) ?_
+      refine step (by decide) ?_
+      refine step (by decide) ?_
+      refine step (by decide) ?_
+      refine step (by decide) ?_
+      cases dc.validExcuseForUncuredDefect <;> (dsimp only; decide)
+  | none =>
+      dsimp only
+      refine step (by decide) ?_
+      cases dc.validExcuseForUncuredDefect <;> (dsimp only; decide)
 
 private theorem evalAymM48_2_ne_conf (c fs s m : TriBool) :
     (evalAymM48_2OpenTexture c fs s m).status ≠ .conf := by
@@ -2331,6 +2382,8 @@ theorem aym_untimely_without_excuse_always_viol (r : HrReading) (f : AymIndividu
       | some dFin => isValidSimpleDate dFin && dateLe dFin f.remedyExhaustionNotificationOrLearningDate) = true)
     (hOrd : dateLe f.remedyExhaustionNotificationOrLearningDate f.filingDate = true)
     (hPast : dateLe f.filingDate (nextBusinessDay (aymRawThirtyDayDeadline f.remedyExhaustionNotificationOrLearningDate)) = false)
+    (hEve : dateLe f.filingDate (latestReadingBusinessDay
+      (aymRawThirtyDayDeadline f.remedyExhaustionNotificationOrLearningDate)) = false)
     (hNoPand : overlapsTrPandemic2020 f.remedyExhaustionNotificationOrLearningDate
                  (nextBusinessDay (aymRawThirtyDayDeadline f.remedyExhaustionNotificationOrLearningDate)) = false)
     (hCov : nextBusinessDayCalendarStatus (aymRawThirtyDayDeadline f.remedyExhaustionNotificationOrLearningDate) = .verified2020_2035)
@@ -2339,7 +2392,7 @@ theorem aym_untimely_without_excuse_always_viol (r : HrReading) (f : AymIndividu
   have hSup : supportsBusinessDayCalendar (aymRawThirtyDayDeadline f.remedyExhaustionNotificationOrLearningDate) = true :=
     verified_calendar_supports_business_day _ hCov
   have hDead : (evalAymDeadline f.remedyExhaustionNotificationOrLearningDate f.filingDate f.validExcuse).status = .viol := by
-    simp [evalAymDeadline, hVal1, hVal2, hOrd, hSup, hPast, hNoPand, hCov, hNoEx, Verdict.mkViol]
+    simp [evalAymDeadline, hVal1, hVal2, hOrd, hSup, hPast, hEve, hNoPand, hCov, hNoEx, Verdict.mkViol]
   simp only [evalAymAdmissibility, hVal1, hVal2, hFinValid, hOrd, Bool.and_self,
     Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   apply andAll_status_viol_of_mem_viol
@@ -2382,13 +2435,14 @@ theorem aym_out_of_religious_calendar_range_never_false_viol
     (evalAymDeadline startDate filingDate ex).status = .undet := by
   cases hsup : supportsBusinessDayCalendar (aymRawThirtyDayDeadline startDate)
   · simp [evalAymDeadline, hVal1, hVal2, hOrd, hsup, Verdict.mkUndet]
-  · by_cases hp : overlapsTrPandemic2020 startDate (nextBusinessDay (aymRawThirtyDayDeadline startDate)) = true
-    · simp [evalAymDeadline, hVal1, hVal2, hOrd, hsup, hPast, hp, Verdict.mkUndet]
-    · have hpf : overlapsTrPandemic2020 startDate (nextBusinessDay (aymRawThirtyDayDeadline startDate)) = false := by
-        cases h : overlapsTrPandemic2020 startDate (nextBusinessDay (aymRawThirtyDayDeadline startDate))
-        · rfl
-        · exact absurd h hp
-      simp [evalAymDeadline, hVal1, hVal2, hOrd, hsup, hPast, hpf, hOut, Verdict.mkUndet]
+  · have hNe : (nextBusinessDayCalendarStatus (aymRawThirtyDayDeadline startDate)
+        != .verified2020_2035) = true := by rw [hOut]; decide
+    unfold evalAymDeadline
+    simp only [hVal1, hVal2, hOrd, hsup, hPast, hNe, Bool.and_self, Bool.not_true,
+      Bool.false_eq_true, ↓reduceIte]
+    split
+    · rfl
+    · split <;> rfl
 
 /-- 2036 yili ornegiyle 2020-2035 kapsam disi AYM 30 gun sinirinda sahte `.viol` uretilmediginin
     somut kaniti. -/
@@ -3209,7 +3263,9 @@ theorem holiday_guarded_deadline_never_false_viol_out_of_range
     · simp [Verdict.mkUndet]
     · split
       · simp [Verdict.mkSat]
-      · simp [hOut, Verdict.mkUndet]
+      · split
+        · simp [Verdict.mkHalfDayEveUndet, Verdict.mkUndet]
+        · simp [hOut, Verdict.mkUndet]
 
 /-! ### 9. Derleme-zamani `example` kontrolleri ve pozitif ikizler (teorem sayimina katilmaz) -/
 
@@ -3258,6 +3314,28 @@ example :
       judgmentBasedOnViolation := .no
       strikeOutConcernsChallengedJudgment := .yes
     }).status = .sat := by
+  decide
+
+/-! ### Yarim gun arefe penceresi: erken son gunden sonra, arefeyi tatil sayan son gune
+    kadar yapilan islem `.viol` degil `.undet` doner (28 Ekim 2026; 19 Mart 2026). -/
+
+example :
+    (evalHolidayGuardedDeadline ⟨2026, 10, 28⟩ ⟨2026, 10, 28⟩ "exp" "cov").status = .sat ∧
+    (evalHolidayGuardedDeadline ⟨2026, 10, 30⟩ ⟨2026, 10, 28⟩ "exp" "cov").status = .undet ∧
+    (evalHolidayGuardedDeadline ⟨2026, 11, 2⟩ ⟨2026, 10, 28⟩ "exp" "cov").status = .viol ∧
+    (evalHolidayGuardedDeadline ⟨2026, 3, 23⟩ ⟨2026, 3, 19⟩ "exp" "cov").status = .undet := by
+  decide
+
+example :
+    (evalTrDeadlineWithGuards ⟨2026, 9, 28⟩ ⟨2026, 10, 30⟩ ⟨2026, 10, 28⟩ "exp" "cov").status = .undet ∧
+    (evalAymDeadline ⟨2026, 9, 28⟩ ⟨2026, 10, 30⟩).status = .undet ∧
+    (evalAymDeadline ⟨2026, 9, 28⟩ ⟨2026, 11, 2⟩).status = .viol ∧
+    (evalAymDefectCure ⟨2026, 10, 1⟩ {
+      hasProceduralDefectNotice := true
+      cureNoticeDate := ⟨2026, 10, 13⟩
+      grantedCureDays := 15
+      defectCuredDate := some ⟨2026, 10, 30⟩
+      validExcuseForUncuredDefect := .no }).status = .undet := by
   decide
 
 end TrLaw.Reasoning.HumanRightsIndividualAppDefeasible

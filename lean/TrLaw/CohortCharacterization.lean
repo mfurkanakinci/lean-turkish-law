@@ -512,7 +512,10 @@ theorem hmk7589_fullClaim_always_unaffected
             amendmentEffectiveDate := law7589CutoffDate, actCompletedBeforeCut := actCompletedBeforeCut
           }).outcome == .invalidDateOrChronology) = true
       · simp [hV, hC, hM] at hEval
-      · simp only [hV, hC, hM, Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at hEval
+      · by_cases hH : (!lexDateLe TrLaw.Reasoning.PartialClaimAmendmentDefeasible.hmk6100EffectiveDate
+            filingDate) = true
+        · simp [hV, hC, hH] at hEval
+        simp only [hV, hC, hH, hM, Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at hEval
         subst hEval
         have hPre := evalTemporalRegime_preCut .fullClaim actCompletedBeforeCut
         have hPost := evalTemporalRegime_postCut .fullClaim actCompletedBeforeCut
@@ -645,7 +648,10 @@ theorem hmk7589_filing_cohort_characterization
             amendmentEffectiveDate := law7589CutoffDate, actCompletedBeforeCut := actCompletedBeforeCut
           }).outcome == .invalidDateOrChronology) = true
       · simp [hV, hC, hM] at hEval
-      · simp only [hV, hC, hM, Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at hEval
+      · by_cases hH : (!lexDateLe TrLaw.Reasoning.PartialClaimAmendmentDefeasible.hmk6100EffectiveDate
+            filingDate) = true
+        · simp [hV, hC, hH] at hEval
+        simp only [hV, hC, hH, hM, Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at hEval
         subst hEval
         have hPre := evalTemporalRegime_preCut filingForm actCompletedBeforeCut
         have hPost := evalTemporalRegime_postCut filingForm actCompletedBeforeCut
@@ -745,6 +751,11 @@ def effectiveStartDateOf (inp : RetirementInput) : SimpleDate :=
   if inp.firstEntryStatus == .s4c && inp.preStartBorrowDays > 0 then inp.firstInsuranceDate
   else subSgkYmd inp.firstInsuranceDate inp.preStartBorrowDays
 
+/-- Sigortalilik suresi baslangici (506 m. 60/G, 5510 m. 38/2). -/
+def insurancePeriodStartOf (inp : RetirementInput) : SimpleDate :=
+  computeInsurancePeriodStart inp.birthDate (effectiveStartDateOf inp) inp.firstEntryStatus
+    inp.emancipatedMinorStart
+
 def determinedStatusOf (inp : RetirementInput) : InsuranceStatus :=
   let octCutoff := if inp.firstEntryStatus == .s4c && inp.paidOn15th then date2008Oct15 else date2008Oct1
   let effStart := effectiveStartDateOf inp
@@ -754,12 +765,13 @@ def determinedStatusOf (inp : RetirementInput) : InsuranceStatus :=
 
 /-- 7438/1 (5510 Gecici m. 95) EYT reformunun 4/a tam emeklilikte yas sartini
     gercekten kaldirdigi gerek-ve-yeter kohort kosulu:
-    - `effStart <= 1999-09-08` (`.pre1999Sep8` kohortu) VE
-    - 506 Gecici m. 81/(A) kapsaminda OLMAMAK (kadin > 08.09.1981, erkek > 08.09.1976;
-      cunku 81/(A) kapsamindakilerin zaten yas sarti yoktu!). -/
+    - `effStart <= 1999-09-08` (`.pre1999Sep8` kohortu; tescil tarihine gore) VE
+    - 506 Gecici m. 81/(A) kapsaminda OLMAMAK: sigortalilik suresi baslangici (506 m. 60/G)
+      kadin icin 08.09.1981'den, erkek icin 08.09.1976'dan sonra
+      (cunku 81/(A) kapsamindakilerin zaten yas sarti yoktu). -/
 def eyt7438Changes4aFullRule (inp : RetirementInput) : Prop :=
   let eff := effectiveStartDateOf inp
-  classifyCohort eff = .pre1999Sep8 ∧ is506Gecici81A inp.gender eff = false
+  classifyCohort eff = .pre1999Sep8 ∧ is506Gecici81A inp.gender (insurancePeriodStartOf inp) = false
 
 private theorem table506Gecici81AB_fst_isSome_iff_not_81A (g : Gender) (eff : SimpleDate) :
     (table506Gecici81AB g eff).1.isSome = true ↔ is506Gecici81A g eff = false := by
@@ -798,10 +810,10 @@ private theorem clampFulfill_le_snap (d snap : SimpleDate) :
     simp only [decide_eq_false_iff_not]
     omega
 
-/-- 506 Gecici m. 81/(A) kapsamindaki sigortalilar (kadin <= 08.09.1981, erkek <= 08.09.1976)
-    zaten yas sartindan muaf oldugu icin 7438 EYT reformundan etkilenmezler. -/
+/-- 506 Gecici m. 81/(A) kapsamindaki sigortalilar (sigortalilik suresi baslangici kadin
+    <= 08.09.1981, erkek <= 08.09.1976) zaten yas sartindan muaf oldugu icin 7438 EYT reformundan etkilenmezler. -/
 theorem eyt7438_gecici81A_unaffected (inp : RetirementInput)
-    (h81A : is506Gecici81A inp.gender (effectiveStartDateOf inp) = true) :
+    (h81A : is506Gecici81A inp.gender (insurancePeriodStartOf inp) = true) :
     ¬ eyt7438Changes4aFullRule inp := by
   intro ⟨_, hFalse⟩
   simp [h81A] at hFalse
@@ -813,11 +825,12 @@ private def emekRuleCore (r : EmeklilikOutcomeSummary) :=
 private theorem emekRuleCore_4a_full (inp : RetirementInput)
     (hPath : inp.path = .full)
     (hStatus : determinedStatusOf inp = .s4a)
+    (hData : lacksLast7YearsData inp .law2829Last7Years = false)
     (hNoContra : dateLt inp.claimDate inp.premiumFulfillmentDate = false) :
     emekRuleCore (summarizeEmeklilik (computeRetirement inp)) =
       match classifyCohort (effectiveStartDateOf inp) with
       | .pre1999Sep8 =>
-        let (preA, pr) := table506Gecici81AB inp.gender (effectiveStartDateOf inp)
+        let (preA, pr) := table506Gecici81AB inp.gender (insurancePeriodStartOf inp)
         let yrs := if inp.gender == .female then 20 else 25
         if dateLe dateEytEffective inp.claimDate then
           (.computed, preA.isSome, none, pr, yrs, false)
@@ -831,18 +844,23 @@ private theorem emekRuleCore_4a_full (inp : RetirementInput)
         (.computed, false, some stepAge, 7200, 0, false) := by
   unfold emekRuleCore summarizeEmeklilik computeRetirement
   unfold determinedStatusOf at hStatus
-  dsimp only [effectiveStartDateOf] at hStatus ⊢
+  have hData' : ∀ r, lacksLast7YearsData inp r = false := by
+    intro r
+    cases r
+    · exact hData
+    · rfl
+  dsimp only [insurancePeriodStartOf, effectiveStartDateOf] at hStatus ⊢
   rw [hPath, hStatus]
   cases hCoh : classifyCohort
       (if inp.firstEntryStatus == .s4c && inp.preStartBorrowDays > 0 then inp.firstInsuranceDate
        else subSgkYmd inp.firstInsuranceDate inp.preStartBorrowDays) with
   | pre1999Sep8 =>
     dsimp only
-    cases hEyt : dateLe dateEytEffective inp.claimDate <;> simp [hNoContra]
+    cases hEyt : dateLe dateEytEffective inp.claimDate <;> simp [hNoContra, hData']
   | mid1999To2008Apr30 =>
-    simp [hNoContra]
+    simp [hNoContra, hData']
   | post2008May1 =>
-    simp [hNoContra]
+    simp [hNoContra, hData']
 
 /-- 5510 / 7438 EYT (03.03.2023) 4/a tam emeklilik tam gerek-ve-yeter (`↔`) kohort karakterizasyonu:
     - `unaffected` (`unchanged ∨ transitionalDivergent`, sonuncusu yalniz 2008+ / 2036+ kademeli yas)
@@ -853,6 +871,7 @@ theorem eyt7438_4a_full_cohort_characterization
     (inp : RetirementInput) (res : EmeklilikTripleResult)
     (hPath : inp.path = .full)
     (hStatus : determinedStatusOf inp = .s4a)
+    (hData : lacksLast7YearsData inp .law2829Last7Years = false)
     (hEval : evalEmeklilikTemporalDiff .law7438_eyt inp = some res) :
     ((res.diffClass = .unchanged ∨ res.diffClass = .transitionalDivergent) ↔ ¬ eyt7438Changes4aFullRule inp) ∧
     (res.diffClass = .transitionalProtected ↔
@@ -883,9 +902,9 @@ theorem eyt7438_4a_full_cohort_characterization
         if diffDateLe inp.premiumFulfillmentDate ⟨2023, 3, 3⟩ then inp.premiumFulfillmentDate else ⟨2023, 3, 3⟩
       let oldInp : RetirementInput := { inp with claimDate := ⟨2023, 3, 2⟩, premiumFulfillmentDate := oldFul }
       let newInp : RetirementInput := { inp with claimDate := ⟨2023, 3, 3⟩, premiumFulfillmentDate := newFul }
-      have hOldCore := emekRuleCore_4a_full oldInp hPath hStatus (clampFulfill_le_snap inp.premiumFulfillmentDate ⟨2023, 3, 2⟩)
-      have hNewCore := emekRuleCore_4a_full newInp hPath hStatus (clampFulfill_le_snap inp.premiumFulfillmentDate ⟨2023, 3, 3⟩)
-      have hAppCore := emekRuleCore_4a_full inp hPath hStatus hClaimNoContra
+      have hOldCore := emekRuleCore_4a_full oldInp hPath hStatus hData (clampFulfill_le_snap inp.premiumFulfillmentDate ⟨2023, 3, 2⟩)
+      have hNewCore := emekRuleCore_4a_full newInp hPath hStatus hData (clampFulfill_le_snap inp.premiumFulfillmentDate ⟨2023, 3, 3⟩)
+      have hAppCore := emekRuleCore_4a_full inp hPath hStatus hData hClaimNoContra
       have hOldEyt : dateLe dateEytEffective ⟨2023, 3, 2⟩ = false := by decide
       have hNewEyt : dateLe dateEytEffective ⟨2023, 3, 3⟩ = true := by decide
       have hOldStep := age5510M28Step_pre2036_eq inp.gender oldFul
@@ -918,7 +937,9 @@ theorem eyt7438_4a_full_cohort_characterization
       rw [hOldCore, hNewCore, hAppCore]
       have hEffOld : effectiveStartDateOf oldInp = effectiveStartDateOf inp := rfl
       have hEffNew : effectiveStartDateOf newInp = effectiveStartDateOf inp := rfl
-      rw [hEffOld, hEffNew]
+      have hPerOld : insurancePeriodStartOf oldInp = insurancePeriodStartOf inp := rfl
+      have hPerNew : insurancePeriodStartOf newInp = insurancePeriodStartOf inp := rfl
+      rw [hEffOld, hEffNew, hPerOld, hPerNew]
       cases hCoh : classifyCohort (effectiveStartDateOf inp) with
       | mid1999To2008Apr30 =>
         have hNotEyt : ¬ eyt7438Changes4aFullRule inp := by unfold eyt7438Changes4aFullRule; simp [hCoh]
@@ -934,12 +955,12 @@ theorem eyt7438_4a_full_cohort_characterization
       | pre1999Sep8 =>
         dsimp only [oldInp, newInp]
         rw [hOldEyt, hNewEyt]
-        have hPreIff := table506Gecici81AB_fst_isSome_iff_not_81A inp.gender (effectiveStartDateOf inp)
-        cases h81A : is506Gecici81A inp.gender (effectiveStartDateOf inp) with
+        have hPreIff := table506Gecici81AB_fst_isSome_iff_not_81A inp.gender (insurancePeriodStartOf inp)
+        cases h81A : is506Gecici81A inp.gender (insurancePeriodStartOf inp) with
         | true =>
           have hNotEyt : ¬ eyt7438Changes4aFullRule inp := eyt7438_gecici81A_unaffected inp h81A
-          have hPreNone : (table506Gecici81AB inp.gender (effectiveStartDateOf inp)).1 = none := by
-            cases hT : (table506Gecici81AB inp.gender (effectiveStartDateOf inp)).1 with
+          have hPreNone : (table506Gecici81AB inp.gender (insurancePeriodStartOf inp)).1 = none := by
+            cases hT : (table506Gecici81AB inp.gender (insurancePeriodStartOf inp)).1 with
             | none => rfl
             | some a =>
               have hS : (some a).isSome = true := rfl
@@ -949,9 +970,9 @@ theorem eyt7438_4a_full_cohort_characterization
           simp [hPreNone, classifyTriple, hNotEyt]
         | false =>
           have hEyt : eyt7438Changes4aFullRule inp := ⟨hCoh, h81A⟩
-          have hPreSome : (table506Gecici81AB inp.gender (effectiveStartDateOf inp)).1.isSome = true :=
+          have hPreSome : (table506Gecici81AB inp.gender (insurancePeriodStartOf inp)).1.isSome = true :=
             hPreIff.mpr h81A
-          cases hT : (table506Gecici81AB inp.gender (effectiveStartDateOf inp)).1 with
+          cases hT : (table506Gecici81AB inp.gender (insurancePeriodStartOf inp)).1 with
           | none => simp [hT] at hPreSome
           | some preAge =>
             by_cases hClaimEyt : dateLe dateEytEffective inp.claimDate = true

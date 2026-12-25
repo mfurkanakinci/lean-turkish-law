@@ -29,6 +29,7 @@ namespace TrLaw.Reasoning.LaborTerminationDefeasible
 open TrLaw.Iyuk
 open TrLaw.Temporal
 open TrLaw.Codes.Hmk6100
+open TrLaw.Codes.Tatiller2429 (latestReadingBusinessDay)
 open TrLaw.Reasoning.Verdict
 open TrLaw.Reasoning.NormHierarchyTemporal
 
@@ -46,14 +47,17 @@ inductive ReadingCoordinate where
     - R1 (`organik bag`): Yargitay ictihadina dayanan kurumsal/yorumsal oncul;
       salt ortaklik benzerligi tek basina yeterli degildir, organik baga iliskin on
       hukuki tespit gerektirir.
-    - R2 (`m. 19/2` sakli tutma cumlesi) ve R3 (`m. 25/son` atif siniri): dogrudan
-      kanun lafzina dayanan metinsel oncul.
+    - R2 (`m. 19/2` sakli tutma cumlesi): dogrudan kanun lafzina dayanan metinsel oncul.
+    - R3 (`m. 19/1` yazili sekil): yerlesik Yargitay ictihadina dayanan oncul. M. 25'e
+      dayanan hakli derhal fesihte yazili sekil aranmaz (HGK E. 2009/9-195, K. 2009/238;
+      9. HD E. 2016/23167, K. 2016/18189; 22. HD E. 2017/36034, K. 2017/15792). M. 25/son'un
+      yalniz 18, 20 ve 21'e atfi ayni sonucu destekler.
     - R4 (`son care / olcululuk`): 4857 m. 18/1 lafzinda acikca yer almayan, yerlesik
       Yargitay ictihadi ile sekillenmis kurumsal/yorumsal oncul. -/
 def coordinatePremiseKind : ReadingCoordinate → PremiseKind
   | .r1_groupAggregation       => .institutional
   | .r2_defenseRequiredIn25II  => .textual
-  | .r3_writtenFormRequiredIn25II => .textual
+  | .r3_writtenFormRequiredIn25II => .institutional
   | .r4_ultimaRatioRequired    => .institutional
 
 /-- Turk is hukuku doktrin ve ictihat ayrimlarini kodlayan 4 ortogonal yorum koordinati. -/
@@ -67,8 +71,9 @@ structure LaborReading where
       `false`: m. 25/II derhal feshinde on savunma zorunlu degildir (kanonik metin).
       `true`: m. 25/II derhal feshinde de on savunma arayan karsi-okuma. -/
   defenseRequiredIn25II     : Bool
-  /-- R3 (`4857 m. 25/son` -> m. 18, 20, 21 atfi, m. 19 haric — `PremiseKind.textual`):
-      `false`: m. 19/1 yazili sekil sarti m. 25/II derhal fesih icin gecerlilik sarti degildir.
+  /-- R3 (`4857 m. 19/1`, `m. 25/son` atif siniri — `PremiseKind.institutional`):
+      `false`: m. 19/1 yazili sekil sarti m. 25/II derhal fesih icin gecerlilik sarti degildir
+      (yerlesik Yargitay ictihadi, kanonik).
       `true`: is guvencesi kapsaminda m. 25/II feshinde de m. 19/1 yazili sekli arayan karsi-okuma. -/
   writtenFormRequiredIn25II : Bool
   /-- R4 (feshin son care / olcululuk ilkesi — `PremiseKind.institutional` / `interpretive`):
@@ -223,7 +228,9 @@ structure TerminationFacts where
   reasonClearAndPrecise       : Bool := true
   /-- m. 19/2: fesihten once iscinin savunmasi alindi mi? -/
   defenseTaken                : Bool := true
-  /-- m. 26/1: fiilin ogrenilmesinden itibaren gecen is gunu sayisi (esik: ≤ 6). -/
+  /-- m. 26/1: fiilin ogrenilmesinden itibaren gecen is gunu sayisi (esik: ≤ 6). Metin
+      "ogrendigi gunden baslayarak" der; ogrenme gununun sayima katilip katilmayacagi girdiyi
+      hazirlayana birakilmistir. -/
   workingDaysSinceLearned     : Nat := 0
   /-- m. 26/1: fiilin gerceklestigi tarih (kesin 1 takvim yili hesabi icin). -/
   actDate                     : SimpleDate := ⟨2025, 1, 1⟩
@@ -251,7 +258,10 @@ def exceedsOneCalendarYear (actDate terminationDate : SimpleDate) : Bool :=
 def isValidOrderedDatePair (d1 d2 : SimpleDate) : Bool :=
   isValidDate d1 && isValidDate d2 && dateLe d1 d2
 
-/-- 4857 m. 19/1 ve m. 19/2 usul kapisi degerlendiricisi (yalniz is guvencesi kapsaminda etkindir). -/
+/-- 4857 m. 19/1 ve m. 19/2 usul kapisi degerlendiricisi (yalniz is guvencesi kapsaminda etkindir).
+    M. 19/2 savunmayi "davranisi veya verimi" ile ilgili nedenlerde arar; m. 18/1 ise
+    "yeterliliginden veya davranislarindan" der. `validCauseConductOrPerformance` turu salt
+    yeterlilik nedeni icin kullanilirsa savunma sarti metnin otesinde uygulanmis olur. -/
 def evalM19Procedure (r : LaborReading) (inp : TerminationFacts) : Verdict :=
   if !inJobSecurityScope r inp.scope then
     Verdict.mkSat
@@ -283,7 +293,9 @@ def evalM19Procedure (r : LaborReading) (inp : TerminationFacts) : Verdict :=
     | .immediateEmployerM25_Other =>
         Verdict.mkSat
 
-/-- 4857 m. 26/1 hak dusurucu sure kapisi (yalniz m. 24/II ve m. 25/II).
+/-- 4857 m. 26/1 hak dusurucu sure kapisi (yalniz m. 24/II ve m. 25/II). Maddi cikar istisnasi
+    burada yalniz m. 25/II'ye uygulanir; metindeki "iscinin olayda maddi cikar saglamasi halinde"
+    ibaresi bunu acikca soylemez.
     - Ogrenmeden itibaren > 6 is gunu: daima `.viol` (maddi cikar saglansa dahi).
     - Fiil tarihinden itibaren > 1 takvim yili (`addOneCalendarYear`):
       m. 25/II'de iscinin maddi cikar saglamasi haric `.viol`; m. 24/II'de daima `.viol`. -/
@@ -485,20 +497,29 @@ def timelyM20MediationApplication (p : ReinstatementProcedureFacts) : Bool :=
   p.appliedWithinOneMonthOfNotice ||
     (p.finalDismissalOfficiallyServed && p.withinTwoWeeksOfFinalDismissalService)
 
+/-- 7036 m. 3, 01.01.2018'de yururluge girdi (m. 38/1-a) ve o tarihte derdest davalara
+    uygulanmaz (gecici m. 1/2). -/
+def isBefore7036M3 (filing : SimpleDate) : Bool :=
+  isValidDate filing && !dateLe ⟨2018, 1, 1⟩ filing
+
 /-- 4857 m. 20/1 ve 7036 m. 3/1-2-3 usuli kabul edilebilirlik degerlendiricisi. -/
 def evalReinstatementProcedure (p : ReinstatementProcedureFacts) : Verdict :=
   match p.claimKind with
   | .workAccidentOrDiseaseM3_3 =>
       Verdict.mkSat
   | .wageOrSeveranceClaim =>
-      if !p.mediationApplied then
+      if isBefore7036M3 p.lawsuitFilingDate then
+        Verdict.mkUndet (.missingFact "imk7036_m3_not_in_force_before_2018")
+      else if !p.mediationApplied then
         Verdict.mkViol "imk7036_m3_2_mandatory_mediation_missing"
       else if !(p.finalMinutesNoAgreement && p.finalMinutesAttachedOrCured) then
         Verdict.mkViol "is7036_m3_2_no_final_non_agreement_minutes"
       else
         Verdict.mkSat
   | .reinstatementM20 =>
-      if !p.mediationApplied then
+      if isBefore7036M3 p.lawsuitFilingDate then
+        Verdict.mkUndet (.missingFact "imk7036_m3_not_in_force_before_2018")
+      else if !p.mediationApplied then
         Verdict.mkViol "imk7036_m3_2_mandatory_mediation_missing"
       else
         let vMedTimely :=
@@ -514,6 +535,9 @@ def evalReinstatementProcedure (p : ReinstatementProcedureFacts) : Verdict :=
             Verdict.mkViol "is4857_m20_1_lawsuit_before_final_mediation_minutes"
           else if dateLe p.lawsuitFilingDate (m20LawsuitDeadline p.finalMinutesDate) then
             Verdict.mkSat
+          else if dateLe p.lawsuitFilingDate
+              (latestReadingBusinessDay (addDays p.finalMinutesDate 14)) then
+            Verdict.mkHalfDayEveUndet
           else
             Verdict.mkViol "is4857_m20_1_lawsuit_after_two_weeks"
         Verdict.and (Verdict.and vMedTimely vMinutes) vTwoWeeks
@@ -1204,24 +1228,26 @@ theorem m26_1_leap_year_exact_calendar_boundaries :
     dava acilmasi daima dava sarti yoklugu (`.viol`) dogurur. -/
 theorem imk7036_m3_2_missing_mediation_always_procedural_bar
     (p : ReinstatementProcedureFacts)
+    (h2018 : isBefore7036M3 p.lawsuitFilingDate = false)
     (hkind : p.claimKind = .reinstatementM20 ∨ p.claimKind = .wageOrSeveranceClaim)
     (hmed  : p.mediationApplied = false) :
     (evalReinstatementProcedure p).status = .viol := by
   rcases hkind with hk | hk <;>
-    simp [evalReinstatementProcedure, hk, hmed, Verdict.mkViol]
+    simp [evalReinstatementProcedure, h2018, hk, hmed, Verdict.mkViol]
 
 /-- 7036 m. 3/2: isci alacagi davasinda zorunlu arabuluculuk kapisinin gecmesi icin
     basvurunun yapilmis olmasi, anlasmama son tutanaginin duzenlenmesi VE dilekceye
     eklenmesi (veya 1 haftalik kesin surede sunulmasi) birlikte zorunludur. -/
 theorem imk7036_m3_2_wage_claim_requires_non_agreement_minutes_and_attachment
     (p : ReinstatementProcedureFacts)
+    (h2018 : isBefore7036M3 p.lawsuitFilingDate = false)
     (hkind : p.claimKind = .wageOrSeveranceClaim) :
     (evalReinstatementProcedure p).status = .sat ↔
       p.mediationApplied = true ∧
       p.finalMinutesNoAgreement = true ∧
       p.finalMinutesAttachedOrCured = true := by
   unfold evalReinstatementProcedure
-  simp only [hkind]
+  simp only [hkind, h2018, Bool.false_eq_true, ↓reduceIte]
   cases p.mediationApplied <;>
     cases p.finalMinutesNoAgreement <;>
     cases p.finalMinutesAttachedOrCured <;>
@@ -1232,11 +1258,12 @@ theorem imk7036_m3_2_wage_claim_requires_non_agreement_minutes_and_attachment
     `"is7036_m3_2_no_final_non_agreement_minutes"` koduyla `.viol` doner. -/
 theorem imk7036_m3_2_wage_claim_without_non_agreement_minutes_viol
     (p : ReinstatementProcedureFacts)
+    (h2018 : isBefore7036M3 p.lawsuitFilingDate = false)
     (hkind : p.claimKind = .wageOrSeveranceClaim)
     (hmed  : p.mediationApplied = true)
     (hno   : p.finalMinutesNoAgreement = false) :
     evalReinstatementProcedure p = Verdict.mkViol "is7036_m3_2_no_final_non_agreement_minutes" := by
-  simp [evalReinstatementProcedure, hkind, hmed, hno]
+  simp [evalReinstatementProcedure, h2018, hkind, hmed, hno]
 
 /-- 7036 m. 3/3: is kazasi veya meslek hastaligindan kaynaklanan maddi ve manevi tazminat
     ile bunlarla ilgili tespit, itiraz ve rucu davalarinda zorunlu arabuluculuk uygulanmaz. -/
@@ -1251,9 +1278,12 @@ theorem imk7036_m3_3_work_accident_exempt_from_mandatory_mediation
     daima sure yonunden engellenir (`.viol`). -/
 theorem is4857_m20_1_lawsuit_after_rolled_two_week_deadline_always_barred
     (p : ReinstatementProcedureFacts)
+    (h2018 : isBefore7036M3 p.lawsuitFilingDate = false)
     (hkind  : p.claimKind = .reinstatementM20)
     (hvalid : isValidDate p.finalMinutesDate = true ∧ isValidDate p.lawsuitFilingDate = true)
-    (hlate  : dateLt (m20LawsuitDeadline p.finalMinutesDate) p.lawsuitFilingDate = true) :
+    (hlate  : dateLt (m20LawsuitDeadline p.finalMinutesDate) p.lawsuitFilingDate = true)
+    (hEve : dateLe p.lawsuitFilingDate
+      (latestReadingBusinessDay (addDays p.finalMinutesDate 14)) = false) :
     (evalReinstatementProcedure p).status = .viol := by
   have hnotLe : dateLe p.lawsuitFilingDate (m20LawsuitDeadline p.finalMinutesDate) = false := by
     unfold dateLe dateLt at *
@@ -1261,10 +1291,10 @@ theorem is4857_m20_1_lawsuit_after_rolled_two_week_deadline_always_barred
     simp only [decide_eq_false_iff_not]
     omega
   unfold evalReinstatementProcedure
-  simp only [hkind, hvalid.1, hvalid.2, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+  simp only [h2018, hkind, hvalid.1, hvalid.2, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   cases p.mediationApplied
   · simp [Verdict.mkViol]
-  · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, hnotLe, Verdict.and, Verdict.mkViol]
+  · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, hnotLe, hEve, Verdict.and, Verdict.mkViol]
     cases timelyM20MediationApplication p <;>
       cases (p.finalMinutesNoAgreement && p.finalMinutesAttachedOrCured) <;>
       cases dateLe p.finalMinutesDate p.lawsuitFilingDate <;>
@@ -1274,6 +1304,7 @@ theorem is4857_m20_1_lawsuit_after_rolled_two_week_deadline_always_barred
     once acilan ise iade davasi (`lawsuitFilingDate < finalMinutesDate`) daima `.viol` doner. -/
 theorem is4857_m20_1_lawsuit_before_final_minutes_always_viol
     (p : ReinstatementProcedureFacts)
+    (h2018 : isBefore7036M3 p.lawsuitFilingDate = false)
     (hkind  : p.claimKind = .reinstatementM20)
     (hvalid : isValidDate p.finalMinutesDate = true ∧ isValidDate p.lawsuitFilingDate = true)
     (hinv   : dateLt p.lawsuitFilingDate p.finalMinutesDate = true) :
@@ -1284,7 +1315,7 @@ theorem is4857_m20_1_lawsuit_before_final_minutes_always_viol
     simp only [decide_eq_false_iff_not]
     omega
   unfold evalReinstatementProcedure
-  simp only [hkind, hvalid.1, hvalid.2, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+  simp only [h2018, hkind, hvalid.1, hvalid.2, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   cases p.mediationApplied
   · simp [Verdict.mkViol]
   · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, hnotLe, Bool.not_false,
@@ -1297,11 +1328,12 @@ theorem is4857_m20_1_lawsuit_before_final_minutes_always_viol
     takvim tarihi ise ise iade usul kapisi asla `.sat` uretmez. -/
 theorem is4857_m20_1_invalid_calendar_dates_never_sat
     (p : ReinstatementProcedureFacts)
+    (h2018 : isBefore7036M3 p.lawsuitFilingDate = false)
     (hkind : p.claimKind = .reinstatementM20)
     (hbad  : (isValidDate p.finalMinutesDate && isValidDate p.lawsuitFilingDate) = false) :
     (evalReinstatementProcedure p).status ≠ .sat := by
   unfold evalReinstatementProcedure
-  simp only [hkind, hbad, Bool.not_false, ↓reduceIte]
+  simp only [h2018, hkind, hbad, Bool.not_false, ↓reduceIte]
   cases p.mediationApplied
   · simp [Verdict.mkViol]
   · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, Verdict.and, Verdict.mkUndet]
@@ -1314,6 +1346,7 @@ theorem is4857_m20_1_invalid_calendar_dates_never_sat
     arabuluculuk yolu acilmaz; sonuc daima `.viol` doner. -/
 theorem is4857_m20_1_reapplication_requires_official_service_of_final_dismissal
     (p : ReinstatementProcedureFacts)
+    (h2018 : isBefore7036M3 p.lawsuitFilingDate = false)
     (hkind   : p.claimKind = .reinstatementM20)
     (hno1m   : p.appliedWithinOneMonthOfNotice = false)
     (hunserv : p.finalDismissalOfficiallyServed = false) :
@@ -1321,7 +1354,7 @@ theorem is4857_m20_1_reapplication_requires_official_service_of_final_dismissal
   have htimely : timelyM20MediationApplication p = false := by
     simp [timelyM20MediationApplication, hno1m, hunserv]
   unfold evalReinstatementProcedure
-  simp only [hkind]
+  simp only [hkind, h2018, Bool.false_eq_true, ↓reduceIte]
   cases p.mediationApplied
   · simp [Verdict.mkViol]
   · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, htimely, Verdict.and, Verdict.mkViol]
@@ -1329,13 +1362,16 @@ theorem is4857_m20_1_reapplication_requires_official_service_of_final_dismissal
       cases (isValidDate p.finalMinutesDate && isValidDate p.lawsuitFilingDate) <;>
       cases dateLe p.finalMinutesDate p.lawsuitFilingDate <;>
       cases dateLe p.lawsuitFilingDate (m20LawsuitDeadline p.finalMinutesDate) <;>
-      simp [Verdict.mkSat, Verdict.mkUndet, statusAnd]
+      cases dateLe p.lawsuitFilingDate
+        (latestReadingBusinessDay (addDays p.finalMinutesDate 14)) <;>
+      simp [Verdict.mkSat, Verdict.mkUndet, Verdict.mkHalfDayEveUndet, statusAnd]
 
 /-- 4857 m. 20/1 c. 5: 1 aylik sure gecmis olsa dahi, kesinlesen usulden ret kararinin
     resen tebliginden itibaren 2 hafta icinde arabulucuya basvurulup anlasmama son tutanagi,
     gecerli/sirali tarihler ve tatil-uzamali 2 haftalik dava suresi saglanirsa usul kapisi gecer (`.sat`). -/
 theorem is4857_m20_1_reapplication_within_two_weeks_of_official_service_passes
     (p : ReinstatementProcedureFacts)
+    (h2018 : isBefore7036M3 p.lawsuitFilingDate = false)
     (hkind  : p.claimKind = .reinstatementM20)
     (hmed   : p.mediationApplied = true)
     (hserv  : p.finalDismissalOfficiallyServed = true)
@@ -1349,14 +1385,14 @@ theorem is4857_m20_1_reapplication_within_two_weeks_of_official_service_passes
     simp [timelyM20MediationApplication, hserv, h2w]
   unfold isValidOrderedDatePair at hdates
   simp only [Bool.and_eq_true] at hdates
-  simp [evalReinstatementProcedure, hkind, hmed, htimely, hnoAgr, hatt,
+  simp [evalReinstatementProcedure, h2018, hkind, hmed, htimely, hnoAgr, hatt,
         hdates.1.1, hdates.1.2, hdates.2, hfile, Verdict.and, Verdict.mkSat, statusAnd]
 
 /-- 4857 m. 20/1 + HMK m. 92-93 tatil uzamasi dogrulanmis sinirlar:
     1. 2026-04-09 son tutanak -> +14 gun = 23 Nisan resmi tatil -> son gun 2026-04-24 (15. gun, `.sat`);
        2026-04-25 `.viol`.
-    2. 2026-03-05 son tutanak -> +14 gun = 19 Mart Ramazan Arefesi + 20-22 Mart Ramazan ->
-       son gun 2026-03-23 (18. gun, `.sat`); 2026-03-24 `.viol`. -/
+    2. 2026-03-06 son tutanak -> +14 gun = 20-22 Mart Ramazan Bayrami ->
+       son gun 2026-03-23 (17. gun, `.sat`); 2026-03-24 `.viol`. -/
 theorem is4857_m20_1_holiday_rollover_verified_boundaries :
     m20LawsuitDeadline ⟨2026, 4, 9⟩ = ⟨2026, 4, 24⟩ ∧
     (evalReinstatementProcedure {
@@ -1369,15 +1405,15 @@ theorem is4857_m20_1_holiday_rollover_verified_boundaries :
       finalMinutesDate := ⟨2026, 4, 9⟩
       lawsuitFilingDate := ⟨2026, 4, 25⟩
     }).status = .viol ∧
-    m20LawsuitDeadline ⟨2026, 3, 5⟩ = ⟨2026, 3, 23⟩ ∧
+    m20LawsuitDeadline ⟨2026, 3, 6⟩ = ⟨2026, 3, 23⟩ ∧
     (evalReinstatementProcedure {
       mediationApplied := true
-      finalMinutesDate := ⟨2026, 3, 5⟩
+      finalMinutesDate := ⟨2026, 3, 6⟩
       lawsuitFilingDate := ⟨2026, 3, 23⟩
     }).status = .sat ∧
     (evalReinstatementProcedure {
       mediationApplied := true
-      finalMinutesDate := ⟨2026, 3, 5⟩
+      finalMinutesDate := ⟨2026, 3, 6⟩
       lawsuitFilingDate := ⟨2026, 3, 24⟩
     }).status = .viol := by
   decide
@@ -1594,6 +1630,14 @@ theorem open_texture_never_silently_coerces_to_sat
        cases hc : (evalValidCauseSubstantive r inp).status <;>
        simp_all [statusAnd])
 
+/-- 7036 m. 3 yururlugunden (01.01.2018) once acilan davada arabuluculuk dava sarti
+    aranmaz; sonuc bu kurala gore `.viol` olamaz. -/
+theorem imk7036_m3_not_applied_before_2018 :
+    (evalReinstatementProcedure
+      { mediationApplied := false, finalMinutesDate := ⟨2017, 11, 1⟩,
+        lawsuitFilingDate := ⟨2017, 11, 10⟩ }).status = .undet := by
+  decide
+
 /-! #### Grup G: 4 okuma koordinati icin taban-adli duyarlilik taniklari -/
 
 theorem sensitivity_R1_groupAggregation :
@@ -1610,6 +1654,15 @@ theorem sensitivity_R2_defenseRequiredIn25II :
 theorem sensitivity_R3_writtenFormRequiredIn25II :
     (evaluateTermination ⟨false, false, false, true⟩ w_R3_facts).status? = some .sat ∧
     (evaluateTermination ⟨false, false, true,  true⟩ w_R3_facts).status? = some .viol := by
+  decide
+
+/-- m. 25/II feshinde yazili sekil arayan okuma sonucu degistirir, fakat kabul edilen
+    okumalardan degildir. -/
+theorem m19_1_written_form_in_25II_is_counter_reading :
+    isAdmissibleReading ⟨false, false, true, true⟩ = false ∧
+    isAdmissibleReading r_statutory = true ∧
+    (evaluateTermination r_statutory w_R3_facts).status? ≠
+      (evaluateTermination ⟨false, false, true, true⟩ w_R3_facts).status? := by
   decide
 
 theorem sensitivity_R4_ultimaRatioRequired :
@@ -1680,6 +1733,20 @@ example :
     isValidM21CompensationBounds 3 4 = false ∧
     isValidM21CompensationBounds 9 4 = false ∧
     isValidM21CompensationBounds 6 5 = false := by
+  decide
+
+/-! ### Yarim gun arefe penceresi: erken son gunden sonra, arefeyi tatil sayan son gune
+    kadar yapilan islem `.viol` degil `.undet` doner (28 Ekim 2026; 19 Mart 2026). -/
+
+example :
+    (evalReinstatementProcedure {
+      mediationApplied := true
+      finalMinutesDate := ⟨2026, 10, 14⟩
+      lawsuitFilingDate := ⟨2026, 10, 30⟩ }).status = .undet ∧
+    (evalReinstatementProcedure {
+      mediationApplied := true
+      finalMinutesDate := ⟨2026, 10, 14⟩
+      lawsuitFilingDate := ⟨2026, 11, 2⟩ }).status = .viol := by
   decide
 
 end TrLaw.Reasoning.LaborTerminationDefeasible

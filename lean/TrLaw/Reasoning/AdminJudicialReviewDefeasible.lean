@@ -612,6 +612,9 @@ inductive StayDisposition where
   | stayEligibleAfterDefense
       (reasoningReq : StayReasonedOrderRequirement)
   | stayUndetermined
+  /-- m. 27/4: vergi mahkemesinde tarhiyata karsi dava acilmasi tahsil islemini kendiliginden
+      durdurur; ayrica YD karari gerekmez. -/
+  | automaticStayByFilingM27_4
   deriving DecidableEq, Repr
 
 /-- Yurutmenin durdurulmasi istemi girdisi. Ilk inceleme kapisi ve yurutulmesi gereken islem
@@ -638,6 +641,12 @@ structure StayOfExecutionInput where
   repeatRequestSameGrounds         : Bool := false
   /-- AY m. 125/6: anayasal hal/neden ve acik kanuni sinirlama kaydi. -/
   ay125_6Limitation                : Ay125_6StatutoryLimitation := {}
+  /-- IYUK m. 27/4: vergi mahkemesinde tarh edilen vergi, resim, harc ve benzeri mali
+      yukumler ile bunlarin zam ve cezalarina karsi (dava konusu edilen bolum icin) dava mi? -/
+  taxAssessmentInTaxCourt          : TriBool := .no
+  /-- IYUK m. 27/4 istisnasi: m. 26/3 uyarinca islemden kaldirilip yeniden islem gorecek dosya,
+      ihtirazi kayitla verilen beyanname uzerine yapilan islem veya tahsilat islemine karsi dava. -/
+  m27_4ExceptionApplies            : TriBool := .no
   deriving DecidableEq, Repr
 
 /-- YD degerlendirme sonucu: ilk inceleme karari, ayrismis YD sonucu ve gerekce hukmu. -/
@@ -700,9 +709,10 @@ def evalStayDefenseGate (r : AdminReviewReading) (req : StayOfExecutionInput) : 
         else
           Verdict.mkSat
 
-/-- IYUK m. 27/1, 2, 3, 10 ve AY m. 125/5-6 uyarinca yurutmenin durdurulmasi degerlendirmesi.
-    Ilk inceleme engeli ve yurutulmesi gereken islem kosulu dogrudan `prelim` uzerinden turetilir. -/
-def evalStayOfExecution (r : AdminReviewReading) (prelim : PreliminaryExamInput)
+/-- IYUK m. 27/1, 2, 3, 10 ve AY m. 125/5-6 uyarinca mahkeme karariyla yurutmenin durdurulmasi
+    degerlendirmesi. Ilk inceleme engeli ve yurutulmesi gereken islem kosulu dogrudan `prelim`
+    uzerinden turetilir. -/
+def evalStayDiscretionary (r : AdminReviewReading) (prelim : PreliminaryExamInput)
     (req : StayOfExecutionInput) : StayOutcome :=
   let disp := evalPreliminaryExam r prelim
   let vRequested :=
@@ -745,6 +755,30 @@ def evalStayOfExecution (r : AdminReviewReading) (prelim : PreliminaryExamInput)
     | .viol  => .stayDenied
     | .conf  => .stayDenied
   { preliminary := disp, disposition := stayDisp, verdict := v }
+
+/-- IYUK m. 27/4 kendiliginden durma kosulu. -/
+def automaticTaxStay (req : StayOfExecutionInput) : Bool :=
+  req.taxAssessmentInTaxCourt == .yes && req.m27_4ExceptionApplies == .no
+
+/-- Yurutmenin durmasi: once m. 27/4 kendiliginden durma (vergi tarhiyati davasi); degilse
+    m. 27/2 vd. karariyla durdurma (`evalStayDiscretionary`). Vergi niteligi veya istisna
+    belirsizken istem yoksa sonuc `.undet` kalir. -/
+def evalStayOfExecution (r : AdminReviewReading) (prelim : PreliminaryExamInput)
+    (req : StayOfExecutionInput) : StayOutcome :=
+  let disp := evalPreliminaryExam r prelim
+  if automaticTaxStay req then
+    { preliminary := disp
+      disposition := .automaticStayByFilingM27_4
+      verdict :=
+        if disp.allowsMeritsContinuation then Verdict.mkSat
+        else Verdict.mkUndet (.openTexture (.custom "iyuk2577_m27_4_ilk_incelemede_sona_eren_davada_durma")) }
+  else if !req.stayRequested && req.taxAssessmentInTaxCourt != .no &&
+      req.m27_4ExceptionApplies != .yes then
+    { preliminary := disp
+      disposition := .stayUndetermined
+      verdict := Verdict.mkUndet (.missingFact "iyuk2577_m27_4_vergi_tarhiyati_veya_istisna_belirsiz") }
+  else
+    evalStayDiscretionary r prelim req
 
 /-! ### 5. Bilesik idari dava hatti (`m. 14/3` ilk inceleme -> `AY m. 125/4` sinir -> `m. 2` esas + `m. 27` YD) -/
 
@@ -1148,8 +1182,8 @@ theorem m14_3_f_wrong_defendant_with_repeated_defect_never_reaches_merits_or_sat
     (hg : inp.petitionForm = .sameDefectRepeatedAfterRenewal) :
     (evalPreliminaryExam r inp).allowsMeritsContinuation = false ∧
     (evalAdminCase r inp attempt merits (some stayReq)).review = none ∧
-    (evalStayOfExecution r inp stayReq).verdict.status = .viol ∧
-    (evalStayOfExecution r inp stayReq).disposition = .stayDenied := by
+    (evalStayDiscretionary r inp stayReq).verdict.status = .viol ∧
+    (evalStayDiscretionary r inp stayReq).disposition = .stayDenied := by
   have hno : (evalPreliminaryExam r inp).allowsMeritsContinuation = false := by
     unfold evalPreliminaryExam
     cases inp.jurisdiction
@@ -1189,15 +1223,15 @@ theorem m14_3_f_wrong_defendant_with_repeated_defect_never_reaches_merits_or_sat
         · cases inp.repeatedNonLawyerDefect <;> rfl
     · rfl
     · rfl
-  have hviol : (evalStayOfExecution r inp stayReq).verdict.status = .viol := by
-    simp only [evalStayOfExecution, Verdict.andAll]
+  have hviol : (evalStayDiscretionary r inp stayReq).verdict.status = .viol := by
+    simp only [evalStayDiscretionary, Verdict.andAll]
     apply foldl_and_viol_of_mem _ _ (stay_req_gate_ne_conf stayReq) (stay_gates_ne_conf r inp stayReq)
     exact ⟨if (evalPreliminaryExam r inp).allowsMeritsContinuation then Verdict.mkSat
         else Verdict.mkViol "iyuk2577_m14_15_ilk_inceleme_engeli",
       by simp, by simp [hno, Verdict.mkViol]⟩
   refine ⟨hno, ?_, hviol, ?_⟩
   · simp [evalAdminCase, hno]
-  · unfold evalStayOfExecution at hviol ⊢
+  · unfold evalStayDiscretionary at hviol ⊢
     simp only at hviol ⊢
     rw [hviol]
 
@@ -1445,37 +1479,56 @@ theorem iyuk_m27_2_prongs_never_conf_exhaustive (h i : TriBool) :
     (evalStayCumulativeProngs h i).status ≠ .conf :=
   stay_prongs_ne_conf h i
 
-/-- `IYUK m. 27/1`: dava acilmasi dava edilen idari islemin yurutulmesini kendiliginden
-    durdurmaz; YD istemi olmadan sonuc `.viol` ve `.stayDenied` olur. -/
+/-- `IYUK m. 27/1`: vergi tarhiyatina iliskin olmayan davada dava acilmasi yurutmeyi
+    kendiliginden durdurmaz; YD istemi olmadan sonuc `.viol` ve `.stayDenied` olur
+    (m. 27/4 istisnasi icin bkz. `iyuk_m27_4_tax_assessment_suit_stays_collection`). -/
 theorem iyuk_m27_1_suit_filing_alone_never_stays
     (r : AdminReviewReading) (prelim : PreliminaryExamInput) (req : StayOfExecutionInput)
-    (h : req.stayRequested = false) :
+    (h : req.stayRequested = false)
+    (hTax : req.taxAssessmentInTaxCourt = .no) :
     (evalStayOfExecution r prelim req).verdict.status = .viol ∧
     (evalStayOfExecution r prelim req).disposition = .stayDenied := by
-  have hviol : (evalStayOfExecution r prelim req).verdict.status = .viol := by
-    simp only [evalStayOfExecution, Verdict.andAll]
+  have hEq : evalStayOfExecution r prelim req = evalStayDiscretionary r prelim req := by
+    have h1 : (TriBool.no == TriBool.yes) = false := rfl
+    simp [evalStayOfExecution, automaticTaxStay, hTax, h1]
+  rw [hEq]
+  have hviol : (evalStayDiscretionary r prelim req).verdict.status = .viol := by
+    simp only [evalStayDiscretionary, Verdict.andAll]
     apply foldl_and_viol_preserve _ _ (by simp [h, Verdict.mkViol])
     exact stay_gates_ne_conf r prelim req
   refine ⟨hviol, ?_⟩
-  unfold evalStayOfExecution at hviol ⊢
+  unfold evalStayDiscretionary at hviol ⊢
   simp only at hviol ⊢
   rw [hviol]
+
+/-- `IYUK m. 27/4`: vergi mahkemesinde tarhiyata karsi acilan (istisna disi) davada, YD istemi
+    olmasa da tahsil islemi dava acilmasiyla durur; tahsilat islemine karsi davada durmaz. -/
+theorem iyuk_m27_4_tax_assessment_suit_stays_collection (r : AdminReviewReading) :
+    let tax : StayOfExecutionInput := {
+      stayRequested := false, irreparableOrHardToRepairHarm := .unknown,
+      manifestIllegality := .unknown, taxAssessmentInTaxCourt := .yes }
+    (evalStayOfExecution r {} tax).disposition = .automaticStayByFilingM27_4 ∧
+    (evalStayOfExecution r {} tax).verdict.status = .sat ∧
+    (evalStayOfExecution r {} { tax with m27_4ExceptionApplies := .yes }).disposition =
+      .stayDenied := by
+  cases r with
+  | mk a b c => cases a <;> cases b <;> cases c <;> decide
 
 /-- Ilk inceleme kapisi gecilemediginde (`allowsMeritsContinuation = false`) YD istemi
     bagimsiz hicbir bayrakla gecirilemez; dogrudan `.stayDenied` ve `.viol` doner. -/
 theorem iyuk_m27_preliminary_failure_always_denies_stay
     (r : AdminReviewReading) (prelim : PreliminaryExamInput) (req : StayOfExecutionInput)
     (h : (evalPreliminaryExam r prelim).allowsMeritsContinuation = false) :
-    (evalStayOfExecution r prelim req).verdict.status = .viol ∧
-    (evalStayOfExecution r prelim req).disposition = .stayDenied := by
-  have hviol : (evalStayOfExecution r prelim req).verdict.status = .viol := by
-    simp only [evalStayOfExecution, Verdict.andAll]
+    (evalStayDiscretionary r prelim req).verdict.status = .viol ∧
+    (evalStayDiscretionary r prelim req).disposition = .stayDenied := by
+  have hviol : (evalStayDiscretionary r prelim req).verdict.status = .viol := by
+    simp only [evalStayDiscretionary, Verdict.andAll]
     apply foldl_and_viol_of_mem _ _ (stay_req_gate_ne_conf req) (stay_gates_ne_conf r prelim req)
     exact ⟨if (evalPreliminaryExam r prelim).allowsMeritsContinuation then Verdict.mkSat
         else Verdict.mkViol "iyuk2577_m14_15_ilk_inceleme_engeli",
       by simp, by simp [h, Verdict.mkViol]⟩
   refine ⟨hviol, ?_⟩
-  unfold evalStayOfExecution at hviol ⊢
+  unfold evalStayDiscretionary at hviol ⊢
   simp only at hviol ⊢
   rw [hviol]
 
@@ -1484,10 +1537,10 @@ theorem iyuk_m27_preliminary_failure_always_denies_stay
 theorem iyuk_m27_2_no_harm_always_denies_stay
     (r : AdminReviewReading) (prelim : PreliminaryExamInput) (req : StayOfExecutionInput)
     (h : req.irreparableOrHardToRepairHarm = .no) :
-    (evalStayOfExecution r prelim req).verdict.status = .viol ∧
-    (evalStayOfExecution r prelim req).disposition = .stayDenied := by
-  have hviol : (evalStayOfExecution r prelim req).verdict.status = .viol := by
-    simp only [evalStayOfExecution, Verdict.andAll]
+    (evalStayDiscretionary r prelim req).verdict.status = .viol ∧
+    (evalStayDiscretionary r prelim req).disposition = .stayDenied := by
+  have hviol : (evalStayDiscretionary r prelim req).verdict.status = .viol := by
+    simp only [evalStayDiscretionary, Verdict.andAll]
     apply foldl_and_viol_of_mem _ _ (stay_req_gate_ne_conf req) (stay_gates_ne_conf r prelim req)
     refine ⟨evalStayCumulativeProngs req.irreparableOrHardToRepairHarm req.manifestIllegality,
       by simp, ?_⟩
@@ -1495,7 +1548,7 @@ theorem iyuk_m27_2_no_harm_always_denies_stay
       simp [evalStayCumulativeProngs, evalStayProngHarm, evalStayProngIllegality,
         h, Verdict.and, statusAnd, Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
   refine ⟨hviol, ?_⟩
-  unfold evalStayOfExecution at hviol ⊢
+  unfold evalStayDiscretionary at hviol ⊢
   simp only at hviol ⊢
   rw [hviol]
 
@@ -1504,10 +1557,10 @@ theorem iyuk_m27_2_no_harm_always_denies_stay
 theorem iyuk_m27_2_no_manifest_illegality_always_denies_stay
     (r : AdminReviewReading) (prelim : PreliminaryExamInput) (req : StayOfExecutionInput)
     (h : req.manifestIllegality = .no) :
-    (evalStayOfExecution r prelim req).verdict.status = .viol ∧
-    (evalStayOfExecution r prelim req).disposition = .stayDenied := by
-  have hviol : (evalStayOfExecution r prelim req).verdict.status = .viol := by
-    simp only [evalStayOfExecution, Verdict.andAll]
+    (evalStayDiscretionary r prelim req).verdict.status = .viol ∧
+    (evalStayDiscretionary r prelim req).disposition = .stayDenied := by
+  have hviol : (evalStayDiscretionary r prelim req).verdict.status = .viol := by
+    simp only [evalStayDiscretionary, Verdict.andAll]
     apply foldl_and_viol_of_mem _ _ (stay_req_gate_ne_conf req) (stay_gates_ne_conf r prelim req)
     refine ⟨evalStayCumulativeProngs req.irreparableOrHardToRepairHarm req.manifestIllegality,
       by simp, ?_⟩
@@ -1515,7 +1568,7 @@ theorem iyuk_m27_2_no_manifest_illegality_always_denies_stay
       simp [evalStayCumulativeProngs, evalStayProngHarm, evalStayProngIllegality,
         h, Verdict.and, statusAnd, Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
   refine ⟨hviol, ?_⟩
-  unfold evalStayOfExecution at hviol ⊢
+  unfold evalStayDiscretionary at hviol ⊢
   simp only at hviol ⊢
   rw [hviol]
 
@@ -1525,16 +1578,16 @@ theorem iyuk_m27_2_no_manifest_illegality_always_denies_stay
 theorem iyuk_m27_2_non_executable_or_non_act_suit_denies_stay
     (r : AdminReviewReading) (prelim : PreliminaryExamInput) (req : StayOfExecutionInput)
     (hnoAct : prelim.hasExecutableAdminActForStay = false) :
-    (evalStayOfExecution r prelim req).verdict.status = .viol ∧
-    (evalStayOfExecution r prelim req).disposition = .stayDenied := by
-  have hviol : (evalStayOfExecution r prelim req).verdict.status = .viol := by
-    simp only [evalStayOfExecution, Verdict.andAll]
+    (evalStayDiscretionary r prelim req).verdict.status = .viol ∧
+    (evalStayDiscretionary r prelim req).disposition = .stayDenied := by
+  have hviol : (evalStayDiscretionary r prelim req).verdict.status = .viol := by
+    simp only [evalStayDiscretionary, Verdict.andAll]
     apply foldl_and_viol_of_mem _ _ (stay_req_gate_ne_conf req) (stay_gates_ne_conf r prelim req)
     exact ⟨if prelim.hasExecutableAdminActForStay then Verdict.mkSat
         else Verdict.mkViol "iyuk2577_m27_2_yurutmesi_durdurulabilecek_idari_islem_yok",
       by simp, by simp [hnoAct, Verdict.mkViol]⟩
   refine ⟨hviol, ?_⟩
-  unfold evalStayOfExecution at hviol ⊢
+  unfold evalStayDiscretionary at hviol ⊢
   simp only at hviol ⊢
   rw [hviol]
 
@@ -1551,10 +1604,10 @@ theorem iyuk_m27_2_single_prong_yes_other_unknown_stays_undet
     (hdef : req.defenseReceivedOrExpired = true)
     (hprongs : (req.irreparableOrHardToRepairHarm = .yes ∧ req.manifestIllegality = .unknown) ∨
                (req.irreparableOrHardToRepairHarm = .unknown ∧ req.manifestIllegality = .yes)) :
-    (evalStayOfExecution r prelim req).verdict.status = .undet ∧
-    (evalStayOfExecution r prelim req).disposition = .stayUndetermined := by
+    (evalStayDiscretionary r prelim req).verdict.status = .undet ∧
+    (evalStayDiscretionary r prelim req).disposition = .stayUndetermined := by
   rcases hprongs with ⟨hh, hi⟩ | ⟨hh, hi⟩ <;>
-    simp [evalStayOfExecution, Verdict.andAll, evalStayDefenseGate, awaitingDefenseReason?,
+    simp [evalStayDiscretionary, Verdict.andAll, evalStayDefenseGate, awaitingDefenseReason?,
       evalStayCumulativeProngs, evalStayProngHarm, evalStayProngIllegality,
       Verdict.and, statusAnd, Verdict.mkSat, Verdict.mkUndet,
       hreq, hpre, hact, haym, hrep, hem, hdef, hh, hi]
@@ -1564,12 +1617,12 @@ theorem iyuk_m27_2_single_prong_yes_other_unknown_stays_undet
     bulunmasi VE her iki kumulatif kosulun birlikte `.yes` olmasi zorunludur. -/
 theorem iyuk_m27_2_stay_sat_requires_prelim_and_both_prongs_yes
     (r : AdminReviewReading) (prelim : PreliminaryExamInput) (req : StayOfExecutionInput)
-    (hsat : (evalStayOfExecution r prelim req).verdict.status = .sat) :
+    (hsat : (evalStayDiscretionary r prelim req).verdict.status = .sat) :
     (evalPreliminaryExam r prelim).allowsMeritsContinuation = true ∧
     prelim.hasExecutableAdminActForStay = true ∧
     req.irreparableOrHardToRepairHarm = .yes ∧
     req.manifestIllegality = .yes := by
-  simp only [evalStayOfExecution, Verdict.andAll] at hsat
+  simp only [evalStayDiscretionary, Verdict.andAll] at hsat
   have ⟨_, hall⟩ := foldl_and_sat_implies_all _ _ hsat
   have hpreV : (if (evalPreliminaryExam r prelim).allowsMeritsContinuation then Verdict.mkSat
       else Verdict.mkViol "iyuk2577_m14_15_ilk_inceleme_engeli").status = .sat :=
@@ -1607,10 +1660,10 @@ theorem iyuk_m27_2_after_defense_grants_stay_with_separate_reasons
     (hdef : req.defenseReceivedOrExpired = true)
     (hh   : req.irreparableOrHardToRepairHarm = .yes)
     (hi   : req.manifestIllegality = .yes) :
-    (evalStayOfExecution r prelim req).verdict.status = .sat ∧
-    (evalStayOfExecution r prelim req).disposition =
+    (evalStayDiscretionary r prelim req).verdict.status = .sat ∧
+    (evalStayDiscretionary r prelim req).disposition =
       .stayEligibleAfterDefense ⟨true, true⟩ := by
-  simp [evalStayOfExecution, Verdict.andAll, evalStayDefenseGate,
+  simp [evalStayDiscretionary, Verdict.andAll, evalStayDefenseGate,
     evalStayCumulativeProngs, evalStayProngHarm, evalStayProngIllegality,
     Verdict.and, statusAnd, Verdict.mkSat,
     hreq, hpre, hact, haym, hrep, hem, hdef, hh, hi]
@@ -1633,10 +1686,10 @@ theorem iyuk_m27_2_clear_urgent_act_grants_provisional_stay_all_readings
     (hurg : req.effectExhaustedUponExecution = .clearlyExhaustedUponExecution)
     (hh   : req.irreparableOrHardToRepairHarm = .yes)
     (hi   : req.manifestIllegality = .yes) :
-    (evalStayOfExecution r prelim req).verdict.status = .sat ∧
-    (evalStayOfExecution r prelim req).disposition =
+    (evalStayDiscretionary r prelim req).verdict.status = .sat ∧
+    (evalStayDiscretionary r prelim req).disposition =
       .provisionalStayPendingDefenseReconsideration true ⟨true, true⟩ := by
-  simp [evalStayOfExecution, Verdict.andAll, evalStayDefenseGate,
+  simp [evalStayDiscretionary, Verdict.andAll, evalStayDefenseGate,
     evalStayCumulativeProngs, evalStayProngHarm, evalStayProngIllegality,
     Verdict.and, statusAnd, Verdict.mkSat,
     hreq, hpre, hact, haym, hrep, hem, hunf, hdef, hpub, hurg, hh, hi]
@@ -1658,10 +1711,10 @@ theorem iyuk_m27_2_substantive_prongs_yes_without_defense_or_urgency_awaits_defe
     (hurg : req.effectExhaustedUponExecution = .notUrgent)
     (hh   : req.irreparableOrHardToRepairHarm = .yes)
     (hi   : req.manifestIllegality = .yes) :
-    (evalStayOfExecution r prelim req).verdict.status = .undet ∧
-    (evalStayOfExecution r prelim req).disposition =
+    (evalStayDiscretionary r prelim req).verdict.status = .undet ∧
+    (evalStayDiscretionary r prelim req).disposition =
       .awaitingDefenseBeforeStayDecision "iyuk2577_m27_2_savunma_bekleniyor" := by
-  simp [evalStayOfExecution, Verdict.andAll, evalStayDefenseGate, awaitingDefenseReason?,
+  simp [evalStayDiscretionary, Verdict.andAll, evalStayDefenseGate, awaitingDefenseReason?,
     evalStayCumulativeProngs, evalStayProngHarm, evalStayProngIllegality,
     Verdict.and, statusAnd, Verdict.mkSat, Verdict.mkUndet,
     hreq, hpre, hact, haym, hrep, hem, hunf, hdef, hpub, hurg, hh, hi]
@@ -1673,17 +1726,17 @@ theorem iyuk_m27_3_manifestly_unfounded_denied_without_defense
     (r : AdminReviewReading) (prelim : PreliminaryExamInput) (req : StayOfExecutionInput)
     (hdef : req.defenseReceivedOrExpired = false)
     (hunf : req.manifestlyUnfoundedWithoutDefense = true) :
-    (evalStayOfExecution r prelim req).verdict.status = .viol ∧
-    (evalStayOfExecution r prelim req).disposition = .stayDenied := by
-  have hviol : (evalStayOfExecution r prelim req).verdict.status = .viol := by
-    simp only [evalStayOfExecution, Verdict.andAll]
+    (evalStayDiscretionary r prelim req).verdict.status = .viol ∧
+    (evalStayDiscretionary r prelim req).disposition = .stayDenied := by
+  have hviol : (evalStayDiscretionary r prelim req).verdict.status = .viol := by
+    simp only [evalStayDiscretionary, Verdict.andAll]
     apply foldl_and_viol_of_mem _ _ (stay_req_gate_ne_conf req) (stay_gates_ne_conf r prelim req)
     exact ⟨if req.manifestlyUnfoundedWithoutDefense && !req.defenseReceivedOrExpired then
         Verdict.mkViol "iyuk2577_m27_3_savunmasiz_istem_yerinde_degil_red"
         else Verdict.mkSat,
       by simp, by simp [hdef, hunf, Verdict.mkViol]⟩
   refine ⟨hviol, ?_⟩
-  unfold evalStayOfExecution at hviol ⊢
+  unfold evalStayDiscretionary at hviol ⊢
   simp only at hviol ⊢
   rw [hviol]
 
@@ -1693,8 +1746,8 @@ theorem iyuk_m27_3_manifestly_unfounded_denied_without_defense
 theorem iyuk_m27_2_without_defense_never_full_stay
     (r : AdminReviewReading) (prelim : PreliminaryExamInput) (req : StayOfExecutionInput)
     (hdef : req.defenseReceivedOrExpired = false) (rr : StayReasonedOrderRequirement) :
-    (evalStayOfExecution r prelim req).disposition ≠ .stayEligibleAfterDefense rr := by
-  unfold evalStayOfExecution
+    (evalStayDiscretionary r prelim req).disposition ≠ .stayEligibleAfterDefense rr := by
+  unfold evalStayDiscretionary
   simp only [hdef, Bool.false_eq_true, ↓reduceIte]
   split
   · simp
@@ -1710,20 +1763,20 @@ theorem iyuk_m27_2_public_official_assignment_never_bypasses_defense
     (r : AdminReviewReading) (prelim : PreliminaryExamInput) (req : StayOfExecutionInput)
     (hdef : req.defenseReceivedOrExpired = false)
     (hpub : req.publicOfficialAssignmentAct = true) :
-    (evalStayOfExecution r prelim req).verdict.status ≠ .sat ∧
-    (∀ m rr, (evalStayOfExecution r prelim req).disposition ≠
+    (evalStayDiscretionary r prelim req).verdict.status ≠ .sat ∧
+    (∀ m rr, (evalStayDiscretionary r prelim req).disposition ≠
       .provisionalStayPendingDefenseReconsideration m rr) ∧
-    (∀ rr, (evalStayOfExecution r prelim req).disposition ≠
+    (∀ rr, (evalStayDiscretionary r prelim req).disposition ≠
       .stayEligibleAfterDefense rr) := by
-  have hnotSat : (evalStayOfExecution r prelim req).verdict.status ≠ .sat := by
+  have hnotSat : (evalStayDiscretionary r prelim req).verdict.status ≠ .sat := by
     intro hsat
-    simp only [evalStayOfExecution, Verdict.andAll] at hsat
+    simp only [evalStayDiscretionary, Verdict.andAll] at hsat
     have ⟨_, hall⟩ := foldl_and_sat_implies_all _ _ hsat
     have hd : (evalStayDefenseGate r req).status = .sat := hall _ (by simp)
     simp [evalStayDefenseGate, hdef, hpub, Verdict.mkUndet] at hd
   refine ⟨hnotSat, ?_, ?_⟩
   · intro m rr
-    unfold evalStayOfExecution at hnotSat ⊢
+    unfold evalStayDiscretionary at hnotSat ⊢
     simp only at hnotSat ⊢
     split
     · next h => exact absurd h hnotSat
@@ -1750,10 +1803,10 @@ theorem iyuk_m27_statutory_bars_always_deny_stay
     (hbar : req.soleGroundAymApplication = true ∨
             req.repeatRequestSameGrounds = true ∨
             req.ay125_6Limitation.isActive = true) :
-    (evalStayOfExecution r prelim req).verdict.status = .viol ∧
-    (evalStayOfExecution r prelim req).disposition = .stayDenied := by
-  have hviol : (evalStayOfExecution r prelim req).verdict.status = .viol := by
-    simp only [evalStayOfExecution, Verdict.andAll]
+    (evalStayDiscretionary r prelim req).verdict.status = .viol ∧
+    (evalStayDiscretionary r prelim req).disposition = .stayDenied := by
+  have hviol : (evalStayDiscretionary r prelim req).verdict.status = .viol := by
+    simp only [evalStayDiscretionary, Verdict.andAll]
     apply foldl_and_viol_of_mem _ _ (stay_req_gate_ne_conf req) (stay_gates_ne_conf r prelim req)
     rcases hbar with haym | hrep | hem
     · exact ⟨if !req.soleGroundAymApplication then Verdict.mkSat
@@ -1766,7 +1819,7 @@ theorem iyuk_m27_statutory_bars_always_deny_stay
           else Verdict.mkViol "ay2709_m125_6_kanuni_yd_sinirlamasi",
         by simp, by simp [hem, Verdict.mkViol]⟩
   refine ⟨hviol, ?_⟩
-  unfold evalStayOfExecution at hviol ⊢
+  unfold evalStayDiscretionary at hviol ⊢
   simp only at hviol ⊢
   rw [hviol]
 
@@ -1834,9 +1887,9 @@ theorem sensitivity_witness_urgent_effect_exhaustion_scope :
     }
     let rFalse : AdminReviewReading := { r_orthodox with strictUrgentEffectExhaustion := false }
     let rTrue  : AdminReviewReading := { r_orthodox with strictUrgentEffectExhaustion := true }
-    (evalStayOfExecution rFalse {} req).disposition =
+    (evalStayDiscretionary rFalse {} req).disposition =
       .provisionalStayPendingDefenseReconsideration true ⟨true, true⟩ ∧
-    (evalStayOfExecution rTrue {} req).disposition =
+    (evalStayDiscretionary rTrue {} req).disposition =
       .awaitingDefenseBeforeStayDecision "iyuk2577_m27_2_etki_tukenme_dar_yorum_savunma_beklenmeli" := by
   decide
 
@@ -1845,7 +1898,7 @@ theorem sensitivity_witness_urgent_effect_exhaustion_scope :
 /-- Pozitif ikiz (NC26): `manifestIllegality = .yes` iken `irreparableOrHardToRepairHarm = .no`
     ise YD istemi `.viol` ve `.stayDenied` ile reddedilir. -/
 example :
-    let res := evalStayOfExecution r_orthodox {} {
+    let res := evalStayDiscretionary r_orthodox {} {
       irreparableOrHardToRepairHarm := .no,
       manifestIllegality := .yes
     }
@@ -1879,9 +1932,9 @@ example :
       reqNoStatute with
       ay125_6Limitation := { ground := some .publicHealth, restrictedByStatute := true }
     }
-    (evalStayOfExecution r_orthodox {} reqNoStatute).disposition =
+    (evalStayDiscretionary r_orthodox {} reqNoStatute).disposition =
       .stayEligibleAfterDefense ⟨true, true⟩ ∧
-    (evalStayOfExecution r_orthodox {} reqWithStatute).disposition = .stayDenied := by
+    (evalStayDiscretionary r_orthodox {} reqWithStatute).disposition = .stayDenied := by
   decide
 
 end TrLaw.Reasoning.AdminJudicialReviewDefeasible

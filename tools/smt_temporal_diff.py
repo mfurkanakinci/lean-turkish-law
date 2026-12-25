@@ -268,6 +268,13 @@ def z3_eval_hmk_query(q: dict[str, Any], mutate_drop_gecici1_10: bool = False) -
 
     cut_k = z3.IntVal(20260731)
 
+    def fact(name: str, ok: str) -> str:
+        # Maddi olgular verilmezse "unknown" (Lean HmkSubstantiveFacts varsayilani).
+        v = q.get(name, "unknown")
+        if v == "unknown":
+            return "undet"
+        return "sat" if v == ok else "viol"
+
     def eval_snap(fk: int, ak: int, ek: int) -> dict[str, Any]:
         fk_z, ak_z, ek_z = z3.IntVal(fk), z3.IntVal(ak), z3.IntVal(ek)
         post_filing = eval_z3_bool(fk_z >= cut_k)
@@ -315,6 +322,10 @@ def z3_eval_hmk_query(q: dict[str, Any], mutate_drop_gecici1_10: bool = False) -
             inc_checks = [
                 "sat" if post_act else "viol",
                 "sat" if form == "partialM109" else "viol",
+                fact("claimDivisible", "yes"),
+                fact("expressWaiverAtFiling", "no"),
+                fact("investigationClosed", "no"),
+                fact("priorM109_4IncreaseUsed", "no"),
             ]
             if reading == "sharedBudget":
                 if prior is None:
@@ -337,6 +348,9 @@ def z3_eval_hmk_query(q: dict[str, Any], mutate_drop_gecici1_10: bool = False) -
             q_checks = [
                 "viol" if post_filing else "sat",
                 "sat" if form == "unquantifiedM107" else "viol",
+                fact("claimBecameDeterminable", "yes"),
+                fact("investigationClosed", "no"),
+                fact("withinJudicialPeriod", "yes") if ak >= 20200728 else "sat",
             ]
             q_status = "sat"
             for st in q_checks:
@@ -717,17 +731,22 @@ def _table_506_81ab(gender: str, eff_k: int) -> tuple[int | None, int]:
 
 
 def _dis_4a_pre7538(eff_k: int) -> tuple[int, int]:
-    if eff_k <= 19910805:
+    if eff_k <= 19910806:
         return (15, 3600)
-    if eff_k <= 19940805:
+    if eff_k <= 19940806:
         return (16, 3760)
-    if eff_k <= 19970805:
+    if eff_k <= 19970806:
         return (17, 3920)
-    if eff_k <= 20000805:
+    if eff_k <= 20000806:
         return (18, 4080)
-    if eff_k <= 20030805:
+    if eff_k <= 20030806:
         return (19, 4240)
     return (20, 4400)
+
+
+# Every band closes on 6 August inclusive (same boundaries as Lean and TypeScript).
+for _year, _years in ((1991, 15), (1994, 16), (1997, 17), (2000, 18), (2003, 19)):
+    assert [_dis_4a_pre7538(_year * 10000 + d)[0] for d in (805, 806, 807)] == [_years, _years, _years + 1]
 
 
 def _dis_4a_post7538(is_50_59: bool, year: int) -> int:
@@ -757,7 +776,7 @@ def _z3_emek_single(
         else raw_fulfill_iso
     )
     path = q["path"]
-    has_tax_ded = bool(q.get("hasTaxDeductionRight", True))
+    has_tax_ded = bool(q.get("hasTaxDeductionRight", False))
     total_days = int(q.get("total4a", 0))
 
     eff_k = date_key(first_iso)
@@ -783,7 +802,8 @@ def _z3_emek_single(
 
     if path == "full":
         if eff_k <= 19990908:
-            pre_a, req_prem = _table_506_81ab(gender, eff_k)
+            # 506 Gecici m. 81 is measured on insurance duration (506 m. 60/G)
+            pre_a, req_prem = _table_506_81ab(gender, date_key(period_start_iso))
             req_years = 20 if gender == "female" else 25
             if eyt_in_force:
                 outcome_base, stat_age, eyt_applies, pre7538 = "computed", None, (pre_a is not None), False
@@ -838,7 +858,9 @@ def _z3_emek_single(
         else:
             req_prem = _dis_4a_post7538(is_50_59, eff_year)
             req_years = 16 if is_50_59 else 18
-            outcome_base, stat_age, eyt_applies, pre7538 = "computed", None, False, False
+            # 5510 m. 108/d: m. 28/5 is not in force before 2008-10-01
+            outcome_base = "claimBeforeCommencement" if claim_k < 20081001 else "computed"
+            stat_age, eyt_applies, pre7538 = None, False, False
     else:
         raise ValueError(path)
 
@@ -1379,6 +1401,9 @@ CANONICAL_WITNESSES: list[dict[str, Any]] = [
             "filingForm": "partialM109", "actionKind": "m109_4Increase",
             "filingDate": "2026-05-01", "actDate": "2026-08-10", "evaluationDate": "2026-08-10",
             "actCompletedBefore7589Cutoff": "no", "priorIslahCountByParty": 1,
+            "claimDivisible": "yes", "expressWaiverAtFiling": "no", "investigationClosed": "no",
+            "defendantConsentToExpansion": "no", "priorM109_4IncreaseUsed": "no",
+            "claimBecameDeterminable": "yes", "withinJudicialPeriod": "yes",
         },
     },
     {
@@ -1392,6 +1417,9 @@ CANONICAL_WITNESSES: list[dict[str, Any]] = [
             "filingForm": "partialM109", "actionKind": "m109_4Increase",
             "filingDate": "2026-05-01", "actDate": "2026-08-10", "evaluationDate": "2026-08-10",
             "actCompletedBefore7589Cutoff": "no", "priorIslahCountByParty": 1,
+            "claimDivisible": "yes", "expressWaiverAtFiling": "no", "investigationClosed": "no",
+            "defendantConsentToExpansion": "no", "priorM109_4IncreaseUsed": "no",
+            "claimBecameDeterminable": "yes", "withinJudicialPeriod": "yes",
         },
     },
     {
@@ -1967,7 +1995,9 @@ def _assert_witness_bound_to_lean_theorem(
         )
         req_regex(
             rf"\bevalHmkTemporalDiff\s+{read_tok}\s+\.{re.escape(q['filingForm'])}\s+\.{re.escape(q['actionKind'])}"
-            rf"\s+{fil_lit}\s+{act_lit}\s+{eval_lit}\s+\.{re.escape(q['actCompletedBefore7589Cutoff'])}\s+{islah_tok}\)",
+            rf"\s+{fil_lit}\s+{act_lit}\s+{eval_lit}\s+\.{re.escape(q['actCompletedBefore7589Cutoff'])}\s+{islah_tok}"
+            + (r"\s+HmkSubstantiveFacts\.allMet" if "claimDivisible" in q else "")
+            + r"\)",
             "exact HMK positional arguments",
         )
     elif regime == "infaz_5275_law7242_and_7550":
@@ -1995,7 +2025,7 @@ def _assert_witness_bound_to_lean_theorem(
         )
         req_regex(rf"\bfirstEntryStatus\s*:=\s*\.{re.escape(q['firstEntryStatus'])}{DELIM}", "firstEntryStatus")
         req_regex(rf"\bpath\s*:=\s*\.{re.escape(q['path'])}{DELIM}", "path")
-        if bool(q.get("hasTaxDeductionRight", True)):
+        if bool(q.get("hasTaxDeductionRight", True)):  # omitted key: the theorem need not state it
             forbid_regex(rf"\bhasTaxDeductionRight\s*:=\s*false{DELIM}", "hasTaxDeductionRight=true")
         else:
             req_regex(rf"\bhasTaxDeductionRight\s*:=\s*false{DELIM}", "hasTaxDeductionRight=false")

@@ -88,6 +88,7 @@ def caseAppStr : CaseApplicationOutcome → String
   | .deferredPendingOpenTexture          => "deferredPendingOpenTexture"
   | .mustApplyAymDecisionM152_3          => "mustApplyAymDecisionM152_3"
   | .pendingUnderExistingLawAwaitingAym  => "pendingUnderExistingLawAwaitingAym"
+  | .decideUnderExistingLawFiveMonthsElapsedM152_3 => "decideUnderExistingLawFiveMonthsElapsedM152_3"
   | .barredByTenYearRuleM152_4           => "barredByTenYearRuleM152_4"
   | .finalizedUnderExistingLaw           => "finalizedUnderExistingLaw"
   | .criminalOutcome r                   => "criminalOutcome:" ++ crimOutcomeStr r

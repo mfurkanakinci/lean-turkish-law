@@ -12,13 +12,26 @@
   tamsayı (`Nat`, en küçük para birimi veya tam TL ölçeğinde) aritmetiğiyle yapılır;
   evrensel pay korunumu, satır toplamı eşitliği, saklı pay yoksa sıfır tenkis,
   m. 613 çok çocuklu altsoy reddi ve m. 570 sıra teoremleri sıfır `sorry` ile kanıtlanır.
+
+  Kapsam ve okumalar:
+    - Uygulanacak saklı pay ölüm tarihine göre belirlenir (4722 m. 17). 10.05.2007 öncesi ölümlerde
+      kardeşlerin 1/8 saklı payı uygulanır; 01.01.2002 öncesi ölümler kapsam dışıdır.
+    - m. 561: saklı pay sahibi mirasçıya yapılan vasiyetin yalnız saklı payını aşan kısmı tenkis
+      edilir. Vasiyet, yasal paya ek kazandırma sayılır; m. 647 paylaştırma kuralı niteliğindeki
+      tasarruflar girdiye yazılmaz. Mirasçıya yapılan sağlararası kazandırmaların saklı paya mahsubu
+      ve denkleştirme (m. 669-671) modellenmez.
+    - Tüm saklı pay sahiplerinin dava açtığı varsayılır (tenkis hakkı kişiseldir, m. 560).
+    - Modellenmez: m. 509 (hayat sigortası), m. 529 (feragatin hükümden düşmesi), m. 564
+      (bölünmesi mümkün olmayan vasiyet), m. 565 koşulları (girdide varsayılır).
 -/
 
 import TrLaw.Codes.Tmk4721
+import TrLaw.Codes.Tatiller2429
 
 namespace TrLaw.Codes.MirasTenkis4721
 
 open TrLaw.Codes.Tmk4721
+open TrLaw.Iyuk
 
 /-- Bir yasal mirasçı kökünün mirasın açıldığı andaki hukuki durumu
     (ıskat ve yoksunluk için hukuken geçerli / affedilmemiş statü varsayılır). -/
@@ -97,6 +110,9 @@ structure ParentRoot where
   activeSiblingCount           : Nat  := 0     -- Kardeş/yeğen halefiyeti (5650 s.K. gereği saklı pay = 0)
   allSiblingsRenounced         : Bool := false -- Ebeveyn açılışta mirasçı değilken çağrılan kardeşlerin tamamı reddettiyse
   contractPreservesDescendants : Bool := false -- TMK m. 528/3 aksi sözleşme
+  -- `activeSiblingCount` kollarından kaçında yerini yeğenler alıyor (5650 öncesi 1/8 saklı pay
+  -- yalnız bizzat sağ kardeşindir)
+  siblingBranchesThroughNephews : Nat := 0
   deriving DecidableEq, Repr
 
 def ParentRoot.allowsRep (p : ParentRoot) : Bool :=
@@ -169,6 +185,7 @@ inductive SuccessionOutcomeKind where
   | spouseTakesAllM613          -- TMK m. 613: Açılıştaki en yakın altsoyun tamamı reddetti, pay eşe geçti
   | insolvencyLiquidationM612   -- TMK m. 612: Açılıştaki en yakın yasal mirasçıların tamamı reddetti -> iflas tasfiyesi
   | stateM501                   -- TMK m. 501: Mirasçı bırakmaksızın ölüm -> Devlet
+  | deathDateNotCovered         -- Ölüm tarihi 01.01.2002 öncesi veya geçersiz (4722 m. 17)
   deriving DecidableEq, Repr
 
 /-- Kök bazlı miras paylaşım sonucu (kesin kesirler). -/
@@ -390,6 +407,48 @@ def computeSuccessionTree (inp : SuccessionTreeInput) : SuccessionSharesResult :
             , stateLegal := ⟨1, 1⟩
             , totalReserved := Frac.zero, disposablePortion := Frac.one }
 
+/-- Ölüm tarihine göre uygulanacak m. 506 sürümü (4722 m. 17). -/
+def versionAtDeath? (d : SimpleDate) : Option Tmk506Version :=
+  tmk506VersionAtDeathDate? d.year d.month d.day
+
+/-- Bir ana/baba kolundaki yasal payın bizzat sağ kardeşlere düşen kısmı (kök bazında). -/
+def directSiblingPortion (p : ParentRoot) (sideLegal : Frac) : Frac :=
+  if p.status.takesDirectly || p.activeSiblingCount == 0 then Frac.zero
+  else
+    Frac.mul sideLegal
+      ⟨p.activeSiblingCount - Nat.min p.activeSiblingCount p.siblingBranchesThroughNephews,
+       p.activeSiblingCount⟩
+
+/-- Ölüm tarihindeki rejime göre miras tablosu: 5650 öncesinde sağ kardeşlerin yasal payının 1/8'i
+    saklıdır (mülga m. 506/3); yasal paylar değişmez. -/
+def computeSuccessionTreeAt (ver : Tmk506Version) (inp : SuccessionTreeInput) : SuccessionSharesResult :=
+  let s := computeSuccessionTree inp
+  match ver with
+  | .postLaw5650 => s
+  | .preLaw5650 =>
+    if s.outcomeKind == .normalSecondZumre then
+      let mAdd := Frac.mul (directSiblingPortion inp.secondMother s.secondMotherLegal) ⟨1, 8⟩
+      let fAdd := Frac.mul (directSiblingPortion inp.secondFather s.secondFatherLegal) ⟨1, 8⟩
+      let totR := Frac.add s.totalReserved (Frac.add mAdd fAdd)
+      { s with
+        secondMotherReserved := Frac.add s.secondMotherReserved mAdd
+        secondFatherReserved := Frac.add s.secondFatherReserved fAdd
+        totalReserved := totR
+        disposablePortion := Frac.sub Frac.one totR }
+    else s
+
+/-- Ölüm tarihi kapsam dışındaysa döndürülen boş tablo. -/
+def notCoveredShares : SuccessionSharesResult :=
+  { outcomeKind := .deathDateNotCovered
+  , spouseLegal := Frac.zero, spouseReserved := Frac.zero
+  , firstZumreTotalLegal := Frac.zero, firstZumreTotalRes := Frac.zero, activeChildBranches := 0
+  , secondMotherLegal := Frac.zero, secondMotherReserved := Frac.zero
+  , secondFatherLegal := Frac.zero, secondFatherReserved := Frac.zero
+  , thirdTotalLegal := Frac.zero, thirdMatGmLegal := Frac.zero, thirdMatGfLegal := Frac.zero
+  , thirdPatGmLegal := Frac.zero, thirdPatGfLegal := Frac.zero
+  , stateLegal := Frac.zero
+  , totalReserved := Frac.zero, disposablePortion := Frac.zero }
+
 /-! ### Tereke Hesabı (m. 507-508) ve Tenkis Sırası (m. 560-570) -/
 
 /-- Kazandırma türü (TMK m. 570 sıra belirleyici).
@@ -401,12 +460,21 @@ inductive DispositionKind where
   | giftPublic       -- 4. sıra: Kamu tüzel kişisi / kamuya yararlı dernek-vakıf bağışı (m. 570/2, en yeniden eskiye)
   deriving DecidableEq, Repr
 
+/-- Lehine kazandırma yapılan yasal mirasçı (m. 561). `child i`, `firstZumre` listesindeki sıra. -/
+inductive HeirRef where
+  | spouse
+  | child (index : Nat)
+  | mother
+  | father
+  deriving DecidableEq, Repr
+
 /-- Tenkise konu tek bir kazandırma kalemi (tüm tutarlar kesin tamsayı biriminde). -/
 structure DispositionItem where
   id           : Nat
   kind         : DispositionKind
   amount       : Nat
   dateKey      : Nat := 0   -- YYYYMMDD (bağışlarda en yeni -> en eski sıralama için; vasiyetlerde 0)
+  beneficiary  : Option HeirRef := none -- yalnız özel vasiyetlerde okunur (m. 561)
   deriving DecidableEq, Repr
 
 /-- Tenkis sonrası tek bir kalemin m. 519, m. 560 ve toplam kesinti ile kalan tutarı. -/
@@ -426,6 +494,7 @@ structure AbatementEntry where
     toplu tereke tablosuna karıştırılmaz. -/
 structure TenkisInput where
   tree             : SuccessionTreeInput
+  deathDate        : SimpleDate     -- Saklı pay rejimini belirler (4722 m. 17); varsayılanı yoktur
   grossAssets      : Nat            -- Ölüm günündeki aktif tereke (m. 507/1)
   debtsAndExpenses : Nat            -- Borçlar + cenaze + yazım + 3 aylık geçim gideri (m. 507/2)
   dispositions     : List DispositionItem := []
@@ -451,6 +520,10 @@ structure TenkisResult where
   abatedFromPublicWills   : Nat  -- m. 560 3. katman (kamu vasiyetlerinin fonlanan kısmından)
   abatedFromPublicGifts   : Nat  -- m. 560 4. katman (kamu bağışlarından)
   entries                 : List AbatementEntry
+  abatablePrivateWills    : Nat  -- Özel vasiyetlerin m. 519 ve m. 561 sonrası tenkise açık tutarı
+  calculationBaseIfNetFlooredFirst : Option Nat -- Borç aktifi aşarsa: net tereke 0 sayılıp bağışlar sonra eklenirse (farklıysa)
+  tenkisApplicable        : Bool -- m. 612 tasfiyesinde ve kapsam dışı ölüm tarihinde tenkis hesabı uygulanmaz
+  timeLimitNote           : String
   deriving DecidableEq, Repr
 
 /-- Bir kazandırma listesinin tutar toplamı. -/
@@ -558,14 +631,94 @@ def abateGiftsNewestFirst (items : List DispositionItem) (deficit : Nat) :
   let blocks := groupByDateDesc (sortGiftsNewestFirst items)
   abateGiftBlocks blocks deficit
 
-/-- TMK m. 507-508, m. 519, m. 560-570 iki aşamalı tam tenkis hesaplayıcısı:
-    - 1. Aşama (TMK m. 519): Ölüm anı net terekesini aşan vasiyet borçları (`unfundedWillExcess`)
-      yalnız vasiyetlerden orantılı indirilir; böylece fonlanan vasiyetler asla `netEstate`'i aşmaz.
-    - 2. Aşama (TMK m. 560 & m. 570): Saklı pay ihlali `pureReservedDeficit = totalReservedAmt - (netEstate - willsSum)`
-      olarak hesaplanır; daima `<= totalReservedAmt`'dir ve aktifin karşılamadığı borç açığını veya
-      m. 519 fazlasını saklı pay tenkisine karıştırmaz. Ardından 4 katmanlı m. 570 sırasıyla uygulanır. -/
-def computeTenkis (inp : TenkisInput) : TenkisResult :=
-  let shares := computeSuccessionTree inp.tree
+/-- TMK m. 571 süre notu. -/
+def tenkisTimeLimitNote : String :=
+  "TMK m. 571: tenkis davası, saklı payın zedelendiğinin öğrenilmesinden itibaren bir yıl ve her halde on yılda düşer; tenkis def'i her zaman ileri sürülebilir."
+
+/-- Saklı pay oranının hesap terekesi üzerindeki tutarı (yukarı yuvarlama). -/
+def reservedCeil (base : Nat) (f : Frac) : Nat :=
+  let n := f.norm
+  if n.den == 0 || n.num == 0 then 0 else (base * n.num + n.den - 1) / n.den
+
+/-- m. 560-561 bakımından tek bir saklı pay birimi: eş, altsoy kolu, ana veya baba kolu. -/
+structure ReservedUnit where
+  ref      : Option HeirRef
+  reserved : Frac
+  legal    : Frac
+
+/-- Altsoy kolları (listede sıra numarasıyla). -/
+def childUnits (reserved legal : Frac) : Nat → List ChildRoot → List ReservedUnit
+  | _, [] => []
+  | i, c :: cs =>
+    let rest := childUnits reserved legal (i + 1) cs
+    if c.isActive then
+      { ref := if c.status.takesDirectly then some (.child i) else none, reserved := reserved, legal := legal } :: rest
+    else rest
+
+def reservedUnits (tree : SuccessionTreeInput) (s : SuccessionSharesResult) : List ReservedUnit :=
+  let per : Frac := ⟨1, if s.activeChildBranches == 0 then 1 else s.activeChildBranches⟩
+  let parent (p : ParentRoot) (h : HeirRef) (res legal : Frac) : ReservedUnit :=
+    if p.status.takesDirectly then { ref := some h, reserved := res, legal := legal }
+    else { ref := none, reserved := res, legal := directSiblingPortion p legal }
+  { ref := some .spouse, reserved := s.spouseReserved, legal := s.spouseLegal } ::
+  parent tree.secondMother .mother s.secondMotherReserved s.secondMotherLegal ::
+  parent tree.secondFather .father s.secondFatherReserved s.secondFatherLegal ::
+  childUnits (Frac.mul s.firstZumreTotalRes per) (Frac.mul s.firstZumreTotalLegal per) 0 tree.firstZumre
+
+/-- Bir mirasçının saklı pay tutarı (saklı payı yoksa 0). -/
+def reservedAmountOf (units : List ReservedUnit) (base : Nat) (h : HeirRef) : Nat :=
+  match units.find? (fun u => u.ref == some h) with
+  | some u => reservedCeil base u.reserved
+  | none => 0
+
+/-- Bir mirasçı lehine (fonlanan) vasiyetlerin toplamı. -/
+def legaciesTo (h : HeirRef) : List (Option HeirRef) → List DispositionItem → Nat
+  | b :: bs, x :: xs => (if b == some h then x.amount else 0) + legaciesTo h bs xs
+  | _, _ => 0
+
+/-- m. 560: her birimin karşılığını alamadığı saklı pay (kalan terekeden yasal payı + lehine vasiyet). -/
+def individualShortfall (base residue : Nat) (bens : List (Option HeirRef)) (funded : List DispositionItem)
+    (u : ReservedUnit) : Nat :=
+  let fromResidue := if u.legal.den == 0 then 0 else residue * u.legal.num / u.legal.den
+  let fromWills := match u.ref with
+    | some h => legaciesTo h bens funded
+    | none => 0
+  reservedCeil base u.reserved - (fromResidue + fromWills)
+
+/-- `exposeM561` yardımcı taraması: `seen h`, `h` lehine şimdiye dek işlenen vasiyet toplamıdır. -/
+def exposeM561Go (room tot : HeirRef → Nat) :
+    (HeirRef → Nat) → List (Option HeirRef) → List DispositionItem → List DispositionItem
+  | _, _, [] => []
+  | _, [], x :: xs => x :: xs
+  | seen, none :: bs, x :: xs => x :: exposeM561Go room tot seen bs xs
+  | seen, some h :: bs, x :: xs =>
+    let prot := Nat.min (room h) (tot h)
+    let share := prot * (seen h + x.amount) / tot h - prot * seen h / tot h
+    { x with amount := x.amount - share } ::
+      exposeM561Go room tot (fun g => if g = h then seen g + x.amount else seen g) bs xs
+
+/-- m. 561 & m. 563: saklı pay sahibi mirasçı lehine vasiyetlerde mirasçının saklı payı kadarı korunur
+    ve koruma o kişiye yapılan vasiyetlere tutarlarıyla orantılı dağıtılır; yalnız aşan kısım tenkise
+    açıktır. Sonuç vasiyetlerin listedeki sırasına (yuvarlama birimi dışında) bağlı değildir. -/
+def exposeM561 (room : HeirRef → Nat) (bens : List (Option HeirRef)) (xs : List DispositionItem) :
+    List DispositionItem :=
+  exposeM561Go room (fun h => legaciesTo h bens xs) (fun _ => 0) bens xs
+
+theorem exposeM561Go_length (room tot seen : HeirRef → Nat) (bens : List (Option HeirRef))
+    (xs : List DispositionItem) : (exposeM561Go room tot seen bens xs).length = xs.length := by
+  induction xs generalizing seen bens with
+  | nil => cases bens <;> simp [exposeM561Go]
+  | cons x xs ih =>
+    cases bens with
+    | nil => simp [exposeM561Go]
+    | cons b bs => cases b <;> simp [exposeM561Go, ih]
+
+theorem exposeM561_length (room : HeirRef → Nat) (bens : List (Option HeirRef)) (xs : List DispositionItem) :
+    (exposeM561 room bens xs).length = xs.length :=
+  exposeM561Go_length _ _ _ _ _
+
+/-- Verilen miras tablosu üzerinde iki aşamalı tenkis (ölüm tarihi seçimi `computeTenkis`'te). -/
+def computeTenkisWith (shares : SuccessionSharesResult) (inp : TenkisInput) : TenkisResult :=
   let netEstate := inp.grossAssets - inp.debtsAndExpenses
   let privWills := inp.dispositions.filter (fun d => d.kind == .willPrivate)
   let privGifts := inp.dispositions.filter (fun d => d.kind == .giftPrivate)
@@ -575,10 +728,7 @@ def computeTenkis (inp : TenkisInput) : TenkisResult :=
   let willsSum := sumAmounts privWills + sumAmounts pubWills
   -- TMK m. 507/2 & m. 508: borç indirimi ve bağış eklemesi tek hesap terekesinde birleşir
   let baseEstate := (inp.grossAssets + interVivosSum) - inp.debtsAndExpenses
-  let resFrac := shares.totalReserved.norm
-  let totalReservedAmt :=
-    if resFrac.den == 0 || resFrac.num == 0 then 0
-    else (baseEstate * resFrac.num + resFrac.den - 1) / resFrac.den
+  let totalReservedAmt := reservedCeil baseEstate shares.totalReserved
   let disposableAmt := baseEstate - totalReservedAmt
   let totalDisp := willsSum + interVivosSum
 
@@ -588,14 +738,29 @@ def computeTenkis (inp : TenkisInput) : TenkisResult :=
   let (m519AllEntries, cutM519, _) := abateGroupProportional allWills unfundedWillExcess
   let m519PrivEntries := m519AllEntries.take privWills.length
   let m519PubEntries  := m519AllEntries.drop privWills.length
-  let remPrivWills : List DispositionItem := m519PrivEntries.map fun e =>
+  let fundedPrivWills : List DispositionItem := m519PrivEntries.map fun e =>
     { id := e.id, kind := e.kind, amount := e.remaining, dateKey := e.dateKey }
   let remPubWills : List DispositionItem := m519PubEntries.map fun e =>
     { id := e.id, kind := e.kind, amount := e.remaining, dateKey := e.dateKey }
 
-  -- 2. Aşama (TMK m. 560 & m. 570): Saf saklı pay açığı (<= totalReservedAmt) 4 katmanda tenkis edilir
+  -- 2. Aşama (TMK m. 560-561 & m. 570): saklı pay açığı (<= totalReservedAmt) 4 katmanda tenkis edilir.
+  -- Saklı pay sahibi lehine vasiyet yoksa açık toplu formüldür; varsa her mirasçının alamadığı
+  -- saklı payın toplamı esas alınır ve tasarruf nisabı aşımıyla sınırlanır. Bu toplu üst sınır bir
+  -- yorumdur (m. 560/2 ve m. 647 ayrımı); onu genel olarak doğrulayan bir karar saptanmamıştır.
   let netEstateForHeirs := netEstate - willsSum
-  let pureReservedDeficit := totalReservedAmt - netEstateForHeirs
+  let units := reservedUnits inp.tree shares
+  let bens := privWills.map (·.beneficiary)
+  let aggregateDeficit := totalReservedAmt - netEstateForHeirs
+  let reservedBeneficiary := bens.any fun b =>
+    match b with
+    | some h => decide (0 < reservedAmountOf units baseEstate h)
+    | none => false
+  let pureReservedDeficit :=
+    if reservedBeneficiary then
+      Nat.min aggregateDeficit
+        ((units.map (individualShortfall baseEstate netEstateForHeirs bens fundedPrivWills)).foldl (· + ·) 0)
+    else aggregateDeficit
+  let remPrivWills := exposeM561 (reservedAmountOf units baseEstate) bens fundedPrivWills
 
   let (e1Raw, cut1, rem1) := abateGroupProportional remPrivWills pureReservedDeficit
   let (e2,    cut2, rem2) := abateGiftsNewestFirst  privGifts    rem1
@@ -623,7 +788,25 @@ def computeTenkis (inp : TenkisInput) : TenkisResult :=
   , abatedFromPrivateGifts := cut2
   , abatedFromPublicWills := cut3
   , abatedFromPublicGifts := cut4
-  , entries := e1 ++ e2 ++ e3 ++ e4 }
+  , entries := e1 ++ e2 ++ e3 ++ e4
+  , abatablePrivateWills := sumAmounts remPrivWills
+  , calculationBaseIfNetFlooredFirst :=
+      if netEstate + interVivosSum == baseEstate then none else some (netEstate + interVivosSum)
+  , tenkisApplicable :=
+      shares.outcomeKind != .insolvencyLiquidationM612 && shares.outcomeKind != .deathDateNotCovered
+  , timeLimitNote := tenkisTimeLimitNote }
+
+/-- TMK m. 507-508, m. 519, m. 560-571 tenkis hesaplayıcısı:
+    - Saklı pay rejimi ölüm tarihine göre seçilir (4722 m. 17); 01.01.2002 öncesi ölümde hesap
+      yapılmaz (`deathDateNotCovered`).
+    - 1. Aşama (TMK m. 519): Ölüm anı net terekesini aşan vasiyet borçları (`unfundedWillExcess`)
+      yalnız vasiyetlerden orantılı indirilir; böylece fonlanan vasiyetler asla `netEstate`'i aşmaz.
+    - 2. Aşama (TMK m. 560, m. 561 & m. 570): `pureReservedDeficit <= totalReservedAmt`; aktifin
+      karşılamadığı borç açığı veya m. 519 fazlası saklı pay tenkisine karışmaz. -/
+def computeTenkis (inp : TenkisInput) : TenkisResult :=
+  match versionAtDeath? inp.deathDate with
+  | some ver => computeTenkisWith (computeSuccessionTreeAt ver inp.tree) inp
+  | none => computeTenkisWith notCoveredShares { inp with dispositions := [] }
 
 /-! ### Evrensel Miras ve Tenkis Teoremleri (Sıfır `sorry`) -/
 
@@ -778,7 +961,8 @@ theorem waived_for_value_cuts_descendants_unlike_renunciation :
     ({ status := .waivedGratuitous } : ChildRoot).allowsRep = true := by
   decide
 
-/-- 4. Genel TMK m. 613 teoremi (keyfi uzunlukta çocuk listesi ve torun sayısı için):
+/-- 4. Genel TMK m. 613 teoremi (keyfi uzunlukta çocuk listesi ve torun sayısı için).
+    m. 613 "altsoyun tamamı" der; torunlar bulunsa da payın eşe geçtiği sonuç içtihattaki okumadır.
     Sağ kalan eş varken açılışta çağrılan 1. zümre mirasçılarının tamamı mirası reddederse
     (reddeden çocukların sağ torunları bulunsa ve 2. zümre sağ olsa bile) miras 2. zümreye
     veya torunlara geçmez, tamamı eşe (`1/1`, saklı pay `3/4`) geçer. -/
@@ -1107,11 +1291,12 @@ private theorem mergeWillEntries_sums (ws us : List AbatementEntry) (hLen : ws.l
       omega
 
 private theorem twoStageAbate_exact (pw pg uw ug : List DispositionItem) (unfunded pureDef : Nat)
+    (expose : List DispositionItem → List DispositionItem) (hExp : ∀ l, (expose l).length = l.length)
     (hUnf : unfunded ≤ sumAmounts (pw ++ uw)) :
     let (m519All, cutM519, _) := abateGroupProportional (pw ++ uw) unfunded
     let m519Priv := m519All.take pw.length
     let m519Pub  := m519All.drop pw.length
-    let remPw := m519Priv.map fun e => { id := e.id, kind := e.kind, amount := e.remaining, dateKey := e.dateKey }
+    let remPw := expose (m519Priv.map fun e => { id := e.id, kind := e.kind, amount := e.remaining, dateKey := e.dateKey })
     let remUw := m519Pub.map  fun e => { id := e.id, kind := e.kind, amount := e.remaining, dateKey := e.dateKey }
     let (e1Raw, cut1, rem1) := abateGroupProportional remPw pureDef
     let (e2,    cut2, rem2) := abateGiftsNewestFirst  pg    rem1
@@ -1140,22 +1325,22 @@ private theorem twoStageAbate_exact (pw pg uw ug : List DispositionItem) (unfund
     exact hM519Eq
   have hLen1 :
       ((abateGroupProportional (pw ++ uw) unfunded).1.take pw.length).length =
-      (abateGroupProportional (((abateGroupProportional (pw ++ uw) unfunded).1.take pw.length).map fun e =>
-        { id := e.id, kind := e.kind, amount := e.remaining, dateKey := e.dateKey }) pureDef).1.length := by
-    simp [abateGroupProportional, distributeProportionalLoop_length]
+      (abateGroupProportional (expose (((abateGroupProportional (pw ++ uw) unfunded).1.take pw.length).map fun e =>
+        { id := e.id, kind := e.kind, amount := e.remaining, dateKey := e.dateKey })) pureDef).1.length := by
+    simp [abateGroupProportional, distributeProportionalLoop_length, hExp]
   have hLen3 :
       ((abateGroupProportional (pw ++ uw) unfunded).1.drop pw.length).length =
       (abateGroupProportional (((abateGroupProportional (pw ++ uw) unfunded).1.drop pw.length).map fun e =>
         { id := e.id, kind := e.kind, amount := e.remaining, dateKey := e.dateKey })
         (abateGiftsNewestFirst pg (abateGroupProportional
-          (((abateGroupProportional (pw ++ uw) unfunded).1.take pw.length).map fun e =>
-            { id := e.id, kind := e.kind, amount := e.remaining, dateKey := e.dateKey }) pureDef).2.2).2.2).1.length := by
+          (expose (((abateGroupProportional (pw ++ uw) unfunded).1.take pw.length).map fun e =>
+            { id := e.id, kind := e.kind, amount := e.remaining, dateKey := e.dateKey })) pureDef).2.2).2.2).1.length := by
     simp [abateGroupProportional, distributeProportionalLoop_length]
   have hM1 := mergeWillEntries_sums _ _ hLen1
   have hM3 := mergeWillEntries_sums _ _ hLen3
   have hFour := abateFourTiers_exact
-    (((abateGroupProportional (pw ++ uw) unfunded).1.take pw.length).map fun e =>
-      { id := e.id, kind := e.kind, amount := e.remaining, dateKey := e.dateKey })
+    (expose (((abateGroupProportional (pw ++ uw) unfunded).1.take pw.length).map fun e =>
+      { id := e.id, kind := e.kind, amount := e.remaining, dateKey := e.dateKey }))
     pg
     (((abateGroupProportional (pw ++ uw) unfunded).1.drop pw.length).map fun e =>
       { id := e.id, kind := e.kind, amount := e.remaining, dateKey := e.dateKey })
@@ -1178,8 +1363,8 @@ private theorem twoStageAbate_exact (pw pg uw ug : List DispositionItem) (unfund
     - `pureReservedDeficit ≤ totalReservedAmount` (borç açığı asla saklı pay ihlaline eklenmez),
     - `totalAbatedM519 = unfundedWillExcess` ve `sumAbatedM519 entries = unfundedWillExcess` (m. 519 yalnız vasiyetlerden kesilir),
     - `sumAbatedM560 entries = totalAbated` ve `sumAbated entries = totalReduction = totalAbatedM519 + totalAbated`. -/
-theorem tenkis_exact_total_abated (inp : TenkisInput) :
-    let r := computeTenkis inp
+private theorem tenkisWith_exact_total_abated (shares : SuccessionSharesResult) (inp : TenkisInput) :
+    let r := computeTenkisWith shares inp
     r.pureReservedDeficit ≤ r.totalReservedAmount ∧
     r.totalAbatedM519 = r.unfundedWillExcess ∧
     sumAbatedM519 r.entries = r.totalAbatedM519 ∧
@@ -1201,28 +1386,46 @@ theorem tenkis_exact_total_abated (inp : TenkisInput) :
     ((sumAmounts (inp.dispositions.filter fun d => d.kind == .willPrivate) +
       sumAmounts (inp.dispositions.filter fun d => d.kind == .willPublic)) -
      (inp.grossAssets - inp.debtsAndExpenses))
-    (computeTenkis inp).pureReservedDeficit
+    (computeTenkisWith shares inp).pureReservedDeficit
+    (exposeM561
+      (reservedAmountOf (reservedUnits inp.tree shares)
+        (computeTenkisWith shares inp).calculationBaseEstate)
+      ((inp.dispositions.filter fun d => d.kind == .willPrivate).map (·.beneficiary)))
+    (exposeM561_length _ _)
     hUnf
-  unfold computeTenkis at h ⊢
-  dsimp only at h ⊢
-  exact ⟨Nat.sub_le _ _, h.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩
+  refine ⟨?_, ?_⟩
+  · unfold computeTenkisWith
+    dsimp only
+    split
+    · exact Nat.le_trans (Nat.min_le_left _ _) (Nat.sub_le _ _)
+    · exact Nat.sub_le _ _
+  · unfold computeTenkisWith at h ⊢
+    dsimp only at h ⊢
+    exact ⟨h.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩
+
+theorem tenkis_exact_total_abated (inp : TenkisInput) :
+    let r := computeTenkis inp
+    r.pureReservedDeficit ≤ r.totalReservedAmount ∧
+    r.totalAbatedM519 = r.unfundedWillExcess ∧
+    sumAbatedM519 r.entries = r.totalAbatedM519 ∧
+    sumAbatedM560 r.entries = r.totalAbated ∧
+    sumAbated r.entries = r.totalReduction := by
+  unfold computeTenkis
+  split <;> exact tenkisWith_exact_total_abated _ _
 
 /-- 7. TMK m. 505/2 & m. 560/1 saklı pay yoksa sıfır tenkis teoremi:
     Saklı paylı mirasçı bulunmayan (veya hesaplanan saklı pay tutarı 0 olan) terekede
     vasiyet tutarı terekeyi aşsa bile m. 560 saklı pay tenkis açığı ve kesintisi kesinlikle `0`'dır. -/
-theorem tenkis_zero_when_no_reserved_heirs (inp : TenkisInput)
-    (hZeroRes : (computeTenkis inp).totalReservedAmount = 0) :
-    let r := computeTenkis inp
+private theorem tenkisWith_zero_when_no_reserved_heirs (shares : SuccessionSharesResult) (inp : TenkisInput)
+    (hZeroRes : (computeTenkisWith shares inp).totalReservedAmount = 0) :
+    let r := computeTenkisWith shares inp
     r.pureReservedDeficit = 0 ∧ r.violationDeficit = 0 ∧ r.totalAbated = 0 ∧ sumAbatedM560 r.entries = 0 := by
-  have hEx := tenkis_exact_total_abated inp
-  have hPure0 : (computeTenkis inp).pureReservedDeficit = 0 := by
+  have hEx := tenkisWith_exact_total_abated shares inp
+  have hPure0 : (computeTenkisWith shares inp).pureReservedDeficit = 0 := by
     have hLe := hEx.1
     omega
-  have hDef0 : (computeTenkis inp).violationDeficit = 0 := hPure0
-  have hTot0 : (computeTenkis inp).totalAbated = 0 := by
-    unfold computeTenkis at hPure0 ⊢
-    dsimp only at hPure0 ⊢
-    rw [hPure0]
+  have hDef0 : (computeTenkisWith shares inp).violationDeficit = 0 := hPure0
+  have hTot0 : (computeTenkisWith shares inp).totalAbated = 0 := by
     have hUnf :
         (sumAmounts (inp.dispositions.filter fun d => d.kind == .willPrivate) +
          sumAmounts (inp.dispositions.filter fun d => d.kind == .willPublic)) -
@@ -1239,134 +1442,73 @@ theorem tenkis_zero_when_no_reserved_heirs (inp : TenkisInput)
       ((sumAmounts (inp.dispositions.filter fun d => d.kind == .willPrivate) +
         sumAmounts (inp.dispositions.filter fun d => d.kind == .willPublic)) -
        (inp.grossAssets - inp.debtsAndExpenses))
-      0 hUnf
+      0
+      (exposeM561
+        (reservedAmountOf (reservedUnits inp.tree shares)
+          (computeTenkisWith shares inp).calculationBaseEstate)
+        ((inp.dispositions.filter fun d => d.kind == .willPrivate).map (·.beneficiary)))
+      (exposeM561_length _ _)
+      hUnf
     have hEq := h.2.1
     simp only [Nat.min_def, Nat.zero_le, ↓reduceIte] at hEq
+    unfold computeTenkisWith at hPure0 ⊢
+    dsimp only at hPure0 ⊢
+    rw [hPure0]
     exact hEq
   exact ⟨hPure0, hDef0, hTot0, by rw [hEx.2.2.2.1, hTot0]⟩
 
-/-- 8. TMK m. 570/1 öncelik teoremi (önce ölüme bağlı tasarruflar): Özel vasiyetlerin m. 519 sonrası
-    fonlanan tutarı saklı pay ihlalini tek başına karşılıyorsa hiçbir sağlararası bağıştan ve hiçbir kamu
-    kazandırmasından m. 560 tenkisi yapılmaz. -/
+theorem tenkis_zero_when_no_reserved_heirs (inp : TenkisInput)
+    (hZeroRes : (computeTenkis inp).totalReservedAmount = 0) :
+    let r := computeTenkis inp
+    r.pureReservedDeficit = 0 ∧ r.violationDeficit = 0 ∧ r.totalAbated = 0 ∧ sumAbatedM560 r.entries = 0 := by
+  unfold computeTenkis at hZeroRes ⊢
+  split at hZeroRes <;> exact tenkisWith_zero_when_no_reserved_heirs _ _ hZeroRes
+
+private theorem tenkisWith_wills_before_gifts (shares : SuccessionSharesResult) (inp : TenkisInput)
+    (hWillsEnough : (computeTenkisWith shares inp).pureReservedDeficit ≤
+      (computeTenkisWith shares inp).abatablePrivateWills) :
+    let r := computeTenkisWith shares inp
+    r.abatedFromPrivateGifts = 0 ∧ r.abatedFromPublicWills = 0 ∧ r.abatedFromPublicGifts = 0 := by
+  unfold computeTenkisWith at hWillsEnough ⊢
+  dsimp only at hWillsEnough ⊢
+  exact (abateFourTiers_exact _ _ _ _ _).2.2.1 hWillsEnough
+
+/-- 8. TMK m. 570/1 öncelik teoremi (önce ölüme bağlı tasarruflar): Özel vasiyetlerin tenkise açık
+    tutarı (m. 519 sonrası fonlanan, m. 561 uyarınca saklı payı aşan kısım) açığı tek başına
+    karşılıyorsa hiçbir sağlararası bağıştan ve hiçbir kamu kazandırmasından tenkis yapılmaz. -/
 theorem tenkis_wills_before_gifts (inp : TenkisInput)
-    (hNoM519 : (computeTenkis inp).unfundedWillExcess = 0)
-    (hWillsEnough : (computeTenkis inp).pureReservedDeficit ≤
-      sumAmounts (inp.dispositions.filter fun d => d.kind == .willPrivate)) :
+    (hWillsEnough : (computeTenkis inp).pureReservedDeficit ≤ (computeTenkis inp).abatablePrivateWills) :
     let r := computeTenkis inp
     r.abatedFromPrivateGifts = 0 ∧ r.abatedFromPublicWills = 0 ∧ r.abatedFromPublicGifts = 0 := by
-  unfold computeTenkis at hNoM519 hWillsEnough ⊢
-  dsimp only at hNoM519 hWillsEnough ⊢
-  have hSumPres : ∀ (items : List DispositionItem) (tot : Nat),
-      sumAmounts ((distributeProportionalLoop items 0 tot 0).map fun e =>
-        { id := e.id, kind := e.kind, amount := e.remaining, dateKey := e.dateKey }) = sumAmounts items := by
-    intro items tot
-    induction items with
-    | nil => rfl
-    | cons x xs ih =>
-      unfold distributeProportionalLoop
-      simp only [beq_self_eq_true, Bool.or_true, ↓reduceIte, List.map, sumAmounts]
-      rw [ih]
-  have hZeroAll : (abateGroupProportional
-      ((inp.dispositions.filter fun d => d.kind == .willPrivate) ++
-       (inp.dispositions.filter fun d => d.kind == .willPublic))
-      ((sumAmounts (inp.dispositions.filter fun d => d.kind == .willPrivate) +
-        sumAmounts (inp.dispositions.filter fun d => d.kind == .willPublic)) -
-       (inp.grossAssets - inp.debtsAndExpenses))).1 =
-      distributeProportionalLoop
-        ((inp.dispositions.filter fun d => d.kind == .willPrivate) ++
-         (inp.dispositions.filter fun d => d.kind == .willPublic))
-        0
-        (sumAmounts ((inp.dispositions.filter fun d => d.kind == .willPrivate) ++
-                     (inp.dispositions.filter fun d => d.kind == .willPublic)))
-        0 := by
-    unfold abateGroupProportional
-    rw [hNoM519]
-    simp
-  have hTakeZero : ∀ (a b : List DispositionItem) (tot : Nat),
-      (distributeProportionalLoop (a ++ b) 0 tot 0).take a.length =
-      distributeProportionalLoop a 0 tot 0 := by
-    intro a b tot
-    induction a with
-    | nil => rfl
-    | cons x xs ih =>
-      simp only [List.cons_append, List.length_cons]
-      unfold distributeProportionalLoop
-      simp only [beq_self_eq_true, Bool.or_true, ↓reduceIte, List.take_succ_cons]
-      rw [ih]
-  have hRemSum : sumAmounts
-      (((abateGroupProportional
-        ((inp.dispositions.filter fun d => d.kind == .willPrivate) ++
-         (inp.dispositions.filter fun d => d.kind == .willPublic))
-        ((sumAmounts (inp.dispositions.filter fun d => d.kind == .willPrivate) +
-          sumAmounts (inp.dispositions.filter fun d => d.kind == .willPublic)) -
-         (inp.grossAssets - inp.debtsAndExpenses))).1.take
-        (inp.dispositions.filter fun d => d.kind == .willPrivate).length).map fun e =>
-        { id := e.id, kind := e.kind, amount := e.remaining, dateKey := e.dateKey }) =
-      sumAmounts (inp.dispositions.filter fun d => d.kind == .willPrivate) := by
-    rw [hZeroAll, hTakeZero, hSumPres]
-  exact (abateFourTiers_exact _ _ _ _ _).2.2.1 (by rw [hRemSum]; exact hWillsEnough)
+  unfold computeTenkis at hWillsEnough ⊢
+  split at hWillsEnough <;> exact tenkisWith_wills_before_gifts _ _ hWillsEnough
+
+private theorem tenkisWith_public_charity_last (shares : SuccessionSharesResult) (inp : TenkisInput)
+    (hPrivEnough : (computeTenkisWith shares inp).pureReservedDeficit ≤
+      (computeTenkisWith shares inp).abatablePrivateWills +
+      sumAmounts (inp.dispositions.filter fun d => d.kind == .giftPrivate)) :
+    let r := computeTenkisWith shares inp
+    r.abatedFromPublicWills = 0 ∧ r.abatedFromPublicGifts = 0 := by
+  unfold computeTenkisWith at hPrivEnough ⊢
+  dsimp only at hPrivEnough ⊢
+  exact (abateFourTiers_exact _ _ _ _ _).2.2.2 hPrivEnough
 
 /-- 9. TMK m. 570/2 kamu tüzel kişisi ve kamuya yararlı dernek/vakıf son sıra teoremi:
-    m. 519 aşımı yokken özel vasiyetler ile özel bağışların toplamı saklı pay ihlalini karşılıyorsa
-    kamuya yararlı vasiyet ve bağışlara hiç dokunulmaz. -/
+    Özel vasiyetlerin tenkise açık tutarı ile özel bağışlar açığı karşılıyorsa kamuya yararlı
+    vasiyet ve bağışlara hiç dokunulmaz. -/
 theorem tenkis_public_charity_last (inp : TenkisInput)
-    (hNoM519 : (computeTenkis inp).unfundedWillExcess = 0)
     (hPrivEnough : (computeTenkis inp).pureReservedDeficit ≤
-      sumAmounts (inp.dispositions.filter fun d => d.kind == .willPrivate) +
+      (computeTenkis inp).abatablePrivateWills +
       sumAmounts (inp.dispositions.filter fun d => d.kind == .giftPrivate)) :
     let r := computeTenkis inp
     r.abatedFromPublicWills = 0 ∧ r.abatedFromPublicGifts = 0 := by
-  unfold computeTenkis at hNoM519 hPrivEnough ⊢
-  dsimp only at hNoM519 hPrivEnough ⊢
-  have hSumPres : ∀ (items : List DispositionItem) (tot : Nat),
-      sumAmounts ((distributeProportionalLoop items 0 tot 0).map fun e =>
-        { id := e.id, kind := e.kind, amount := e.remaining, dateKey := e.dateKey }) = sumAmounts items := by
-    intro items tot
-    induction items with
-    | nil => rfl
-    | cons x xs ih =>
-      unfold distributeProportionalLoop
-      simp only [beq_self_eq_true, Bool.or_true, ↓reduceIte, List.map, sumAmounts]
-      rw [ih]
-  have hZeroAll : (abateGroupProportional
-      ((inp.dispositions.filter fun d => d.kind == .willPrivate) ++
-       (inp.dispositions.filter fun d => d.kind == .willPublic))
-      ((sumAmounts (inp.dispositions.filter fun d => d.kind == .willPrivate) +
-        sumAmounts (inp.dispositions.filter fun d => d.kind == .willPublic)) -
-       (inp.grossAssets - inp.debtsAndExpenses))).1 =
-      distributeProportionalLoop
-        ((inp.dispositions.filter fun d => d.kind == .willPrivate) ++
-         (inp.dispositions.filter fun d => d.kind == .willPublic))
-        0
-        (sumAmounts ((inp.dispositions.filter fun d => d.kind == .willPrivate) ++
-                     (inp.dispositions.filter fun d => d.kind == .willPublic)))
-        0 := by
-    unfold abateGroupProportional
-    rw [hNoM519]
-    simp
-  have hTakeZero : ∀ (a b : List DispositionItem) (tot : Nat),
-      (distributeProportionalLoop (a ++ b) 0 tot 0).take a.length =
-      distributeProportionalLoop a 0 tot 0 := by
-    intro a b tot
-    induction a with
-    | nil => rfl
-    | cons x xs ih =>
-      simp only [List.cons_append, List.length_cons]
-      unfold distributeProportionalLoop
-      simp only [beq_self_eq_true, Bool.or_true, ↓reduceIte, List.take_succ_cons]
-      rw [ih]
-  have hRemSum : sumAmounts
-      (((abateGroupProportional
-        ((inp.dispositions.filter fun d => d.kind == .willPrivate) ++
-         (inp.dispositions.filter fun d => d.kind == .willPublic))
-        ((sumAmounts (inp.dispositions.filter fun d => d.kind == .willPrivate) +
-          sumAmounts (inp.dispositions.filter fun d => d.kind == .willPublic)) -
-         (inp.grossAssets - inp.debtsAndExpenses))).1.take
-        (inp.dispositions.filter fun d => d.kind == .willPrivate).length).map fun e =>
-        { id := e.id, kind := e.kind, amount := e.remaining, dateKey := e.dateKey }) =
-      sumAmounts (inp.dispositions.filter fun d => d.kind == .willPrivate) := by
-    rw [hZeroAll, hTakeZero, hSumPres]
-  exact (abateFourTiers_exact _ _ _ _ _).2.2.2 (by rw [hRemSum]; exact hPrivEnough)
+  unfold computeTenkis at hPrivEnough ⊢
+  split at hPrivEnough
+  · exact tenkisWith_public_charity_last _ _ hPrivEnough
+  · refine tenkisWith_public_charity_last _ _ (Nat.le_trans (Nat.le_of_eq ?_) (Nat.zero_le _))
+    have hLe := (tenkisWith_exact_total_abated notCoveredShares { inp with dispositions := [] }).1
+    have hZ : (computeTenkisWith notCoveredShares { inp with dispositions := [] }).totalReservedAmount = 0 := rfl
+    omega
 
 private theorem distributeProportionalLoop_zero_bounds (items : List DispositionItem) (total : Nat) :
     ∀ e ∈ distributeProportionalLoop items 0 total 0, e.abated ≤ e.original := by
@@ -1444,6 +1586,7 @@ theorem case_m570_four_tier_order :
         spouse := .alive,
         firstZumre := [{ status := .alive }, { status := .alive }]
       },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 500000,
       debtsAndExpenses := 0,
       dispositions := [
@@ -1475,6 +1618,7 @@ theorem case_m570_public_tier_reached :
         spouse := .alive,
         firstZumre := [{ status := .alive }, { status := .alive }]
       },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 500000,
       debtsAndExpenses := 0,
       dispositions := [
@@ -1563,6 +1707,7 @@ theorem case_m505_no_reserved_and_m507_debt_offset :
         spouse := .none,
         secondMother := { status := .predeceased, activeSiblingCount := 1 }
       },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 100,
       debtsAndExpenses := 0,
       dispositions := [{ id := 1, kind := .willPrivate, amount := 150, dateKey := 0 }]
@@ -1572,6 +1717,7 @@ theorem case_m505_no_reserved_and_m507_debt_offset :
         spouse := .none,
         firstZumre := [{ status := .alive }]
       },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 100,
       debtsAndExpenses := 150,
       dispositions := [{ id := 1, kind := .giftPrivate, amount := 100, dateKey := 20260101 }]
@@ -1581,6 +1727,7 @@ theorem case_m505_no_reserved_and_m507_debt_offset :
         spouse := .none,
         firstZumre := [{ status := .alive }]
       },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 100,
       debtsAndExpenses := 0,
       dispositions := [
@@ -1603,6 +1750,57 @@ theorem case_m505_no_reserved_and_m507_debt_offset :
     rM519Split.abatedFromPrivateGifts = 250 ∧
     rM519Split.abatedFromPublicWills = 0 ∧
     rM519Split.totalReduction = 450 := by
+  decide
+
+/-- m. 561: saklı pay sahibi lehine vasiyetin yalnız saklı payı aşan kısmı tenkis edilir; açık,
+    alamayan mirasçının eksiği kadardır. -/
+theorem m561_reserved_beneficiary_witnesses :
+    (computeTenkis {
+      tree := { spouse := .none, firstZumre := [{ status := .alive }, { status := .alive }] },
+      deathDate := ⟨2024, 1, 1⟩, grossAssets := 100, debtsAndExpenses := 0,
+      dispositions := [{ id := 1, kind := .willPrivate, amount := 100, beneficiary := some (.child 0) }]
+    }).totalAbated = 25 ∧
+    (computeTenkis {
+      tree := { spouse := .none, firstZumre := [{ status := .alive }, { status := .alive }] },
+      deathDate := ⟨2024, 1, 1⟩, grossAssets := 100, debtsAndExpenses := 0,
+      dispositions := [{ id := 1, kind := .willPrivate, amount := 60, beneficiary := some (.child 0) }]
+    }).totalAbated = 5 := by
+  decide
+
+-- m. 561 & m. 563: aynı mirasçıya eşit iki vasiyet eşit tenkis edilir, sıra sonucu değiştirmez.
+example :
+    let cuts (ids : List Nat) := (computeTenkis {
+      tree := { spouse := .none, firstZumre := [{ status := .alive }, { status := .alive }] },
+      deathDate := ⟨2024, 1, 1⟩, grossAssets := 800, debtsAndExpenses := 0,
+      dispositions := ids.map fun i =>
+        { id := i, kind := .willPrivate, amount := 400, beneficiary := some (.child 0) }
+    }).entries.map (fun e => (e.id, e.abatedM560))
+    cuts [1, 2] = [(1, 100), (2, 100)] ∧ cuts [2, 1] = [(2, 100), (1, 100)] := by
+  decide
+
+/-- 4722 m. 17 ve mülga m. 506/3: kardeş saklı payı 09.05.2007'de var, 10.05.2007'de yok;
+    01.01.2002 öncesi ölüm kapsam dışıdır. -/
+theorem tenkis_death_date_witnesses :
+    let w : SimpleDate → TenkisResult := fun d => computeTenkis {
+      tree := { spouse := .none, secondMother := { status := .predeceased, activeSiblingCount := 2 } },
+      deathDate := d, grossAssets := 800, debtsAndExpenses := 0,
+      dispositions := [{ id := 1, kind := .willPrivate, amount := 800 }]
+    }
+    (w ⟨2007, 5, 9⟩).totalReservedAmount = 100 ∧ (w ⟨2007, 5, 9⟩).totalAbated = 100 ∧
+    (w ⟨2007, 5, 10⟩).totalReservedAmount = 0 ∧ (w ⟨2007, 5, 10⟩).totalAbated = 0 ∧
+    (w ⟨2001, 12, 31⟩).shares.outcomeKind = .deathDateNotCovered ∧
+    (w ⟨2001, 12, 31⟩).tenkisApplicable = false := by
+  decide
+
+/-- Borç aktifi aşarsa iki okuma: varsayılan 200, net tereke önce sıfırlanırsa 400. -/
+theorem tenkis_insolvent_estate_reading_reported :
+    let r := computeTenkis {
+      tree := { spouse := .none, firstZumre := [{ status := .alive }] },
+      deathDate := ⟨2024, 1, 1⟩, grossAssets := 100, debtsAndExpenses := 300,
+      dispositions := [{ id := 1, kind := .giftPrivate, amount := 400, dateKey := 20200101 }]
+    }
+    r.calculationBaseEstate = 200 ∧ r.totalAbated = 100 ∧
+    r.calculationBaseIfNetFlooredFirst = some 400 := by
   decide
 
 end TrLaw.Codes.MirasTenkis4721

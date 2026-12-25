@@ -158,7 +158,7 @@
         "undergroundBeforeDays": 24,
         "undergroundAfterDays": 18,
         "uniqueAdverseAgeLocusCheck": "UNSAT_UNIQUE_AT_AGE_18",
-        "finding": "Under 4857 m. 53/5, workers aged <=18 receive a 20-day minimum annual leave floor. On turning 19 with 1-5 years of tenure, the statutory floor drops by -6 days (20 -> 14 surface; 24 -> 18 underground) until tenure exceeds 5 years."
+        "finding": "Under 4857 m. 53/5, workers aged <=18 receive a 20-day minimum annual leave floor. On turning 19 with 1-5 years of tenure, the statutory floor drops by -6 days (20 -> 14 surface; 24 -> 18 underground) until tenure exceeds 5 years. The underground figures apply the floor before the +4 addition; on the reverse order (add, then floor) the underground entitlement is 20 days at age 18."
       }
     },
     {

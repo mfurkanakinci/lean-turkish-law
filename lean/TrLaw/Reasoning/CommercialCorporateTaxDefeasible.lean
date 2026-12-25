@@ -117,6 +117,8 @@ def evalHolidayGuardedDeadline (actionDate rawDeadline : SimpleDate)
     Verdict.mkUndet (.missingFact "calendar_pre_1970_or_invalid_date")
   else if dateLe actionDate (nextBusinessDay rawDeadline) then
     Verdict.mkSat
+  else if dateLe actionDate (latestReadingBusinessDay rawDeadline) then
+    Verdict.mkHalfDayEveUndet
   else if nextBusinessDayCalendarStatus rawDeadline == .verified2020_2035 then
     Verdict.mkViol expiredCode
   else
@@ -424,6 +426,16 @@ structure GeneralAssemblyQuorumInput where
   privilegedVotesUsedInArticlesAmendment : Bool := false
   /-- Esas sozlesmedeki nisap kaydi. -/
   articlesClause                  : ArticlesQuorumClause := {}
+  /-- Halka acik ortaklik mi (6362 SPKn m. 29/3, 29/6)? Paylari borsada islem goren
+      ortaklik halka aciktir. -/
+  isPublicCompany                 : TriBool := .unknown
+  /-- 6362 m. 29/6: yeni pay alma hakkinin kisitlanmasi, bu yetkinin yonetim kuruluna
+      verilmesi veya sermaye azaltimi karari mi? (6102 m. 436/1 kapsaminda taraf olan
+      ortaklarin oydan yoksunlugu girdilerden cikarilmis varsayilir.) -/
+  isPreemptionRestrictionOrCapitalReduction : TriBool := .no
+  /-- Okuma: m. 29/3'un "m. 418 uygulanir" kurali TTK m. 421/3 konularini da kapsar mi
+      (varsayilan: metindeki istisnalar yalniz merkez nakli ve bilanco zarari kapatma)? -/
+  spkn29_3CoversM421_3            : Bool := true
   deriving DecidableEq, Repr
 
 /-- 6102 TTK m. 418 & m. 421 degerlendirme sonucu:
@@ -500,7 +512,7 @@ def aggravatedPercentLowersStatutory (cat : ResolutionCategory) (round : Meeting
       islemlerde esas sozlesmede daha agir nisap yoksa toplanti nisabi aranmaksizin genel kurula
       katilan oy hakkini haiz paylarin 2/3 olumlu oyu yeterlidir (sermayenin en az %50'si
       hazirsa mevcut oylarin cogunlugu). -/
-def evalGeneralAssemblyQuorum (inp : GeneralAssemblyQuorumInput) : GeneralAssemblyQuorumResult :=
+def evalGeneralAssemblyQuorumTtk (inp : GeneralAssemblyQuorumInput) : GeneralAssemblyQuorumResult :=
   if !hasValidCapitalVoteArithmetic inp then
     let u := Verdict.mkUndet (.missingFact "ttk6102_ga_invalid_capital_or_vote_arithmetic")
     { charterClauseValidity := u, resolutionQuorumValidity := u }
@@ -657,6 +669,118 @@ def evalGeneralAssemblyQuorum (inp : GeneralAssemblyQuorumInput) : GeneralAssemb
               Verdict.andAll [vNoPrivilegeM479_3_a, vExchange, vDecisionSimpleMajority,
                 Verdict.mkUndet (.missingFact "spkn6362_m23_m29_6_significant_transaction_status_unknown")]
     { charterClauseValidity := vCharterClause, resolutionQuorumValidity := vResolution }
+
+/-- Halka acik ortaklik durumu (borsada islem goren paylar halka aciklik demektir). -/
+def effectivePublicCompany (inp : GeneralAssemblyQuorumInput) : TriBool :=
+  if inp.sharesTradedOnExchange == .yes then .yes else inp.isPublicCompany
+
+/-- 6362 m. 29/6 kapsaminda bir karar mi? -/
+def isSpkn29_6Matter (inp : GeneralAssemblyQuorumInput) : Bool :=
+  inp.isSpknM23SignificantTransaction == .yes ||
+    inp.isPreemptionRestrictionOrCapitalReduction == .yes
+
+/-- 6362 m. 29/3 halka acik ortaklikta TTK m. 421'in yerine m. 418 nisabi gecen kategori mi? -/
+def isSpkn29_3Category (inp : GeneralAssemblyQuorumInput) : Bool :=
+  inp.category == .standardCharterAmendmentM421_1 ||
+    (inp.category == .supermajority75M421_3 && inp.spkn29_3CoversM421_3)
+
+/-- 6362 m. 29/6: esas sozlesmede daha agir oran yoksa toplanti nisabi aranmaksizin katilan
+    oylarin 2/3'u; sermayenin en az yarisi hazirsa katilan oylarin cogunlugu. -/
+def evalSpkn29_6Resolution (inp : GeneralAssemblyQuorumInput) : Verdict :=
+  let vAggravated : Verdict :=
+    if 100 * inp.presentCapital ≥ inp.articlesClause.aggravatedQuorumPercent * inp.totalCapital then
+      Verdict.mkSat
+    else
+      Verdict.mkViol "ttk6102_ga_articles_aggravated_quorum_not_met"
+  let vDecision : Verdict :=
+    if 2 * inp.presentCapital ≥ inp.totalCapital then
+      if 2 * inp.yesVotes > inp.presentVotes then Verdict.mkSat
+      else Verdict.mkViol "ttk6102_m418_m421_decision_majority_not_met"
+    else if inp.presentVotes > 0 && 3 * inp.yesVotes ≥ 2 * inp.presentVotes then
+      Verdict.mkSat
+    else
+      Verdict.mkViol "spkn6362_m29_6_two_thirds_vote_required"
+  Verdict.and vAggravated vDecision
+
+/-- 6362 m. 29 halka acik ortaklik kurallari (m. 29/6 once, sonra m. 29/3), aksi halde TTK.
+    Halka aciklik bilinmiyor ve iki rejim farkli sonuc veriyorsa `.undet`. -/
+def evalGeneralAssemblyQuorum (inp : GeneralAssemblyQuorumInput) : GeneralAssemblyQuorumResult :=
+  let ttk := evalGeneralAssemblyQuorumTtk inp
+  if !hasValidQuorumArithmetic inp || inp.category == .unanimityM421_2 then
+    ttk
+  else
+    let publicResult : Option Verdict :=
+      if isSpkn29_6Matter inp then
+        some (evalSpkn29_6Resolution inp)
+      else if isSpkn29_3Category inp then
+        let as418 := evalGeneralAssemblyQuorumTtk { inp with category := .ordinaryM418 }
+        some (if inp.privilegedVotesUsedInArticlesAmendment || inp.presentVotes > inp.presentCapital then
+          Verdict.mkViol "ttk6102_m479_3_a_voting_privilege_prohibited_in_articles_amendment"
+        else as418.resolutionQuorumValidity)
+      else none
+    match publicResult, effectivePublicCompany inp with
+    | none, _ => ttk
+    | some _, .no => ttk
+    | some v, .yes => { ttk with resolutionQuorumValidity := v }
+    | some v, .unknown =>
+        if v.status == ttk.resolutionQuorumValidity.status then ttk
+        else
+          { ttk with resolutionQuorumValidity :=
+              Verdict.mkUndet (.missingFact "spkn6362_m29_public_company_status_unknown") }
+
+/-- 6362 m. 29 kurallarinin devreye girmedigi haller (oybirligi konulari, halka kapali
+    ortaklik veya m. 29 kapsami disindaki karar). -/
+def spknM29Inapplicable (inp : GeneralAssemblyQuorumInput) : Bool :=
+  inp.category == .unanimityM421_2 || effectivePublicCompany inp == .no ||
+    (!isSpkn29_6Matter inp && !isSpkn29_3Category inp)
+
+theorem evalGeneralAssemblyQuorum_eq_ttk (inp : GeneralAssemblyQuorumInput)
+    (h : spknM29Inapplicable inp = true) :
+    evalGeneralAssemblyQuorum inp = evalGeneralAssemblyQuorumTtk inp := by
+  unfold spknM29Inapplicable at h
+  unfold evalGeneralAssemblyQuorum
+  dsimp only
+  split
+  · rfl
+  · rename_i hc
+    simp only [Bool.or_eq_true, not_or, Bool.not_eq_eq_eq_not, Bool.not_true,
+      Bool.not_eq_false] at hc
+    have hu : (inp.category == .unanimityM421_2) = false := by
+      simpa using hc.2
+    simp only [hu, Bool.false_or, Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_eq_eq_not,
+      Bool.not_true] at h
+    rcases h with h | ⟨h6, h3⟩
+    · have he : effectivePublicCompany inp = .no := by simpa using h
+      rw [he]
+      split <;> rename_i heq <;> first | rfl | (cases heq)
+    · simp [h6, h3]
+
+theorem evalGeneralAssemblyQuorum_eq_ttk_of_invalid (inp : GeneralAssemblyQuorumInput)
+    (h : hasValidQuorumArithmetic inp = false) :
+    evalGeneralAssemblyQuorum inp = evalGeneralAssemblyQuorumTtk inp := by
+  simp [evalGeneralAssemblyQuorum, h]
+
+/-- 6362 m. 29/3 ve 29/6 taniklari. -/
+theorem spkn_m29_public_company_witnesses :
+    (evalGeneralAssemblyQuorum
+      { category := .listedCarveOutM421_5, round := .firstMeeting, totalCapital := 100,
+        presentCapital := 60, presentVotes := 60, yesVotes := 40, quorumPreservedThroughout := .yes,
+        isPublicCompany := .yes, sharesTradedOnExchange := .no,
+        isSpknM23SignificantTransaction := .yes }).resolutionQuorumValidity.status = .sat ∧
+    (evalGeneralAssemblyQuorum
+      { category := .ordinaryM418, round := .firstMeeting, totalCapital := 100,
+        presentCapital := 40, presentVotes := 40, yesVotes := 22, quorumPreservedThroughout := .yes,
+        isPublicCompany := .yes,
+        isSpknM23SignificantTransaction := .yes }).resolutionQuorumValidity.status = .viol ∧
+    (evalGeneralAssemblyQuorum
+      { category := .standardCharterAmendmentM421_1, round := .firstMeeting, totalCapital := 100,
+        presentCapital := 30, presentVotes := 30, yesVotes := 30, quorumPreservedThroughout := .yes,
+        isPublicCompany := .yes }).resolutionQuorumValidity.status = .sat ∧
+    (evalGeneralAssemblyQuorum
+      { category := .standardCharterAmendmentM421_1, round := .firstMeeting, totalCapital := 100,
+        presentCapital := 30, presentVotes := 30, yesVotes := 30,
+        quorumPreservedThroughout := .yes }).resolutionQuorumValidity.status = .undet := by
+  decide
 
 /-! ### 3. Alt Sistem 3: Genel Kurul Kararlarinin Butlani (TTK m. 447) vs. Iptali (TTK m. 445-446) -/
 
@@ -1443,11 +1567,26 @@ structure VatDeductionInputM29_3 where
 
 /-- 3065 KDV m. 29/3 indirim hakki zaman siniri degerlendiricisi:
     - Gecersiz tarih, 1970 oncesi yil, `1 .. 12` disi ay veya ters kronoloji `.undet` doner.
+    - 2018'den onceki olaylarda (7104 sayili Kanun oncesi metin) sinir olayin takvim yilidir;
+      2018 olayinda belge 2019 takvim yili asilmadan kaydedilmisse indirilebilir (KDV Genel
+      Uygulama Tebligi Seri No: 23 m. 8). 1985 oncesi olaylar `.undet`.
+    - 7440/16 surekli akis kurali 12.03.2023'ten itibaren; Subat-11 Mart 2023 ithalatlarinda
+      uygulanip uygulanmayacagi `.unknown` sayilir, daha oncekilerde yoktur.
     - Takip eden takvim yili (`taxableEventDate.year + 1`) asildiginda:
       `forceMajeureOrSpecialExtension = .no` ise kesin `.viol`; `.yes` veya `.unknown` ise `.undet`.
     - Sure icinde genel kuralda kanuni defter kaydi ve kayit donemiyle eslesme aranir.
     - Surekli akis halindeki mal ithalinde (`7440/16`) ithalat donemine ait KDV beyannamesi
       verilme suresi sonuna kadar odenen KDV, ithalatin yapildigi donemde indirilebilir. -/
+def vatM29_3LimitYear (event : SimpleDate) : Nat :=
+  if event.year < 2018 then event.year else event.year + 1
+
+/-- 7440/16 ozel hukmunun olay tarihine gore etkin degeri. -/
+def effectiveContinuousFlowM29_3 (event : SimpleDate) (flag : TriBool) : TriBool :=
+  if dateLe ⟨2023, 3, 12⟩ event then flag
+  else if dateLe ⟨2023, 2, 1⟩ event then
+    if flag == .no then .no else .unknown
+  else .no
+
 def evalVatDeductionM29_3 (inp : VatDeductionInputM29_3) : Verdict :=
   if !(isValidSimpleDate inp.taxableEventDate &&
       isValidSimpleDate inp.bookRecordingDate &&
@@ -1464,7 +1603,9 @@ def evalVatDeductionM29_3 (inp : VatDeductionInputM29_3) : Verdict :=
           inp.taxableEventDate.month ≤ inp.deductionPeriodMonth)
     if !(dateLe inp.taxableEventDate inp.bookRecordingDate && eventBeforeOrInDeductionPeriod) then
       Verdict.mkUndet (.missingFact "kdv3065_m29_3_inconsistent_chronology")
-    else if inp.deductionPeriodYear > inp.taxableEventDate.year + 1 then
+    else if inp.taxableEventDate.year < 1985 then
+      Verdict.mkUndet (.missingFact "kdv3065_m29_3_event_before_1985")
+    else if inp.deductionPeriodYear > vatM29_3LimitYear inp.taxableEventDate then
       match inp.forceMajeureOrSpecialExtension with
       | .no =>
           Verdict.mkViol "kdv3065_m29_3_exceeded_following_calendar_year"
@@ -1484,7 +1625,7 @@ def evalVatDeductionM29_3 (inp : VatDeductionInputM29_3) : Verdict :=
         | .yes     => Verdict.mkSat
         | .no      => Verdict.mkViol "kdv3065_m29_3_document_not_recorded_in_statutory_books"
         | .unknown => Verdict.mkUndet (.missingFact "kdv3065_m29_3_book_recording_status_unknown")
-      match inp.continuousFlowImportSpecialRule with
+      match effectiveContinuousFlowM29_3 inp.taxableEventDate inp.continuousFlowImportSpecialRule with
       | .no =>
           if matchesRecordingPeriod then
             vRecorded
@@ -1510,6 +1651,31 @@ def evalVatDeductionM29_3 (inp : VatDeductionInputM29_3) : Verdict :=
           else
             Verdict.and vRecorded (Verdict.mkViol "kdv3065_m29_3_period_mismatch_with_book_recording")
 
+/-- KDV m. 29/3 zaman taniklari: 2017 olayinda indirim yalniz olayin takvim yilinda;
+    12.03.2023 oncesi ithalatta surekli akis ozel hukmu yoktur. -/
+theorem kdv_m29_3_temporal_witnesses :
+    (evalVatDeductionM29_3
+      { taxableEventDate := ⟨2017, 5, 10⟩, bookRecordingDate := ⟨2018, 3, 1⟩,
+        deductionPeriodYear := 2018, deductionPeriodMonth := 3,
+        documentRecordedInStatutoryBooks := .yes, continuousFlowImportSpecialRule := .no,
+        forceMajeureOrSpecialExtension := .no }).status = .viol ∧
+    (evalVatDeductionM29_3
+      { taxableEventDate := ⟨2020, 3, 10⟩, bookRecordingDate := ⟨2020, 4, 20⟩,
+        deductionPeriodYear := 2020, deductionPeriodMonth := 3,
+        documentRecordedInStatutoryBooks := .yes, continuousFlowImportSpecialRule := .yes,
+        continuousFlowVatPaidByReturnDueDate := .yes,
+        forceMajeureOrSpecialExtension := .no }).status = .viol := by
+  decide
+
+-- Teblig Seri No: 23 m. 8: 2018 olayina ait belge 2019 icinde kaydedilirse indirilebilir.
+example :
+    (evalVatDeductionM29_3
+      { taxableEventDate := ⟨2018, 12, 10⟩, bookRecordingDate := ⟨2019, 1, 15⟩,
+        deductionPeriodYear := 2019, deductionPeriodMonth := 1,
+        documentRecordedInStatutoryBooks := .yes, continuousFlowImportSpecialRule := .no,
+        forceMajeureOrSpecialExtension := .no }).status = .sat := by
+  decide
+
 /-! ### 6. Referans tanik vakalari (duyarlilik ve negatif kontrol ikizleri icin) -/
 
 /-- TTK m. 18/3 okuma duyarliligi tanigi: iki tacir arasinda e-posta ile gonderilen fesih bildirimi,
@@ -1524,6 +1690,7 @@ def witnessMerchantEmailTerminationWithProof : MerchantNoticeInput :=
     sermayenin yalniz %30'u hazirken esas sozlesmeyle dusurulmus nisap dayanagiyla karar alinmasi. -/
 def witnessTtkM421LoweredQuorum : GeneralAssemblyQuorumInput :=
   { category := .standardCharterAmendmentM421_1
+    isPublicCompany := .no
     round := .firstMeeting
     totalCapital := 100
     presentCapital := 30
@@ -1584,13 +1751,8 @@ private theorem evalHolidayGuardedDeadline_ne_conf (actionDate rawDeadline : Sim
     (expiredCode outOfCoverageCode : String) :
     (evalHolidayGuardedDeadline actionDate rawDeadline expiredCode outOfCoverageCode).status ≠ .conf := by
   unfold evalHolidayGuardedDeadline
-  split
-  · simp [Verdict.mkUndet]
-  · split
-    · simp [Verdict.mkSat]
-    · split
-      · simp [Verdict.mkViol]
-      · simp [Verdict.mkUndet]
+  repeat' split
+  all_goals simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet, Verdict.mkHalfDayEveUndet]
 
 private theorem evalAnnulmentStandingM446_ne_conf (s : AnnulmentStandingBasis) :
     (evalAnnulmentStandingM446 s).status ≠ .conf := by
@@ -1903,6 +2065,7 @@ theorem zayi_m82_7_expired_verified_viol (inp : ZayiCertificateInput)
     (h1970b : 1970 ≤ inp.applicationDate.year)
     (h1970r : 1970 ≤ (zayiRawDeadline inp.learningDate).year)
     (hLate : dateLe inp.applicationDate (zayiEffectiveDeadline inp.learningDate) = false)
+    (hEve : dateLe inp.applicationDate (latestReadingBusinessDay (zayiRawDeadline inp.learningDate)) = false)
     (hCov : nextBusinessDayCalendarStatus (zayiRawDeadline inp.learningDate) = .verified2020_2035)
     (hNotEq : inp.subjectTo7440M10_22EarthquakeSpecialRule = .no) :
     (evalZayiCertificateM82_7 inp).status = .viol := by
@@ -1918,7 +2081,7 @@ theorem zayi_m82_7_expired_verified_viol (inp : ZayiCertificateInput)
       "ttk6102_m82_7_30d_forfeiture_expired"
       "ttk6102_m82_7_holiday_calendar_out_of_coverage").status = .viol := by
     unfold zayiEffectiveDeadline at hLate
-    simp [evalHolidayGuardedDeadline, hv3, hvRaw, h1970b, h1970r, hLate, hCov, Verdict.mkViol]
+    simp [evalHolidayGuardedDeadline, hv3, hvRaw, h1970b, h1970r, hLate, hEve, hCov, Verdict.mkViol]
   have hDisNe : (match inp.disasterVerified with
       | .yes => Verdict.mkSat
       | .no => Verdict.mkViol "ttk6102_m82_7_no_qualifying_disaster_or_loss"
@@ -1956,10 +2119,12 @@ theorem zayi_m82_7_out_of_calendar_coverage_no_false_viol (inp : ZayiCertificate
   have hy1 : 1 ≤ inp.bookRecordYear := by omega
   have h1970l : 1970 ≤ inp.lossDate.year := by omega
   unfold zayiEffectiveDeadline at hLate
-  simp [evalZayiCertificateM82_7, evalHolidayGuardedDeadline,
-    hy1, hy, h1970l, hv1, hv2, hv3, hvRaw, ho0, ho1, ho2, h1970a, h1970b, h1970r,
-    hInRet, hLate, hOut, hNotEq, hDis, hFlt,
-    Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
+  cases hEve : dateLe inp.applicationDate
+      (latestReadingBusinessDay (zayiRawDeadline inp.learningDate)) <;>
+    simp [hEve, Verdict.mkHalfDayEveUndet, Verdict.mkUndet, evalZayiCertificateM82_7, evalHolidayGuardedDeadline,
+      hy1, hy, h1970l, hv1, hv2, hv3, hvRaw, ho0, ho1, ho2, h1970a, h1970b, h1970r,
+      hInRet, hLate, hOut, hNotEq, hDis, hFlt,
+      Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
 
 /-- T11: TTK m. 82/7 kusursuzluk unsuru belirsiz (`.unknown`) iken acik doku `.undet` korunur. -/
 theorem zayi_m82_7_unknown_faultlessness_open_texture (inp : ZayiCertificateInput)
@@ -2107,41 +2272,53 @@ private theorem ga_invalid_arith_guard_false (inp : GeneralAssemblyQuorumInput)
 theorem ga_zero_total_capital_never_sat (inp : GeneralAssemblyQuorumInput)
     (hZero : inp.totalCapital = 0) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .undet := by
-  simp [evalGeneralAssemblyQuorum, hasValidCapitalVoteArithmetic, hZero, Verdict.mkUndet]
+  rw [evalGeneralAssemblyQuorum_eq_ttk_of_invalid inp (by
+      simp [hasValidQuorumArithmetic, hasValidCapitalVoteArithmetic, hZero])]
+  simp [evalGeneralAssemblyQuorumTtk, hasValidCapitalVoteArithmetic, hZero, Verdict.mkUndet]
 
 /-- T18: Hazir sermaye toplam sermayeyi asiyorsa sonuc asla `.sat` olmaz (`.undet`). -/
 theorem ga_present_gt_total_never_sat (inp : GeneralAssemblyQuorumInput)
     (hGt : inp.presentCapital > inp.totalCapital) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .undet := by
+  rw [evalGeneralAssemblyQuorum_eq_ttk_of_invalid inp (by
+      have h : decide (inp.presentCapital ≤ inp.totalCapital) = false := decide_eq_false (by omega)
+      simp [hasValidQuorumArithmetic, hasValidCapitalVoteArithmetic, h])]
   have hFalse : decide (inp.presentCapital ≤ inp.totalCapital) = false := decide_eq_false (by omega)
-  simp [evalGeneralAssemblyQuorum, hasValidCapitalVoteArithmetic, hFalse, Verdict.mkUndet]
+  simp [evalGeneralAssemblyQuorumTtk, hasValidCapitalVoteArithmetic, hFalse, Verdict.mkUndet]
 
 /-- T19 (M4): Olumlu oy hazir oyu (`presentVotes`) asiyorsa sonuc asla `.sat` olmaz (`.undet`). -/
 theorem ga_yes_gt_present_votes_never_sat (inp : GeneralAssemblyQuorumInput)
     (hGt : inp.yesVotes > inp.presentVotes) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .undet := by
+  rw [evalGeneralAssemblyQuorum_eq_ttk_of_invalid inp (by
+      have h : decide (inp.yesVotes ≤ inp.presentVotes) = false := decide_eq_false (by omega)
+      simp [hasValidQuorumArithmetic, hasValidCapitalVoteArithmetic, h])]
   have hFalse : decide (inp.yesVotes ≤ inp.presentVotes) = false := decide_eq_false (by omega)
-  simp [evalGeneralAssemblyQuorum, hasValidCapitalVoteArithmetic, hFalse, Verdict.mkUndet]
+  simp [evalGeneralAssemblyQuorumTtk, hasValidCapitalVoteArithmetic, hFalse, Verdict.mkUndet]
 
 /-- T20: Esas sozlesme agirlastirilmis yuzdesi %100'u asiyorsa `.undet` doner. -/
 theorem ga_invalid_aggravated_percent_never_sat (inp : GeneralAssemblyQuorumInput)
     (hGt : inp.articlesClause.aggravatedQuorumPercent > 100) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .undet := by
-  unfold evalGeneralAssemblyQuorum
+  rw [evalGeneralAssemblyQuorum_eq_ttk_of_invalid inp (by
+      have h : decide (inp.articlesClause.aggravatedQuorumPercent ≤ 100) = false := decide_eq_false (by omega)
+      simp [hasValidQuorumArithmetic, h])]
+  unfold evalGeneralAssemblyQuorumTtk
   by_cases h1 : hasValidCapitalVoteArithmetic inp = true
   · simp [h1, hGt, Verdict.mkUndet]
   · simp [h1, Verdict.mkUndet]
 
 /-- T21: TTK m. 418/1 ilk toplantida sermayenin 1/4'u saglanmazsa karar `.viol` olur. -/
-theorem ga_m418_first_meeting_requires_25pct (inp : GeneralAssemblyQuorumInput)
+theorem ga_m418_first_meeting_requires_25pct (inp : GeneralAssemblyQuorumInput) (hTtk : spknM29Inapplicable inp = true)
     (hCat : inp.category = .ordinaryM418)
     (hRnd : inp.round = .firstMeeting)
     (hArith : hasValidQuorumArithmetic inp = true)
     (hLow : 4 * inp.presentCapital < inp.totalCapital) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .viol := by
+  rw [evalGeneralAssemblyQuorum_eq_ttk inp hTtk]
   rcases ga_invalid_arith_guard_false inp hArith with ⟨hG1, hG2⟩
   have hNotQ : ¬ (4 * inp.presentCapital ≥ inp.totalCapital) := by omega
-  unfold evalGeneralAssemblyQuorum
+  unfold evalGeneralAssemblyQuorumTtk
   simp only [hG1, hG2, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hCat, hRnd, hNotQ,
     Verdict.andAll, List.foldl]
   have hPresNe : (match inp.quorumPreservedThroughout with
@@ -2164,14 +2341,15 @@ theorem ga_m418_first_meeting_requires_25pct (inp : GeneralAssemblyQuorumInput)
   exact and_viol_left h2 hDecNe
 
 /-- T22: TTK m. 418/1 ilk toplantida nisap toplanti suresince korunmazsa (`.no`) karar `.viol` olur. -/
-theorem ga_m418_first_meeting_requires_preserved_quorum (inp : GeneralAssemblyQuorumInput)
+theorem ga_m418_first_meeting_requires_preserved_quorum (inp : GeneralAssemblyQuorumInput) (hTtk : spknM29Inapplicable inp = true)
     (hCat : inp.category = .ordinaryM418)
     (hRnd : inp.round = .firstMeeting)
     (hArith : hasValidQuorumArithmetic inp = true)
     (hLost : inp.quorumPreservedThroughout = .no) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .viol := by
+  rw [evalGeneralAssemblyQuorum_eq_ttk inp hTtk]
   rcases ga_invalid_arith_guard_false inp hArith with ⟨hG1, hG2⟩
-  unfold evalGeneralAssemblyQuorum
+  unfold evalGeneralAssemblyQuorumTtk
   simp only [hG1, hG2, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hCat, hRnd, hLost,
     Verdict.andAll, List.foldl]
   have hQNe : (if 4 * inp.presentCapital ≥ inp.totalCapital then Verdict.mkSat
@@ -2193,24 +2371,26 @@ theorem ga_m418_first_meeting_requires_preserved_quorum (inp : GeneralAssemblyQu
 
 /-- T23: TTK m. 418/1 ikinci toplantida esas sozlesmede agir nisap yoksa toplanti nisabi aranmaz;
     mevcut oylarin cogunlugu (`2 * yesVotes > presentVotes`) yeterlidir. -/
-theorem ga_m418_second_meeting_no_meeting_quorum (inp : GeneralAssemblyQuorumInput)
+theorem ga_m418_second_meeting_no_meeting_quorum (inp : GeneralAssemblyQuorumInput) (hTtk : spknM29Inapplicable inp = true)
     (hCat : inp.category = .ordinaryM418)
     (hRnd : inp.round = .secondOrSubsequentMeeting)
     (hArith : hasValidQuorumArithmetic inp = true)
     (hNoAgg : inp.articlesClause.aggravatedQuorumPercent = 0)
     (hMaj : 2 * inp.yesVotes > inp.presentVotes) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .sat := by
+  rw [evalGeneralAssemblyQuorum_eq_ttk inp hTtk]
   rcases ga_invalid_arith_guard_false inp hArith with ⟨hG1, _⟩
-  simp [evalGeneralAssemblyQuorum, hG1, hCat, hRnd, hNoAgg, hMaj,
+  simp [evalGeneralAssemblyQuorumTtk, hG1, hCat, hRnd, hNoAgg, hMaj,
     Verdict.and, Verdict.mkSat, statusAnd]
 
 /-- T24 (M4): TTK m. 418/2 karar nisabi hazir sermayeye degil hazir oya (`presentVotes`) gore
     hesaplanir; `2 * yesVotes ≤ presentVotes` iken karar `.viol` olur (oyda imtiyaz korumasi). -/
-theorem ga_m418_decision_requires_strict_vote_majority (inp : GeneralAssemblyQuorumInput)
+theorem ga_m418_decision_requires_strict_vote_majority (inp : GeneralAssemblyQuorumInput) (hTtk : spknM29Inapplicable inp = true)
     (hCat : inp.category = .ordinaryM418)
     (hArith : hasValidQuorumArithmetic inp = true)
     (hNoMaj : 2 * inp.yesVotes ≤ inp.presentVotes) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .viol := by
+  rw [evalGeneralAssemblyQuorum_eq_ttk inp hTtk]
   rcases ga_invalid_arith_guard_false inp hArith with ⟨hG1, hG2⟩
   have hNotMaj : ¬ (2 * inp.yesVotes > inp.presentVotes) := by omega
   have hPresNe : (match inp.quorumPreservedThroughout with
@@ -2218,7 +2398,7 @@ theorem ga_m418_decision_requires_strict_vote_majority (inp : GeneralAssemblyQuo
       | .no => Verdict.mkViol "ttk6102_m418_1_quorum_not_preserved_throughout"
       | .unknown => Verdict.mkUndet (.missingFact "ttk6102_m418_1_quorum_preservation_unknown")).status ≠ .conf := by
     cases inp.quorumPreservedThroughout <;> decide
-  unfold evalGeneralAssemblyQuorum
+  unfold evalGeneralAssemblyQuorumTtk
   cases inp.round
   · simp only [hG1, hG2, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hCat, hNotMaj, Verdict.andAll, List.foldl]
     have hQNe : (if 4 * inp.presentCapital ≥ inp.totalCapital then Verdict.mkSat
@@ -2268,14 +2448,15 @@ theorem ga_m418_voting_privilege_40_of_100_votes_viol :
 
 /-- T25 (M3): TTK m. 421/1 c. 4: kanuni nisabi dusuren veya nispi cogunluk ongoren esas sozlesme
     kaydi her halde `charterClauseValidity = .viol` (gecersiz) olur. -/
-theorem ga_m421_1_lowered_or_relative_clause_always_void (inp : GeneralAssemblyQuorumInput)
+theorem ga_m421_1_lowered_or_relative_clause_always_void (inp : GeneralAssemblyQuorumInput) (hTtk : spknM29Inapplicable inp = true)
     (hArith : hasValidQuorumArithmetic inp = true)
     (hBad : inp.articlesClause.attemptsToLowerStatutoryQuorum = true ∨
       inp.articlesClause.specifiesRelativeMajority = true) :
     (evalGeneralAssemblyQuorum inp).charterClauseValidity.status = .viol := by
+  rw [evalGeneralAssemblyQuorum_eq_ttk inp hTtk]
   rcases ga_invalid_arith_guard_false inp hArith with ⟨hG1, hG2⟩
   rcases hBad with h | h <;>
-    simp [evalGeneralAssemblyQuorum, hG1, hG2, h, Verdict.mkViol]
+    simp [evalGeneralAssemblyQuorumTtk, hG1, hG2, h, Verdict.mkViol]
 
 /-- T26 (M3 Regresyon): Esas sozlesmede kanuni nisabi dusuren gecersiz bir kayit bulunsa dahi,
     fiilen 60/100 sermaye ve 40/60 olumlu oy toplayan m. 421/1 karari kanuni nisaplari saglar
@@ -2283,6 +2464,7 @@ theorem ga_m421_1_lowered_or_relative_clause_always_void (inp : GeneralAssemblyQ
 theorem ga_m421_1_invalid_charter_clause_does_not_invalidate_statutory_resolution :
     let res := evalGeneralAssemblyQuorum {
       category := .standardCharterAmendmentM421_1,
+      isPublicCompany := .no,
       round := .firstMeeting,
       totalCapital := 100,
       presentCapital := 60,
@@ -2295,15 +2477,16 @@ theorem ga_m421_1_invalid_charter_clause_does_not_invalidate_statutory_resolutio
   decide
 
 /-- T27: TTK m. 421/1 esas sozlesme degisikligi ilk toplantida %50 (`2 * present ≥ total`) arar. -/
-theorem ga_m421_1_first_meeting_requires_50pct (inp : GeneralAssemblyQuorumInput)
+theorem ga_m421_1_first_meeting_requires_50pct (inp : GeneralAssemblyQuorumInput) (hTtk : spknM29Inapplicable inp = true)
     (hCat : inp.category = .standardCharterAmendmentM421_1)
     (hRnd : inp.round = .firstMeeting)
     (hArith : hasValidQuorumArithmetic inp = true)
     (hLow : 2 * inp.presentCapital < inp.totalCapital) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .viol := by
+  rw [evalGeneralAssemblyQuorum_eq_ttk inp hTtk]
   rcases ga_invalid_arith_guard_false inp hArith with ⟨hG1, hG2⟩
   have hNot50 : ¬ (2 * inp.presentCapital ≥ inp.totalCapital) := by omega
-  unfold evalGeneralAssemblyQuorum
+  unfold evalGeneralAssemblyQuorumTtk
   simp only [hG1, hG2, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hCat, hRnd, hNot50, Verdict.andAll, List.foldl]
   have hPrivNe : (if (inp.privilegedVotesUsedInArticlesAmendment ||
       (isArticlesAmendmentCategory .standardCharterAmendmentM421_1 &&
@@ -2326,15 +2509,16 @@ theorem ga_m421_1_first_meeting_requires_50pct (inp : GeneralAssemblyQuorumInput
   exact and_viol_left h2 hDecNe
 
 /-- T28: TTK m. 421/1 ikinci toplantida sermayenin en az 1/3'u (`3 * present ≥ total`) arar. -/
-theorem ga_m421_1_second_meeting_requires_one_third (inp : GeneralAssemblyQuorumInput)
+theorem ga_m421_1_second_meeting_requires_one_third (inp : GeneralAssemblyQuorumInput) (hTtk : spknM29Inapplicable inp = true)
     (hCat : inp.category = .standardCharterAmendmentM421_1)
     (hRnd : inp.round = .secondOrSubsequentMeeting)
     (hArith : hasValidQuorumArithmetic inp = true)
     (hLow : 3 * inp.presentCapital < inp.totalCapital) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .viol := by
+  rw [evalGeneralAssemblyQuorum_eq_ttk inp hTtk]
   rcases ga_invalid_arith_guard_false inp hArith with ⟨hG1, hG2⟩
   have hNot3 : ¬ (3 * inp.presentCapital ≥ inp.totalCapital) := by omega
-  unfold evalGeneralAssemblyQuorum
+  unfold evalGeneralAssemblyQuorumTtk
   simp only [hG1, hG2, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hCat, hRnd, hNot3, Verdict.andAll, List.foldl]
   have hPrivNe : (if (inp.privilegedVotesUsedInArticlesAmendment ||
       (isArticlesAmendmentCategory .standardCharterAmendmentM421_1 &&
@@ -2363,14 +2547,15 @@ theorem ga_m421_1_second_meeting_requires_one_third (inp : GeneralAssemblyQuorum
   exact and_viol_left h2 hDecNe
 
 /-- T29: TTK m. 421/1 c. 2: ikinci toplanti 1 ay gectikten sonra yapilirsa karar `.viol` olur. -/
-theorem ga_m421_1_second_meeting_after_one_month_viol (inp : GeneralAssemblyQuorumInput)
+theorem ga_m421_1_second_meeting_after_one_month_viol (inp : GeneralAssemblyQuorumInput) (hTtk : spknM29Inapplicable inp = true)
     (hCat : inp.category = .standardCharterAmendmentM421_1)
     (hRnd : inp.round = .secondOrSubsequentMeeting)
     (hArith : hasValidQuorumArithmetic inp = true)
     (hLate : inp.secondMeetingWithinOneMonth = .no) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .viol := by
+  rw [evalGeneralAssemblyQuorum_eq_ttk inp hTtk]
   rcases ga_invalid_arith_guard_false inp hArith with ⟨hG1, hG2⟩
-  unfold evalGeneralAssemblyQuorum
+  unfold evalGeneralAssemblyQuorumTtk
   simp only [hG1, hG2, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hCat, hRnd, hLate, Verdict.andAll, List.foldl]
   have hPrivNe : (if (inp.privilegedVotesUsedInArticlesAmendment ||
       (isArticlesAmendmentCategory .standardCharterAmendmentM421_1 &&
@@ -2404,9 +2589,10 @@ theorem ga_m421_2_unanimity_identical_both_rounds (inp : GeneralAssemblyQuorumIn
     (hYc : inp.yesCapital = some yc)
     (hLt : yc < inp.totalCapital) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .viol := by
+  rw [evalGeneralAssemblyQuorum_eq_ttk inp (by simp [spknM29Inapplicable, hCat])]
   rcases ga_invalid_arith_guard_false inp hArith with ⟨hG1, hG2⟩
   have hNe : (yc == inp.totalCapital) = false := beq_false_of_ne (by omega)
-  unfold evalGeneralAssemblyQuorum
+  unfold evalGeneralAssemblyQuorumTtk
   simp only [hG1, hG2, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hCat, hYc, hNe]
   have hPrivNe : (if (inp.privilegedVotesUsedInArticlesAmendment ||
       (isArticlesAmendmentCategory .unanimityM421_2 &&
@@ -2427,9 +2613,10 @@ theorem ga_m421_2_unanimity_satisfied_iff_full_capital (inp : GeneralAssemblyQuo
     (hNoPrivArith : inp.presentVotes ≤ inp.presentCapital)
     (hFull : inp.yesCapital = some inp.totalCapital) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .sat := by
+  rw [evalGeneralAssemblyQuorum_eq_ttk inp (by simp [spknM29Inapplicable, hCat])]
   rcases ga_invalid_arith_guard_false inp hArith with ⟨hG1, hG2⟩
   have hNotGt : ¬ (inp.presentVotes > inp.presentCapital) := by omega
-  unfold evalGeneralAssemblyQuorum
+  unfold evalGeneralAssemblyQuorumTtk
   simp [hG1, hG2, hCat, hNoPriv, hNotGt, hFull, isArticlesAmendmentCategory,
     Verdict.and, Verdict.mkSat, statusAnd]
 
@@ -2442,6 +2629,7 @@ theorem ga_m421_2_unanimity_satisfied_iff_full_capital (inp : GeneralAssemblyQuo
 theorem b8_vote_capital_consistency_and_m479_3_a_regressions :
     (evalGeneralAssemblyQuorum {
       category := .unanimityM421_2,
+      isPublicCompany := .no,
       round := .firstMeeting,
       totalCapital := 100,
       presentCapital := 100,
@@ -2451,6 +2639,7 @@ theorem b8_vote_capital_consistency_and_m479_3_a_regressions :
     }).resolutionQuorumValidity.status = .undet ∧
     (evalGeneralAssemblyQuorum {
       category := .unanimityM421_2,
+      isPublicCompany := .no,
       round := .firstMeeting,
       totalCapital := 100,
       presentCapital := 100,
@@ -2460,6 +2649,7 @@ theorem b8_vote_capital_consistency_and_m479_3_a_regressions :
     }).resolutionQuorumValidity.status = .undet ∧
     (evalGeneralAssemblyQuorum {
       category := .supermajority75M421_3,
+      isPublicCompany := .no,
       round := .firstMeeting,
       totalCapital := 100,
       presentCapital := 100,
@@ -2469,6 +2659,7 @@ theorem b8_vote_capital_consistency_and_m479_3_a_regressions :
     }).resolutionQuorumValidity.status = .undet ∧
     (evalGeneralAssemblyQuorum {
       category := .standardCharterAmendmentM421_1,
+      isPublicCompany := .no,
       round := .firstMeeting,
       totalCapital := 100,
       presentCapital := 50,
@@ -2477,6 +2668,7 @@ theorem b8_vote_capital_consistency_and_m479_3_a_regressions :
     }).resolutionQuorumValidity.status = .viol ∧
     (evalGeneralAssemblyQuorum {
       category := .standardCharterAmendmentM421_1,
+      isPublicCompany := .no,
       round := .firstMeeting,
       totalCapital := 100,
       presentCapital := 60,
@@ -2488,15 +2680,16 @@ theorem b8_vote_capital_consistency_and_m479_3_a_regressions :
 
 /-- T32: TTK m. 421/3 & m. 421/4: %75 agirlastirilmis sermaye nisabi hem ilk hem izleyen
     toplantilarda aynidir; `4 * yc < 3 * total` kesin `.viol` olur. -/
-theorem ga_m421_3_supermajority_75pct_identical_both_rounds (inp : GeneralAssemblyQuorumInput) (yc : Nat)
+theorem ga_m421_3_supermajority_75pct_identical_both_rounds (inp : GeneralAssemblyQuorumInput) (hTtk : spknM29Inapplicable inp = true) (yc : Nat)
     (hCat : inp.category = .supermajority75M421_3)
     (hArith : hasValidQuorumArithmetic inp = true)
     (hYc : inp.yesCapital = some yc)
     (hLow : 4 * yc < 3 * inp.totalCapital) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .viol := by
+  rw [evalGeneralAssemblyQuorum_eq_ttk inp hTtk]
   rcases ga_invalid_arith_guard_false inp hArith with ⟨hG1, hG2⟩
   have hNot75 : ¬ (4 * yc ≥ 3 * inp.totalCapital) := by omega
-  unfold evalGeneralAssemblyQuorum
+  unfold evalGeneralAssemblyQuorumTtk
   simp only [hG1, hG2, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hCat, hYc, hNot75]
   have hPrivNe : (if (inp.privilegedVotesUsedInArticlesAmendment ||
       (isArticlesAmendmentCategory .supermajority75M421_3 &&
@@ -2516,7 +2709,7 @@ theorem ga_m421_3_supermajority_75pct_identical_both_rounds (inp : GeneralAssemb
 
 /-- T33: TTK m. 421/3, m. 421/4 & m. 479/3-a: oyda imtiyaz kullanilmadan %75 olumlu sermaye oyu
     (`4 * yc ≥ 3 * total`) ve agirlastirilmis ek nisap yokken hem ilk hem ikinci toplantida `.sat` doner. -/
-theorem ga_m421_3_supermajority_75pct_satisfied (inp : GeneralAssemblyQuorumInput) (yc : Nat)
+theorem ga_m421_3_supermajority_75pct_satisfied (inp : GeneralAssemblyQuorumInput) (hTtk : spknM29Inapplicable inp = true) (yc : Nat)
     (hCat : inp.category = .supermajority75M421_3)
     (hArith : hasValidQuorumArithmetic inp = true)
     (hNoPriv : inp.privilegedVotesUsedInArticlesAmendment = false)
@@ -2525,16 +2718,17 @@ theorem ga_m421_3_supermajority_75pct_satisfied (inp : GeneralAssemblyQuorumInpu
     (hNoAgg : inp.articlesClause.aggravatedQuorumPercent = 0)
     (h75 : 4 * yc ≥ 3 * inp.totalCapital) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .sat := by
+  rw [evalGeneralAssemblyQuorum_eq_ttk inp hTtk]
   rcases ga_invalid_arith_guard_false inp hArith with ⟨hG1, _⟩
   have hNotGt : ¬ (inp.presentVotes > inp.presentCapital) := by omega
-  unfold evalGeneralAssemblyQuorum
+  unfold evalGeneralAssemblyQuorumTtk
   simp [hG1, hCat, hNoPriv, hNotGt, hYc, hNoAgg, h75, isArticlesAmendmentCategory,
     Verdict.and, Verdict.mkSat, statusAnd]
 
 /-- T34 (M5): TTK m. 421/5 paylari borsada islem goren sirket istisnasi: paylar borsada islem
     goruyor, SPKn m. 23 onemli nitelikte islem degil, esas sozlesmede daha agir nisap yoksa
     ilk toplantida %25 (m. 418) + nisap korunumu + mevcut oylarin cogunlugu ile `.sat` doner. -/
-theorem ga_m421_5_listed_carve_out_uses_m418_first_round (inp : GeneralAssemblyQuorumInput)
+theorem ga_m421_5_listed_carve_out_uses_m418_first_round (inp : GeneralAssemblyQuorumInput) (hTtk : spknM29Inapplicable inp = true)
     (hCat : inp.category = .listedCarveOutM421_5)
     (hRnd : inp.round = .firstMeeting)
     (hArith : hasValidQuorumArithmetic inp = true)
@@ -2546,15 +2740,16 @@ theorem ga_m421_5_listed_carve_out_uses_m418_first_round (inp : GeneralAssemblyQ
     (hPreserved : inp.quorumPreservedThroughout = .yes)
     (hMaj : 2 * inp.yesVotes > inp.presentVotes) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .sat := by
+  rw [evalGeneralAssemblyQuorum_eq_ttk inp hTtk]
   rcases ga_invalid_arith_guard_false inp hArith with ⟨hG1, _⟩
-  simp [evalGeneralAssemblyQuorum, hG1, hCat, hRnd, hNoPriv, hExch, hNotSpkn, hNoAgg,
+  simp [evalGeneralAssemblyQuorumTtk, hG1, hCat, hRnd, hNoPriv, hExch, hNotSpkn, hNoAgg,
     hQuarter, hPreserved, hMaj, isArticlesAmendmentCategory,
     Verdict.andAll, Verdict.and, Verdict.mkSat, statusAnd]
 
 /-- T35 (B5 & B7): TTK m. 421/5 kapsaminda SPKn m. 23 onemli nitelikte islem DISINDAKI
     (`isSpknM23SignificantTransaction = .no`) ilk toplantida `aggravatedQuorumPercent` ne olursa
     olsun kanuni m. 418 (%25 + nisap korunumu) nisabini dusuremez veya atlayamaz. -/
-theorem ga_m421_5_aggravated_cannot_bypass_m418_or_preservation (inp : GeneralAssemblyQuorumInput)
+theorem ga_m421_5_aggravated_cannot_bypass_m418_or_preservation (inp : GeneralAssemblyQuorumInput) (hTtk : spknM29Inapplicable inp = true)
     (hCat : inp.category = .listedCarveOutM421_5)
     (hRnd : inp.round = .firstMeeting)
     (hNotSpkn : inp.isSpknM23SignificantTransaction = .no)
@@ -2562,8 +2757,9 @@ theorem ga_m421_5_aggravated_cannot_bypass_m418_or_preservation (inp : GeneralAs
     (hFail : 4 * inp.presentCapital < inp.totalCapital ∨
       inp.quorumPreservedThroughout = .no) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .viol := by
+  rw [evalGeneralAssemblyQuorum_eq_ttk inp hTtk]
   rcases ga_invalid_arith_guard_false inp hArith with ⟨hG1, hG2⟩
-  unfold evalGeneralAssemblyQuorum
+  unfold evalGeneralAssemblyQuorumTtk
   simp only [hG1, hG2, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hCat, hRnd, hNotSpkn,
     isArticlesAmendmentCategory, Verdict.andAll, List.foldl]
   have hPrivNe : (if (inp.privilegedVotesUsedInArticlesAmendment ||
@@ -2629,14 +2825,18 @@ theorem ga_spkn_m29_6_significant_tx_no_meeting_quorum_two_thirds_sat (inp : Gen
     (hPosVotes : inp.presentVotes > 0)
     (hTwoThirds : 3 * inp.yesVotes ≥ 2 * inp.presentVotes) :
     (evalGeneralAssemblyQuorum inp).resolutionQuorumValidity.status = .sat := by
+  have _ := hNoPriv
   rcases ga_invalid_arith_guard_false inp hArith with ⟨hG1, _⟩
   have hMaj : 2 * inp.yesVotes > inp.presentVotes := by omega
+  have hPub : effectivePublicCompany inp = .yes := by simp [effectivePublicCompany, hExch]
+  have hM : isSpkn29_6Matter inp = true := by simp [isSpkn29_6Matter, hSpkn]
+  have hRes : (evalSpkn29_6Resolution inp).status = .sat := by
+    unfold evalSpkn29_6Resolution
+    by_cases hHalf : 2 * inp.presentCapital ≥ inp.totalCapital
+    · simp [hNoAgg, hHalf, hMaj, Verdict.and, Verdict.mkSat, statusAnd]
+    · simp [hNoAgg, hHalf, hPosVotes, hTwoThirds, Verdict.and, Verdict.mkSat, statusAnd]
   unfold evalGeneralAssemblyQuorum
-  by_cases hHalf : 2 * inp.presentCapital ≥ inp.totalCapital
-  · simp [hG1, hCat, hNoPriv, hExch, hSpkn, hNoAgg, hHalf, hMaj, isArticlesAmendmentCategory,
-      Verdict.andAll, Verdict.and, Verdict.mkSat, statusAnd]
-  · simp [hG1, hCat, hNoPriv, hExch, hSpkn, hNoAgg, hHalf, hPosVotes, hTwoThirds,
-      isArticlesAmendmentCategory, Verdict.andAll, Verdict.and, Verdict.mkSat, statusAnd]
+  simp [hArith, hCat, hM, hPub, hRes]
 
 /-- T35b (B5, B7 & M5 Regresyon):
     1. B5 karsi-ornegi: `presentCapital = 1, aggravatedQuorumPercent = 1, quorumPreservedThroughout = .no`
@@ -2823,6 +3023,7 @@ theorem m445_annulment_expired_verified_viol (inp : AnnulmentClaimInputM445)
     (h1970b : 1970 ≤ inp.filingDate.year)
     (h1970r : 1970 ≤ (annulmentRawDeadlineM445 inp.resolutionDate).year)
     (hLate : dateLe inp.filingDate (annulmentEffectiveDeadlineM445 inp.resolutionDate) = false)
+    (hEve : dateLe inp.filingDate (latestReadingBusinessDay (annulmentRawDeadlineM445 inp.resolutionDate)) = false)
     (hCov : nextBusinessDayCalendarStatus (annulmentRawDeadlineM445 inp.resolutionDate) = .verified2020_2035) :
     (evalAnnulmentClaimM445_446 inp).status = .viol := by
   unfold evalAnnulmentClaimM445_446
@@ -2832,7 +3033,7 @@ theorem m445_annulment_expired_verified_viol (inp : AnnulmentClaimInputM445)
       "ttk6102_m445_3m_forfeiture_expired"
       "ttk6102_m445_holiday_calendar_out_of_coverage").status = .viol := by
     unfold annulmentEffectiveDeadlineM445 at hLate
-    simp [evalHolidayGuardedDeadline, hv2, hvRaw, h1970b, h1970r, hLate, hCov, Verdict.mkViol]
+    simp [evalHolidayGuardedDeadline, hv2, hvRaw, h1970b, h1970r, hLate, hEve, hCov, Verdict.mkViol]
   have hSubNe : (match inp.contraryToLawOrArticlesOrGoodFaith with
       | .yes => Verdict.mkSat
       | .no => Verdict.mkViol "ttk6102_m445_no_substantive_illegality"
@@ -2856,9 +3057,11 @@ theorem m445_annulment_out_of_coverage_no_false_viol (inp : AnnulmentClaimInputM
     (hSub : inp.contraryToLawOrArticlesOrGoodFaith = .yes) :
     (evalAnnulmentClaimM445_446 inp).status = .undet := by
   unfold annulmentEffectiveDeadlineM445 at hLate
-  simp [evalAnnulmentClaimM445_446, evalHolidayGuardedDeadline,
-    hv1, hv2, hvRaw, hOrd, h1970a, h1970b, h1970r, hLate, hOut, hStand, hSub,
-    Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
+  cases hEve : dateLe inp.filingDate
+      (latestReadingBusinessDay (annulmentRawDeadlineM445 inp.resolutionDate)) <;>
+    simp [hEve, Verdict.mkHalfDayEveUndet, Verdict.mkUndet, evalAnnulmentClaimM445_446, evalHolidayGuardedDeadline,
+      hv1, hv2, hvRaw, hOrd, h1970a, h1970b, h1970r, hLate, hOut, hStand, hSub,
+      Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
 
 /-- T41: TTK m. 446/1-b usul sakatliginin kararin alinmasina etkisi yoksa (`.no`) iptal davasi `.viol` olur. -/
 theorem m446_1_b_no_causal_impact_viol (inp : AnnulmentClaimInputM445)
@@ -3163,10 +3366,11 @@ theorem m1188_expired_verified_viol (inp : MaritimeDeadlineInputM1188)
     (h1970s : 1970 ≤ (m1188StatutoryRawDeadline inp.kind inp.triggerDate).year)
     (hNoExt : inp.extension = none)
     (hLate : dateLe inp.filingDate (nextBusinessDay (m1188StatutoryRawDeadline inp.kind inp.triggerDate)) = false)
+    (hEve : dateLe inp.filingDate (latestReadingBusinessDay (m1188StatutoryRawDeadline inp.kind inp.triggerDate)) = false)
     (hCov : nextBusinessDayCalendarStatus (m1188StatutoryRawDeadline inp.kind inp.triggerDate) = .verified2020_2035) :
     (evalMaritimeDeadlineM1188 inp).suitTimeliness.status = .viol := by
   simp [evalMaritimeDeadlineM1188, evalHolidayGuardedDeadline,
-    hv1, hv2, hvStat, hOrd, h1970a, h1970b, h1970s, hNoExt, hLate, hCov, Verdict.mkViol]
+    hv1, hv2, hvStat, hOrd, h1970a, h1970b, h1970s, hNoExt, hLate, hEve, hCov, Verdict.mkViol]
 
 /-! ### 13. Alt Sistem 5 Teoremleri (Vergi Zamanasimi, Vergi Ziyai & KDV: VUK m. 15, 114, 344, 359, 367 & KDV m. 28, 29/3) -/
 
@@ -3369,6 +3573,7 @@ theorem vuk_m114_prescribed_verified_viol (r : CommercialTaxReading)
     (hRaw1970 : 1970 ≤ (vuk114RawDeadline inp.taxableEventYear 0).year)
     (hLateRaw : dateLe inp.assessmentNotificationDate (vuk114RawDeadline inp.taxableEventYear 0) = false)
     (hLateNext : dateLe inp.assessmentNotificationDate (nextBusinessDay (vuk114RawDeadline inp.taxableEventYear 0)) = false)
+    (hEve : dateLe inp.assessmentNotificationDate (latestReadingBusinessDay (vuk114RawDeadline inp.taxableEventYear 0)) = false)
     (hCov : nextBusinessDayCalendarStatus (vuk114RawDeadline inp.taxableEventYear 0) = .verified2020_2035) :
     (evalTaxAssessmentPrescriptionM114 r inp).status = .viol := by
   have hNotLt : ¬ (inp.assessmentNotificationDate.year < inp.taxableEventYear) := by omega
@@ -3376,7 +3581,7 @@ theorem vuk_m114_prescribed_verified_viol (r : CommercialTaxReading)
   cases r.vukM114AppliesHolidayRolloverM18_4
   · simp [hv, h1970, h1970n, hNoBr, hNoToll, hNoFm, hNotLt, hLateRaw, Verdict.mkViol]
   · simp [hv, h1970, h1970n, hNoBr, hNoToll, hNoFm, hNotLt, evalHolidayGuardedDeadline,
-      hRawValid, hRaw1970, hLateNext, hCov, Verdict.mkViol]
+      hRawValid, hRaw1970, hLateNext, hEve, hCov, Verdict.mkViol]
 
 /-- T57: 213 VUK m. 114 tatil uzamali okumada sure asimi 2020-2035 dini tatil takvimi kapsami
     disindaysa sahte `.viol` degil `.undet` doner. -/
@@ -3396,8 +3601,10 @@ theorem vuk_m114_out_of_coverage_no_false_viol (inp : TaxAssessmentPrescriptionI
     (evalTaxAssessmentPrescriptionM114 r_dominant inp).status = .undet := by
   have hNotLt : ¬ (inp.assessmentNotificationDate.year < inp.taxableEventYear) := by omega
   unfold evalTaxAssessmentPrescriptionM114 evalVukM114WithBaseYear
-  simp [hv, h1970, h1970n, hNoBr, hNoToll, hNoFm, hNotLt, r_dominant, evalHolidayGuardedDeadline,
-    hRawValid, hRaw1970, hLate, hOut, Verdict.mkUndet]
+  cases hEve : dateLe inp.assessmentNotificationDate
+      (latestReadingBusinessDay (vuk114RawDeadline inp.taxableEventYear 0)) <;>
+    simp [hEve, Verdict.mkHalfDayEveUndet, Verdict.mkUndet, hv, h1970, h1970n, hNoBr, hNoToll, hNoFm, hNotLt, r_dominant, evalHolidayGuardedDeadline,
+      hRawValid, hRaw1970, hLate, hOut, Verdict.mkUndet]
 
 /-- T57b (M9 - Okuma duyarliligi): 2018 vergisinin 31 Aralik 2023 (Pazar) + 1 Ocak 2024 (tatil)
     sonrasi 2 Ocak 2024'te teblig edilmesi, VUK m. 18/4 tatil uzamasini uygulayan `r_dominant`
@@ -3556,6 +3763,7 @@ theorem kdv_m29_3_exceeded_following_calendar_year_viol_or_fm_undet (inp : VatDe
     (hMoLo : 1 ≤ inp.deductionPeriodMonth)
     (hMoHi : inp.deductionPeriodMonth ≤ 12)
     (hOrd : dateLe inp.taxableEventDate inp.bookRecordingDate = true)
+    (h1985 : 1985 ≤ inp.taxableEventDate.year)
     (hExceed : inp.deductionPeriodYear > inp.taxableEventDate.year + 1) :
     (inp.forceMajeureOrSpecialExtension = .no →
       (evalVatDeductionM29_3 inp).status = .viol) ∧
@@ -3563,16 +3771,19 @@ theorem kdv_m29_3_exceeded_following_calendar_year_viol_or_fm_undet (inp : VatDe
       (evalVatDeductionM29_3 inp).status = .undet) := by
   have h1970d : 1970 ≤ inp.deductionPeriodYear := by omega
   have hEvLt : inp.taxableEventDate.year < inp.deductionPeriodYear := by omega
+  have h85 : ¬ inp.taxableEventDate.year < 1985 := by omega
+  have hLim : inp.deductionPeriodYear > vatM29_3LimitYear inp.taxableEventDate := by
+    unfold vatM29_3LimitYear; split <;> omega
   constructor
   · intro hNoFm
     unfold evalVatDeductionM29_3
-    simp [hv1, hv2, h1970a, h1970b, h1970d, hMoLo, hMoHi, hOrd, hEvLt, hExceed, hNoFm, Verdict.mkViol]
+    simp [hv1, hv2, h1970a, h1970b, h1970d, hMoLo, hMoHi, hOrd, hEvLt, h85, hLim, hNoFm, Verdict.mkViol]
   · intro hFm
     rcases hFm with hYes | hUnk
     · unfold evalVatDeductionM29_3
-      simp [hv1, hv2, h1970a, h1970b, h1970d, hMoLo, hMoHi, hOrd, hEvLt, hExceed, hYes, Verdict.mkUndet]
+      simp [hv1, hv2, h1970a, h1970b, h1970d, hMoLo, hMoHi, hOrd, hEvLt, h85, hLim, hYes, Verdict.mkUndet]
     · unfold evalVatDeductionM29_3
-      simp [hv1, hv2, h1970a, h1970b, h1970d, hMoLo, hMoHi, hOrd, hEvLt, hExceed, hUnk, Verdict.mkUndet]
+      simp [hv1, hv2, h1970a, h1970b, h1970d, hMoLo, hMoHi, hOrd, hEvLt, h85, hLim, hUnk, Verdict.mkUndet]
 
 /-- T67 (M12 Regresyon): 3065 KDV m. 29/3 (7440/16 surekli akis ithali dahil) tum sinir vakalari:
     1. Takip eden takvim yili icinde kanuni deftere kayit ve ayni donem indirimi -> `.sat`.
@@ -3822,6 +4033,16 @@ example :
     evalPresidentialKdvRateM28 40 = Verdict.mkSat ∧
     evalPresidentialKdvRateM28 0 = Verdict.mkViol "ultra_vires_kdv_rate" ∧
     evalPresidentialKdvRateM28 41 = Verdict.mkViol "ultra_vires_kdv_rate" := by
+  decide
+
+/-! ### Yarim gun arefe penceresi: erken son gunden sonra, arefeyi tatil sayan son gune
+    kadar yapilan islem `.viol` degil `.undet` doner (28 Ekim 2026; 19 Mart 2026). -/
+
+example :
+    (evalHolidayGuardedDeadline ⟨2026, 10, 28⟩ ⟨2026, 10, 28⟩ "exp" "cov").status = .sat ∧
+    (evalHolidayGuardedDeadline ⟨2026, 10, 30⟩ ⟨2026, 10, 28⟩ "exp" "cov").status = .undet ∧
+    (evalHolidayGuardedDeadline ⟨2026, 11, 2⟩ ⟨2026, 10, 28⟩ "exp" "cov").status = .viol ∧
+    (evalHolidayGuardedDeadline ⟨2026, 3, 23⟩ ⟨2026, 3, 19⟩ "exp" "cov").status = .undet := by
   decide
 
 end TrLaw.Reasoning.CommercialCorporateTaxDefeasible

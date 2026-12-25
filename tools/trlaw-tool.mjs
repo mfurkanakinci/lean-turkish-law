@@ -27,11 +27,16 @@ import {
   computeSeveranceKurus,
   computeTck7_2Temporal,
   computeTckChain,
+  effectiveTckAge,
   computeTmkInheritance,
   eTebligatServedDate,
   fracToString,
   fromIsoDate,
+  halfDayEveRollAlternative,
+  hmkLatestReadingDeadline,
   noticeWeeks,
+  noticeWeeksDuration,
+  SEVERANCE_REASONS,
   TARIFF_2025_NON_WAGE,
   TARIFF_2025_WAGE,
   TARIFF_2026_NON_WAGE,
@@ -45,7 +50,7 @@ const TOOLS = [
   {
     name: 'trlaw_deadline',
     description:
-      '2577 IYUK, 6100 HMK, 7201 m.7/a e-Tebligat (+5 gun) ve 2429 sayili Kanun tatilleri (2020-2035 Diyanet dini bayramlari ve yarim gun arefeler dahil) ile usul suresi hesaplar.',
+      '2577 IYUK, 6100 HMK, 7201 m.7/a e-Tebligat (+5 gun) ve 2429 sayili Kanun tatilleri (2020-2035 Diyanet dini bayramlari) ile usul suresi hesaplar. Varsayilan erken tarihtir; yarim gun arefe, adli tatil ve is sinifi okumalarinin daha gec tarihleri ayrica bildirilir.',
     inputSchema: {
       type: 'object',
       required: ['regime', 'startDateIso'],
@@ -55,32 +60,44 @@ const TOOLS = [
         useETebligat: { type: 'boolean', description: 'true ise 7201 m.7/a uyarinca +5 takvim gunu eklenir.' },
         hmkKind: {
           type: 'string',
-          enum: ['cevapSuresi', 'istinafBasvurusu', 'temyizBasvurusu', 'ihtiyatiTedbirItiraz', 'ozelGun'],
+          enum: ['cevapSuresi', 'istinafBasvurusu', 'temyizBasvurusu', 'ihtiyatiTedbirItiraz', 'ozelGun', 'hmkKanuniGun'],
+          description: 'ozelGun: hakim veya baska kanun suresi (m.104 uzatmaz); hmkKanuniGun: HMK nin tayin ettigi gun suresi.',
+        },
+        hmkRecessClass: {
+          type: 'string',
+          enum: ['notListed', 'exempt', 'unknown'],
+          description: 'HMK m.103: exempt = adli tatilde gorulen is (nafaka, isci davasi, iflas vb.). Verilmezse unknown: erken tarih ve uzamali tarih birlikte bildirilir.',
         },
         hmkCustomDays: { type: 'integer' },
-        hmkMonths: { type: 'integer', description: 'HMK m.92/2 takvim ayi hesabi istenirse ay sayisi.' },
-        iyukSuit: { type: 'string', enum: ['idareDanistay', 'vergi', 'ozel'] },
+        hmkMonths: {
+          type: 'integer',
+          description: 'HMK m.92/2 takvim ayi hesabi istenirse ay sayisi. hmkKind ozelGun ise sure HMK suresi sayilmaz ve m.104 uzatmaz; is sinifi bilinmiyorsa finalDateIso uzamasiz tarihtir, uzamali tarih ordinaryRecessIso alanindadir.',
+        },
+        iyukSuit: { type: 'string', enum: ['idareDanistay', 'vergi', 'ozel', 'ivedi', 'merkeziSinav', 'ozelOtherStatute'] },
+        iyukRollAnswerWindow: { type: 'boolean', description: 'm.10/m.11 30 gunluk cevap suresi tatilde uzar okumasi.' },
         iyukCustomDays: { type: 'integer' },
-        iyukFlow: { type: 'string', enum: ['dogrudan', 'm10_basvuru', 'm11_ust_makam'] },
-        iyukElapsedBeforeAppeal: { type: 'integer' },
+        iyukFlow: { type: 'string', enum: ['dogrudan', 'm10_sukut', 'm11_ust_makam'] },
+        iyukElapsedBeforeAppeal: { type: 'integer', description: 'm.11 akisinda zorunlu: tebligden basvuruya kadar gecen gun.' },
+        iyukRefusalNotificationDateIso: { type: 'string', description: 'm.11: acik ret teblig tarihi (varsa).' },
       },
     },
   },
   {
     name: 'trlaw_labor',
-    description: '4857 sayili Is Kanunu ihbar oneli, yillik izin ve 1475 m.14 kidem tazminati hesabi.',
+    description: '4857 sayili Is Kanunu ihbar oneli, yillik izin ve 1475 m.14 kidem tazminati hesabi. tenureMonths tamamlanan aydir, artan gunler tenureExtraDays alanina girilir (ay yukari yuvarlanmaz): kidem gunu tarihlerden degil ay x 365/12 + artan gun olarak yaklasik hesaplanir, artan gun yalniz 18 ve 36 ay ihbar sinirlarinda ust dilime gecirir. 4857 m.25/I, III, IV ile isveren feshinde employerWithoutJustCause kullanilir.',
     inputSchema: {
       type: 'object',
       required: ['tenureMonths', 'workerAge', 'grossMonthlyTl', 'severanceCapTl', 'terminationReason'],
       properties: {
-        tenureMonths: { type: 'integer' },
+        tenureMonths: { type: 'integer', description: 'Tamamlanan tam ay sayisi.' },
+        tenureExtraDays: { type: 'integer', description: 'Tam aylardan artan gun (0-30).' },
         workerAge: { type: 'integer' },
         underground: { type: 'boolean' },
         grossMonthlyTl: { type: 'number' },
         severanceCapTl: { type: 'number' },
         terminationReason: {
           type: 'string',
-          enum: ['employerWithoutJustCause', 'employerJustCause', 'employeeResignation', 'employeeJustCause', 'retirementOrMilitary'],
+          enum: Object.keys(SEVERANCE_REASONS),
         },
       },
     },
@@ -95,6 +112,7 @@ const TOOLS = [
         baseDays: { type: 'integer' },
         age: { type: 'integer' },
         culpability12to14: { type: 'string', enum: ['present', 'absent'] },
+        deafMute: { type: 'boolean', description: 'Sagir ve dilsiz fail (TCK m.33): yas grubu uc yas kaydirilir.' },
         isAttempt: { type: 'boolean' },
         attemptQuarter: { type: 'integer' },
         isAiding: { type: 'boolean' },
@@ -127,7 +145,7 @@ const TOOLS = [
       required: ['hasSpouse', 'zumre'],
       properties: {
         hasSpouse: { type: 'boolean' },
-        zumre: { type: 'string', enum: ['first', 'second', 'third', 'none'] },
+        zumre: { type: 'string', enum: ['first', 'second', 'third', 'none', 'cousinsOnly'] },
         heads: { type: 'integer' },
         motherSide: { type: 'string', enum: ['alive', 'descendantsOnly', 'empty'] },
         fatherSide: { type: 'string', enum: ['alive', 'descendantsOnly', 'empty'] },
@@ -201,6 +219,13 @@ const TOOLS = [
         evaluationDate: { type: 'string', description: 'YYYY-MM-DD biciminde degerlendirme tarihi.' },
         filingDate: { type: 'string', description: 'YYYY-MM-DD biciminde dava acma tarihi (HMK).' },
         actDate: { type: 'string', description: 'YYYY-MM-DD biciminde islem tarihi (HMK).' },
+        claimDivisible: { type: 'string', enum: ['yes', 'no', 'unknown'], description: 'HMK maddi olgusu; verilmezse unknown (sonuc .sat olmaz).' },
+        expressWaiverAtFiling: { type: 'string', enum: ['yes', 'no', 'unknown'], description: 'HMK maddi olgusu; verilmezse unknown (sonuc .sat olmaz).' },
+        investigationClosed: { type: 'string', enum: ['yes', 'no', 'unknown'], description: 'HMK maddi olgusu; verilmezse unknown (sonuc .sat olmaz).' },
+        defendantConsentToExpansion: { type: 'string', enum: ['yes', 'no', 'unknown'], description: 'HMK maddi olgusu; verilmezse unknown (sonuc .sat olmaz).' },
+        priorM109_4IncreaseUsed: { type: 'string', enum: ['yes', 'no', 'unknown'], description: 'HMK maddi olgusu; verilmezse unknown (sonuc .sat olmaz).' },
+        claimBecameDeterminable: { type: 'string', enum: ['yes', 'no', 'unknown'], description: 'HMK maddi olgusu; verilmezse unknown (sonuc .sat olmaz).' },
+        withinJudicialPeriod: { type: 'string', enum: ['yes', 'no', 'unknown'], description: 'HMK maddi olgusu; verilmezse unknown (sonuc .sat olmaz).' },
         asOfDate: { type: 'string', description: 'YYYY-MM-DD biciminde halefiyet degerlendirme tarihi (TIB >= 2016-08-17).' },
         subjectScope: { type: 'string', enum: ['tib_agency_reference', 'tib_head_reference'], description: 'TIB atif kapsami.' },
         mentionContext: {
@@ -1185,19 +1210,40 @@ function executeTool(name, args = {}) {
         : args.startDateIso;
 
       if (regime === 'hmk' && typeof args.hmkMonths === 'number' && args.hmkMonths > 0) {
-        const urgent = args.hmkKind === 'ihtiyatiTedbirItiraz';
-        const res = computeHmkMonthlyDeadline(fromIsoDate(servedIso), args.hmkMonths, urgent);
+        // m.104 yalniz HMK'nin tayin ettigi sureyi uzatir (gun bazli yol ile ayni kural).
+        const hmkPeriod = args.hmkKind !== 'ozelGun' && args.hmkKind !== 'ihtiyatiTedbirItiraz';
+        const recessClass = args.hmkRecessClass ?? 'unknown';
+        const subject = hmkPeriod && recessClass === 'notListed';
+        const served = fromIsoDate(servedIso);
+        const res = computeHmkMonthlyDeadline(served, args.hmkMonths, !subject);
+        const finalDateIso = toIsoDate(res.finalDate);
+        const otherIso = (urgent) => {
+          const iso = toIsoDate(computeHmkMonthlyDeadline(served, args.hmkMonths, urgent).finalDate);
+          return iso === finalDateIso ? undefined : iso;
+        };
+        const eveAlt = halfDayEveRollAlternative(res.afterRecess);
+        const eveIso = eveAlt ? toIsoDate(eveAlt) : undefined;
+        const latestIso = toIsoDate(
+          hmkLatestReadingDeadline(res.rawEnd, hmkPeriod && recessClass !== 'exempt'),
+        );
         return {
           regime: 'hmk_monthly',
           inputDateIso: args.startDateIso,
           servedDateIso: servedIso,
           useETebligat,
           months: args.hmkMonths,
-          urgent,
+          urgent: args.hmkKind === 'ihtiyatiTedbirItiraz' || recessClass === 'exempt',
+          recessClass,
           rawEndIso: toIsoDate(res.rawEnd),
           hitRecess: res.hitRecess,
-          finalDateIso: toIsoDate(res.finalDate),
+          finalDateIso,
           religiousCalendarVerified: res.religiousCalendarVerified,
+          // Is sinifi m.103 disinda varsayildiysa, m.103 isi icin uzamasiz tarih de bildirilir.
+          m103ExemptIso: subject ? otherIso(true) : undefined,
+          // Is sinifi bilinmiyorsa uzamali tarih yalniz bilgi olarak verilir.
+          ordinaryRecessIso: hmkPeriod && recessClass === 'unknown' ? otherIso(false) : undefined,
+          eveAlternativeIso: eveIso,
+          recessAlternativeIso: latestIso === (eveIso ?? finalDateIso) ? undefined : latestIso,
         };
       }
 
@@ -1207,10 +1253,13 @@ function executeTool(name, args = {}) {
         iyukSuit: args.iyukSuit ?? 'vergi',
         iyukCustomDays: args.iyukCustomDays ?? 30,
         iyukFlow: args.iyukFlow ?? 'dogrudan',
-        iyukElapsedBeforeAppeal: args.iyukElapsedBeforeAppeal ?? 0,
+        iyukElapsedBeforeAppeal: args.iyukElapsedBeforeAppeal,
+        iyukRefusalNotificationDateIso: args.iyukRefusalNotificationDateIso,
         includeNationalHolidays: true,
         hmkKind: args.hmkKind ?? 'istinafBasvurusu',
         hmkCustomDays: args.hmkCustomDays ?? 14,
+        hmkRecessClass: args.hmkRecessClass ?? 'unknown',
+        iyukRollAnswerWindow: args.iyukRollAnswerWindow === true,
       });
       return {
         inputDateIso: args.startDateIso,
@@ -1221,23 +1270,47 @@ function executeTool(name, args = {}) {
     }
 
     case 'trlaw_labor': {
-      const tenureMonths = Number(args.tenureMonths ?? 0);
+      for (const k of ['tenureMonths', 'workerAge', 'grossMonthlyTl', 'severanceCapTl']) {
+        if (typeof args[k] !== 'number' || !Number.isFinite(args[k]) || args[k] < 0) {
+          throw new Error(`labor_error:missing_or_invalid:${k}`);
+        }
+      }
+      if (!Object.hasOwn(SEVERANCE_REASONS, String(args.terminationReason))) {
+        throw new Error(`labor_error:invalid_terminationReason:${String(args.terminationReason)}`);
+      }
+      const tenureMonths = args.tenureMonths;
+      const extraDays = args.tenureExtraDays ?? 0;
+      if (!Number.isInteger(extraDays) || extraDays < 0 || extraDays > 30) {
+        throw new Error('labor_error:missing_or_invalid:tenureExtraDays');
+      }
       const tYears = Math.floor(tenureMonths / 12);
-      const tDays = Math.round((tenureMonths * 365) / 12);
-      const nw = noticeWeeks(tenureMonths);
-      const leave = annualLeaveDays(tYears, Number(args.workerAge ?? 30), Boolean(args.underground));
+      // Artan gun, tamamlanmamis bir sonraki hizmet yilini doldurmus sayilmaz.
+      const tDays = Math.min(
+        Math.round((tenureMonths * 365) / 12) + extraDays,
+        extraDays > 0 ? (tYears + 1) * 365 - 1 : Number.POSITIVE_INFINITY,
+      );
+      const nw = noticeWeeksDuration(tenureMonths, extraDays);
+      const underground = Boolean(args.underground);
+      const leave = annualLeaveDays(tYears, args.workerAge, underground);
+      const leaveOther = annualLeaveDays(tYears, args.workerAge, underground, 'addThenFloor');
       const sevKurus = computeSeveranceKurus(
-        Math.round(Number(args.grossMonthlyTl ?? 0) * 100),
-        Math.round(Number(args.severanceCapTl ?? 0) * 100),
+        Math.round(args.grossMonthlyTl * 100),
+        Math.round(args.severanceCapTl * 100),
         tDays,
-        args.terminationReason ?? 'employerWithoutJustCause',
+        args.terminationReason,
       );
       return {
         tenureYears: tYears,
         tenureDays: tDays,
         noticeWeeks: nw,
-        badFaithWeeks: nw * 3,
+        // Tam 18 ayda diger okuma ((c) bendi).
+        noticeWeeksOtherReading:
+          tenureMonths === 18 && extraDays === 0 ? noticeWeeks(18, 'bracketC') : undefined,
+        // 4857 m.17/6: yalniz is guvencesi disindaki isci ve kotuye kullanilan fesih icin.
+        badFaithWeeksIfOutsideJobSecurityAndAbusive: nw * 3,
         annualLeaveDays: leave,
+        // Yer alti eklemesi ile yas tabaninin ters sirayla uygulandigi okuma.
+        annualLeaveDaysOtherReading: leaveOther !== leave ? leaveOther : undefined,
         severanceKurus: sevKurus,
         severanceTl: sevKurus / 100,
       };
@@ -1254,11 +1327,12 @@ function executeTool(name, args = {}) {
         applyM62: args.applyM62 !== undefined ? Boolean(args.applyM62) : true,
         applyM31F4: Boolean(args.applyM31F4),
         ceiling: args.ceiling ?? 'yearsGt5Lt20',
+        deafMute: Boolean(args.deafMute),
       });
       if (args.offenseDateIso) {
         const temporal = computeTck7_2Temporal({
           baseDays: Number(args.baseDays ?? 0),
-          age: Number(args.age ?? 18),
+          age: effectiveTckAge(Number(args.age ?? 18), Boolean(args.deafMute)),
           isAttempt: Boolean(args.isAttempt),
           attemptQuarter: Number(args.attemptQuarter ?? 2),
           isAiding: Boolean(args.isAiding),
@@ -1291,12 +1365,21 @@ function executeTool(name, args = {}) {
     }
 
     case 'trlaw_tmk_inheritance': {
+      if (!['first', 'second', 'third', 'none', 'cousinsOnly'].includes(args.zumre)) {
+        throw new Error('zumre zorunludur: first | second | third | none | cousinsOnly');
+      }
+      if (args.zumre === 'first' && !(Number.isInteger(args.heads) && args.heads >= 1)) {
+        throw new Error('1. zumrede heads (altsoy kok sayisi, en az 1) zorunludur.');
+      }
+      if (args.zumre === 'second' && (args.motherSide === undefined || args.fatherSide === undefined)) {
+        throw new Error('2. zumrede motherSide ve fatherSide zorunludur.');
+      }
       const res = computeTmkInheritance({
         hasSpouse: Boolean(args.hasSpouse),
-        zumre: args.zumre ?? 'first',
-        heads: Number(args.heads ?? 1),
-        motherSide: args.motherSide ?? 'alive',
-        fatherSide: args.fatherSide ?? 'alive',
+        zumre: args.zumre,
+        heads: Number(args.heads ?? 0),
+        motherSide: args.motherSide,
+        fatherSide: args.fatherSide,
       });
       return {
         spouseLegal: fracToString(res.spouseLegal),

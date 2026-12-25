@@ -231,6 +231,9 @@ inductive CaseApplicationOutcome where
   | deferredPendingOpenTexture
   | mustApplyAymDecisionM152_3
   | pendingUnderExistingLawAwaitingAym
+  /-- AY m. 152/3: bes ay icinde karar gelmedi; mahkeme davayi yururlukteki kanuna gore
+      sonuclandirir (kesinlesmeden once gelen AYM kararina uyulur). -/
+  | decideUnderExistingLawFiveMonthsElapsedM152_3
   | barredByTenYearRuleM152_4
   | finalizedUnderExistingLaw
   | criminalOutcome (r : CriminalChangeOutcome)
@@ -248,7 +251,9 @@ def evaluateCaseApplication (posture : CasePosture) (tev : TypedAymEvent)
     | .pendingConcreteNormReviewM152, some m =>
         if m.priorRejectionWithinTenYrs then .barredByTenYearRuleM152_4
         else if m.aymDecisionArrived && !m.mainJudgmentFinalized then .mustApplyAymDecisionM152_3
-        else if !m.mainJudgmentFinalized then .pendingUnderExistingLawAwaitingAym
+        else if !m.mainJudgmentFinalized then
+          if m.fiveMonthsElapsed then .decideUnderExistingLawFiveMonthsElapsedM152_3
+          else .pendingUnderExistingLawAwaitingAym
         else .finalizedUnderExistingLaw
     | .pendingConcreteNormReviewM152, none => .invalidInput
     | .finalizedPreEffective, _ =>
@@ -432,6 +437,20 @@ theorem ay_m152_4_ten_year_bar (tev : TypedAymEvent) (evalD : SimpleDate) (m : M
       { branch := .civilOrAdmin, stage := .pendingConcreteNormReviewM152, m152 := some m }
       tev evalD none = .barredByTenYearRuleM152_4 := by
   simp [evaluateCaseApplication, h1, h2, ht]
+
+/-- AY m. 152/3: bes ay dolup karar gelmediyse dava yururlukteki kanuna gore sonuclandirilir;
+    sure dolmadiysa beklenir. -/
+theorem ay_m152_3_five_months_elapsed_decides_under_existing_law (tev : TypedAymEvent)
+    (evalD : SimpleDate) (h1 : isValidAymEvent tev.event = true) (h2 : isValidDate evalD = true)
+    (elapsed : Bool) :
+    evaluateCaseApplication
+      { branch := .civilOrAdmin, stage := .pendingConcreteNormReviewM152,
+        m152 := some { fiveMonthsElapsed := elapsed, aymDecisionArrived := false,
+                       mainJudgmentFinalized := false } }
+      tev evalD none =
+      (if elapsed then .decideUnderExistingLawFiveMonthsElapsedM152_3
+       else .pendingUnderExistingLawAwaitingAym) := by
+  cases elapsed <;> simp [evaluateCaseApplication, h1, h2]
 
 /-- Alt kademedeki yonetmelik `lex posterior` ile ust kademedeki kanunu yenemez. -/
 theorem yonetmelik_never_beats_kanun (a b : SimpleNorm)

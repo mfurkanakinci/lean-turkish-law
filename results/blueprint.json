@@ -1,5 +1,5 @@
 {
-  "generatedDate": "2026-12-18",
+  "generatedDate": "2026-12-25",
   "leanVersion": "4.36.0",
   "mathlibFree": true,
   "summary": {
@@ -7,8 +7,8 @@
     "provedNodes": 40,
     "totalLeanModulesMapped": 51,
     "moduleCoveragePercent": 100.0,
-    "totalPublicTheorems": 1772,
-    "axiomCleanTheorems": 1772,
+    "totalPublicTheorems": 1832,
+    "axiomCleanTheorems": 1832,
     "verifiedKeyTheorems": 151,
     "totalNegativeControlsMapped": 71,
     "negativeControlCoveragePercent": 100.0,
@@ -18,19 +18,19 @@
       "L1": {
         "nodes": 11,
         "modules": 20,
-        "theorems": 277,
+        "theorems": 282,
         "negativeControls": 19
       },
       "L2": {
         "nodes": 10,
         "modules": 12,
-        "theorems": 177,
+        "theorems": 208,
         "negativeControls": 13
       },
       "L3": {
         "nodes": 19,
         "modules": 19,
-        "theorems": 1318,
+        "theorems": 1342,
         "negativeControls": 39
       }
     }
@@ -370,10 +370,10 @@
         "TrLaw.TemporalDiff",
         "TrLaw.TemporalWitnesses"
       ],
-      "theoremCount": 77,
+      "theoremCount": 78,
       "universalCount": 38,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 39,
+      "concreteDecideCount": 40,
       "exampleCount": 0,
       "readingSpaceSize": null,
       "keyTheorems": [
@@ -411,13 +411,13 @@
           "module": "TrLaw.TemporalDiff",
           "theorem": "hmk7589_filingDate_crossing_flips_applicability",
           "fullName": "TrLaw.TemporalDiff.hmk7589_filingDate_crossing_flips_applicability",
-          "typeSha256": "d97d2241c5782144652736294bb87f03f2985fb68338abda1c5292983dc2c327"
+          "typeSha256": "10b025d7e26babbde23209c165114cc49d1b8acd86e1e368b035e8cef00d9a59"
         },
         {
           "module": "TrLaw.TemporalDiff",
           "theorem": "hmk7589_applicability_and_substantive_strictly_orthogonal",
           "fullName": "TrLaw.TemporalDiff.hmk7589_applicability_and_substantive_strictly_orthogonal",
-          "typeSha256": "9deb8af7a91af9b68e217f5584e83116e131c49c4681215fc539980fa630b672"
+          "typeSha256": "62dcdaab65fd218902c9cd0596fc7f28cbe7400f9334a3a1f4cee5fed268e813"
         },
         {
           "module": "TrLaw.TemporalDiff",
@@ -435,7 +435,7 @@
           "module": "TrLaw.TemporalDiff",
           "theorem": "hmk7589_pre7251_m107_2_separated_consistent",
           "fullName": "TrLaw.TemporalDiff.hmk7589_pre7251_m107_2_separated_consistent",
-          "typeSha256": "67057c0be0fc6ba32855e78b06945bb6b9d9973b20e515a8a30533486b6c0bac"
+          "typeSha256": "c9e09f8e9172e9ca10af29b90043f1982deb27cf84fcc8b7d45eb3739fd19f35"
         },
         {
           "module": "TrLaw.TemporalDiff",
@@ -501,7 +501,7 @@
           "module": "TrLaw.TemporalWitnesses",
           "theorem": "emeklilik_2024_gecici95_employer_subsidy_invariance",
           "fullName": "TrLaw.TemporalWitnesses.emeklilik_2024_gecici95_employer_subsidy_invariance",
-          "typeSha256": "25ec5a77bf22700afb544441197a25dafcdf28563d26fc36e30c409380dfe012"
+          "typeSha256": "91425d14a7fa0abff4535ff905876d3bb20d81580bc717860d1c40ecb61ba105"
         },
         {
           "module": "TrLaw.TemporalWitnesses",
@@ -618,19 +618,19 @@
           "module": "TrLaw.CohortCharacterization",
           "theorem": "hmk7589_filing_cohort_characterization",
           "fullName": "TrLaw.CohortCharacterization.hmk7589_filing_cohort_characterization",
-          "typeSha256": "f94897f98005d6a8c5b22cfb766be43c0bfb66d3ba7d5695efc80534f3662679"
+          "typeSha256": "2018a3e098a67bc485a8e577242f9461ad98a1c5ec2d82bb42756944fcf769c3"
         },
         {
           "module": "TrLaw.CohortCharacterization",
           "theorem": "eyt7438_4a_full_cohort_characterization",
           "fullName": "TrLaw.CohortCharacterization.eyt7438_4a_full_cohort_characterization",
-          "typeSha256": "4ef386f66da8fc39c6db4616ca3d4449da1edf3adc0278156ad4a7fc5db478b1"
+          "typeSha256": "0d9b3c3468465ef02505ddd18c0277e90aeed77d831167e3ad8b18ae78844985"
         },
         {
           "module": "TrLaw.CohortCharacterization",
           "theorem": "eyt7438_gecici81A_unaffected",
           "fullName": "TrLaw.CohortCharacterization.eyt7438_gecici81A_unaffected",
-          "typeSha256": "742f6823e1a0becfc36900280c04870062490338cf07f2edc3fb4f16fb14ae34"
+          "typeSha256": "24bce312e70a4603430ad324b4a1b059ee56e5e84602d289e8e9998967c8d460"
         }
       ],
       "negativeControls": [
@@ -775,13 +775,13 @@
           "module": "TrLaw.RuleGroupAudit",
           "theorem": "tbk344RentCapRuleGroup_exact_eq",
           "fullName": "TrLaw.RuleGroupAudit.tbk344RentCapRuleGroup_exact_eq",
-          "typeSha256": "ffe3a154ff618bc2a1dbff715f63f399e4f0aab7c3a553751b5edea94a81f783"
+          "typeSha256": "181bc0d7e1186c56547d96a90a3b0a7cc2ada468707c2b253a33b83e9891b83c"
         },
         {
           "module": "TrLaw.RuleGroupAudit",
           "theorem": "tbk344RentCapRuleGroup_complete_and_conflictFree",
           "fullName": "TrLaw.RuleGroupAudit.tbk344RentCapRuleGroup_complete_and_conflictFree",
-          "typeSha256": "7c9648db7849c5d6787fd371aaf519c312e5a83e390f1b494e6acfa436c158be"
+          "typeSha256": "8d5c458d9993f8de1a341bcdffd832d6d8229192e880daaf00df6c178b043dc2"
         }
       ],
       "negativeControls": [
@@ -810,11 +810,11 @@
       "leanModules": [
         "TrLaw.ContractAudit"
       ],
-      "theoremCount": 17,
-      "universalCount": 16,
+      "theoremCount": 21,
+      "universalCount": 17,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 1,
-      "exampleCount": 0,
+      "concreteDecideCount": 4,
+      "exampleCount": 1,
       "readingSpaceSize": null,
       "keyTheorems": [
         {
@@ -827,25 +827,25 @@
           "module": "TrLaw.ContractAudit",
           "theorem": "lease_five_year_determination_effective_none",
           "fullName": "TrLaw.ContractAudit.lease_five_year_determination_effective_none",
-          "typeSha256": "2c004ca6ded6ab8fd4b6f31c900910ef7e26d2b5d9dc19efedda2f8a33789901"
+          "typeSha256": "7e09d2e311c23d50e069bd6f7c067993061c1b12f34c0cfa035a16478c1271d9"
         },
         {
           "module": "TrLaw.ContractAudit",
           "theorem": "lease_effective_rent_never_exceeds_statutory_cap",
           "fullName": "TrLaw.ContractAudit.lease_effective_rent_never_exceeds_statutory_cap",
-          "typeSha256": "39e3d342a1c28f196a71038dd42cca8de818496d92eb73e4e8bc4a2c186b5d9a"
+          "typeSha256": "5dc37839eefe0237c33cc859f0791c4dd68820e52e722c5f1c9f0a1354348372"
         },
         {
           "module": "TrLaw.ContractAudit",
           "theorem": "lease_residential_25pct_cap_enforced_in_window",
           "fullName": "TrLaw.ContractAudit.lease_residential_25pct_cap_enforced_in_window",
-          "typeSha256": "4c0d02bd2e3d57a94bfe313e797af43ed5906285dfa559e4037061adb3066484"
+          "typeSha256": "4e9bf0a904f00f171291d797ca156fc22582161fd7fa7bc418ceb6e2999ee1ae"
         },
         {
           "module": "TrLaw.ContractAudit",
           "theorem": "lease_tbk346_prohibitions_always_void",
           "fullName": "TrLaw.ContractAudit.lease_tbk346_prohibitions_always_void",
-          "typeSha256": "473825f1220dee0f4a6c247ffc50fc22e41f170d33e9936d9313b293ae7d54c9"
+          "typeSha256": "c57c090e1030c558dd83c327364089aa54a52cae9900b6dc523768c4238f3b47"
         },
         {
           "module": "TrLaw.ContractAudit",
@@ -875,19 +875,19 @@
           "module": "TrLaw.ContractAudit",
           "theorem": "interest_noncommercial_tbk88_and_120_enforced",
           "fullName": "TrLaw.ContractAudit.interest_noncommercial_tbk88_and_120_enforced",
-          "typeSha256": "34c4fb0785190712f4c3e0ac853fbf79db41d8978d90fee1d8cca6b2e6de1f71"
+          "typeSha256": "08d15484df5ff3941ef790a7afb82aaf2b8198034fce0786d3eaa253d10bc518"
         },
         {
           "module": "TrLaw.ContractAudit",
           "theorem": "interest_commercial_ttk8_exempt_from_tbk_caps",
           "fullName": "TrLaw.ContractAudit.interest_commercial_ttk8_exempt_from_tbk_caps",
-          "typeSha256": "13992a2a091577e6596646621514302f51b44f63f57f59ba95e6b519b30346c2"
+          "typeSha256": "766997efb536441577b2913a125f914719bdb9f2d00c949e4ce4330578e73d1d"
         },
         {
           "module": "TrLaw.ContractAudit",
           "theorem": "kvkk_defective_consent_clause_flagged_even_with_statutory_basis",
           "fullName": "TrLaw.ContractAudit.kvkk_defective_consent_clause_flagged_even_with_statutory_basis",
-          "typeSha256": "8abe74e5aa0e9ef80af1b75b32b3b2970f7267292df178675bb2f338a9fe8811"
+          "typeSha256": "5be89fcffed4ef638a3d498d6d59302afdb14a8959d06802bbeefb4fbec06389"
         }
       ],
       "negativeControls": [
@@ -914,10 +914,10 @@
       "leanModules": [
         "TrLaw.Codes.Tatiller2429"
       ],
-      "theoremCount": 16,
-      "universalCount": 11,
+      "theoremCount": 19,
+      "universalCount": 12,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 5,
+      "concreteDecideCount": 7,
       "exampleCount": 0,
       "readingSpaceSize": null,
       "keyTheorems": [
@@ -956,11 +956,11 @@
       "leanModules": [
         "TrLaw.ExecutablePilot"
       ],
-      "theoremCount": 8,
-      "universalCount": 5,
+      "theoremCount": 14,
+      "universalCount": 6,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 3,
-      "exampleCount": 6,
+      "concreteDecideCount": 8,
+      "exampleCount": 9,
       "readingSpaceSize": null,
       "keyTheorems": [
         {
@@ -973,7 +973,7 @@
           "module": "TrLaw.ExecutablePilot",
           "theorem": "iyukRecess_extends_at_least_7_days",
           "fullName": "TrLaw.Iyuk.iyukRecess_extends_at_least_7_days",
-          "typeSha256": "baeb8e210ff6ec88c3c0c9a56284a36ab5ca5fe84e7f3b6b5c04049e87933d61"
+          "typeSha256": "2529e3bacb4284b44e9f5e880635a0249c0b2fff7e48f2549b66866cef8e43f2"
         }
       ],
       "negativeControls": [],
@@ -997,11 +997,11 @@
       "leanModules": [
         "TrLaw.Codes.Hmk6100"
       ],
-      "theoremCount": 10,
+      "theoremCount": 16,
       "universalCount": 5,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 5,
-      "exampleCount": 0,
+      "concreteDecideCount": 11,
+      "exampleCount": 1,
       "readingSpaceSize": null,
       "keyTheorems": [
         {
@@ -1040,10 +1040,10 @@
       "leanModules": [
         "TrLaw.Codes.IsKanunu4857"
       ],
-      "theoremCount": 11,
+      "theoremCount": 14,
       "universalCount": 9,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 2,
+      "concreteDecideCount": 5,
       "exampleCount": 0,
       "readingSpaceSize": null,
       "keyTheorems": [
@@ -1122,10 +1122,10 @@
         "TrLaw.Codes.Tck5237",
         "TrLaw.Codes.TckPenalties5237"
       ],
-      "theoremCount": 33,
+      "theoremCount": 34,
       "universalCount": 27,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 6,
+      "concreteDecideCount": 7,
       "exampleCount": 1,
       "readingSpaceSize": null,
       "keyTheorems": [
@@ -1233,11 +1233,11 @@
         "TrLaw.Codes.Tmk4721",
         "TrLaw.Codes.MirasTenkis4721"
       ],
-      "theoremCount": 29,
-      "universalCount": 18,
+      "theoremCount": 35,
+      "universalCount": 20,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 11,
-      "exampleCount": 0,
+      "concreteDecideCount": 15,
+      "exampleCount": 1,
       "readingSpaceSize": null,
       "keyTheorems": [
         {
@@ -1292,10 +1292,10 @@
       "leanModules": [
         "TrLaw.Codes.Infaz5275"
       ],
-      "theoremCount": 28,
+      "theoremCount": 29,
       "universalCount": 16,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 12,
+      "concreteDecideCount": 13,
       "exampleCount": 0,
       "readingSpaceSize": null,
       "keyTheorems": [
@@ -1337,11 +1337,11 @@
       "leanModules": [
         "TrLaw.Codes.Emeklilik5510"
       ],
-      "theoremCount": 22,
+      "theoremCount": 27,
       "universalCount": 14,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 8,
-      "exampleCount": 0,
+      "concreteDecideCount": 13,
+      "exampleCount": 2,
       "readingSpaceSize": null,
       "keyTheorems": [
         {
@@ -1498,8 +1498,8 @@
       "leanModules": [
         "TrLaw.Reasoning.NormHierarchyTemporal"
       ],
-      "theoremCount": 8,
-      "universalCount": 6,
+      "theoremCount": 9,
+      "universalCount": 7,
       "finiteExhaustiveCount": 0,
       "concreteDecideCount": 2,
       "exampleCount": 3,
@@ -1593,18 +1593,18 @@
       "leanModules": [
         "TrLaw.Reasoning.LaborTerminationDefeasible"
       ],
-      "theoremCount": 53,
+      "theoremCount": 55,
       "universalCount": 43,
       "finiteExhaustiveCount": 2,
-      "concreteDecideCount": 8,
-      "exampleCount": 5,
+      "concreteDecideCount": 10,
+      "exampleCount": 6,
       "readingSpaceSize": 16,
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.LaborTerminationDefeasible",
           "theorem": "imk7036_m3_2_wage_claim_requires_non_agreement_minutes_and_attachment",
           "fullName": "TrLaw.Reasoning.LaborTerminationDefeasible.imk7036_m3_2_wage_claim_requires_non_agreement_minutes_and_attachment",
-          "typeSha256": "b1fbd40bc04447e9ff64e089060dbc88173ad85f9e6b708d8cf763c7c2090297"
+          "typeSha256": "22c7e1f87c1f5ecc61537a57f409580ee6988489f9c61f7e1e5517cc882440b7"
         },
         {
           "module": "TrLaw.Reasoning.LaborTerminationDefeasible",
@@ -1640,11 +1640,11 @@
       "leanModules": [
         "TrLaw.Reasoning.ContractsObligationsDefeasible"
       ],
-      "theoremCount": 56,
+      "theoremCount": 57,
       "universalCount": 47,
       "finiteExhaustiveCount": 5,
-      "concreteDecideCount": 4,
-      "exampleCount": 5,
+      "concreteDecideCount": 5,
+      "exampleCount": 6,
       "readingSpaceSize": 16,
       "keyTheorems": [
         {
@@ -1657,7 +1657,7 @@
           "module": "TrLaw.Reasoning.ContractsObligationsDefeasible",
           "theorem": "tkhk_m5_3_consumer_unknown_negotiation_unfair_term_viol",
           "fullName": "TrLaw.Reasoning.ContractsObligationsDefeasible.tkhk_m5_3_consumer_unknown_negotiation_unfair_term_viol",
-          "typeSha256": "fac4aa4c48e22a0864f6d8a59ecbb4dd97b8338d0e314807b6c83124e1aaab47"
+          "typeSha256": "c627f901cffa6c8b9383bdd51cc9c529fd6527400fbeaf13e081c24617947be7"
         }
       ],
       "negativeControls": [
@@ -1685,8 +1685,8 @@
       "leanModules": [
         "TrLaw.Reasoning.AdminJudicialReviewDefeasible"
       ],
-      "theoremCount": 47,
-      "universalCount": 41,
+      "theoremCount": 48,
+      "universalCount": 42,
       "finiteExhaustiveCount": 3,
       "concreteDecideCount": 3,
       "exampleCount": 4,
@@ -1736,7 +1736,7 @@
       "universalCount": 34,
       "finiteExhaustiveCount": 23,
       "concreteDecideCount": 22,
-      "exampleCount": 3,
+      "exampleCount": 5,
       "readingSpaceSize": 16,
       "keyTheorems": [
         {
@@ -1749,7 +1749,7 @@
           "module": "TrLaw.Reasoning.HumanRightsIndividualAppDefeasible",
           "theorem": "holiday_guarded_deadline_never_false_viol_out_of_range",
           "fullName": "TrLaw.Reasoning.HumanRightsIndividualAppDefeasible.holiday_guarded_deadline_never_false_viol_out_of_range",
-          "typeSha256": "3eeb689a0a64669f642a315eff2ed4a356346b14ead1b5795935164f83385743"
+          "typeSha256": "116b94b35a22ba3aa82db6ddc05dbc6938ca6d483a96d8ebf2b088c641a0cb72"
         }
       ],
       "negativeControls": [
@@ -1828,11 +1828,11 @@
       "leanModules": [
         "TrLaw.Reasoning.CommercialCorporateTaxDefeasible"
       ],
-      "theoremCount": 91,
-      "universalCount": 70,
+      "theoremCount": 95,
+      "universalCount": 72,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 21,
-      "exampleCount": 10,
+      "concreteDecideCount": 23,
+      "exampleCount": 12,
       "readingSpaceSize": 4,
       "keyTheorems": [
         {
@@ -1874,18 +1874,18 @@
       "leanModules": [
         "TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible"
       ],
-      "theoremCount": 94,
-      "universalCount": 66,
+      "theoremCount": 98,
+      "universalCount": 67,
       "finiteExhaustiveCount": 7,
-      "concreteDecideCount": 21,
-      "exampleCount": 4,
+      "concreteDecideCount": 24,
+      "exampleCount": 6,
       "readingSpaceSize": 8,
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible",
           "theorem": "tbk_m344_2_unagreed_unknown_equity_stays_undet",
           "fullName": "TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible.tbk_m344_2_unagreed_unknown_equity_stays_undet",
-          "typeSha256": "193cb06b2973b8b701ea6f4b76593d8084c3c722b7250cd1329bde71a90ae529"
+          "typeSha256": "db9df47144b6e1380924c7eef331ff7139dc27189656c0def49f906b03a3c4fd"
         },
         {
           "module": "TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible",
@@ -1922,14 +1922,14 @@
       "universalCount": 68,
       "finiteExhaustiveCount": 3,
       "concreteDecideCount": 20,
-      "exampleCount": 6,
+      "exampleCount": 7,
       "readingSpaceSize": 2,
       "keyTheorems": [
         {
           "module": "TrLaw.Reasoning.ExecutionEnforcementDefeasible",
           "theorem": "m65_2_all_mandatory_elements_yes_timely_sat",
           "fullName": "TrLaw.Reasoning.ExecutionEnforcementDefeasible.m65_2_all_mandatory_elements_yes_timely_sat",
-          "typeSha256": "3f1586f7107a53b31354d3fcf0ca8a4c1e01e7499f722522742f01357ff2e3ce"
+          "typeSha256": "7e74faa004ab66351f0432752e4d2bf252b1088f619c05de2e60fae1dbfb3ecd"
         },
         {
           "module": "TrLaw.Reasoning.ExecutionEnforcementDefeasible",
@@ -1965,11 +1965,11 @@
       "leanModules": [
         "TrLaw.Reasoning.CivilProcedureRemediesDefeasible"
       ],
-      "theoremCount": 72,
-      "universalCount": 52,
+      "theoremCount": 76,
+      "universalCount": 54,
       "finiteExhaustiveCount": 1,
-      "concreteDecideCount": 19,
-      "exampleCount": 4,
+      "concreteDecideCount": 21,
+      "exampleCount": 5,
       "readingSpaceSize": 16,
       "keyTheorems": [
         {
@@ -1982,7 +1982,7 @@
           "module": "TrLaw.Reasoning.CivilProcedureRemediesDefeasible",
           "theorem": "temyiz_m362_3_law7589_blocked_when_delta_le_or_costs_only",
           "fullName": "TrLaw.Reasoning.CivilProcedureRemediesDefeasible.temyiz_m362_3_law7589_blocked_when_delta_le_or_costs_only",
-          "typeSha256": "d17e0ca8d9680b500bb601f02733e437a69b698a724f9f9db98e1ee37de35459"
+          "typeSha256": "2b05d5a78ece60c02609f0fcfd01d7e4e5d2f84e033dcc1bc46a3f3f70dafc6a"
         }
       ],
       "negativeControls": [
@@ -2014,7 +2014,7 @@
       "universalCount": 93,
       "finiteExhaustiveCount": 3,
       "concreteDecideCount": 26,
-      "exampleCount": 6,
+      "exampleCount": 7,
       "readingSpaceSize": 4,
       "keyTheorems": [
         {
@@ -2055,10 +2055,10 @@
       "leanModules": [
         "TrLaw.Reasoning.PartialClaimAmendmentDefeasible"
       ],
-      "theoremCount": 105,
+      "theoremCount": 106,
       "universalCount": 82,
       "finiteExhaustiveCount": 3,
-      "concreteDecideCount": 20,
+      "concreteDecideCount": 21,
       "exampleCount": 7,
       "readingSpaceSize": 2,
       "keyTheorems": [
@@ -2103,7 +2103,7 @@
       "universalCount": 67,
       "finiteExhaustiveCount": 2,
       "concreteDecideCount": 13,
-      "exampleCount": 5,
+      "exampleCount": 6,
       "readingSpaceSize": 8,
       "keyTheorems": [
         {
@@ -2146,10 +2146,10 @@
       "leanModules": [
         "TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible"
       ],
-      "theoremCount": 82,
-      "universalCount": 59,
+      "theoremCount": 86,
+      "universalCount": 61,
       "finiteExhaustiveCount": 4,
-      "concreteDecideCount": 19,
+      "concreteDecideCount": 21,
       "exampleCount": 5,
       "readingSpaceSize": 16,
       "keyTheorems": [
@@ -2157,7 +2157,7 @@
           "module": "TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible",
           "theorem": "m584_3_definite_exemption_sat_even_when_marital_status_unknown",
           "fullName": "TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible.m584_3_definite_exemption_sat_even_when_marital_status_unknown",
-          "typeSha256": "75d2ebf80750c2b1c02d9fa4b0649fef6384162f9389458562bd992132c13e35"
+          "typeSha256": "497b85db06f1f981d79e47077f188c6dfbafd120782a6b51a6f94dbda1b5f548"
         },
         {
           "module": "TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible",
@@ -2190,11 +2190,11 @@
       "leanModules": [
         "TrLaw.Reasoning.ProvisionalAttachmentDefeasible"
       ],
-      "theoremCount": 83,
+      "theoremCount": 84,
       "universalCount": 56,
       "finiteExhaustiveCount": 8,
-      "concreteDecideCount": 19,
-      "exampleCount": 3,
+      "concreteDecideCount": 20,
+      "exampleCount": 4,
       "readingSpaceSize": 8,
       "keyTheorems": [
         {
@@ -2237,9 +2237,9 @@
       "leanModules": [
         "TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible"
       ],
-      "theoremCount": 83,
+      "theoremCount": 84,
       "universalCount": 58,
-      "finiteExhaustiveCount": 10,
+      "finiteExhaustiveCount": 11,
       "concreteDecideCount": 15,
       "exampleCount": 6,
       "readingSpaceSize": 4,

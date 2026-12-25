@@ -157,6 +157,7 @@
           "count": 0,
           "cousinsCount": 0
         },
+        "deathDate": "2024-01-01",
         "grossAssets": 1600000,
         "debtsAndExpenses": 0,
         "dispositions": []
@@ -216,6 +217,7 @@
           "count": 0,
           "cousinsCount": 0
         },
+        "deathDate": "2024-01-01",
         "grossAssets": 800000,
         "debtsAndExpenses": 0,
         "dispositions": []

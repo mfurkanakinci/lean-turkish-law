@@ -1,34 +1,34 @@
 {
-  "auditedDate": "2026-12-18",
+  "auditedDate": "2026-12-25",
   "leanVersion": "4.36.0",
-  "totalPublicTheorems": 1772,
-  "axiomCleanTheorems": 1772,
-  "zeroAxiomTheorems": 130,
+  "totalPublicTheorems": 1832,
+  "axiomCleanTheorems": 1832,
+  "zeroAxiomTheorems": 141,
   "allowedAxioms": [
     "Classical.choice",
     "Quot.sound",
     "propext"
   ],
   "axiomUsageCounts": {
-    "propext": 1642,
-    "Classical.choice": 312,
-    "Quot.sound": 514
+    "propext": 1691,
+    "Classical.choice": 334,
+    "Quot.sound": 540
   },
   "sorryCount": 0,
   "nativeDecideCount": 0,
   "customAxiomCount": 0,
   "threeLayerBreakdown": {
-    "executableUniversalInvariants": 121,
-    "executableConcreteDecideChecks": 56,
-    "executableTotal": 177,
-    "reasoningUniversalInvariants": 948,
-    "reasoningFiniteExhaustive": 115,
-    "reasoningConcreteDecideChecks": 255,
-    "reasoningTotal": 1318,
-    "graphAuditUniversalInvariants": 183,
-    "graphAuditConcreteDecideChecks": 94,
-    "graphAuditTotal": 277,
-    "compileTimeExamples": 119,
+    "executableUniversalInvariants": 125,
+    "executableConcreteDecideChecks": 83,
+    "executableTotal": 208,
+    "reasoningUniversalInvariants": 957,
+    "reasoningFiniteExhaustive": 116,
+    "reasoningConcreteDecideChecks": 269,
+    "reasoningTotal": 1342,
+    "graphAuditUniversalInvariants": 184,
+    "graphAuditConcreteDecideChecks": 98,
+    "graphAuditTotal": 282,
+    "compileTimeExamples": 140,
     "fullCorpusRuntimeLinterNote": "TrLaw.FullCorpus (35,025 nodes) runs as a compiled deterministic citation linter binary (`lake exe trlaw`), not as kernel-proved full-corpus theorems."
   },
   "modules": [
@@ -50,11 +50,11 @@
     },
     {
       "module": "TrLaw.Codes.Emeklilik5510",
-      "theoremCount": 22,
+      "theoremCount": 27,
       "universalCount": 14,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 8,
-      "exampleCount": 0
+      "concreteDecideCount": 13,
+      "exampleCount": 2
     },
     {
       "module": "TrLaw.Codes.Gvk193",
@@ -66,26 +66,26 @@
     },
     {
       "module": "TrLaw.Codes.Hmk6100",
-      "theoremCount": 10,
+      "theoremCount": 16,
       "universalCount": 5,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 5,
-      "exampleCount": 0
+      "concreteDecideCount": 11,
+      "exampleCount": 1
     },
     {
       "module": "TrLaw.Codes.Infaz5275",
-      "theoremCount": 28,
+      "theoremCount": 29,
       "universalCount": 16,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 12,
+      "concreteDecideCount": 13,
       "exampleCount": 0
     },
     {
       "module": "TrLaw.Codes.IsKanunu4857",
-      "theoremCount": 11,
+      "theoremCount": 14,
       "universalCount": 9,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 2,
+      "concreteDecideCount": 5,
       "exampleCount": 0
     },
     {
@@ -98,26 +98,26 @@
     },
     {
       "module": "TrLaw.Codes.MirasTenkis4721",
-      "theoremCount": 16,
-      "universalCount": 9,
+      "theoremCount": 21,
+      "universalCount": 11,
+      "finiteExhaustiveCount": 0,
+      "concreteDecideCount": 10,
+      "exampleCount": 1
+    },
+    {
+      "module": "TrLaw.Codes.Tatiller2429",
+      "theoremCount": 19,
+      "universalCount": 12,
       "finiteExhaustiveCount": 0,
       "concreteDecideCount": 7,
       "exampleCount": 0
     },
     {
-      "module": "TrLaw.Codes.Tatiller2429",
-      "theoremCount": 16,
-      "universalCount": 11,
-      "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 5,
-      "exampleCount": 0
-    },
-    {
       "module": "TrLaw.Codes.Tck5237",
-      "theoremCount": 25,
+      "theoremCount": 26,
       "universalCount": 23,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 2,
+      "concreteDecideCount": 3,
       "exampleCount": 1
     },
     {
@@ -130,10 +130,10 @@
     },
     {
       "module": "TrLaw.Codes.Tmk4721",
-      "theoremCount": 13,
+      "theoremCount": 14,
       "universalCount": 9,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 4,
+      "concreteDecideCount": 5,
       "exampleCount": 0
     },
     {
@@ -146,11 +146,11 @@
     },
     {
       "module": "TrLaw.ContractAudit",
-      "theoremCount": 17,
-      "universalCount": 16,
+      "theoremCount": 21,
+      "universalCount": 17,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 1,
-      "exampleCount": 0
+      "concreteDecideCount": 4,
+      "exampleCount": 1
     },
     {
       "module": "TrLaw.CoreCodes",
@@ -178,11 +178,11 @@
     },
     {
       "module": "TrLaw.ExecutablePilot",
-      "theoremCount": 8,
-      "universalCount": 5,
+      "theoremCount": 14,
+      "universalCount": 6,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 3,
-      "exampleCount": 6
+      "concreteDecideCount": 8,
+      "exampleCount": 9
     },
     {
       "module": "TrLaw.InstitutionSuccession",
@@ -226,27 +226,27 @@
     },
     {
       "module": "TrLaw.Reasoning.AdminJudicialReviewDefeasible",
-      "theoremCount": 47,
-      "universalCount": 41,
+      "theoremCount": 48,
+      "universalCount": 42,
       "finiteExhaustiveCount": 3,
       "concreteDecideCount": 3,
       "exampleCount": 4
     },
     {
       "module": "TrLaw.Reasoning.CivilProcedureRemediesDefeasible",
-      "theoremCount": 72,
-      "universalCount": 52,
+      "theoremCount": 76,
+      "universalCount": 54,
       "finiteExhaustiveCount": 1,
-      "concreteDecideCount": 19,
-      "exampleCount": 4
+      "concreteDecideCount": 21,
+      "exampleCount": 5
     },
     {
       "module": "TrLaw.Reasoning.CommercialCorporateTaxDefeasible",
-      "theoremCount": 91,
-      "universalCount": 70,
+      "theoremCount": 95,
+      "universalCount": 72,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 21,
-      "exampleCount": 10
+      "concreteDecideCount": 23,
+      "exampleCount": 12
     },
     {
       "module": "TrLaw.Reasoning.ConcordatStayDefeasible",
@@ -254,23 +254,23 @@
       "universalCount": 93,
       "finiteExhaustiveCount": 3,
       "concreteDecideCount": 26,
-      "exampleCount": 6
+      "exampleCount": 7
     },
     {
       "module": "TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible",
-      "theoremCount": 94,
-      "universalCount": 66,
+      "theoremCount": 98,
+      "universalCount": 67,
       "finiteExhaustiveCount": 7,
-      "concreteDecideCount": 21,
-      "exampleCount": 4
+      "concreteDecideCount": 24,
+      "exampleCount": 6
     },
     {
       "module": "TrLaw.Reasoning.ContractsObligationsDefeasible",
-      "theoremCount": 56,
+      "theoremCount": 57,
       "universalCount": 47,
       "finiteExhaustiveCount": 5,
-      "concreteDecideCount": 4,
-      "exampleCount": 5
+      "concreteDecideCount": 5,
+      "exampleCount": 6
     },
     {
       "module": "TrLaw.Reasoning.DefeasibleDeontic",
@@ -286,13 +286,13 @@
       "universalCount": 68,
       "finiteExhaustiveCount": 3,
       "concreteDecideCount": 20,
-      "exampleCount": 6
+      "exampleCount": 7
     },
     {
       "module": "TrLaw.Reasoning.ForeignJudgmentRecognitionDefeasible",
-      "theoremCount": 83,
+      "theoremCount": 84,
       "universalCount": 58,
-      "finiteExhaustiveCount": 10,
+      "finiteExhaustiveCount": 11,
       "concreteDecideCount": 15,
       "exampleCount": 6
     },
@@ -302,7 +302,7 @@
       "universalCount": 67,
       "finiteExhaustiveCount": 2,
       "concreteDecideCount": 13,
-      "exampleCount": 5
+      "exampleCount": 6
     },
     {
       "module": "TrLaw.Reasoning.HumanRightsIndividualAppDefeasible",
@@ -310,7 +310,7 @@
       "universalCount": 34,
       "finiteExhaustiveCount": 23,
       "concreteDecideCount": 22,
-      "exampleCount": 3
+      "exampleCount": 5
     },
     {
       "module": "TrLaw.Reasoning.Kvkk5651Readings",
@@ -322,35 +322,35 @@
     },
     {
       "module": "TrLaw.Reasoning.LaborTerminationDefeasible",
-      "theoremCount": 53,
+      "theoremCount": 55,
       "universalCount": 43,
       "finiteExhaustiveCount": 2,
-      "concreteDecideCount": 8,
-      "exampleCount": 5
+      "concreteDecideCount": 10,
+      "exampleCount": 6
     },
     {
       "module": "TrLaw.Reasoning.NormHierarchyTemporal",
-      "theoremCount": 8,
-      "universalCount": 6,
+      "theoremCount": 9,
+      "universalCount": 7,
       "finiteExhaustiveCount": 0,
       "concreteDecideCount": 2,
       "exampleCount": 3
     },
     {
       "module": "TrLaw.Reasoning.PartialClaimAmendmentDefeasible",
-      "theoremCount": 105,
+      "theoremCount": 106,
       "universalCount": 82,
       "finiteExhaustiveCount": 3,
-      "concreteDecideCount": 20,
+      "concreteDecideCount": 21,
       "exampleCount": 7
     },
     {
       "module": "TrLaw.Reasoning.ProvisionalAttachmentDefeasible",
-      "theoremCount": 83,
+      "theoremCount": 84,
       "universalCount": 56,
       "finiteExhaustiveCount": 8,
-      "concreteDecideCount": 19,
-      "exampleCount": 3
+      "concreteDecideCount": 20,
+      "exampleCount": 4
     },
     {
       "module": "TrLaw.Reasoning.StatutoryGapsPrecedentDefeasible",
@@ -362,10 +362,10 @@
     },
     {
       "module": "TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible",
-      "theoremCount": 82,
-      "universalCount": 59,
+      "theoremCount": 86,
+      "universalCount": 61,
       "finiteExhaustiveCount": 4,
-      "concreteDecideCount": 19,
+      "concreteDecideCount": 21,
       "exampleCount": 5
     },
     {
@@ -418,10 +418,10 @@
     },
     {
       "module": "TrLaw.TemporalDiff",
-      "theoremCount": 23,
+      "theoremCount": 24,
       "universalCount": 20,
       "finiteExhaustiveCount": 0,
-      "concreteDecideCount": 3,
+      "concreteDecideCount": 4,
       "exampleCount": 0
     },
     {

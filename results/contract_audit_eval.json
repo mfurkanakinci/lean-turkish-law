@@ -5,10 +5,10 @@
   "cliSubcommand": "lake exe trlaw audit-contract --stdin",
   "summary": {
     "domainsCovered": 4,
-    "validCasesTotal": 30,
-    "validCasesMatched": 30,
-    "invalidCasesTotal": 14,
-    "invalidCasesRejectedFailClosed": 14,
+    "validCasesTotal": 43,
+    "validCasesMatched": 43,
+    "invalidCasesTotal": 16,
+    "invalidCasesRejectedFailClosed": 16,
     "z3OverrideBoundsAllUnsat": true,
     "allChecksPassed": true
   },
@@ -147,12 +147,12 @@
     {
       "caseId": "CA-LEASE-10",
       "domain": "lease_tbk",
-      "description": "Whole-number JSON floats (3.0000000000 and 30000000000e-10) accepted identically to JSON Schema integer (2012-07-01 TBK effective date)",
+      "description": "Whole-number JSON floats (3.0000000000 and 30000000000e-10) accepted identically to JSON Schema integer (2012-07-01 TBK effective date; the pre-2019 ceiling was the producer price index, so the increase is not assessed)",
       "exitCode": 0,
-      "overallStatus": "compliant",
+      "overallStatus": "needs_judicial_review",
       "findingStatuses": {
         "lease_deposit_m342": "compliant",
-        "lease_rent_increase_m344": "compliant",
+        "lease_rent_increase_m344": "needs_judicial_review",
         "lease_tenant_protection_m346": "compliant"
       },
       "matched": true,
@@ -399,7 +399,8 @@
       "overallStatus": "compliant",
       "findingStatuses": {
         "kvkk_processing_basis": "compliant",
-        "kvkk_explicit_consent_clause": "compliant"
+        "kvkk_explicit_consent_clause": "compliant",
+        "kvkk_special_measures_m6_4": "compliant"
       },
       "matched": true,
       "mismatches": {}
@@ -451,7 +452,199 @@
       "overallStatus": "void_mandatory",
       "findingStatuses": {
         "kvkk_processing_basis": "void_mandatory",
-        "kvkk_explicit_consent_clause": "compliant"
+        "kvkk_explicit_consent_clause": "compliant",
+        "kvkk_special_measures_m6_4": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-LEASE-11",
+      "domain": "lease_tbk",
+      "description": "2018 renewal: CPI ceiling did not exist before 2019-01-01; increase not assessed",
+      "exitCode": 0,
+      "overallStatus": "needs_judicial_review",
+      "findingStatuses": {
+        "lease_deposit_m342": "compliant",
+        "lease_rent_increase_m344": "needs_judicial_review",
+        "lease_tenant_protection_m346": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-LEASE-12",
+      "domain": "lease_tbk",
+      "description": "2015 merchant workplace tenant: TBK 342/344/346 suspended by 6217 Prov. Art. 2",
+      "exitCode": 0,
+      "overallStatus": "compliant",
+      "findingStatuses": {
+        "lease_deposit_m342": "compliant",
+        "lease_rent_increase_m344": "compliant",
+        "lease_tenant_protection_m346": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-LEASE-13",
+      "domain": "lease_tbk",
+      "description": "Foreign-currency rent before five years: no increase (TBK 344/4)",
+      "exitCode": 0,
+      "overallStatus": "void_mandatory",
+      "findingStatuses": {
+        "lease_deposit_m342": "compliant",
+        "lease_rent_increase_m344": "void_mandatory",
+        "lease_tenant_protection_m346": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-13",
+      "domain": "employment_4857_tbk",
+      "description": "18 months with a 4-week notice clause: two readings of m.17/2",
+      "exitCode": 0,
+      "overallStatus": "needs_judicial_review",
+      "findingStatuses": {
+        "emp_probation_m15": "compliant",
+        "emp_notice_m17": "needs_judicial_review",
+        "emp_overtime_m41": "compliant",
+        "emp_annual_leave_m53": "compliant",
+        "emp_noncompete_tbk444_445": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-14",
+      "domain": "employment_4857_tbk",
+      "description": "Non-mining underground work: +4 leave days, no overtime (Regulation m.7/c)",
+      "exitCode": 0,
+      "overallStatus": "void_mandatory",
+      "findingStatuses": {
+        "emp_probation_m15": "compliant",
+        "emp_notice_m17": "compliant",
+        "emp_overtime_m41": "void_mandatory",
+        "emp_annual_leave_m53": "partially_void_floored",
+        "emp_noncompete_tbk444_445": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-15",
+      "domain": "employment_4857_tbk",
+      "description": "Compulsory overtime above 270 hours is flagged, not silently capped",
+      "exitCode": 0,
+      "overallStatus": "needs_judicial_review",
+      "findingStatuses": {
+        "emp_probation_m15": "compliant",
+        "emp_notice_m17": "compliant",
+        "emp_overtime_m41": "needs_judicial_review",
+        "emp_annual_leave_m53": "compliant",
+        "emp_noncompete_tbk444_445": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-16",
+      "domain": "employment_4857_tbk",
+      "description": "Underground worker aged 52 with 20 leave days: floor/addition order reading",
+      "exitCode": 0,
+      "overallStatus": "needs_judicial_review",
+      "findingStatuses": {
+        "emp_probation_m15": "compliant",
+        "emp_notice_m17": "compliant",
+        "emp_overtime_m41": "compliant",
+        "emp_annual_leave_m53": "needs_judicial_review",
+        "emp_noncompete_tbk444_445": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-17",
+      "domain": "employment_4857_tbk",
+      "description": "Fixed-term contract: the m.17 floor is not applied",
+      "exitCode": 0,
+      "overallStatus": "compliant",
+      "findingStatuses": {
+        "emp_probation_m15": "compliant",
+        "emp_notice_m17": "compliant",
+        "emp_overtime_m41": "compliant",
+        "emp_annual_leave_m53": "compliant",
+        "emp_noncompete_tbk444_445": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-EMP-18",
+      "domain": "employment_4857_tbk",
+      "description": "Non-compete with no time limit is treated as over two years",
+      "exitCode": 0,
+      "overallStatus": "partially_void_capped",
+      "findingStatuses": {
+        "emp_probation_m15": "compliant",
+        "emp_notice_m17": "compliant",
+        "emp_overtime_m41": "compliant",
+        "emp_annual_leave_m53": "compliant",
+        "emp_noncompete_duration_tbk445_1": "partially_void_capped",
+        "emp_noncompete_scope_tbk445_2": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-INT-04",
+      "domain": "interest_tbk_ttk",
+      "description": "No default rate agreed: the agreed contract rate applies (TBK 120/3)",
+      "exitCode": 0,
+      "overallStatus": "compliant",
+      "findingStatuses": {
+        "interest_base_tbk88": "compliant",
+        "interest_default_tbk120": "compliant"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-INT-05",
+      "domain": "interest_tbk_ttk",
+      "description": "Consumer transaction in a commercial matter: TTK 8/3 reservation",
+      "exitCode": 0,
+      "overallStatus": "needs_judicial_review",
+      "findingStatuses": {
+        "interest_commercial_ttk8": "needs_judicial_review"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-KVKK-06",
+      "domain": "kvkk_consent",
+      "description": "Special-category data without Board measures is unlawful (m.6/4)",
+      "exitCode": 0,
+      "overallStatus": "void_mandatory",
+      "findingStatuses": {
+        "kvkk_processing_basis": "compliant",
+        "kvkk_explicit_consent_clause": "compliant",
+        "kvkk_special_measures_m6_4": "void_mandatory"
+      },
+      "matched": true,
+      "mismatches": {}
+    },
+    {
+      "caseId": "CA-KVKK-07",
+      "domain": "kvkk_consent",
+      "description": "Consent text for processing that already has another ground (Board principle decision 2026/347)",
+      "exitCode": 0,
+      "overallStatus": "needs_judicial_review",
+      "findingStatuses": {
+        "kvkk_processing_basis": "compliant",
+        "kvkk_explicit_consent_clause": "needs_judicial_review"
       },
       "matched": true,
       "mismatches": {}
@@ -554,6 +747,20 @@
       "description": "Bad ISO date format (non-zero-padded) rejected fail-closed",
       "exitCode": 1,
       "error": "invalid_iso_date:renewalDate",
+      "rejectedFailClosed": true
+    },
+    {
+      "caseId": "CA-INV-15",
+      "description": "Pre-2020-07-01 workplace lease without the tenant-status fact rejected fail-closed",
+      "exitCode": 1,
+      "error": "missing_or_invalid_bool:tenantIsMerchantOrLegalPerson",
+      "rejectedFailClosed": true
+    },
+    {
+      "caseId": "CA-INV-16",
+      "description": "Special-category data without the m.6/4 measures fact rejected fail-closed",
+      "exitCode": 1,
+      "error": "missing_or_invalid_bool:hasBoardAdequateMeasures",
       "rejectedFailClosed": true
     }
   ]

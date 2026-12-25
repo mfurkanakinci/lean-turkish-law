@@ -215,6 +215,9 @@ inductive JudicialRecognitionRecourse where
   /-- Yabanci karar yargi karari niteliginde olmadigindan `5718 MOHUK m. 50 / m. 58`
       kapsaminda yargisal tanimaya elverisli degildir. -/
   | outsideMohukM50NonJudicialDecision
+  /-- Idari makamin verdigi ve nufus tescili reddedilen karar: m. 27/A-3 tanimayi 5718'e
+      gonderirken 5718 m. 50 mahkeme ilamindan soz eder; sonuc tartismalidir. -/
+  | disputedM27A3RefusedAdministrativeDecision
   deriving DecidableEq, Repr
 
 /-- `5490 m. 27/A-3` uyarinca idari tescil reddi halinde yargisal tanima yolu denetimi. -/
@@ -224,7 +227,14 @@ def evalCivilRegistryM27A3Recourse
   match registryOutcome with
   | .registeredInCivilRegistryM27A_1 =>
       .registeredAdministrativelyNoCourtActionRequired
-  | .refusedRegistrationM27A_3 | .notApplicableOrNotApplied =>
+  | .refusedRegistrationM27A_3 =>
+      if decisionKind.isEligibleUnderM50 then
+        .recourseToMohukM58JudicialRecognitionRetained
+      else if decisionKind == .foreignAdministrativeDecisionNotJudicial then
+        .disputedM27A3RefusedAdministrativeDecision
+      else
+        .outsideMohukM50NonJudicialDecision
+  | .notApplicableOrNotApplied =>
       if decisionKind.isEligibleUnderM50 then
         .recourseToMohukM58JudicialRecognitionRetained
       else
@@ -574,6 +584,18 @@ structure ForeignJudgmentEvalOutcome where
 def effectiveRequestKind (inp : ForeignJudgmentRequestInput) : RequestKind :=
   if inp.forTurkishAdministrativeActionM58_3 then .recognitionTanima else inp.requestKind
 
+/-- Tam istemde esik denetimi: m. 27/A-3 uyarinca tescili reddedilen idari karar icin sonuc
+    tartismalidir (`.undet`); digerlerinde `evalThresholdEligibility`. -/
+def evalRequestThreshold (registry : CivilRegistryM27AOutcome) (kind : ForeignDecisionKind)
+    (finality : TriBool) : Verdict :=
+  if registry == .refusedRegistrationM27A_3 &&
+      kind == .foreignAdministrativeDecisionNotJudicial then
+    Verdict.and
+      (Verdict.mkUndet (.openTexture (.custom "mohuk5718_m50_5490_m27A_3_idari_karar_tanima_okumasi")))
+      (evalForeignFinality finality)
+  else
+    evalThresholdEligibility { decisionKind := kind, finalUnderForeignLaw := finality }
+
 /-- `5718 MOHUK m. 50, 54, 55, 56, 58` birlesik tanima/tenfiz degerlendirmesi.
     Not (`m. 58/3`): `forTurkishAdministrativeActionM58_3 = true` iken istem
     `m. 58` tanima usulu ve esas kosullarina yonlendirilir (karsiliklilik ve
@@ -582,9 +604,8 @@ def evalForeignJudgmentRequest
     (r : MohukReading)
     (inp : ForeignJudgmentRequestInput) : ForeignJudgmentEvalOutcome :=
   let effectiveKind : RequestKind := effectiveRequestKind inp
-  let vThreshold := evalThresholdEligibility
-    { decisionKind := inp.decisionKind
-      finalUnderForeignLaw := inp.finalUnderForeignLaw }
+  let vThreshold := evalRequestThreshold inp.civilRegistryM27AOutcome inp.decisionKind
+    inp.finalUnderForeignLaw
   let vExec := evalM50_1ExecutableOrder effectiveKind inp.containsExecutableOrder
   let vRecip := evalM54_1_aReciprocity r effectiveKind
     inp.treatyOrStatutoryReciprocity inp.deFactoReciprocityStatus
@@ -928,8 +949,8 @@ private theorem evalM55_2PostJudgmentDischarge_ne_conf
 private theorem evalForeignJudgmentRequest_viol_of_any
     (r : MohukReading) (inp : ForeignJudgmentRequestInput)
     (h :
-      (evalThresholdEligibility
-        { decisionKind := inp.decisionKind, finalUnderForeignLaw := inp.finalUnderForeignLaw }).status = .viol ∨
+      (evalRequestThreshold inp.civilRegistryM27AOutcome inp.decisionKind
+        inp.finalUnderForeignLaw).status = .viol ∨
       (evalM50_1ExecutableOrder (effectiveRequestKind inp) inp.containsExecutableOrder).status = .viol ∨
       (evalM54_1_aReciprocity r (effectiveRequestKind inp)
         inp.treatyOrStatutoryReciprocity inp.deFactoReciprocityStatus).status = .viol ∨
@@ -944,8 +965,14 @@ private theorem evalForeignJudgmentRequest_viol_of_any
     (evalForeignJudgmentRequest r inp).verdict.status = .viol ∧
     (evalForeignJudgmentRequest r inp).disposition = .refusedStatutoryBar := by
   unfold evalForeignJudgmentRequest
-  have h1 := evalThresholdEligibility_ne_conf
-    { decisionKind := inp.decisionKind, finalUnderForeignLaw := inp.finalUnderForeignLaw }
+  have h1 : (evalRequestThreshold inp.civilRegistryM27AOutcome inp.decisionKind
+      inp.finalUnderForeignLaw).status ≠ .conf := by
+    unfold evalRequestThreshold
+    split
+    · apply verdict_and_ne_conf
+      · simp [Verdict.mkUndet]
+      · cases inp.finalUnderForeignLaw <;> simp [evalForeignFinality, Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
+    · exact evalThresholdEligibility_ne_conf _
   have h2 := evalM50_1ExecutableOrder_ne_conf (effectiveRequestKind inp) inp.containsExecutableOrder
   have h3 := evalM54_1_aReciprocity_ne_conf r (effectiveRequestKind inp)
     inp.treatyOrStatutoryReciprocity inp.deFactoReciprocityStatus
@@ -965,8 +992,8 @@ private theorem evalForeignJudgmentRequest_viol_of_any
   have h234567 := verdict_and_ne_conf h2 h34567
   have hcomb :
       (Verdict.and
-        (evalThresholdEligibility
-          { decisionKind := inp.decisionKind, finalUnderForeignLaw := inp.finalUnderForeignLaw })
+        (evalRequestThreshold inp.civilRegistryM27AOutcome inp.decisionKind
+          inp.finalUnderForeignLaw)
         (Verdict.and
           (evalM50_1ExecutableOrder (effectiveRequestKind inp) inp.containsExecutableOrder)
           (Verdict.and
@@ -1176,19 +1203,25 @@ theorem mohuk_m50_criminal_penal_part_bars_full_request
     (evalForeignJudgmentRequest r inp).disposition = .refusedStatutoryBar := by
   apply evalForeignJudgmentRequest_viol_of_any
   left
-  rw [hk]
+  have hne : (ForeignDecisionKind.criminalJudgmentPenalPart ==
+      ForeignDecisionKind.foreignAdministrativeDecisionNotJudicial) = false := rfl
+  simp only [evalRequestThreshold, hk, hne, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
   exact mohuk_m50_criminal_penal_part_barred inp.finalUnderForeignLaw
 
-/-- Evrensel: Yargi karari niteliginde olmayan yabanci idari karar tum okumalarda
-    MOHUK m. 50 altinda `.viol` ve `.refusedStatutoryBar` ile reddedilir. -/
+/-- Evrensel: Yargi karari niteliginde olmayan yabanci idari karar, m. 27/A-3 tescil reddi
+    disinda, tum okumalarda MOHUK m. 50 altinda `.viol` ve `.refusedStatutoryBar` ile
+    reddedilir (tescil reddinde sonuc tartismalidir). -/
 theorem mohuk_m50_administrative_decision_bars_full_request
     (r : MohukReading) (inp : ForeignJudgmentRequestInput)
-    (hk : inp.decisionKind = .foreignAdministrativeDecisionNotJudicial) :
+    (hk : inp.decisionKind = .foreignAdministrativeDecisionNotJudicial)
+    (hReg : inp.civilRegistryM27AOutcome ≠ .refusedRegistrationM27A_3) :
     (evalForeignJudgmentRequest r inp).verdict.status = .viol ∧
     (evalForeignJudgmentRequest r inp).disposition = .refusedStatutoryBar := by
   apply evalForeignJudgmentRequest_viol_of_any
   left
-  rw [hk]
+  have hne : (inp.civilRegistryM27AOutcome == .refusedRegistrationM27A_3) = false :=
+    beq_false_of_ne hReg
+  simp only [evalRequestThreshold, hne, Bool.false_and, Bool.false_eq_true, ↓reduceIte, hk]
   exact mohuk_m50_foreign_administrative_decision_barred inp.finalUnderForeignLaw
 
 /-- Evrensel: Yabanci hukukta kesinlesmemis karar (`finalUnderForeignLaw = .no`) tum okumalarda
@@ -1200,8 +1233,12 @@ theorem mohuk_m50_1_non_final_bars_full_request
     (evalForeignJudgmentRequest r inp).disposition = .refusedStatutoryBar := by
   apply evalForeignJudgmentRequest_viol_of_any
   left
-  rw [hf]
-  exact mohuk_m50_1_non_final_foreign_judgment_barred inp.decisionKind
+  unfold evalRequestThreshold
+  split
+  · rw [hf]
+    decide
+  · rw [hf]
+    exact mohuk_m50_1_non_final_foreign_judgment_barred inp.decisionKind
 
 /-- Evrensel (`5718 MOHUK m. 50/1`): Eda hukmu icermeyen (yalniz tespit veya insai)
     yabanci karar (`containsExecutableOrder = .no`) tenfize konu edilemez; tum okumalarda
@@ -1275,7 +1312,27 @@ theorem mohuk_5490_m27_a_3_refusal_retains_m58_judicial_recognition
     evalForeignJudgmentRequest r { inp with civilRegistryM27AOutcome := .notApplicableOrNotApplied } := by
   constructor
   · simp [evalCivilRegistryM27A3Recourse, hk]
-  · rfl
+  · have hne : (inp.decisionKind == .foreignAdministrativeDecisionNotJudicial) = false := by
+      cases h : inp.decisionKind <;> rw [h] at hk <;> first | rfl | exact absurd hk (by decide)
+    have hT : evalRequestThreshold .refusedRegistrationM27A_3 inp.decisionKind inp.finalUnderForeignLaw =
+        evalRequestThreshold .notApplicableOrNotApplied inp.decisionKind inp.finalUnderForeignLaw := by
+      simp only [evalRequestThreshold, hne, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
+    unfold evalForeignJudgmentRequest
+    dsimp only
+    rw [hT]
+    rfl
+
+/-- 5490 m. 27/A-3 regresyonu: tescili reddedilen idari karar kesin ret yerine `.undet` uretir. -/
+theorem mohuk_5490_m27_a_3_refused_administrative_decision_disputed (fin : TriBool)
+    (hfin : fin ≠ .no) :
+    evalCivilRegistryM27A3Recourse .foreignAdministrativeDecisionNotJudicial .refusedRegistrationM27A_3 =
+      .disputedM27A3RefusedAdministrativeDecision ∧
+    (evalRequestThreshold .refusedRegistrationM27A_3 .foreignAdministrativeDecisionNotJudicial
+      fin).status = .undet := by
+  cases fin
+  · exact ⟨rfl, by decide⟩
+  · exact absurd rfl hfin
+  · exact ⟨rfl, by decide⟩
 
 /-! ### 10. Grup C: Alt Sistem 2, `m. 54/1-a` Karsiliklilik Hiyerarsisi ve `m. 58/1` c. 2 Tanima Istisnasi -/
 
@@ -2108,7 +2165,7 @@ theorem mohuk_full_case_enforcement_refused_no_reciprocity_still_recognizable
   have hle_ft : lexDateLe f t = true := lexDateLe_trans hle_fd hle_dt
   rcases r with ⟨u, s⟩
   cases k <;> simp [ForeignDecisionKind.isEligibleUnderM50] at hk <;> cases u <;> cases s <;>
-    simp [evalFullForeignJudgmentCase, evalForeignJudgmentRequest, effectiveRequestKind, evalThresholdEligibility,
+    simp [evalFullForeignJudgmentCase, evalForeignJudgmentRequest, effectiveRequestKind, evalRequestThreshold, evalThresholdEligibility,
       evalDecisionKindEligibility, evalForeignFinality, evalM50_1ExecutableOrder,
       evalM54_1_aReciprocity, evalM54_1_bJurisdiction, evalM54_1_bExclusiveJurisdiction,
       evalM54_1_bExorbitantJurisdiction, evalM54_1_cPublicOrder, evalM54_1_chDefenseRights,
@@ -2163,7 +2220,7 @@ theorem mohuk_full_case_enforcement_refused_full_discharge_still_recognizable
   have hle_ft : lexDateLe f t = true := lexDateLe_trans hle_fd hle_dt
   rcases r with ⟨u, s⟩
   cases k <;> simp [ForeignDecisionKind.isEligibleUnderM50] at hk <;> cases u <;> cases s <;>
-    simp [evalFullForeignJudgmentCase, evalForeignJudgmentRequest, effectiveRequestKind, evalThresholdEligibility,
+    simp [evalFullForeignJudgmentCase, evalForeignJudgmentRequest, effectiveRequestKind, evalRequestThreshold, evalThresholdEligibility,
       evalDecisionKindEligibility, evalForeignFinality, evalM50_1ExecutableOrder,
       evalM54_1_aReciprocity, evalM54_1_bJurisdiction, evalM54_1_bExclusiveJurisdiction,
       evalM54_1_bExorbitantJurisdiction, evalM54_1_cPublicOrder, evalM54_1_chDefenseRights,
@@ -2216,7 +2273,7 @@ theorem mohuk_full_case_enforcement_refused_no_executable_order_still_recognizab
   have hle_ft : lexDateLe f t = true := lexDateLe_trans hle_fd hle_dt
   rcases r with ⟨u, s⟩
   cases k <;> simp [ForeignDecisionKind.isEligibleUnderM50] at hk <;> cases u <;> cases s <;>
-    simp [evalFullForeignJudgmentCase, evalForeignJudgmentRequest, effectiveRequestKind, evalThresholdEligibility,
+    simp [evalFullForeignJudgmentCase, evalForeignJudgmentRequest, effectiveRequestKind, evalRequestThreshold, evalThresholdEligibility,
       evalDecisionKindEligibility, evalForeignFinality, evalM50_1ExecutableOrder,
       evalM54_1_aReciprocity, evalM54_1_bJurisdiction, evalM54_1_bExclusiveJurisdiction,
       evalM54_1_bExorbitantJurisdiction, evalM54_1_cPublicOrder, evalM54_1_chDefenseRights,

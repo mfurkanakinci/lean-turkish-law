@@ -106,6 +106,8 @@ def evalVerifiedDeadlineBound (eventDate rawDeadline : SimpleDate)
     (expiredCode outOfCoverageCode : String) : Verdict :=
   if dateLe eventDate (nextBusinessDay rawDeadline) then
     Verdict.mkSat
+  else if dateLe eventDate (latestReadingBusinessDay rawDeadline) then
+    Verdict.mkHalfDayEveUndet
   else if nextBusinessDayCalendarStatus rawDeadline == .verified2020_2035 then
     Verdict.mkViol expiredCode
   else
@@ -946,9 +948,8 @@ private theorem triToOpenTextureVerdict_ne_conf (m v : String) (t : TriBool) :
 private theorem evalVerifiedDeadlineBound_ne_conf (e r : SimpleDate) (c1 c2 : String) :
     (evalVerifiedDeadlineBound e r c1 c2).status ≠ .conf := by
   unfold evalVerifiedDeadlineBound
-  split
-  · simp [Verdict.mkSat]
-  · split <;> simp [Verdict.mkViol, Verdict.mkUndet]
+  repeat' split
+  all_goals simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet, Verdict.mkHalfDayEveUndet]
 
 private theorem evalStandingM277_ne_conf (r : ConveyanceReading) (s : StandingInputM277) :
     (evalStandingM277 r s).status ≠ .conf := by
@@ -1330,7 +1331,9 @@ theorem evalVerifiedDeadlineBound_out_of_coverage_never_viol (ev raw : SimpleDat
     (evalVerifiedDeadlineBound ev raw c1 c2).status = .undet := by
   have hbeq : (nextBusinessDayCalendarStatus raw == .verified2020_2035) = false :=
     beq_false_of_ne hOut
-  simp [evalVerifiedDeadlineBound, hLate, hbeq, Verdict.mkUndet]
+  cases hEve : dateLe ev
+      (latestReadingBusinessDay raw) <;>
+    simp [hEve, Verdict.mkHalfDayEveUndet, Verdict.mkUndet, evalVerifiedDeadlineBound, hLate, hbeq, Verdict.mkUndet]
 
 /-! #### 9.2 Alt Sistem 1: Davaci sifati (`m. 277`) ve 5 yillik hak dusurucu sure (`m. 284`) -/
 
@@ -1451,10 +1454,11 @@ theorem forfeiture_m284_expired_verified_calendar_viol (inp : ForfeitureInputM28
     (hv2 : isValidSimpleDate inp.lawsuitFilingDate = true)
     (hOrd : dateLe inp.dispositionDate inp.lawsuitFilingDate = true)
     (hLate : dateLe inp.lawsuitFilingDate (m284FiveYearDeadline inp.dispositionDate) = false)
+    (hEve : dateLe inp.lawsuitFilingDate (latestReadingBusinessDay (rawFiveYearDeadline inp.dispositionDate)) = false)
     (hCal : nextBusinessDayCalendarStatus (rawFiveYearDeadline inp.dispositionDate) = .verified2020_2035) :
     (evalForfeitureM284 inp).status = .viol := by
   unfold m284FiveYearDeadline at hLate
-  simp [evalForfeitureM284, hv1, hv2, hOrd, evalVerifiedDeadlineBound, hLate, hCal, Verdict.mkViol]
+  simp [evalForfeitureM284, hv1, hv2, hOrd, evalVerifiedDeadlineBound, hLate, hEve, hCal, Verdict.mkViol]
 
 /-- `m. 284` 5 yillik sure asilsa dahi 2020-2035 takvim kapsami disinda sahte `.viol` uretilmez. -/
 theorem forfeiture_m284_expired_out_of_coverage_undet (inp : ForfeitureInputM284)
@@ -2014,10 +2018,11 @@ theorem m280_tracking_exceeds_five_years_verified_viol (inp : IntentToHarmInputM
     (hInit : inp.trackingInitiated = .yes)
     (hDate : inp.trackingInitiationDate = some tDate)
     (hLate : dateLe tDate (m284FiveYearDeadline inp.dispositionDate) = false)
+    (hEve : dateLe tDate (latestReadingBusinessDay (rawFiveYearDeadline inp.dispositionDate)) = false)
     (hCal : nextBusinessDayCalendarStatus (rawFiveYearDeadline inp.dispositionDate) = .verified2020_2035) :
     (evalM280FiveYearTracking inp).status = .viol := by
   unfold m284FiveYearDeadline at hLate
-  simp [evalM280FiveYearTracking, hv1, hv2, hOrd, hInit, hDate, evalVerifiedDeadlineBound, hLate, hCal, Verdict.mkViol]
+  simp [evalM280FiveYearTracking, hv1, hv2, hOrd, hInit, hDate, evalVerifiedDeadlineBound, hLate, hEve, hCal, Verdict.mkViol]
 
 /-- `2004 IIK m. 280/3` (mulga 2. fikra sonrasi): yakin hisim/es karinesi curutulemediginde
     (`m280_3PresumptionRebutted = .no`), malvarligi yetersiz, borclu kasti sabit ve 5 yil icinde
@@ -2524,10 +2529,12 @@ theorem overall_m284_five_year_forfeiture_bars_all_readings (r : ConveyanceReadi
     (hv2 : isValidSimpleDate c.forfeiture.lawsuitFilingDate = true)
     (hOrd : dateLe c.forfeiture.dispositionDate c.forfeiture.lawsuitFilingDate = true)
     (hLate : dateLe c.forfeiture.lawsuitFilingDate (m284FiveYearDeadline c.forfeiture.dispositionDate) = false)
+    (hEve : dateLe c.forfeiture.lawsuitFilingDate
+      (latestReadingBusinessDay (rawFiveYearDeadline c.forfeiture.dispositionDate)) = false)
     (hCal : nextBusinessDayCalendarStatus (rawFiveYearDeadline c.forfeiture.dispositionDate) = .verified2020_2035) :
     (evalFraudulentConveyance r c).overallVerdict.status = .viol := by
   have hfViol : (evalForfeitureM284 c.forfeiture).status = .viol :=
-    forfeiture_m284_expired_verified_calendar_viol c.forfeiture hv1 hv2 hOrd hLate hCal
+    forfeiture_m284_expired_verified_calendar_viol c.forfeiture hv1 hv2 hOrd hLate hEve hCal
   unfold evalFraudulentConveyance
   simp only [hMatch, ite_true, Verdict.andAll, List.foldl]
   apply statusAnd_viol_left _ (evalRestitutionM283_ne_conf c.restitution)
@@ -2679,6 +2686,16 @@ example :
     (evalRestitutionM283 base).status = .viol ∧
     (evalRestitutionM283 { base with proposedCompensation := some 12000000 }).status = .sat ∧
     (evalRestitutionM283 { base with remainingHandValue := none, proposedCompensation := some 12000000 }).status = .undet := by
+  decide
+
+/-! ### Yarim gun arefe penceresi: erken son gunden sonra, arefeyi tatil sayan son gune
+    kadar yapilan islem `.viol` degil `.undet` doner (28 Ekim 2026; 19 Mart 2026). -/
+
+example :
+    (evalVerifiedDeadlineBound ⟨2026, 10, 28⟩ ⟨2026, 10, 28⟩ "exp" "cov").status = .sat ∧
+    (evalVerifiedDeadlineBound ⟨2026, 10, 30⟩ ⟨2026, 10, 28⟩ "exp" "cov").status = .undet ∧
+    (evalVerifiedDeadlineBound ⟨2026, 11, 2⟩ ⟨2026, 10, 28⟩ "exp" "cov").status = .viol ∧
+    (evalVerifiedDeadlineBound ⟨2026, 3, 23⟩ ⟨2026, 3, 19⟩ "exp" "cov").status = .undet := by
   decide
 
 end TrLaw.Reasoning.FraudulentConveyanceDefeasible

@@ -982,6 +982,7 @@ class EffectiveDateShiftMutationTests(unittest.TestCase):
                 "evaluationDate": query_d.isoformat(),
                 "actCompletedBefore7589Cutoff": "yes",
                 "claimBecameDeterminable": "yes",
+                "investigationClosed": "no",
                 "withinJudicialPeriod": "no",
             }
             rc, resp = run_trlaw_json("temporal-diff", q)

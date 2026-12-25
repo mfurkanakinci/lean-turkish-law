@@ -32,6 +32,114 @@ def parseIsoDate (s : String) : Option SimpleDate :=
     | _, _, _ => none
   | _ => none
 
+/-- CLI dava türü: tanınmayan değer hata verir (sessiz varsayılan yoktur). -/
+def parseIyukSuit (kindStr : String) : Option SuitKind :=
+  match kindStr with
+  | "vergi" => some .vergi
+  | "idare" => some .idareDanistay
+  | "ivedi" => some .ivedi
+  | "merkezi" => some .merkeziSinav
+  | _ =>
+    match kindStr.splitOn ":" with
+    | ["diger", n] => n.toNat?.map SuitKind.ozelOtherStatute
+    | [n]          => n.toNat?.map SuitKind.ozel
+    | _            => none
+
+def parseHmkKind (kindStr : String) : Option HmkDeadlineKind :=
+  match kindStr with
+  | "temyiz"  => some .temyizBasvurusu
+  | "cevap"   => some .cevapSuresi
+  | "tedbir"  => some .ihtiyatiTedbirItiraz
+  | "istinaf" => some .istinafBasvurusu
+  | _ =>
+    match kindStr.splitOn ":" with
+    | ["hmk", n] => n.toNat?.map HmkDeadlineKind.hmkKanuniGun
+    | [n]        => n.toNat?.map HmkDeadlineKind.ozelGun
+    | _          => none
+
+/-- CLI iş sınıfı (HMK m. 103/1). -/
+def parseRecessClass (s : String) : Option CaseRecessClass :=
+  match s with
+  | "genel"         => some .notListedInM103
+  | "koruma"        => some .provisionalProtection
+  | "nafaka"        => some .alimonyParentageCustody
+  | "nufus"         => some .civilRegistryCorrection
+  | "isci"          => some .employeeClaim
+  | "defter"        => some .commercialBooksOrSecurities
+  | "iflas"         => some .bankruptcyConcordatRestructuring
+  | "kesif"         => some .recessSiteInspection
+  | "tahkim"        => some .arbitrationCourtWork
+  | "cekismesiz"    => some .nonContentious
+  | "ivedi"         => some .urgentByLawOrCourtOrder
+  | "bilinmiyor"    => some .unknown
+  | _               => none
+
+def cliUsageError (msg : String) : IO Unit := do
+  IO.eprintln msg
+  IO.Process.exit 1
+
+def printCalendarWarnings (cov : CalendarCoverageStatus) (suspension : Bool) : IO Unit := do
+  if cov == .outOfReligiousCalendarRange then
+    IO.println s!"  UYARI         : {cov}. Dini bayramlar teyit edilmedi."
+  if suspension then
+    IO.println "  UYARI         : Süre 7226 geçici m.1 (2020) durma dönemiyle örtüşüyor; durma HESAPLANMADI."
+
+def printIyukDetail (kindStr : String) (suit : SuitKind) (det : IyukDeadlineDetail) : IO Unit := do
+  IO.println s!"İYUK son gün ({kindStr}, {suit.baseDays} gün): {det.finalDate} ({dayOfWeekName det.finalDate})"
+  IO.println s!"  Ham bitiş     : {det.rawEnd} ({dayOfWeekName det.rawEnd})"
+  if det.hitRecess then
+    IO.println s!"  Adli tatil    : İYUK m. 61 & m. 8/3 uzaması → {det.afterRecess} ({dayOfWeekName det.afterRecess})"
+  if det.skippedReasons.isEmpty then
+    IO.println "  Tatil uzaması : Yok (çalışma günü)"
+  else
+    IO.println s!"  Tatil uzaması : {det.skippedReasons.length} gün ileri atıldı (İYUK m. 8/2 + 2429 s. K.):"
+    for (sd, reason) in det.skippedReasons do
+      IO.println s!"    - {sd}: {reason}"
+  if let some d := det.eveAlternative then
+    IO.println s!"  Diğer okuma   : yarım gün arefe de tatil sayılırsa {d} (varsayılan: erken tarih)."
+  if let some d := det.recessAlternative then
+    IO.println s!"  Diğer okuma   : ara verme uzaması okumasına göre {d} (varsayılan: erken tarih)."
+  printCalendarWarnings det.calendarCoverage det.suspensionPeriodNotComputed
+
+def printHmkDetail (kindStr : String) (k : HmkDeadlineKind) (det : HmkDeadlineDetail) : IO Unit := do
+  IO.println s!"HMK son gün ({kindStr}, {hmkBaseDays k} gün): {det.finalDate} ({dayOfWeekName det.finalDate})"
+  IO.println s!"  Ham bitiş     : {det.rawEnd} ({dayOfWeekName det.rawEnd})"
+  if det.hitRecess then
+    IO.println s!"  Adli tatil    : HMK m. 102–104 uzaması → {det.afterRecess} ({dayOfWeekName det.afterRecess})"
+  if det.skippedReasons.isEmpty then
+    IO.println "  Tatil uzaması : Yok (çalışma günü)"
+  else
+    IO.println s!"  Tatil uzaması : {det.skippedReasons.length} gün ileri atıldı (HMK m. 93 + 2429 s. K.):"
+    for (sd, reason) in det.skippedReasons do
+      IO.println s!"    - {sd}: {reason}"
+  if let some d := det.eveAlternative then
+    IO.println s!"  Diğer okuma   : yarım gün arefe de tatil sayılırsa {d} (varsayılan: erken tarih)."
+  if let some d := det.recessAlternative then
+    IO.println s!"  Diğer okuma   : adli tatil okumasına göre (HGK: 8 Eylül) {d} (varsayılan: erken tarih)."
+  printCalendarWarnings det.calendarCoverage det.suspensionPeriodNotComputed
+
+/-- `calc hmk`: iş sınıfı verilmezse m. 104 uygulanan ve uygulanmayan tarihler birlikte yazılır. -/
+def runCalcHmk (dateStr kindStr : String) (classStr : String) : IO Unit := do
+  match parseIsoDate dateStr, parseHmkKind kindStr, parseRecessClass classStr with
+  | none, _, _ => cliUsageError s!"Geçersiz tarih: {dateStr} (YYYY-AA-GG)"
+  | _, none, _ => cliUsageError s!"Tanınmayan süre türü: {kindStr} (istinaf|temyiz|cevap|tedbir|N|hmk:N)"
+  | _, _, none => cliUsageError s!"Tanınmayan iş sınıfı: {classStr} (genel|isci|nafaka|nufus|koruma|defter|iflas|kesif|tahkim|cekismesiz|ivedi|bilinmiyor)"
+  | some d, some k, some cls =>
+    match cls.subjectToM104? with
+    | some true =>
+      IO.println "Varsayım: iş m. 103'te sayılmıyor (m. 104 uygulanır)."
+      printHmkDetail kindStr k (computeHmkDeadlineDetail d k)
+    | some false =>
+      IO.println "Varsayım: iş m. 103 kapsamında (adli tatilde görülür, m. 104 uygulanmaz)."
+      printHmkDetail kindStr k (computeHmkDeadlineDetail d k true)
+    | none =>
+      let ordinary := computeHmkDeadlineDetail d k
+      let exempt := computeHmkDeadlineDetail d k true
+      if ordinary.finalDate == exempt.finalDate then
+        printHmkDetail kindStr k ordinary
+      else
+        IO.println s!"İş sınıfı belirtilmedi. m. 103'teki işte son gün {exempt.finalDate}, diğer işlerde {ordinary.finalDate}. Güvenli tarih: {exempt.finalDate}."
+        printHmkDetail kindStr k exempt
 /-- Kısaltmalı madde kimliklerini (örn. `2942:m.10`, `657:m.36`, `2004:gecici.20`,
     `khk-375:ek.31`) kanonik `ArticleId` anahtarına (`2942:madde:10:`, `t5-657:madde:36:`) çevirir. -/
 def normalizeArticleTarget (idx : FastCorpusIndex) (raw : String) : String :=
@@ -137,8 +245,8 @@ def printSummaryReport : IO Unit := do
   IO.println "--- Çalıştırılabilir Türk Hukuku Motorları (2429 Dini Bayram + Arefe Dahil, Sıfır `sorry`) ---"
   IO.println s!"  [İYUK m.7/8/61] 2025-06-15 tebliğ (60g + adli tatil + Pazar) → {computeIyukDeadline ⟨2025, 6, 15⟩ .idareDanistay}"
   IO.println s!"  [İYUK + 2429]   2026-04-27 vergi (30g → 27 Mayıs Kurban + Pazar) → {computeIyukDeadline ⟨2026, 4, 27⟩ .vergi}"
-  IO.println s!"  [HMK + 2429]    2026-03-05 tebliğ (14g → 19 Mart Ramazan Arefesi) → {computeHmkDeadline ⟨2026, 3, 5⟩ (.ozelGun 14)}"
-  IO.println s!"  [HMK m.345/104] 2026-10-14 tebliğ (14g → 28 Ekim Arefe + 29 Ekim) → {computeHmkDeadline ⟨2026, 10, 14⟩ .istinafBasvurusu}"
+  IO.println s!"  [HMK + 2429]    2026-03-05 tebliğ (14g → 19 Mart Ramazan arefesi, arefe son gün) → {computeHmkDeadline ⟨2026, 3, 5⟩ (.ozelGun 14)}"
+  IO.println s!"  [HMK m.345/104] 2026-10-14 tebliğ (14g → 28 Ekim arefesi) → {computeHmkDeadline ⟨2026, 10, 14⟩ .istinafBasvurusu}"
   IO.println s!"  [4857 m.17/53]  3 yıl kıdem, 52 yaş, yeraltı → ihbar={noticeWeeks 36} hafta, izin={annualLeaveDays 3 52 true} gün"
   IO.println s!"  [1475 m.14]     2 yıl, 80.000 TL brüt, 46.655,43 TL tavan → {computeSeveranceKurus 8000000 4665543 730 .employerWithoutJustCause} kr"
   IO.println s!"  [TCK m.31/62]   12 yıl temel, 16 yaş + m.62 → {computeFinalPenaltyDays (12 * 365) 16 false 2 false true} gün | m.66 ağır. müebbet(13 yaş)={statuteOfLimitationsMonths .aggravatedLife 13} ay"
@@ -193,9 +301,12 @@ def printGoldenVectors : IO Unit := do
       | "vergi"         => SuitKind.vergi
       | _               => SuitKind.ozel days
     let finalDate := match flow with
-      | "m10_sukut"     => computeIyukM10SilentRejectionDeadline d suit
-      | "m11_ust_makam" => computeIyukM11ResumeDeadline d suit elapsed
-      | _               => computeIyukDeadline d suit
+      | "m10_sukut"     => toString (computeIyukM10SilentRejectionDeadline d suit)
+      | "m11_ust_makam" =>
+          match computeIyukM11ResumeDeadline d suit elapsed with
+          | some r => toString r
+          | none   => "none"
+      | _               => toString (computeIyukDeadline d suit)
     s!"    \{\"id\": \"{vid}\", \"startDate\": \"{d}\", \"suit\": \"{suitName}\", \"customDays\": {days}, \"flow\": \"{flow}\", \"elapsed\": {elapsed}, \"expectedFinalDate\": \"{finalDate}\"}"
 
   -- 2. HMK vektörleri
@@ -207,7 +318,9 @@ def printGoldenVectors : IO Unit := do
     ("hmk-tedbir-adli-tatil-ici-2026", ⟨2026, 7, 25⟩, "ihtiyatiTedbirItiraz", 7),
     ("hmk-ozel-23-nisan-2026", ⟨2026, 4, 9⟩, "ozelGun", 14),
     ("hmk-ozel-19-mayis-2026", ⟨2026, 5, 5⟩, "ozelGun", 14),
-    ("hmk-ozel-30-agustos-2026", ⟨2026, 8, 16⟩, "ozelGun", 14)
+    ("hmk-ozel-30-agustos-2026", ⟨2026, 8, 16⟩, "ozelGun", 14),
+    ("hmk-kanuni-gun-adli-tatil-2026", ⟨2026, 7, 13⟩, "hmkKanuniGun", 7),
+    ("hmk-ozel-gun-adli-tatil-2026", ⟨2026, 7, 13⟩, "ozelGun", 7)
   ]
   let hmkJson := hmkCases.map fun (vid, d, kindName, days) =>
     let k := match kindName with
@@ -215,6 +328,7 @@ def printGoldenVectors : IO Unit := do
       | "temyizBasvurusu"     => HmkDeadlineKind.temyizBasvurusu
       | "cevapSuresi"         => HmkDeadlineKind.cevapSuresi
       | "ihtiyatiTedbirItiraz" => HmkDeadlineKind.ihtiyatiTedbirItiraz
+      | "hmkKanuniGun"        => HmkDeadlineKind.hmkKanuniGun days
       | _                     => HmkDeadlineKind.ozelGun days
     let finalDate := computeHmkDeadline d k
     s!"    \{\"id\": \"{vid}\", \"startDate\": \"{d}\", \"kind\": \"{kindName}\", \"customDays\": {days}, \"expectedFinalDate\": \"{finalDate}\"}"
@@ -224,6 +338,7 @@ def printGoldenVectors : IO Unit := do
     ("is-3ay-25yas-yerustu", 3, 25, false, 3000000, 4665543, 90, .employerWithoutJustCause),
     ("is-10ay-18yas-yerustu", 10, 18, false, 3500000, 4665543, 300, .employerWithoutJustCause),
     ("is-18ay-30yas-yerustu", 18, 30, false, 4000000, 4665543, 548, .employerWithoutJustCause),
+    ("is-19ay-30yas-yerustu", 19, 30, false, 4000000, 4665543, 578, .employerWithoutJustCause),
     ("is-36ay-52yas-yeralti", 36, 52, true, 8000000, 4665543, 730, .employerWithoutJustCause),
     ("is-72ay-35yas-yerustu", 72, 35, false, 4500000, 4665543, 2190, .employeeJustCauseM24),
     ("is-180ay-45yas-yeralti", 180, 45, true, 9000000, 4665543, 5475, .retirement),
@@ -596,7 +711,9 @@ def printGoldenVectors : IO Unit := do
     | .needs2002ServiceData     => "needs2002ServiceData"
     | .needs1999ServiceData     => "needs1999ServiceData"
     | .needsTaxDeductionRight   => "needsTaxDeductionRight"
+    | .needsLast7YearsData      => "needsLast7YearsData"
     | .requires4cAtClaim        => "requires4cAtClaim"
+    | .claimBeforeCommencement  => "claimBeforeCommencement"
     | .contradictoryFulfillment => "contradictoryFulfillment"
   let optNatJson : Option Nat → String
     | none   => "null"
@@ -628,8 +745,8 @@ def printGoldenVectors : IO Unit := do
     ("emk-gecici7-7-4c-borclanma-engeli", { gender := .male, birthDate := ⟨1985, 1, 1⟩, firstInsuranceDate := ⟨2008, 10, 15⟩, firstEntryStatus := .s4c, paidOn15th := true, preStartBorrowDays := 360, last7y4a := 2520, total4c := 9000, lastStatus := .s4c }),
     ("emk-5434-2001-borclanma-eyt-yok", { gender := .male, birthDate := ⟨1975, 1, 1⟩, firstInsuranceDate := ⟨2001, 1, 22⟩, firstEntryStatus := .s4c, preStartBorrowDays := 540, last7y4c := 2520, total4c := 9000, lastStatus := .s4c, premiumFulfillmentDate := ⟨2026, 12, 10⟩, claimDate := ⟨2026, 12, 10⟩ }),
     ("emk-5434-2008-10-14-borclanma-geri-cekmez", { gender := .male, birthDate := ⟨1980, 1, 1⟩, firstInsuranceDate := ⟨2008, 10, 14⟩, firstEntryStatus := .s4c, paidOn15th := true, preStartBorrowDays := 360, last7y4c := 2520, total4c := 9000, lastStatus := .s4c, premiumFulfillmentDate := ⟨2035, 1, 1⟩, claimDate := ⟨2045, 1, 1⟩ }),
-    ("emk-5434-2008-06-01-kismi-61yas", { gender := .male, birthDate := ⟨1975, 1, 1⟩, firstInsuranceDate := ⟨2008, 6, 1⟩, firstEntryStatus := .s4c, path := .partialAge, last7y4c := 2520, total4c := 5400, lastStatus := .s4c, premiumFulfillmentDate := ⟨2025, 1, 1⟩, claimDate := ⟨2036, 1, 1⟩ }),
-    ("emk-5434-2008-06-01-tam-2037-60yas", { gender := .male, birthDate := ⟨1977, 1, 1⟩, firstInsuranceDate := ⟨2008, 6, 1⟩, firstEntryStatus := .s4c, path := .full, last7y4c := 2520, total4c := 9000, lastStatus := .s4c, premiumFulfillmentDate := ⟨2037, 1, 1⟩, claimDate := ⟨2037, 1, 1⟩ }),
+    ("emk-5434-2008-06-01-kismi-63yas", { gender := .male, birthDate := ⟨1975, 1, 1⟩, firstInsuranceDate := ⟨2008, 6, 1⟩, firstEntryStatus := .s4c, path := .partialAge, last7y4c := 2520, total4c := 5400, lastStatus := .s4c, premiumFulfillmentDate := ⟨2025, 1, 1⟩, claimDate := ⟨2036, 1, 1⟩ }),
+    ("emk-5434-2008-06-01-tam-2037-61yas", { gender := .male, birthDate := ⟨1977, 1, 1⟩, firstInsuranceDate := ⟨2008, 6, 1⟩, firstEntryStatus := .s4c, path := .full, last7y4c := 2520, total4c := 9000, lastStatus := .s4c, premiumFulfillmentDate := ⟨2037, 1, 1⟩, claimDate := ⟨2037, 1, 1⟩ }),
     ("emk-18yas-oncesi-post1981", { gender := .female, birthDate := ⟨1985, 6, 1⟩, firstInsuranceDate := ⟨1999, 9, 1⟩, last7y4a := 2520, total4a := 6000, lastStatus := .s4a, premiumFulfillmentDate := ⟨2023, 5, 1⟩, claimDate := ⟨2023, 5, 1⟩ }),
     ("emk-18yas-4a-kazai-rust-etkisiz", { gender := .male, birthDate := ⟨1980, 1, 1⟩, firstInsuranceDate := ⟨1997, 1, 1⟩, firstEntryStatus := .s4a, emancipatedMinorStart := true, last7y4a := 2520, total4a := 6000, lastStatus := .s4a }),
     ("emk-2008-04-30-cakisma", { gender := .male, birthDate := ⟨1965, 1, 1⟩, firstInsuranceDate := ⟨2008, 4, 30⟩, path := .partialAge, last7y4a := 2520, total4a := 4600, lastStatus := .s4a, premiumFulfillmentDate := ⟨2033, 6, 1⟩, claimDate := ⟨2034, 1, 1⟩ }),
@@ -640,8 +757,8 @@ def printGoldenVectors : IO Unit := do
     ("emk-m28-2035-vs-2036-sinir", { gender := .male, birthDate := ⟨1988, 1, 1⟩, firstInsuranceDate := ⟨2008, 5, 1⟩, total4a := 7200, lastStatus := .s4a, premiumFulfillmentDate := ⟨2036, 1, 1⟩, claimDate := ⟨2049, 1, 1⟩ }),
     ("emk-m53-6-post2008oct1-cogunluk", { gender := .female, birthDate := ⟨1985, 1, 1⟩, firstInsuranceDate := ⟨2009, 1, 1⟩, last7y4b := 2000, last7y4a := 520, total4a := 5000, total4b := 2200, lastStatus := .s4b, premiumFulfillmentDate := ⟨2035, 1, 1⟩, claimDate := ⟨2045, 1, 1⟩ }),
     ("emk-m28-8-agir-engelli-sgk360", { gender := .female, birthDate := ⟨1968, 1, 1⟩, firstInsuranceDate := ⟨2001, 1, 1⟩, last7y4a := 2520, total4a := 6640, lastStatus := .s4a, hasSeverelyDisabledChild := true, post2008CareDays := 1440, premiumFulfillmentDate := ⟨2025, 1, 1⟩, claimDate := ⟨2025, 1, 1⟩ }),
-    ("emk-m28-5-engel-4a-pre7538", { gender := .male, birthDate := ⟨1980, 1, 1⟩, firstInsuranceDate := ⟨2004, 1, 1⟩, path := .disability40to49, last7y4a := 2520, total4a := 4100, lastStatus := .s4a, premiumFulfillmentDate := ⟨2025, 1, 14⟩, claimDate := ⟨2025, 1, 14⟩ }),
-    ("emk-m28-5-engel-4a-pre7538-aug6", { gender := .male, birthDate := ⟨1976, 1, 1⟩, firstInsuranceDate := ⟨1994, 8, 6⟩, path := .disability40to49, last7y4a := 2520, total4a := 3760, lastStatus := .s4a, premiumFulfillmentDate := ⟨2025, 1, 14⟩, claimDate := ⟨2025, 1, 14⟩ }),
+    ("emk-m28-5-engel-4a-pre7538", { gender := .male, birthDate := ⟨1980, 1, 1⟩, firstInsuranceDate := ⟨2004, 1, 1⟩, hasTaxDeductionRight := true, path := .disability40to49, last7y4a := 2520, total4a := 4100, lastStatus := .s4a, premiumFulfillmentDate := ⟨2025, 1, 14⟩, claimDate := ⟨2025, 1, 14⟩ }),
+    ("emk-m28-5-engel-4a-pre7538-aug6", { gender := .male, birthDate := ⟨1976, 1, 1⟩, firstInsuranceDate := ⟨1994, 8, 6⟩, hasTaxDeductionRight := true, path := .disability40to49, last7y4a := 2520, total4a := 3760, lastStatus := .s4a, premiumFulfillmentDate := ⟨2025, 1, 14⟩, claimDate := ⟨2025, 1, 14⟩ }),
     ("emk-m28-5-engel-4a-pre7538-vergi-yok", { gender := .male, birthDate := ⟨1976, 1, 1⟩, firstInsuranceDate := ⟨1994, 8, 6⟩, hasTaxDeductionRight := false, path := .disability40to49, last7y4a := 2520, total4a := 3760, lastStatus := .s4a, premiumFulfillmentDate := ⟨2025, 1, 14⟩, claimDate := ⟨2025, 1, 14⟩ }),
     ("emk-m28-5-engel-celiski-oncelik", { gender := .male, birthDate := ⟨1976, 1, 1⟩, firstInsuranceDate := ⟨1994, 8, 6⟩, hasTaxDeductionRight := false, path := .disability40to49, last7y4a := 2520, total4a := 3760, lastStatus := .s4a, premiumFulfillmentDate := ⟨2025, 1, 15⟩, claimDate := ⟨2025, 1, 14⟩ }),
     ("emk-m28-5-engel-4a-post7538", { gender := .male, birthDate := ⟨1980, 1, 1⟩, firstInsuranceDate := ⟨2004, 1, 1⟩, path := .disability40to49, last7y4a := 2520, total4a := 4100, lastStatus := .s4a, premiumFulfillmentDate := ⟨2025, 1, 15⟩, claimDate := ⟨2025, 1, 15⟩ }),
@@ -654,7 +771,7 @@ def printGoldenVectors : IO Unit := do
   ]
   let emeklilikJson := emeklilikCases.map fun (vid, inp) =>
     let r := TrLaw.Codes.Emeklilik5510.computeRetirement inp
-    s!"    \{\"id\": \"{vid}\", \"gender\": \"{e5510GenderStr inp.gender}\", \"birthDate\": \"{inp.birthDate}\", \"firstInsuranceDate\": \"{inp.firstInsuranceDate}\", \"firstEntryStatus\": \"{e5510StatusStr inp.firstEntryStatus}\", \"paidOn15th\": {inp.paidOn15th}, \"emancipatedMinorStart\": {inp.emancipatedMinorStart}, \"hasPre2008Law5434Status\": {inp.hasPre2008Law5434Status}, \"disabilityBeforeWork\": {inp.disabilityBeforeWork}, \"hasTaxDeductionRight\": {inp.hasTaxDeductionRight}, \"preStartBorrowDays\": {inp.preStartBorrowDays}, \"path\": \"{e5510PathStr inp.path}\", \"last7y4a\": {inp.last7y4a}, \"last7y4b\": {inp.last7y4b}, \"last7y4c\": {inp.last7y4c}, \"total4a\": {inp.total4a}, \"total4b\": {inp.total4b}, \"total4c\": {inp.total4c}, \"lastStatus\": \"{e5510StatusStr inp.lastStatus}\", \"secondLastStatus\": \"{e5510StatusStr inp.secondLastStatus}\", \"premiumFulfillmentDate\": \"{inp.premiumFulfillmentDate}\", \"claimDate\": \"{inp.claimDate}\", \"serviceDaysAt2002Ref\": {optNatJson inp.serviceDaysAt2002Ref}, \"serviceDaysAt1999Ref\": {optNatJson inp.serviceDaysAt1999Ref}, \"hasSeverelyDisabledChild\": {inp.hasSeverelyDisabledChild}, \"post2008CareDays\": {inp.post2008CareDays}, \"expectedOutcomeKind\": \"{e5510OutcomeStr r.outcomeKind}\", \"expectedEffectiveStart\": \"{r.effectiveStartDate}\", \"expectedPeriodStart\": \"{r.insurancePeriodStartDate}\", \"expectedCohort\": \"{e5510CohortStr r.cohort}\", \"expectedStatusRule\": \"{e5510RuleStr r.statusRule}\", \"expectedStatus\": \"{e5510StatusStr r.determinedStatus}\", \"expectedEytApplies\": {r.eytApplies}, \"expectedApril30Overlap\": {r.april30TextOverlapFlag}, \"expectedGecici7_7Blocked\": {r.gecici7_7BlockedBorrow}, \"expectedLaw5434BorrowNoBackshift\": {r.law5434BorrowNoBackshift}, \"expectedPre7538Applied\": {r.pre7538TaxRegimeApplied}, \"expectedRequiredPremium\": {r.requiredPremiumDays}, \"expectedRequiredYears\": {r.requiredInsuranceYears}, \"expectedStatutoryAge\": {optNatJson r.statutoryAgeYears}, \"expectedCareBonusDays\": {r.careChildBonusDays}, \"expectedEffectiveTotalDays\": {r.effectiveTotalPremiumDays}, \"expectedEligibleNow\": {r.eligibleNow}, \"expectedEarliestAgeDate\": {optDateJson r.earliestAgeDate}, \"expectedEarliestPeriodDate\": {optDateJson r.earliestPeriodDate}}"
+    s!"    \{\"id\": \"{vid}\", \"gender\": \"{e5510GenderStr inp.gender}\", \"birthDate\": \"{inp.birthDate}\", \"firstInsuranceDate\": \"{inp.firstInsuranceDate}\", \"firstEntryStatus\": \"{e5510StatusStr inp.firstEntryStatus}\", \"paidOn15th\": {inp.paidOn15th}, \"emancipatedMinorStart\": {inp.emancipatedMinorStart}, \"hasPre2008Law5434Status\": {inp.hasPre2008Law5434Status}, \"disabilityBeforeWork\": {inp.disabilityBeforeWork}, \"hasTaxDeductionRight\": {inp.hasTaxDeductionRight}, \"preStartBorrowDays\": {inp.preStartBorrowDays}, \"path\": \"{e5510PathStr inp.path}\", \"last7y4a\": {inp.last7y4a}, \"last7y4b\": {inp.last7y4b}, \"last7y4c\": {inp.last7y4c}, \"total4a\": {inp.total4a}, \"total4b\": {inp.total4b}, \"total4c\": {inp.total4c}, \"lastStatus\": \"{e5510StatusStr inp.lastStatus}\", \"secondLastStatus\": \"{e5510StatusStr inp.secondLastStatus}\", \"premiumFulfillmentDate\": \"{inp.premiumFulfillmentDate}\", \"claimDate\": \"{inp.claimDate}\", \"serviceDaysAt2002Ref\": {optNatJson inp.serviceDaysAt2002Ref}, \"serviceDaysAt1999Ref\": {optNatJson inp.serviceDaysAt1999Ref}, \"hasSeverelyDisabledChild\": {inp.hasSeverelyDisabledChild}, \"post2008CareDays\": {inp.post2008CareDays}, \"expectedOutcomeKind\": \"{e5510OutcomeStr r.outcomeKind}\", \"expectedEffectiveStart\": \"{r.effectiveStartDate}\", \"expectedPeriodStart\": \"{r.insurancePeriodStartDate}\", \"expectedCohort\": \"{e5510CohortStr r.cohort}\", \"expectedStatusRule\": \"{e5510RuleStr r.statusRule}\", \"expectedStatus\": \"{e5510StatusStr r.determinedStatus}\", \"expectedEytApplies\": {r.eytApplies}, \"expectedApril30Overlap\": {r.april30TextOverlapFlag}, \"expectedGecici7_7Blocked\": {r.gecici7_7BlockedBorrow}, \"expectedLaw5434BorrowNoBackshift\": {r.law5434BorrowNoBackshift}, \"expectedPre7538Applied\": {r.pre7538TaxRegimeApplied}, \"expectedRequiredPremium\": {r.requiredPremiumDays}, \"expectedRequiredYears\": {r.requiredInsuranceYears}, \"expectedStatutoryAge\": {optNatJson r.statutoryAgeYears}, \"expectedCareBonusDays\": {r.careChildBonusDays}, \"expectedEffectiveTotalDays\": {r.effectiveTotalPremiumDays}, \"expectedEligibleNow\": {r.eligibleNow}, \"expectedEarliestAgeDate\": {optDateJson r.earliestAgeDate}, \"expectedEarliestPeriodDate\": {optDateJson r.earliestPeriodDate}, \"expectedEmancipationReading\": {r.emancipationExceptionReadingApplied}, \"expectedEytBoundaryDay\": {r.eytBoundaryDayFlag}, \"expectedPartialAlternativeAge\": {optNatJson r.partialAgeAlternativeReadingYears}, \"expectedGecici4StatusReading\": {r.gecici4StatusReadingFlag}, \"expectedFullAgeLastRowReading\": {r.fullAgeLastRowReadingFlag}}"
 
   -- 13. 4721 TMK Kök Bazlı Miras, Red, Halefiyet ve Tenkis (m.495-579, 611-613)
   let heirStStr : TrLaw.Codes.MirasTenkis4721.HeirStatus → String
@@ -691,74 +808,96 @@ def printGoldenVectors : IO Unit := do
     | .spouseTakesAllM613        => "spouseTakesAllM613"
     | .insolvencyLiquidationM612 => "insolvencyLiquidationM612"
     | .stateM501                 => "stateM501"
+    | .deathDateNotCovered       => "deathDateNotCovered"
+  let heirRefJson : Option TrLaw.Codes.MirasTenkis4721.HeirRef → String
+    | none            => "null"
+    | some .spouse    => "\"spouse\""
+    | some (.child i) => s!"\"child:{i}\""
+    | some .mother    => "\"mother\""
+    | some .father    => "\"father\""
   let childJson (c : TrLaw.Codes.MirasTenkis4721.ChildRoot) : String :=
     s!"\{\"status\": \"{heirStStr c.status}\", \"isAdopted\": {c.isAdopted}, \"activeDescendantCount\": {c.activeDescendantCount}, \"allDescendantsRenounced\": {c.allDescendantsRenounced}, \"contractPreservesDescendants\": {c.contractPreservesDescendants}}"
   let parentJson (p : TrLaw.Codes.MirasTenkis4721.ParentRoot) : String :=
-    s!"\{\"status\": \"{heirStStr p.status}\", \"activeSiblingCount\": {p.activeSiblingCount}, \"allSiblingsRenounced\": {p.allSiblingsRenounced}, \"contractPreservesDescendants\": {p.contractPreservesDescendants}}"
+    s!"\{\"status\": \"{heirStStr p.status}\", \"activeSiblingCount\": {p.activeSiblingCount}, \"allSiblingsRenounced\": {p.allSiblingsRenounced}, \"contractPreservesDescendants\": {p.contractPreservesDescendants}, \"siblingBranchesThroughNephews\": {p.siblingBranchesThroughNephews}}"
   let dispJson (d : TrLaw.Codes.MirasTenkis4721.DispositionItem) : String :=
-    s!"\{\"id\": {d.id}, \"kind\": \"{dispKindStr d.kind}\", \"amount\": {d.amount}, \"dateKey\": {d.dateKey}}"
+    s!"\{\"id\": {d.id}, \"kind\": \"{dispKindStr d.kind}\", \"amount\": {d.amount}, \"dateKey\": {d.dateKey}, \"beneficiary\": {heirRefJson d.beneficiary}}"
   let entryJson (e : TrLaw.Codes.MirasTenkis4721.AbatementEntry) : String :=
     s!"\{\"id\": {e.id}, \"kind\": \"{dispKindStr e.kind}\", \"original\": {e.original}, \"dateKey\": {e.dateKey}, \"abatedM519\": {e.abatedM519}, \"abatedM560\": {e.abatedM560}, \"abated\": {e.abated}, \"remaining\": {e.remaining}}"
 
   let mirasTenkisCases : List (String × TrLaw.Codes.MirasTenkis4721.TenkisInput) := [
     ("mt-m613-altsoy-tam-red-torunlu", {
       tree := { spouse := .alive, firstZumre := [{ status := .renounced, activeDescendantCount := 1 }], secondMother := { status := .alive } },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 800000, debtsAndExpenses := 0
     }),
     ("mt-m613-once-olen-ve-reddeden", {
       tree := { spouse := .alive, firstZumre := [{ status := .predeceased }, { status := .renounced }], secondMother := { status := .alive } },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 800000, debtsAndExpenses := 0
     }),
     ("mt-m613-ivazli-feragat-ve-reddeden", {
       tree := { spouse := .alive, firstZumre := [{ status := .waivedForValue }, { status := .renounced }], secondMother := { status := .alive } },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 800000, debtsAndExpenses := 0
     }),
     ("mt-m528-ivazli-feragat-2zumre", {
       tree := { spouse := .alive, firstZumre := [{ status := .waivedForValue, activeDescendantCount := 2 }], secondMother := { status := .alive } },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 800000, debtsAndExpenses := 0
     }),
     ("mt-m528-ivazli-feragat-sozlesme-sakli", {
       tree := { spouse := .none, firstZumre := [{ status := .waivedForValue, activeDescendantCount := 1, contractPreservesDescendants := true }], secondMother := { status := .alive } },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 800000, debtsAndExpenses := 0
     }),
     ("mt-m528-ivazsiz-feragat-altsoy", {
       tree := { spouse := .alive, firstZumre := [{ status := .waivedGratuitous, activeDescendantCount := 2 }], secondMother := { status := .alive } },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 800000, debtsAndExpenses := 0
     }),
     ("mt-m511-iskat-ve-evlatlik", {
       tree := { spouse := .alive, firstZumre := [{ status := .disinherited, activeDescendantCount := 2 }, { status := .alive, isAdopted := true }] },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 800000, debtsAndExpenses := 0
     }),
     ("mt-m579-yoksunluk-halefiyet", {
       tree := { spouse := .none, firstZumre := [{ status := .unworthy, activeDescendantCount := 1 }, { status := .alive }] },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 1000000, debtsAndExpenses := 200000
     }),
     ("mt-m612-es-ve-cocuk-red-torunlu", {
       tree := { spouse := .renounced, firstZumre := [{ status := .renounced, activeDescendantCount := 1 }], secondMother := { status := .alive } },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 400000, debtsAndExpenses := 100000
     }),
     ("mt-m612-2zumre-ebeveyn-red-kardesli", {
       tree := { spouse := .none, secondMother := { status := .renounced, activeSiblingCount := 1 }, secondFather := { status := .renounced, activeSiblingCount := 1 } },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 400000, debtsAndExpenses := 100000
     }),
     ("mt-m612-3zumre-buyukanne-red", {
       tree := { spouse := .none, thirdMatGrandmother := .renounced },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 400000, debtsAndExpenses := 0
     }),
     ("mt-m499-3-es-ve-yalniz-kuzen", {
       tree := { spouse := .alive, thirdMatGrandmother := .cousinsOnly 3 },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 800000, debtsAndExpenses := 0
     }),
     ("mt-m497-essiz-yalniz-kuzen", {
       tree := { spouse := .none, thirdMatGrandmother := .cousinsOnly 2, thirdPatGrandfather := .alive },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 800000, debtsAndExpenses := 0
     }),
     ("mt-m499-3-es-ve-amca", {
       tree := { spouse := .alive, thirdPatGrandmother := .childrenAlive 1 },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 1600000, debtsAndExpenses := 0
     }),
     ("mt-m570-dort-kademe-tenkis", {
       tree := { spouse := .alive, firstZumre := [{ status := .alive }, { status := .alive }] },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 500000, debtsAndExpenses := 0,
       dispositions := [
         { id := 1, kind := .willPrivate, amount := 100000, dateKey := 0 },
@@ -771,6 +910,7 @@ def printGoldenVectors : IO Unit := do
     }),
     ("mt-m570-kamu-kademesine-gecis", {
       tree := { spouse := .alive, firstZumre := [{ status := .alive }, { status := .alive }] },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 500000, debtsAndExpenses := 0,
       dispositions := [
         { id := 1, kind := .willPrivate, amount := 200000, dateKey := 0 },
@@ -781,16 +921,19 @@ def printGoldenVectors : IO Unit := do
     }),
     ("mt-m505-sakli-pay-yok-vasiyet-fazlasi", {
       tree := { spouse := .none, secondMother := { status := .predeceased, activeSiblingCount := 1 } },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 100, debtsAndExpenses := 0,
       dispositions := [{ id := 1, kind := .willPrivate, amount := 150, dateKey := 0 }]
     }),
     ("mt-m507-borc-fazlasi-bagis-mahsubu", {
       tree := { spouse := .none, firstZumre := [{ status := .alive }] },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 100, debtsAndExpenses := 150,
       dispositions := [{ id := 1, kind := .giftPrivate, amount := 100, dateKey := 20260101 }]
     }),
     ("mt-m563-buyuk-tutar-bigint-kesinlik", {
       tree := { spouse := .none, firstZumre := [{ status := .alive }] },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 200000002, debtsAndExpenses := 0,
       dispositions := [
         { id := 1, kind := .willPrivate, amount := 100000000, dateKey := 0 },
@@ -799,6 +942,7 @@ def printGoldenVectors : IO Unit := do
     }),
     ("mt-m570-ayni-tarih-orantili", {
       tree := { spouse := .alive, secondMother := { status := .alive }, secondFather := { status := .predeceased, activeSiblingCount := 2 } },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 900000, debtsAndExpenses := 100000,
       dispositions := [
         { id := 1, kind := .giftPrivate, amount := 300000, dateKey := 20250501 },
@@ -807,23 +951,28 @@ def printGoldenVectors : IO Unit := do
     }),
     ("mt-m612-es-red-ve-kuzenler", {
       tree := { spouse := .renounced, thirdMatGrandmother := .cousinsOnly 2 },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 400000, debtsAndExpenses := 0
     }),
     ("mt-m611-3zumre-kismi-red-dayi", {
       tree := { spouse := .none, thirdMatGrandmother := .renounced 1 0, thirdPatGrandmother := .alive },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 800000, debtsAndExpenses := 0
     }),
     ("mt-m611-3zumre-kismi-red-kuzen", {
       tree := { spouse := .none, thirdMatGrandmother := .renounced 0 1, thirdPatGrandmother := .alive },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 800000, debtsAndExpenses := 0
     }),
     ("mt-m519-vs-m560-saf-sakli-pay-acigi", {
       tree := { spouse := .none, firstZumre := [{ status := .alive }] },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 100, debtsAndExpenses := 0,
       dispositions := [{ id := 1, kind := .willPrivate, amount := 200, dateKey := 0 }]
     }),
     ("mt-m519-vs-m560-vasiyet-bagis-ayrimi", {
       tree := { spouse := .none, firstZumre := [{ status := .alive }] },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 100, debtsAndExpenses := 0,
       dispositions := [
         { id := 1, kind := .giftPrivate, amount := 400, dateKey := 20250601 },
@@ -836,15 +985,18 @@ def printGoldenVectors : IO Unit := do
         secondMother := { status := .waivedForValue, activeSiblingCount := 1, contractPreservesDescendants := true },
         secondFather := { status := .waivedForValue, activeSiblingCount := 1, contractPreservesDescendants := true }
       },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 800000, debtsAndExpenses := 0
     }),
     ("mt-max-safe-integer-bigint-overflow", {
       tree := { spouse := .none, firstZumre := [{ status := .alive }] },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 9007199254740991, debtsAndExpenses := 9007199254740991,
       dispositions := [{ id := 1, kind := .giftPrivate, amount := 4, dateKey := 20260101 }]
     }),
     ("mt-max-safe-integer-base-9007199254740995", {
       tree := { spouse := .none, firstZumre := [{ status := .alive }] },
+      deathDate := ⟨2024, 1, 1⟩,
       grossAssets := 9007199254740991, debtsAndExpenses := 0,
       dispositions := [{ id := 1, kind := .giftPrivate, amount := 4, dateKey := 20260101 }]
     })
@@ -854,7 +1006,7 @@ def printGoldenVectors : IO Unit := do
     let chArr := String.intercalate ", " (inp.tree.firstZumre.map childJson)
     let dpArr := String.intercalate ", " (inp.dispositions.map dispJson)
     let enArr := String.intercalate ", " (r.entries.map entryJson)
-    s!"    \{\"id\": \"{vid}\", \"spouse\": \"{spStStr inp.tree.spouse}\", \"firstZumre\": [{chArr}], \"secondMother\": {parentJson inp.tree.secondMother}, \"secondFather\": {parentJson inp.tree.secondFather}, \"thirdMatGm\": {gpJson inp.tree.thirdMatGrandmother}, \"thirdMatGf\": {gpJson inp.tree.thirdMatGrandfather}, \"thirdPatGm\": {gpJson inp.tree.thirdPatGrandmother}, \"thirdPatGf\": {gpJson inp.tree.thirdPatGrandfather}, \"grossAssets\": {inp.grossAssets}, \"debtsAndExpenses\": {inp.debtsAndExpenses}, \"dispositions\": [{dpArr}], \"expectedOutcome\": \"{succKindStr r.shares.outcomeKind}\", \"expectedSpouseLegal\": \"{r.shares.spouseLegal}\", \"expectedSpouseReserved\": \"{r.shares.spouseReserved}\", \"expectedFirstLegal\": \"{r.shares.firstZumreTotalLegal}\", \"expectedFirstReserved\": \"{r.shares.firstZumreTotalRes}\", \"expectedMotherLegal\": \"{r.shares.secondMotherLegal}\", \"expectedMotherReserved\": \"{r.shares.secondMotherReserved}\", \"expectedFatherLegal\": \"{r.shares.secondFatherLegal}\", \"expectedFatherReserved\": \"{r.shares.secondFatherReserved}\", \"expectedThirdLegal\": \"{r.shares.thirdTotalLegal}\", \"expectedThirdMatGm\": \"{r.shares.thirdMatGmLegal}\", \"expectedThirdMatGf\": \"{r.shares.thirdMatGfLegal}\", \"expectedThirdPatGm\": \"{r.shares.thirdPatGmLegal}\", \"expectedThirdPatGf\": \"{r.shares.thirdPatGfLegal}\", \"expectedStateLegal\": \"{r.shares.stateLegal}\", \"expectedTotalReserved\": \"{r.shares.totalReserved}\", \"expectedDisposable\": \"{r.shares.disposablePortion}\", \"expectedBaseEstateStr\": \"{r.calculationBaseEstate}\", \"expectedReservedAmtStr\": \"{r.totalReservedAmount}\", \"expectedDisposableAmtStr\": \"{r.disposableAmount}\", \"expectedUnfundedWillExcess\": {r.unfundedWillExcess}, \"expectedPureReservedDeficit\": {r.pureReservedDeficit}, \"expectedDeficit\": {r.violationDeficit}, \"expectedTotalAbatedM519\": {r.totalAbatedM519}, \"expectedTotalAbated\": {r.totalAbated}, \"expectedTotalReduction\": {r.totalReduction}, \"expectedAbatedPrivWills\": {r.abatedFromPrivateWills}, \"expectedAbatedPrivGifts\": {r.abatedFromPrivateGifts}, \"expectedAbatedPubWills\": {r.abatedFromPublicWills}, \"expectedAbatedPubGifts\": {r.abatedFromPublicGifts}, \"expectedEntries\": [{enArr}]}"
+    s!"    \{\"id\": \"{vid}\", \"spouse\": \"{spStStr inp.tree.spouse}\", \"firstZumre\": [{chArr}], \"secondMother\": {parentJson inp.tree.secondMother}, \"secondFather\": {parentJson inp.tree.secondFather}, \"thirdMatGm\": {gpJson inp.tree.thirdMatGrandmother}, \"thirdMatGf\": {gpJson inp.tree.thirdMatGrandfather}, \"thirdPatGm\": {gpJson inp.tree.thirdPatGrandmother}, \"thirdPatGf\": {gpJson inp.tree.thirdPatGrandfather}, \"deathDate\": \"{inp.deathDate}\", \"grossAssets\": {inp.grossAssets}, \"debtsAndExpenses\": {inp.debtsAndExpenses}, \"dispositions\": [{dpArr}], \"expectedOutcome\": \"{succKindStr r.shares.outcomeKind}\", \"expectedSpouseLegal\": \"{r.shares.spouseLegal}\", \"expectedSpouseReserved\": \"{r.shares.spouseReserved}\", \"expectedFirstLegal\": \"{r.shares.firstZumreTotalLegal}\", \"expectedFirstReserved\": \"{r.shares.firstZumreTotalRes}\", \"expectedMotherLegal\": \"{r.shares.secondMotherLegal}\", \"expectedMotherReserved\": \"{r.shares.secondMotherReserved}\", \"expectedFatherLegal\": \"{r.shares.secondFatherLegal}\", \"expectedFatherReserved\": \"{r.shares.secondFatherReserved}\", \"expectedThirdLegal\": \"{r.shares.thirdTotalLegal}\", \"expectedThirdMatGm\": \"{r.shares.thirdMatGmLegal}\", \"expectedThirdMatGf\": \"{r.shares.thirdMatGfLegal}\", \"expectedThirdPatGm\": \"{r.shares.thirdPatGmLegal}\", \"expectedThirdPatGf\": \"{r.shares.thirdPatGfLegal}\", \"expectedStateLegal\": \"{r.shares.stateLegal}\", \"expectedTotalReserved\": \"{r.shares.totalReserved}\", \"expectedDisposable\": \"{r.shares.disposablePortion}\", \"expectedBaseEstateStr\": \"{r.calculationBaseEstate}\", \"expectedReservedAmtStr\": \"{r.totalReservedAmount}\", \"expectedDisposableAmtStr\": \"{r.disposableAmount}\", \"expectedUnfundedWillExcess\": {r.unfundedWillExcess}, \"expectedPureReservedDeficit\": {r.pureReservedDeficit}, \"expectedDeficit\": {r.violationDeficit}, \"expectedTotalAbatedM519\": {r.totalAbatedM519}, \"expectedTotalAbated\": {r.totalAbated}, \"expectedTotalReduction\": {r.totalReduction}, \"expectedAbatedPrivWills\": {r.abatedFromPrivateWills}, \"expectedAbatedPrivGifts\": {r.abatedFromPrivateGifts}, \"expectedAbatedPubWills\": {r.abatedFromPublicWills}, \"expectedAbatedPubGifts\": {r.abatedFromPublicGifts}, \"expectedAbatablePrivWillsStr\": \"{r.abatablePrivateWills}\", \"expectedTenkisApplicable\": {r.tenkisApplicable}, \"expectedEntries\": [{enArr}]}"
 
   let dutyStr : TrLaw.Codes.IsKanunuM31Istisna.DutyKind → String
     | .maneuverOrStatutory => "maneuverOrStatutory"
@@ -1151,73 +1303,52 @@ def main (args : List String) : IO Unit := do
       IO.println s!"  [İkincil] Resmî İlan Yön. → 2942 m.10 : {evalSecondaryEdgeAt adv046BoundaryGraph temporalAymRegistry d edgeSecResmiIlan_2942_10}"
   | ["calc", "iyuk-m10", dateStr, days] =>
     match parseIsoDate dateStr, days.toNat? with
-    | some d, some n => IO.println (computeIyukM10SilentRejectionDeadline d (.ozel n))
-    | _, _ => IO.println "Geçerli bir tarih ve dava süresi girin."
+    | some d, some n =>
+      IO.println (computeIyukM10SilentRejectionDeadline d (.ozel n))
+      let rolled := computeIyukM10SilentRejectionDeadline d (.ozel n) [] true
+      if rolled != computeIyukM10SilentRejectionDeadline d (.ozel n) then
+        IO.println s!"Diğer okuma: 30 günlük cevap süresinin son günü tatilde uzarsa {rolled}."
+    | _, _ => cliUsageError "Geçerli bir tarih ve dava süresi girin."
   | ["calc", "iyuk-m11", dateStr, days, elapsed] =>
     match parseIsoDate dateStr, days.toNat?, elapsed.toNat? with
     | some d, some n, some e =>
-      if e < n then IO.println (computeIyukM11ResumeDeadline d (.ozel n) e)
-      else IO.println "Başvuru öncesinde kalan dava süresi yok."
-    | _, _, _ => IO.println "Geçerli bir tarih, dava süresi ve geçen gün sayısı girin."
+      match computeIyukM11ResumeDeadline d (.ozel n) e with
+      | some r =>
+        IO.println r
+        match computeIyukM11ResumeDeadline d (.ozel n) e [] true with
+        | some rolled =>
+          if rolled != r then
+            IO.println s!"Diğer okuma: 30 günlük cevap süresinin son günü tatilde uzarsa {rolled}."
+        | none => pure ()
+      | none => IO.println "Başvuru öncesinde kalan dava süresi yok."
+    | _, _, _ => cliUsageError "Geçerli bir tarih, dava süresi ve geçen gün sayısı girin."
   | ["calc", "tck", days, age, attempt, aiding, reduction] =>
     match days.toNat?, age.toNat?, attempt.toNat?, aiding.toNat?, reduction.toNat? with
     | some d, some a, some q, some h, some r =>
       if q ≤ 3 && h ≤ 1 && r ≤ 1 then
         IO.println s!"{computeFinalPenaltyDays d a (q > 0) q (h == 1) (r == 1)} gün"
+        IO.println "Gün sayısı yaklaşıktır (yıl = 365 gün); hüküm yıl ve ay olarak kurulur (TCK m. 61/6)."
+        IO.println "Temel ceza müebbet ise bu hesap uygulanmaz (m. 31/2-3 ayrı aralık öngörür)."
       else IO.println "Teşebbüs 0-3, yardım ve takdiri indirim 0 veya 1 olmalı."
     | _, _, _, _, _ => IO.println "Sayısal ceza parametreleri girin."
   | ["calc", "iyuk", dateStr, kindStr] =>
-    match parseIsoDate dateStr with
-    | none => IO.println s!"Geçersiz tarih: {dateStr}"
-    | some d =>
-      let suit :=
-        match kindStr with
-        | "vergi" => SuitKind.vergi
-        | "idare" => SuitKind.idareDanistay
-        | _ =>
-          match kindStr.toNat? with
-          | some n => SuitKind.ozel n
-          | none   => SuitKind.idareDanistay
-      let det := computeIyukDeadlineDetail d suit
-      IO.println s!"İYUK son gün ({kindStr}, {suit.baseDays} gün): {det.finalDate} ({dayOfWeekName det.finalDate})"
-      IO.println s!"  Ham bitiş     : {det.rawEnd} ({dayOfWeekName det.rawEnd})"
-      if det.hitRecess then
-        IO.println s!"  Adli tatil    : İYUK m. 61 & m. 8/3 uzaması → {det.afterRecess} ({dayOfWeekName det.afterRecess})"
-      if det.skippedReasons.isEmpty then
-        IO.println "  Tatil uzaması : Yok (çalışma günü)"
-      else
-        IO.println s!"  Tatil uzaması : {det.skippedReasons.length} gün ileri atıldı (İYUK m. 8/2 + 2429 s. K.):"
-        for (sd, reason) in det.skippedReasons do
-          IO.println s!"    - {sd}: {reason}"
-  | ["calc", "hmk", dateStr, kindStr] =>
-    match parseIsoDate dateStr with
-    | none => IO.println s!"Geçersiz tarih: {dateStr}"
-    | some d =>
-      let k := match kindStr with
-        | "temyiz" => HmkDeadlineKind.temyizBasvurusu
-        | "cevap"  => HmkDeadlineKind.cevapSuresi
-        | "tedbir" => HmkDeadlineKind.ihtiyatiTedbirItiraz
-        | "istinaf" => HmkDeadlineKind.istinafBasvurusu
-        | _ =>
-          match kindStr.toNat? with
-          | some n => HmkDeadlineKind.ozelGun n
-          | none   => HmkDeadlineKind.istinafBasvurusu
-      let det := computeHmkDeadlineDetail d k
-      IO.println s!"HMK son gün ({kindStr}, {hmkBaseDays k} gün): {det.finalDate} ({dayOfWeekName det.finalDate})"
-      IO.println s!"  Ham bitiş     : {det.rawEnd} ({dayOfWeekName det.rawEnd})"
-      if det.hitRecess then
-        IO.println s!"  Adli tatil    : HMK m. 102–104 uzaması → {det.afterRecess} ({dayOfWeekName det.afterRecess})"
-      if det.skippedReasons.isEmpty then
-        IO.println "  Tatil uzaması : Yok (çalışma günü)"
-      else
-        IO.println s!"  Tatil uzaması : {det.skippedReasons.length} gün ileri atıldı (HMK m. 93 + 2429 s. K.):"
-        for (sd, reason) in det.skippedReasons do
-          IO.println s!"    - {sd}: {reason}"
+    match parseIsoDate dateStr, parseIyukSuit kindStr with
+    | none, _ => cliUsageError s!"Geçersiz tarih: {dateStr} (YYYY-AA-GG)"
+    | _, none => cliUsageError s!"Tanınmayan dava türü: {kindStr} (idare|vergi|ivedi|merkezi|N|diger:N)"
+    | some d, some suit => printIyukDetail kindStr suit (computeIyukDeadlineDetail d suit)
+  | ["calc", "hmk", dateStr, kindStr] => runCalcHmk dateStr kindStr "bilinmiyor"
+  | ["calc", "hmk", dateStr, kindStr, classStr] => runCalcHmk dateStr kindStr classStr
   | ["calc", "is", monthsStr, ageStr, ugStr] =>
     match monthsStr.toNat?, ageStr.toNat? with
     | some m, some a =>
       let ug := ugStr == "1" || ugStr == "true"
       IO.println s!"4857 İş Kanunu → ihbar={noticeWeeks m} hafta, kötüniyet={badFaithCompensationWeeks m} hafta, yıllık izin={annualLeaveDays (m / 12) a ug} gün"
+      IO.println "Kötüniyet tazminatı yalnız iş güvencesi dışındaki işçi ve kötüye kullanılan fesih içindir (m. 17/6)."
+      if m == 18 then
+        IO.println s!"Diğer okuma: tam 18 ay (c) bendinde sayılırsa ihbar={noticeWeeksWith .bracketC m} hafta."
+      let other := annualLeaveDaysWith .addThenFloor (m / 12) a ug
+      if other != annualLeaveDays (m / 12) a ug then
+        IO.println s!"Diğer okuma: yer altı eklemesi yaş tabanından önce yapılırsa yıllık izin={other} gün."
     | _, _ => IO.println "Kullanım: trlaw calc is <ay> <yas> <yeralti:0|1>"
   | ["calc", "gvk", incStr, kindStr] =>
     match incStr.toNat? with
@@ -1235,8 +1366,8 @@ def main (args : List String) : IO Unit := do
     IO.println "  trlaw apply-bill --stdin"
     IO.println "  trlaw verify-bundle --stdin"
     IO.println "  trlaw audit-contract --stdin"
-    IO.println "  trlaw calc iyuk <YYYY-AA-GG> <idare|vergi|N>"
-    IO.println "  trlaw calc hmk  <YYYY-AA-GG> <istinaf|temyiz|cevap|tedbir|N>"
+    IO.println "  trlaw calc iyuk <YYYY-AA-GG> <idare|vergi|ivedi|merkezi|N|diger:N>"
+    IO.println "  trlaw calc hmk  <YYYY-AA-GG> <istinaf|temyiz|cevap|tedbir|N|hmk:N> [iş sınıfı]"
     IO.println "  trlaw calc iyuk-m10 <YYYY-AA-GG> <dava süresi>"
     IO.println "  trlaw calc iyuk-m11 <YYYY-AA-GG> <dava süresi> <geçen gün>"
     IO.println "  trlaw calc tck <temel gün> <yaş> <teşebbüs:0-3> <yardım:0|1> <m62:0|1>"

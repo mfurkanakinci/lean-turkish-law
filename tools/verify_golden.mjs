@@ -7,6 +7,7 @@
  *   node tools/verify_golden.mjs
  */
 
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -234,6 +235,7 @@ for (const v of goldenVectors.infaz5275 || []) {
   assert(
     res.conditionalReleaseBarred === v.expectedBarred &&
       res.isConvertedFine === v.expectedIsConvertedFine &&
+      res.communityWorkPrecedesImprisonment === (v.expectedIsConvertedFine && !v.expectedChildFineDisallowed) &&
       res.childConvertedFineDisallowed === v.expectedChildFineDisallowed &&
       res.conditionalReleaseCreditDays === v.expectedCrCreditDays &&
       res.allInPrisonPhysicalDays === v.expectedAllInPrisonPhysicalDays &&
@@ -327,7 +329,12 @@ for (const v of goldenVectors.emeklilik5510 || []) {
       res.effectiveTotalPremiumDays === v.expectedEffectiveTotalDays &&
       res.eligibleNow === v.expectedEligibleNow &&
       res.earliestAgeDateIso === v.expectedEarliestAgeDate &&
-      res.earliestPeriodDateIso === v.expectedEarliestPeriodDate,
+      res.earliestPeriodDateIso === v.expectedEarliestPeriodDate &&
+      res.emancipationExceptionReadingApplied === v.expectedEmancipationReading &&
+      res.eytBoundaryDayFlag === v.expectedEytBoundaryDay &&
+      res.partialAgeAlternativeReadingYears === v.expectedPartialAlternativeAge &&
+      res.gecici4StatusReadingFlag === v.expectedGecici4StatusReading &&
+      res.fullAgeLastRowReadingFlag === v.expectedFullAgeLastRowReading,
     `Emeklilik5510 (${v.id}) mismatch`,
   );
   checked += 1;
@@ -345,6 +352,7 @@ for (const v of goldenVectors.mirasTenkis4721 || []) {
       thirdPatGm: v.thirdPatGm,
       thirdPatGf: v.thirdPatGf,
     },
+    deathDateIso: v.deathDate,
     grossAssets: v.grossAssets,
     debtsAndExpenses: v.debtsAndExpenses,
     dispositions: v.dispositions,
@@ -392,6 +400,8 @@ for (const v of goldenVectors.mirasTenkis4721 || []) {
       res.abatedFromPrivateGifts === v.expectedAbatedPrivGifts &&
       res.abatedFromPublicWills === v.expectedAbatedPubWills &&
       res.abatedFromPublicGifts === v.expectedAbatedPubGifts &&
+      res.abatablePrivateWillsBig.toString() === v.expectedAbatablePrivWillsStr &&
+      res.tenkisApplicable === v.expectedTenkisApplicable &&
       entriesMatch,
     `MirasTenkis4721 (${v.id}) mismatch`,
   );
@@ -500,5 +510,117 @@ assert(addSingle2025 === '2025-05-31', `Calendar regression 2025-01-31 + 4m expe
 assert(addSingle2024 === '2024-05-31', `Calendar regression 2024-01-31 + 4m expected 2024-05-31, got ${addSingle2024}`);
 assert(calc.toIsoDate(step2025) === '2025-05-28', `Expected step-by-step drift witness 2025-05-28, got ${calc.toIsoDate(step2025)}`);
 assert(calc.toIsoDate(step2024) === '2024-05-29', `Expected step-by-step drift witness 2024-05-29, got ${calc.toIsoDate(step2024)}`);
+
+// Direct TS regressions for TCK m.66/2, m.33, m.67/4, m.31 life ranges and the m.50/3, m.51/1 age limbs
+// (Lean side: TrLaw.Codes.Tck5237.tck_m33_m31life_m67_m50_m51_witnesses).
+const tckBase = { isAttempt: false, attemptQuarter: 2, isAiding: false, applyM62: false, ceiling: 'yearsGt5Lt20' };
+assert(
+  calc.computeTckChain({ ...tckBase, baseDays: 3650, age: 13, culpability12to14: 'absent' }).minorLimMonths === 90,
+  'TCK m.66/2: 12-14 limitation halving does not depend on capacity',
+);
+for (const [age, days] of [[14, 0], [16, 9 * 365], [20, 15 * 365], [21, 24 * 365]]) {
+  const got = calc.computeTckChain({ ...tckBase, baseDays: 24 * 365, age, deafMute: true }).finalDays;
+  assert(got === days, `TCK m.33 age ${age}: expected ${days}, got ${got}`);
+}
+assert(calc.maxExtendedLimitationMonths(96) === 144, 'TCK m.67/4 ceiling');
+assert(calc.tck51SuspensionCeilingYears(65) === 3 && calc.tck51SuspensionCeilingYears(64) === 2, 'TCK m.51/1 age limb');
+assert(
+  calc.tck50_3MandatoryConversion(365, 65, false) && !calc.tck50_3MandatoryConversion(365, 64, false),
+  'TCK m.50/3 age limb',
+);
+assert(
+  JSON.stringify(calc.m31LifeRange('v2026_7593', 16, 'aggravatedLife')) ===
+    JSON.stringify({ kind: 'range', minYears: 19, maxYears: 27 }),
+  'TCK m.31/3 aggravated life range',
+);
+
+// 3713 Gecici m.7: no m.17 bar for offences before the Law (Lean: infaz_3713_commencement_and_m106_witnesses).
+const terror = {
+  sentenceKind: 'aggravatedLife', sentenceDays: 0, offense: 'terrorism3713', inOrganization: true,
+};
+assert(!calc.computeInfaz5275({ ...terror, offenseDateIso: '1990-06-01' }).conditionalReleaseBarred, '3713 m.17 before 1991-04-12');
+assert(calc.computeInfaz5275({ ...terror, offenseDateIso: '1991-04-12' }).conditionalReleaseBarred, '3713 m.17 from 1991-04-12');
+
+// TMK m.561 reserved beneficiary and 4722 m.17 date of death
+// (Lean: m561_reserved_beneficiary_witnesses, tenkis_death_date_witnesses, tmk_cousins_only_and_empty_first_zumre).
+const emptyGp = { kind: 'empty' };
+const tenkisTree = (firstZumre, secondMother) => ({
+  spouse: 'none', firstZumre, secondMother, secondFather: { status: 'predeceased' },
+  thirdMatGm: emptyGp, thirdMatGf: emptyGp, thirdPatGm: emptyGp, thirdPatGf: emptyGp,
+});
+for (const [amount, abated] of [[100, 25], [60, 5]]) {
+  const got = calc.computeMirasTenkis4721({
+    tree: tenkisTree([{ status: 'alive' }, { status: 'alive' }], { status: 'predeceased' }),
+    deathDateIso: '2024-01-01', grossAssets: 100, debtsAndExpenses: 0,
+    dispositions: [{ id: 1, kind: 'willPrivate', amount, dateKey: 0, beneficiary: 'child:0' }],
+  }).totalAbated;
+  assert(got === abated, `TMK m.561 will ${amount}: expected ${abated}, got ${got}`);
+}
+for (const [deathDateIso, abated, kind] of [
+  ['2007-05-09', 100, 'normalSecondZumre'],
+  ['2007-05-10', 0, 'normalSecondZumre'],
+  ['2001-12-31', 0, 'deathDateNotCovered'],
+]) {
+  const r = calc.computeMirasTenkis4721({
+    tree: tenkisTree([], { status: 'predeceased', activeSiblingCount: 2 }),
+    deathDateIso, grossAssets: 800, debtsAndExpenses: 0,
+    dispositions: [{ id: 1, kind: 'willPrivate', amount: 800, dateKey: 0 }],
+  });
+  assert(r.totalAbated === abated && r.shares.outcomeKind === kind, `TMK death date ${deathDateIso}`);
+}
+const cousins = calc.computeTmkInheritance({ hasSpouse: false, zumre: 'cousinsOnly', heads: 0 });
+assert(calc.fracToString(cousins.kinGroupTotalLegal) === '1/1' && calc.fracToString(cousins.stateLegal) === '0/1', 'TMK m.497 cousins only');
+assert(calc.computeTmkInheritance({ hasSpouse: true, zumre: 'first', heads: 0 }).invalidInput === true, 'TMK first zumre with 0 heads');
+
+// MCP/CLI tool regressions (tools/trlaw-tool.mjs): monthly HMK path and labor extra days.
+const callTool = (name, args) =>
+  JSON.parse(
+    execFileSync(process.execPath, [join(rootDir, 'tools/trlaw-tool.mjs'), 'call', name, JSON.stringify(args)], {
+      encoding: 'utf8',
+    }),
+  );
+const monthly = { regime: 'hmk', startDateIso: '2026-07-01', hmkMonths: 1 };
+const judgePeriod = callTool('trlaw_deadline', { ...monthly, hmkKind: 'ozelGun' });
+assert(
+  judgePeriod.finalDateIso === '2026-08-03' && judgePeriod.ordinaryRecessIso === undefined,
+  `HMK m.104 does not extend a non-HMK monthly period, got ${judgePeriod.finalDateIso}`,
+);
+const unknownClass = callTool('trlaw_deadline', monthly);
+assert(
+  unknownClass.finalDateIso === '2026-08-03' && unknownClass.ordinaryRecessIso === '2026-09-07',
+  `Unknown recess class keeps the earlier monthly date, got ${unknownClass.finalDateIso}`,
+);
+const listedOut = callTool('trlaw_deadline', { ...monthly, hmkRecessClass: 'notListed' });
+assert(
+  listedOut.finalDateIso === '2026-09-07' && listedOut.m103ExemptIso === '2026-08-03',
+  `Ordinary monthly HMK period extends to 7 September, got ${listedOut.finalDateIso}`,
+);
+const labor = {
+  workerAge: 30, grossMonthlyTl: 36500, severanceCapTl: 100000, terminationReason: 'employerWithoutJustCause',
+};
+const overDay = callTool('trlaw_labor', { ...labor, tenureMonths: 18, tenureExtraDays: 1 });
+assert(
+  overDay.tenureDays === 549 && overDay.noticeWeeks === 6 && overDay.noticeWeeksOtherReading === undefined,
+  `18 months 1 day: severance days from actual days, next notice bracket; got ${overDay.tenureDays}/${overDay.noticeWeeks}`,
+);
+assert(callTool('trlaw_labor', { ...labor, tenureMonths: 18 }).noticeWeeks === 4, '18 months: 4 weeks by default');
+assert(callTool('trlaw_labor', { ...labor, tenureMonths: 5, tenureExtraDays: 29 }).noticeWeeks === 2, 'under 6 months');
+assert(callTool('trlaw_labor', { ...labor, tenureMonths: 11, tenureExtraDays: 30 }).severanceKurus === 0, 'under 1 year');
+
+// Emeklilik5510: under 3 full years of service the age is not graded (58); literal-reading flag for 4/b only.
+for (const status of ['s4b', 's4c']) {
+  for (const [d2002, age, flag] of [[960, 58, status === 's4b'], [1080, 55, false]]) {
+    const r = calc.computeEmeklilik5510({
+      gender: 'female', birthDateIso: '1965-01-01', firstInsuranceDateIso: '1990-01-01', firstEntryStatus: status,
+      [status === 's4b' ? 'total4b' : 'total4c']: 7200, [status === 's4b' ? 'last7y4b' : 'last7y4c']: 2520,
+      lastStatus: status, serviceDaysAt2002Ref: d2002, serviceDaysAt1999Ref: 360,
+      premiumFulfillmentDateIso: '2021-01-01', claimDateIso: '2022-01-01',
+    });
+    assert(
+      r.statutoryAgeYears === age && r.fullAgeLastRowReadingFlag === flag,
+      `Emeklilik5510 last-row flag ${status}/${d2002}: ${r.statutoryAgeYears}/${r.fullAgeLastRowReadingFlag}`,
+    );
+  }
+}
 
 console.log(`OK: ${checked}/${nonTemporalExpected} Lean 4 golden calculator+reasoning vectors match TypeScript 1:1 (including ${reasoningSeen.size} Level 3 reasoning vectors; plus ${goldenVectors.temporal?.length ?? 0} temporal vectors in Lean and 2 Jan-31+4m calendar regressions).`);

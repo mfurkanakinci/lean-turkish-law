@@ -302,7 +302,9 @@ def _scan_annual_leave_4857_m53() -> dict[str, Any]:
             "finding": (
                 "Under 4857 m. 53/5, workers aged <=18 receive a 20-day minimum annual leave floor. "
                 f"On turning 19 with 1-5 years of tenure, the statutory floor drops by -{max_drop} days "
-                f"({surf_before} -> {surf_after} surface; {ug_before} -> {ug_after} underground) until tenure exceeds 5 years."
+                f"({surf_before} -> {surf_after} surface; {ug_before} -> {ug_after} underground) until tenure exceeds 5 years. "
+                "The underground figures apply the floor before the +4 addition; on the reverse order "
+                "(add, then floor) the underground entitlement is 20 days at age 18."
             ),
         },
     }

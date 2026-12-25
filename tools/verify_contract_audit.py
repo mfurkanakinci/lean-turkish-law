@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Verifier for `TrLaw.ContractAudit` (`lake exe trlaw audit-contract --stdin`) + Z3 bounds check.
 
-Exercises 30 real Turkish contract audit scenarios across all 4 statutory domains
+Exercises 43 Turkish contract audit scenarios across all 4 statutory domains
 (6098 TBK lease, 4857/TBK employment & non-compete, TBK/TTK interest, 6698 KVKK consent)
-plus 14 fail-closed invalid-input rejection checks against the compiled Lean 4 binary,
+plus 16 fail-closed invalid-input rejection checks against the compiled Lean 4 binary,
 verifies every per-clause `findings` entry (clauseId, status, non-empty statuteRef/detail),
 and independently verifies the mandatory override bounds in Z3.
 
@@ -223,7 +223,7 @@ VALID_CASES: list[dict[str, Any]] = [
         "expected": {
             "overallStatus": "needs_judicial_review",
             "requiresJudicialReview": True,
-            "statutoryRentCapBps": 4500,
+            "statutoryRentCapBps": None,
             "effectiveRentIncreaseBps": None,
             "effectiveDepositKurus": 3000000,
         },
@@ -249,7 +249,7 @@ VALID_CASES: list[dict[str, Any]] = [
         "expected": {
             "overallStatus": "partially_void_capped",
             "requiresJudicialReview": True,
-            "statutoryRentCapBps": 4500,
+            "statutoryRentCapBps": None,
             "effectiveRentIncreaseBps": None,
             "effectiveDepositKurus": 4500000,
         },
@@ -261,22 +261,22 @@ VALID_CASES: list[dict[str, Any]] = [
     },
     {
         "caseId": "CA-LEASE-10",
-        "description": "Whole-number JSON floats (3.0000000000 and 30000000000e-10) accepted identically to JSON Schema integer (2012-07-01 TBK effective date)",
+        "description": "Whole-number JSON floats (3.0000000000 and 30000000000e-10) accepted identically to JSON Schema integer (2012-07-01 TBK effective date; the pre-2019 ceiling was the producer price index, so the increase is not assessed)",
         "rawStdin": (
             '{"domain":"lease_tbk","renewalDate":"2012-07-01","isResidential":true,'
             '"monthlyRentKurus":100000,"depositKurus":30000000000e-10,"proposedIncreaseBps":1000.0000000000,"tufe12mAvgBps":1200}'
         ),
         "domain": "lease_tbk",
         "expected": {
-            "overallStatus": "compliant",
-            "requiresJudicialReview": False,
-            "statutoryRentCapBps": 1200,
-            "effectiveRentIncreaseBps": 1000,
+            "overallStatus": "needs_judicial_review",
+            "requiresJudicialReview": True,
+            "statutoryRentCapBps": None,
+            "effectiveRentIncreaseBps": None,
             "effectiveDepositKurus": 3,
         },
         "expectedFindings": {
             "lease_deposit_m342": "compliant",
-            "lease_rent_increase_m344": "compliant",
+            "lease_rent_increase_m344": "needs_judicial_review",
             "lease_tenant_protection_m346": "compliant",
         },
     },
@@ -745,6 +745,7 @@ VALID_CASES: list[dict[str, Any]] = [
         "input": {
             "domain": "kvkk_consent",
             "isSpecialCategoryData": True,
+            "hasBoardAdequateMeasures": True,
             "hasNonConsentStatutoryBasis": False,
             "hasConsentClause": True,
             "isSpecificTopic": True,
@@ -758,6 +759,7 @@ VALID_CASES: list[dict[str, Any]] = [
             "consentClauseValid": True,
         },
         "expectedFindings": {
+            "kvkk_special_measures_m6_4": "compliant",
             "kvkk_processing_basis": "compliant",
             "kvkk_explicit_consent_clause": "compliant",
         },
@@ -810,6 +812,7 @@ VALID_CASES: list[dict[str, Any]] = [
         "input": {
             "domain": "kvkk_consent",
             "isSpecialCategoryData": False,
+            "consentCoversSameProcessing": False,
             "hasNonConsentStatutoryBasis": True,
             "hasConsentClause": True,
             "isSpecificTopic": False,
@@ -833,6 +836,7 @@ VALID_CASES: list[dict[str, Any]] = [
         "input": {
             "domain": "kvkk_consent",
             "isSpecialCategoryData": True,
+            "hasBoardAdequateMeasures": True,
             "hasNonConsentStatutoryBasis": False,
             "hasConsentClause": False,
         },
@@ -842,9 +846,101 @@ VALID_CASES: list[dict[str, Any]] = [
             "consentClauseValid": True,
         },
         "expectedFindings": {
+            "kvkk_special_measures_m6_4": "compliant",
             "kvkk_processing_basis": "void_mandatory",
             "kvkk_explicit_consent_clause": "compliant",
         },
+    },
+    {
+        "caseId": "CA-LEASE-11",
+        "description": "2018 renewal: CPI ceiling did not exist before 2019-01-01; increase not assessed",
+        "input": {'domain': 'lease_tbk', 'renewalDate': '2018-03-01', 'isResidential': True, 'monthlyRentKurus': 100000, 'depositKurus': 0, 'proposedIncreaseBps': 1200, 'tufe12mAvgBps': 1100},
+        "expected": {'overallStatus': 'needs_judicial_review', 'statutoryRentCapBps': None, 'effectiveRentIncreaseBps': None},
+        "expectedFindings": {'lease_deposit_m342': 'compliant', 'lease_rent_increase_m344': 'needs_judicial_review', 'lease_tenant_protection_m346': 'compliant'},
+    },
+    {
+        "caseId": "CA-LEASE-12",
+        "description": "2015 merchant workplace tenant: TBK 342/344/346 suspended by 6217 Prov. Art. 2",
+        "input": {'domain': 'lease_tbk', 'renewalDate': '2015-03-01', 'isResidential': False, 'monthlyRentKurus': 100000, 'depositKurus': 900000, 'proposedIncreaseBps': 3000, 'tufe12mAvgBps': 800, 'hasAccelerationClause': True, 'tenantIsMerchantOrLegalPerson': True},
+        "expected": {'overallStatus': 'compliant', 'statutoryRentCapBps': None, 'effectiveRentIncreaseBps': 3000, 'effectiveDepositKurus': 900000},
+        "expectedFindings": {'lease_deposit_m342': 'compliant', 'lease_rent_increase_m344': 'compliant', 'lease_tenant_protection_m346': 'compliant'},
+    },
+    {
+        "caseId": "CA-LEASE-13",
+        "description": "Foreign-currency rent before five years: no increase (TBK 344/4)",
+        "input": {'domain': 'lease_tbk', 'renewalDate': '2025-03-01', 'isResidential': True, 'monthlyRentKurus': 100000, 'depositKurus': 0, 'proposedIncreaseBps': 1000, 'tufe12mAvgBps': 5000, 'isForeignCurrency': True},
+        "expected": {'overallStatus': 'void_mandatory', 'statutoryRentCapBps': None, 'effectiveRentIncreaseBps': 0},
+        "expectedFindings": {'lease_deposit_m342': 'compliant', 'lease_rent_increase_m344': 'void_mandatory', 'lease_tenant_protection_m346': 'compliant'},
+    },
+    {
+        "caseId": "CA-EMP-13",
+        "description": "18 months with a 4-week notice clause: two readings of m.17/2",
+        "input": {'domain': 'employment_4857_tbk', 'probationMonths': 2, 'tenureMonths': 18, 'contractNoticeWeeks': 4, 'annualOvertimeCapHours': 0, 'workerAge': 35, 'contractAnnualLeaveDays': 14},
+        "expected": {'overallStatus': 'needs_judicial_review', 'effectiveNoticeWeeks': 4},
+        "expectedFindings": {'emp_probation_m15': 'compliant', 'emp_notice_m17': 'needs_judicial_review', 'emp_overtime_m41': 'compliant', 'emp_annual_leave_m53': 'compliant', 'emp_noncompete_tbk444_445': 'compliant'},
+    },
+    {
+        "caseId": "CA-EMP-14",
+        "description": "Non-mining underground work: +4 leave days, no overtime (Regulation m.7/c)",
+        "input": {'domain': 'employment_4857_tbk', 'probationMonths': 2, 'tenureMonths': 36, 'contractNoticeWeeks': 6, 'annualOvertimeCapHours': 100, 'workerAge': 35, 'contractAnnualLeaveDays': 14, 'isUndergroundWork': True, 'hasWorkerOvertimeConsent': True},
+        "expected": {'overallStatus': 'void_mandatory', 'effectiveOvertimeCapHours': 0, 'effectiveAnnualLeaveDays': 18},
+        "expectedFindings": {'emp_probation_m15': 'compliant', 'emp_notice_m17': 'compliant', 'emp_overtime_m41': 'void_mandatory', 'emp_annual_leave_m53': 'partially_void_floored', 'emp_noncompete_tbk444_445': 'compliant'},
+    },
+    {
+        "caseId": "CA-EMP-15",
+        "description": "Compulsory overtime above 270 hours is flagged, not silently capped",
+        "input": {'domain': 'employment_4857_tbk', 'probationMonths': 2, 'tenureMonths': 36, 'contractNoticeWeeks': 6, 'annualOvertimeCapHours': 300, 'workerAge': 35, 'contractAnnualLeaveDays': 14, 'isEmergencyM42_43': True},
+        "expected": {'overallStatus': 'needs_judicial_review', 'effectiveOvertimeCapHours': 270},
+        "expectedFindings": {'emp_probation_m15': 'compliant', 'emp_notice_m17': 'compliant', 'emp_overtime_m41': 'needs_judicial_review', 'emp_annual_leave_m53': 'compliant', 'emp_noncompete_tbk444_445': 'compliant'},
+    },
+    {
+        "caseId": "CA-EMP-16",
+        "description": "Underground worker aged 52 with 20 leave days: floor/addition order reading",
+        "input": {'domain': 'employment_4857_tbk', 'probationMonths': 2, 'tenureMonths': 36, 'contractNoticeWeeks': 6, 'annualOvertimeCapHours': 0, 'workerAge': 52, 'contractAnnualLeaveDays': 20, 'isUndergroundWork': True},
+        "expected": {'overallStatus': 'needs_judicial_review', 'effectiveAnnualLeaveDays': 24},
+        "expectedFindings": {'emp_probation_m15': 'compliant', 'emp_notice_m17': 'compliant', 'emp_overtime_m41': 'compliant', 'emp_annual_leave_m53': 'needs_judicial_review', 'emp_noncompete_tbk444_445': 'compliant'},
+    },
+    {
+        "caseId": "CA-EMP-17",
+        "description": "Fixed-term contract: the m.17 floor is not applied",
+        "input": {'domain': 'employment_4857_tbk', 'probationMonths': 2, 'tenureMonths': 36, 'contractNoticeWeeks': 0, 'annualOvertimeCapHours': 0, 'workerAge': 35, 'contractAnnualLeaveDays': 14, 'isIndefiniteTerm': False},
+        "expected": {'overallStatus': 'compliant', 'effectiveNoticeWeeks': 0},
+        "expectedFindings": {'emp_probation_m15': 'compliant', 'emp_notice_m17': 'compliant', 'emp_overtime_m41': 'compliant', 'emp_annual_leave_m53': 'compliant', 'emp_noncompete_tbk444_445': 'compliant'},
+    },
+    {
+        "caseId": "CA-EMP-18",
+        "description": "Non-compete with no time limit is treated as over two years",
+        "input": {'domain': 'employment_4857_tbk', 'probationMonths': 2, 'tenureMonths': 36, 'contractNoticeWeeks': 6, 'annualOvertimeCapHours': 0, 'workerAge': 35, 'contractAnnualLeaveDays': 14, 'hasNonCompeteClause': True, 'ncWrittenForm': True, 'ncWorkerHasCapacity': True, 'ncProtectedInfoAndRisk': True, 'ncDurationMonths': 0},
+        "expected": {'overallStatus': 'partially_void_capped', 'effectiveNonCompeteMonths': 24},
+        "expectedFindings": {'emp_probation_m15': 'compliant', 'emp_notice_m17': 'compliant', 'emp_overtime_m41': 'compliant', 'emp_annual_leave_m53': 'compliant', 'emp_noncompete_duration_tbk445_1': 'partially_void_capped', 'emp_noncompete_scope_tbk445_2': 'compliant'},
+    },
+    {
+        "caseId": "CA-INT-04",
+        "description": "No default rate agreed: the agreed contract rate applies (TBK 120/3)",
+        "input": {'domain': 'interest_tbk_ttk', 'isCommercialBusiness': False, 'legalBaseInterestBps': 2400, 'contractBaseInterestBps': 3600, 'legalDefaultInterestBps': 2400},
+        "expected": {'overallStatus': 'compliant', 'effectiveDefaultInterestBps': 3600},
+        "expectedFindings": {'interest_base_tbk88': 'compliant', 'interest_default_tbk120': 'compliant'},
+    },
+    {
+        "caseId": "CA-INT-05",
+        "description": "Consumer transaction in a commercial matter: TTK 8/3 reservation",
+        "input": {'domain': 'interest_tbk_ttk', 'isCommercialBusiness': True, 'legalBaseInterestBps': 2400, 'contractBaseInterestBps': 6000, 'legalDefaultInterestBps': 2400, 'contractDefaultInterestBps': 9000, 'isConsumerTransaction': True},
+        "expected": {'overallStatus': 'needs_judicial_review'},
+        "expectedFindings": {'interest_commercial_ttk8': 'needs_judicial_review'},
+    },
+    {
+        "caseId": "CA-KVKK-06",
+        "description": "Special-category data without Board measures is unlawful (m.6/4)",
+        "input": {'domain': 'kvkk_consent', 'isSpecialCategoryData': True, 'hasBoardAdequateMeasures': False, 'hasNonConsentStatutoryBasis': True, 'hasConsentClause': False},
+        "expected": {'processingLawful': False, 'overallStatus': 'void_mandatory'},
+        "expectedFindings": {'kvkk_processing_basis': 'compliant', 'kvkk_explicit_consent_clause': 'compliant', 'kvkk_special_measures_m6_4': 'void_mandatory'},
+    },
+    {
+        "caseId": "CA-KVKK-07",
+        "description": "Consent text for processing that already has another ground (Board principle decision 2026/347)",
+        "input": {'domain': 'kvkk_consent', 'isSpecialCategoryData': False, 'hasNonConsentStatutoryBasis': True, 'consentCoversSameProcessing': True, 'hasConsentClause': True, 'isSpecificTopic': True, 'isInformed': True, 'isFreelyGiven': True, 'isBundledAsMandatoryCondition': False},
+        "expected": {'processingLawful': True, 'consentClauseValid': True, 'boardDecision2026_347Compliant': False, 'overallStatus': 'needs_judicial_review'},
+        "expectedFindings": {'kvkk_processing_basis': 'compliant', 'kvkk_explicit_consent_clause': 'needs_judicial_review'},
     },
 ]
 
@@ -940,6 +1036,7 @@ INVALID_CASES: list[dict[str, Any]] = [
         "description": "hasConsentClause=true with missing isSpecificTopic rejected fail-closed",
         "input": {
             "domain": "kvkk_consent",
+            "isSpecialCategoryData": False,
             "hasConsentClause": True,
             "isInformed": True,
             "isFreelyGiven": True,
@@ -1020,6 +1117,31 @@ INVALID_CASES: list[dict[str, Any]] = [
             "tufe12mAvgBps": 4000,
         },
         "expectedErrorPrefix": "invalid_iso_date:",
+    },
+    {
+        "caseId": "CA-INV-15",
+        "description": "Pre-2020-07-01 workplace lease without the tenant-status fact rejected fail-closed",
+        "input": {
+            "domain": "lease_tbk",
+            "renewalDate": "2020-06-30",
+            "isResidential": False,
+            "monthlyRentKurus": 1000000,
+            "depositKurus": 1000000,
+            "proposedIncreaseBps": 1000,
+            "tufe12mAvgBps": 1200,
+        },
+        "expectedErrorPrefix": "missing_or_invalid_bool:tenantIsMerchantOrLegalPerson",
+    },
+    {
+        "caseId": "CA-INV-16",
+        "description": "Special-category data without the m.6/4 measures fact rejected fail-closed",
+        "input": {
+            "domain": "kvkk_consent",
+            "isSpecialCategoryData": True,
+            "hasNonConsentStatutoryBasis": True,
+            "hasConsentClause": False,
+        },
+        "expectedErrorPrefix": "missing_or_invalid_bool:hasBoardAdequateMeasures",
     },
 ]
 

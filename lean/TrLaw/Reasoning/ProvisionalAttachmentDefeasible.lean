@@ -143,6 +143,8 @@ def evalIikM19Deadline
           Verdict.mkUndet (.missingFact chronologyCode)
         else if dateLe d (nextBusinessDay rawDeadline) then
           Verdict.mkSat
+        else if dateLe d (latestReadingBusinessDay rawDeadline) then
+          Verdict.mkHalfDayEveUndet
         else if nextBusinessDayCalendarStatus rawDeadline == .verified2020_2035 then
           Verdict.mkViol expiredCode
         else
@@ -154,6 +156,8 @@ def evalIikM19Deadline
           Verdict.mkUndet (.missingFact chronologyCode)
         else if dateLe asOf (nextBusinessDay rawDeadline) then
           Verdict.mkUndet (.missingFact (missingCode ++ "_window_open"))
+        else if dateLe asOf (latestReadingBusinessDay rawDeadline) then
+          Verdict.mkHalfDayEveUndet
         else if nextBusinessDayCalendarStatus rawDeadline == .verified2020_2035 then
           Verdict.mkViol expiredCode
         else
@@ -512,6 +516,10 @@ structure ComplementaryLifecycleInput where
   complementaryAction                                : ComplementaryActionKind := .unknown
   /-- `m. 264/1`: 7 gunluk tamamlama merasimi basvurusu. -/
   complementaryFiling                                : FilingEvent := .unknown
+  /-- 6325 m. 18/A-16: zorunlu arabuluculukta arabuluculuk burosuna basvuru tarihi (varsa). -/
+  mediationStartDate                                 : Option SimpleDate := none
+  /-- 6325 m. 18/A-16: arabuluculuk son tutanaginin duzenlendigi tarih (varsa). -/
+  mediationFinalMinutesDate                          : Option SimpleDate := none
   /-- `m. 264/2`: Borclu odeme emrine itiraz etti mi? -/
   debtorObjectedToPaymentOrder                       : TriBool := .unknown
   /-- `m. 264/2`: Itirazin alacakliya teblig tarihi. -/
@@ -730,6 +738,60 @@ def stage2ChronologyValid (inp : ComplementaryLifecycleInput) : Bool :=
       inp.executionDate,
       inp.recordServiceDate ]
 
+/-- 6325 m. 18/A-16: m. 264/1'deki dava acma suresi arabuluculuk burosuna basvurudan son
+    tutanaga kadar islemez. Ham son gun uzerine durulan gun eklenir; arabuluculuk tatil
+    uzamasi icindeki gunlerde basladiysa tatil sonrasi son gun esas alinir; sure dolduktan
+    sonra baslayan arabuluculuk suresi diriltmez. -/
+def m264_1SuspendedRawDeadline (trigger mediationStart mediationEnd : SimpleDate)
+    (eve : EveRule := .noRoll) : SimpleDate :=
+  let baseRaw := addDays trigger 7
+  let baseDeadline := nextBusinessDay baseRaw [] eve
+  if dateLt mediationEnd trigger || dateLt baseDeadline mediationStart then
+    baseRaw
+  else
+    let effectiveStart := if dateLe trigger mediationStart then mediationStart else trigger
+    let suspDays := toEpochDay mediationEnd - toEpochDay effectiveStart
+    let anchorEnd := if dateLt baseRaw effectiveStart then baseDeadline else baseRaw
+    addDays anchorEnd suspDays
+
+/-- m. 264/1 sure degerlendirmesi, arabuluculuk durmasi dahil. Durma metni "dava acma suresi"
+    dedigi icin takip talebinde durmanin uygulanmasi belirsizdir: durmasiz suresinde ise
+    `.sat`, yalniz durmayla suresinde ise `.undet`. -/
+def evalM264_1Deadline (inp : ComplementaryLifecycleInput) (trig : SimpleDate) : Verdict :=
+  let eval (raw : SimpleDate) : Verdict :=
+    evalIikM19Deadline
+      trig
+      raw
+      inp.complementaryFiling
+      "iik2004_m264_1_complementary_filing_unknown"
+      "iik2004_m264_1_invalid_calendar_date"
+      "iik2004_m264_1_filing_before_trigger"
+      "iik2004_m264_1_calendar_out_of_coverage"
+      "iik2004_m264_1_seven_day_complementary_filing_void"
+  match inp.mediationStartDate, inp.mediationFinalMinutesDate with
+  | none, none => eval (addDays trig 7)
+  | some s, some f =>
+      if !(isValidSimpleDate s && isValidSimpleDate f && dateLe s f) then
+        Verdict.mkUndet (.missingFact "huak6325_m18A_16_gecersiz_arabuluculuk_tarihleri")
+      else
+        let early := eval (m264_1SuspendedRawDeadline trig s f)
+        -- Arefe okumasi durmanin baglandigi temel son gunu de oteler.
+        let suspended :=
+          if early.status == .viol &&
+              (eval (m264_1SuspendedRawDeadline trig s f .roll)).status != .viol then
+            Verdict.mkHalfDayEveUndet
+          else early
+        if inp.complementaryAction == .mainLawsuit then
+          suspended
+        else if (eval (addDays trig 7)).status == .sat then
+          Verdict.mkSat
+        else if suspended.status == .sat then
+          Verdict.mkUndet (.openTexture (.custom "huak6325_m18A_16_takip_talebinde_durma_okumasi"))
+        else
+          suspended
+  | _, _ =>
+      Verdict.mkUndet (.missingFact "huak6325_m18A_16_arabuluculuk_tarihi_eksik")
+
 /-- Asama 2 (`2004 IIK m. 264/1`): Dava veya takip oncesi alinan ihtiyati hacizde
     icra (huzurda) veya tutanak tebligi (giyapta) tarihinden itibaren 7 gun icinde
     takip talebinde bulunma veya dava acma zorunlulugu. -/
@@ -747,16 +809,7 @@ def evalStage2ComplementaryM264_1 (inp : ComplementaryLifecycleInput) : Verdict 
         | none =>
             Verdict.mkUndet (.missingFact "iik2004_m264_1_trigger_date_unknown")
         | some trig =>
-            let vDeadline :=
-              evalIikM19Deadline
-                trig
-                (addDays trig 7)
-                inp.complementaryFiling
-                "iik2004_m264_1_complementary_filing_unknown"
-                "iik2004_m264_1_invalid_calendar_date"
-                "iik2004_m264_1_filing_before_trigger"
-                "iik2004_m264_1_calendar_out_of_coverage"
-                "iik2004_m264_1_seven_day_complementary_filing_void"
+            let vDeadline := evalM264_1Deadline inp trig
             let vAction :=
               match inp.complementaryAction with
               | .trackingRequest | .mainLawsuit => Verdict.mkSat
@@ -1326,28 +1379,8 @@ private theorem evalIikM19Deadline_ne_conf
     (t r : SimpleDate) (e : FilingEvent) (m i c o x : String) :
     (evalIikM19Deadline t r e m i c o x).status ≠ .conf := by
   unfold evalIikM19Deadline
-  apply ite_ne_conf
-  · simp [Verdict.mkUndet]
-  · cases e with
-    | unknown => simp [Verdict.mkUndet]
-    | filedOn d =>
-        dsimp only
-        apply ite_ne_conf
-        · simp [Verdict.mkUndet]
-        · apply ite_ne_conf
-          · simp [Verdict.mkUndet]
-          · apply ite_ne_conf
-            · simp [Verdict.mkSat]
-            · apply ite_ne_conf <;> simp [Verdict.mkViol, Verdict.mkUndet]
-    | notFiled d =>
-        dsimp only
-        apply ite_ne_conf
-        · simp [Verdict.mkUndet]
-        · apply ite_ne_conf
-          · simp [Verdict.mkUndet]
-          · apply ite_ne_conf
-            · simp [Verdict.mkUndet]
-            · apply ite_ne_conf <;> simp [Verdict.mkViol, Verdict.mkUndet]
+  cases e <;> repeat' split
+  all_goals simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet, Verdict.mkHalfDayEveUndet]
 
 private theorem evalMonetaryGate_ne_conf (m : TriBool) :
     (evalMonetaryGate m).status ≠ .conf := by
@@ -1425,6 +1458,15 @@ private theorem evalConversionConsistency_ne_conf (inp : ComplementaryLifecycleI
     · apply ite_ne_conf <;> simp [Verdict.mkUndet, Verdict.mkSat]
   · apply ite_ne_conf <;> simp [Verdict.mkUndet, Verdict.mkSat]
 
+private theorem evalM264_1Deadline_ne_conf (inp : ComplementaryLifecycleInput) (trig : SimpleDate) :
+    (evalM264_1Deadline inp trig).status ≠ .conf := by
+  unfold evalM264_1Deadline
+  dsimp only
+  repeat' split
+  all_goals first
+    | exact evalIikM19Deadline_ne_conf _ _ _ _ _ _ _ _
+    | simp [Verdict.mkSat, Verdict.mkUndet, Verdict.mkHalfDayEveUndet]
+
 private theorem evalStage2_ne_conf (inp : ComplementaryLifecycleInput) :
     (evalStage2ComplementaryM264_1 inp).status ≠ .conf := by
   unfold evalStage2ComplementaryM264_1
@@ -1441,7 +1483,7 @@ private theorem evalStage2_ne_conf (inp : ComplementaryLifecycleInput) :
           | some trig =>
               dsimp only
               apply statusAnd_ne_conf
-              · exact evalIikM19Deadline_ne_conf _ _ _ _ _ _ _ _
+              · exact evalM264_1Deadline_ne_conf inp trig
               · cases inp.complementaryAction <;> simp [Verdict.mkSat, Verdict.mkUndet]
       | no =>
           dsimp only
@@ -1450,7 +1492,7 @@ private theorem evalStage2_ne_conf (inp : ComplementaryLifecycleInput) :
           | some trig =>
               dsimp only
               apply statusAnd_ne_conf
-              · exact evalIikM19Deadline_ne_conf _ _ _ _ _ _ _ _
+              · exact evalM264_1Deadline_ne_conf inp trig
               · cases inp.complementaryAction <;> simp [Verdict.mkSat, Verdict.mkUndet]
 
 private theorem evalStage2b_ne_conf (inp : ComplementaryLifecycleInput) :
@@ -1662,28 +1704,8 @@ theorem iikM19_out_of_calendar_coverage_never_viol
     (hOut : nextBusinessDayCalendarStatus raw = .outOfReligiousCalendarRange) :
     (evalIikM19Deadline trigger raw ev m i c o x).status ≠ .viol := by
   unfold evalIikM19Deadline
-  split
-  · simp [Verdict.mkUndet]
-  · cases ev with
-    | unknown => simp [Verdict.mkUndet]
-    | filedOn d =>
-        dsimp only
-        split
-        · simp [Verdict.mkUndet]
-        · split
-          · simp [Verdict.mkUndet]
-          · split
-            · simp [Verdict.mkSat]
-            · simp [hOut, Verdict.mkUndet]
-    | notFiled d =>
-        dsimp only
-        split
-        · simp [Verdict.mkUndet]
-        · split
-          · simp [Verdict.mkUndet]
-          · split
-            · simp [Verdict.mkUndet]
-            · simp [hOut, Verdict.mkUndet]
+  cases ev <;> repeat' split
+  all_goals simp_all [Verdict.mkSat, Verdict.mkUndet, Verdict.mkHalfDayEveUndet]
 
 /-- Gecerli ve kronolojik basvuru `nextBusinessDay raw` icindeyse kesinlikle `.sat` doner. -/
 theorem iikM19_timely_filing_is_sat
@@ -1704,16 +1726,18 @@ theorem iikM19_late_verified_filing_is_viol
     (hValD : isValidSimpleDate d = true)
     (hChron : dateLe trigger d = true)
     (hLate : dateLe d (nextBusinessDay raw) = false)
+    (hEve : dateLe d (latestReadingBusinessDay raw) = false)
     (hCov : nextBusinessDayCalendarStatus raw = .verified2020_2035) :
     (evalIikM19Deadline trigger raw (.filedOn d) m i c o x).status = .viol := by
-  simp [evalIikM19Deadline, hValT, hValR, hValD, hChron, hLate, hCov, Verdict.mkViol]
+  simp [evalIikM19Deadline, hValT, hValR, hValD, hChron, hLate, hEve, hCov, Verdict.mkViol]
 
 /-- `2004 IIK m. 19` somut takvim teoremi: hafta sonu, 23 Nisan, Ramazan Bayrami
     uzamasi, 31 Ocak + 1 ay ay sonu kenetlenmesi (28 Subat 2026 / 29 Subat 2024),
     2036 takvim disi korumasi ve gecersiz `rawDeadline` (`2026-02-30`) korumasi. -/
 theorem iikM19_calendar_rollover_and_clamping_examples :
     iikM19DayDeadline ⟨2026, 4, 13⟩ 10 = ⟨2026, 4, 24⟩ ∧
-    iikM19DayDeadline ⟨2026, 3, 12⟩ 7 = ⟨2026, 3, 23⟩ ∧
+    iikM19DayDeadline ⟨2026, 3, 13⟩ 7 = ⟨2026, 3, 23⟩ ∧
+    iikM19DayDeadline ⟨2026, 3, 12⟩ 7 = ⟨2026, 3, 19⟩ ∧
     addMonthsClamped ⟨2026, 1, 31⟩ 1 = ⟨2026, 2, 28⟩ ∧
     addMonthsClamped ⟨2024, 1, 31⟩ 1 = ⟨2024, 2, 29⟩ ∧
     iikM19MonthDeadline ⟨2026, 1, 31⟩ 1 = ⟨2026, 3, 2⟩ ∧
@@ -3233,6 +3257,34 @@ example :
     (evalComplementaryLifecycle pendingSuitTimelyClamped).lifecycleStatus = .convertedToDefinitiveSeizure ∧
     (evalComplementaryLifecycle outOfRange2036).overallVerdict.status = .undet ∧
     (evalComplementaryLifecycle outOfRange2036).lifecycleStatus = .undetermined := by
+  decide
+
+/-- 6325 m. 18/A-16 regresyonu: 03.03.2026 huzurda icra, 04.03-24.03 arabuluculuk; dava
+    27.03.2026'da suresindedir. Arabuluculuk olmadan ayni dava gectir; takip talebinde yalniz
+    durmayla suresinde kalan basvuru `.undet`'tir. -/
+theorem m264_1_mediation_suspension_regression :
+    let base : ComplementaryLifecycleInput := {
+      context := .beforeSuitOrTracking, orderDate := ⟨2026, 3, 2⟩,
+      executedInCreditorPresence := .yes, executionDate := some ⟨2026, 3, 3⟩,
+      complementaryAction := .mainLawsuit, complementaryFiling := .filedOn ⟨2026, 3, 27⟩ }
+    let mediated : ComplementaryLifecycleInput := { base with
+      mediationStartDate := some ⟨2026, 3, 4⟩, mediationFinalMinutesDate := some ⟨2026, 3, 24⟩ }
+    (evalStage2ComplementaryM264_1 base).status = .viol ∧
+    (evalStage2ComplementaryM264_1 mediated).status = .sat ∧
+    (evalStage2ComplementaryM264_1 { mediated with complementaryAction := .trackingRequest }).status =
+      .undet := by
+  decide
+
+/-! ### Yarim gun arefe penceresi: erken son gunden sonra, arefeyi tatil sayan son gune
+    kadar yapilan islem `.viol` degil `.undet` doner (28 Ekim 2026; 19 Mart 2026). -/
+
+example :
+    (evalIikM19Deadline ⟨2026, 10, 21⟩ ⟨2026, 10, 28⟩ (.filedOn ⟨2026, 10, 30⟩)
+      "a" "b" "c" "d" "e").status = .undet ∧
+    (evalIikM19Deadline ⟨2026, 10, 21⟩ ⟨2026, 10, 28⟩ (.notFiled ⟨2026, 10, 30⟩)
+      "a" "b" "c" "d" "e").status = .undet ∧
+    (evalIikM19Deadline ⟨2026, 10, 21⟩ ⟨2026, 10, 28⟩ (.filedOn ⟨2026, 11, 2⟩)
+      "a" "b" "c" "d" "e").status = .viol := by
   decide
 
 end TrLaw.Reasoning.ProvisionalAttachmentDefeasible

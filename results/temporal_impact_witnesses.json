@@ -452,13 +452,13 @@
           "verdictStatus": "sat"
         },
         "substantiveAssumptions": {
-          "claimBecameDeterminable": "yes",
-          "claimDivisible": "yes",
-          "defendantConsentToExpansion": "no",
-          "expressWaiverAtFiling": "no",
-          "investigationClosed": "no",
-          "priorM109_4IncreaseUsed": "no",
-          "withinJudicialPeriod": "yes"
+          "claimBecameDeterminable": "unknown",
+          "claimDivisible": "unknown",
+          "defendantConsentToExpansion": "unknown",
+          "expressWaiverAtFiling": "unknown",
+          "investigationClosed": "unknown",
+          "priorM109_4IncreaseUsed": "unknown",
+          "withinJudicialPeriod": "unknown"
         }
       },
       "zamanRef": {
@@ -513,13 +513,13 @@
           "verdictStatus": "sat"
         },
         "substantiveAssumptions": {
-          "claimBecameDeterminable": "yes",
-          "claimDivisible": "yes",
-          "defendantConsentToExpansion": "no",
-          "expressWaiverAtFiling": "no",
-          "investigationClosed": "no",
-          "priorM109_4IncreaseUsed": "no",
-          "withinJudicialPeriod": "yes"
+          "claimBecameDeterminable": "unknown",
+          "claimDivisible": "unknown",
+          "defendantConsentToExpansion": "unknown",
+          "expressWaiverAtFiling": "unknown",
+          "investigationClosed": "unknown",
+          "priorM109_4IncreaseUsed": "unknown",
+          "withinJudicialPeriod": "unknown"
         }
       },
       "zamanRef": {
@@ -550,7 +550,14 @@
         "actDate": "2026-08-10",
         "evaluationDate": "2026-08-10",
         "actCompletedBefore7589Cutoff": "no",
-        "priorIslahCountByParty": 1
+        "priorIslahCountByParty": 1,
+        "claimDivisible": "yes",
+        "expressWaiverAtFiling": "no",
+        "investigationClosed": "no",
+        "defendantConsentToExpansion": "no",
+        "priorM109_4IncreaseUsed": "no",
+        "claimBecameDeterminable": "yes",
+        "withinJudicialPeriod": "yes"
       },
       "tripleOutcome": {
         "applicable": {
@@ -611,7 +618,14 @@
         "actDate": "2026-08-10",
         "evaluationDate": "2026-08-10",
         "actCompletedBefore7589Cutoff": "no",
-        "priorIslahCountByParty": 1
+        "priorIslahCountByParty": 1,
+        "claimDivisible": "yes",
+        "expressWaiverAtFiling": "no",
+        "investigationClosed": "no",
+        "defendantConsentToExpansion": "no",
+        "priorM109_4IncreaseUsed": "no",
+        "claimBecameDeterminable": "yes",
+        "withinJudicialPeriod": "yes"
       },
       "tripleOutcome": {
         "applicable": {

@@ -171,6 +171,9 @@ structure StandardTermInput where
   assessmentTargetsCorePriceBalance             : Bool := false
   /-- 6502 m. 5/4 & m. 5/7: tuketicinin anlayabilecegi acik ve anlasilir bir dille kaleme alindi mi? -/
   draftedClearlyAndUnderstandably               : TriBool := .yes
+  /-- TBK m. 24: duzenleyene tek yanli olarak karsi taraf aleyhine sozlesme hukmunu
+      degistirme veya yeni duzenleme getirme yetkisi veriyor mu? -/
+  grantsUnilateralChangeAgainstCounterparty     : Bool := false
   /-- 6502 m. 5/4: sozlesmede yer alan hukum birden fazla anlama geliyor veya belirsiz mi?
       (`true` ise tuketici lehine yorum kurali devreye girer ve m. 5/7 aciklik kosulu saglanmaz.) -/
   termTextAmbiguous                             : Bool := false
@@ -431,6 +434,10 @@ def evalGikContentControl (r : ContractReading) (role : CounterpartyRole)
       dogrudan calisir. -/
 def evalStandardTermTier2 (r : ContractReading) (role : CounterpartyRole)
     (s : StandardTermInput) : Verdict :=
+  if s.grantsUnilateralChangeAgainstCounterparty && classifyTier2Regime r role s == .gikTrack then
+    -- TBK m. 24: kayit yazilmamis sayilir
+    Verdict.mkViol "tbk6098_m24_unilateral_change_not_written"
+  else
   match classifyTier2Regime r role s with
   | .notSubject => Verdict.mkSat
   | .gikTrack =>
@@ -442,6 +449,13 @@ def evalStandardTermTier2 (r : ContractReading) (role : CounterpartyRole)
       evalGikContentControl r role s
   | .negotiationUnknown =>
       Verdict.mkUndet (.missingFact "tbk6098_m20_tkhk5_individual_negotiation_unknown")
+
+/-- TBK m. 23: genel islem kosulu acik ve anlasilir degilse veya birden cok anlama geliyorsa
+    duzenleyen aleyhine, karsi taraf lehine yorumlanir (tacirler dahil). -/
+def evalGikInterpretationM23 (r : ContractReading) (role : CounterpartyRole)
+    (s : StandardTermInput) : Bool :=
+  classifyTier2Regime r role s == .gikTrack &&
+    (s.termTextAmbiguous || s.draftedClearlyAndUnderstandably == .no)
 
 /-- Katman 1 (TBK m. 27/1 & m. 115) ve Katman 2 (TBK m. 20-25 & 6502 m. 5) birlesik
     sozlesme hukmu gecerlilik degerlendiricisi. -/
@@ -456,6 +470,8 @@ def evalContractClause (r : ContractReading) (c : ContractClauseCase) : Verdict 
 structure ContractClauseAssessment where
   verdict                : Verdict
   consumerInterpretation : ConsumerInterpretationRule
+  /-- TBK m. 23 duzenleyen aleyhine yorum kurali devrede mi? -/
+  contraProferentemM23   : Bool := false
   deriving DecidableEq
 
 /-- Katman 1 (TBK m. 27/1 & m. 115), Katman 2 (TBK m. 20-25 & 6502 m. 5) ve 6502 m. 5/4
@@ -463,7 +479,8 @@ structure ContractClauseAssessment where
 def evalContractClauseAssessment (r : ContractReading) (c : ContractClauseCase) :
     ContractClauseAssessment :=
   { verdict := evalContractClause r c
-    consumerInterpretation := evalConsumerInterpretationM5_4 r c.counterpartyRole c.standardTerm }
+    consumerInterpretation := evalConsumerInterpretationM5_4 r c.counterpartyRole c.standardTerm
+    contraProferentemM23 := evalGikInterpretationM23 r c.counterpartyRole c.standardTerm }
 
 /-! ### 5. Kismi hukumsuzluk rejimi (TBK m. 22, TBK m. 25 doktrini, 6502 m. 5/2 vs. TBK m. 27/2) -/
 
@@ -627,7 +644,10 @@ def m28OneYearTriggerDate (inp : ExcessiveExploitationInputM28) : Option SimpleD
   | .thoughtlessnessOrInexperience => inp.learningDate
   | .distress                      => inp.distressEndedDate
 
-/-- TBK m. 28/2 + TBK m. 93 (tatil uzamasi) uyarinca 1 yillik hak dusurucu surenin son gunu. -/
+/-- TBK m. 28/2 + TBK m. 93 (tatil uzamasi) uyarinca 1 yillik hak dusurucu surenin son gunu.
+    Cumartesi burada da tatil sayilir; TBK m. 93 "kanunlarda tatil olarak kabul edilen gun"
+    dedigi ve 2429 m. 3/A hafta tatilini Pazar olarak belirledigi icin Cumartesinin
+    tasimadigi okuma mumkundur ve ayrica degerlendirilmelidir. -/
 def m28OneYearDeadline (inp : ExcessiveExploitationInputM28) : Option SimpleDate :=
   (m28OneYearTriggerDate inp).map (fun d => nextBusinessDay (addCalendarYears d 1))
 
@@ -643,6 +663,8 @@ def m28FiveYearDeadline (inp : ExcessiveExploitationInputM28) : SimpleDate :=
 def evalM28DeadlineBound (claimDate rawDeadline : SimpleDate) (expiredCode : String) : Verdict :=
   if dateLe claimDate (nextBusinessDay rawDeadline) then
     Verdict.mkSat
+  else if dateLe claimDate (latestReadingBusinessDay rawDeadline) then
+    Verdict.mkHalfDayEveUndet
   else if nextBusinessDayCalendarStatus rawDeadline == .verified2020_2035 then
     Verdict.mkViol expiredCode
   else
@@ -660,6 +682,9 @@ def evalExcessiveExploitationM28 (inp : ExcessiveExploitationInputM28) : Verdict
     Verdict.mkUndet (.missingFact "tbk6098_m28_2_invalid_calendar_date")
   else if !dateLe inp.contractFormationDate inp.claimDate then
     Verdict.mkUndet (.missingFact "tbk6098_m28_2_claim_before_contract_formation")
+  else if !dateLe ⟨2012, 7, 1⟩ inp.contractFormationDate then
+    -- 6101 s.K. m. 1: 01.07.2012 oncesi sozlesme eski kanuna tabidir
+    Verdict.mkUndet (.missingFact "tbk6101_pre_2012_old_law")
   else
     let v1y : Verdict :=
       match m28OneYearTriggerDate inp with
@@ -687,6 +712,19 @@ def evalExcessiveExploitationM28 (inp : ExcessiveExploitationInputM28) : Verdict
       | .no      => Verdict.mkViol "tbk6098_m28_1_no_exploitation"
       | .unknown => Verdict.mkUndet (.openTexture (.custom "tbk28_yararlanma_unsuru"))
     Verdict.andAll [v1y, v5y, vDisp, vExpl]
+
+/-- TBK m. 23-24 ve 6101 gecis taniklari. -/
+theorem tbk_gik_m23_m24_and_transition_witnesses :
+    (evalStandardTermTier2 r_mainstream .merchant
+      { preparedForMultipleContracts := true, individuallyNegotiated := .no,
+        grantsUnilateralChangeAgainstCounterparty := true }).status = .viol ∧
+    evalGikInterpretationM23 r_mainstream .merchant
+      { preparedForMultipleContracts := true, individuallyNegotiated := .no, termTextAmbiguous := true } = true ∧
+    (evalExcessiveExploitationM28
+      { contractFormationDate := ⟨2011, 3, 1⟩, claimDate := ⟨2011, 9, 1⟩, cause := .distress,
+        distressEndedDate := some ⟨2011, 6, 1⟩, obviousDisproportion := .yes,
+        exploitedDistressThoughtlessnessOrInexperience := .yes }).status = .undet := by
+  decide
 
 /-! ### 7. Referans tanik vakalari (duyarlilik ve negatif kontrol ikizleri icin) -/
 
@@ -913,6 +951,8 @@ private theorem evalStandardTermTier2_ne_conf (r : ContractReading) (role : Coun
     (s : StandardTermInput) :
     (evalStandardTermTier2 r role s).status ≠ .conf := by
   unfold evalStandardTermTier2
+  split
+  · simp [Verdict.mkViol]
   cases classifyTier2Regime r role s
   · simp [Verdict.mkSat]
   · dsimp only
@@ -954,9 +994,8 @@ theorem evalHardshipM138_never_conf (inp : HardshipInputM138) :
 private theorem evalM28DeadlineBound_ne_conf (claimDate rawDeadline : SimpleDate) (code : String) :
     (evalM28DeadlineBound claimDate rawDeadline code).status ≠ .conf := by
   unfold evalM28DeadlineBound
-  split
-  · simp [Verdict.mkSat]
-  · split <;> simp [Verdict.mkViol, Verdict.mkUndet]
+  repeat' split
+  all_goals simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet, Verdict.mkHalfDayEveUndet]
 
 /-- TBK m. 28 degerlendiricisi hicbir girdide `.conf` uretmez. -/
 theorem evalExcessiveExploitationM28_never_conf (inp : ExcessiveExploitationInputM28) :
@@ -965,6 +1004,8 @@ theorem evalExcessiveExploitationM28_never_conf (inp : ExcessiveExploitationInpu
   split
   · simp [Verdict.mkUndet]
   · split
+    · simp [Verdict.mkUndet]
+    split
     · simp [Verdict.mkUndet]
     · have h1 :
           (match m28OneYearTriggerDate inp with
@@ -1246,6 +1287,7 @@ theorem tbk_m20_4_tkhk_m5_5_licensed_provider_not_exempt
     her zaman `.viol` (yazilmamis) olur. -/
 theorem tbk_m21_1_unnotified_adverse_gik_always_viol
     (r : ContractReading) (c : ContractClauseCase)
+    (hNoUni : c.standardTerm.grantsUnilateralChangeAgainstCounterparty = false)
     (hPre : c.standardTerm.preparedForMultipleContracts = true)
     (hNeg : c.standardTerm.individuallyNegotiated = .no)
     (hAdv : c.standardTerm.adverseToCounterparty = .yes)
@@ -1274,6 +1316,7 @@ theorem tbk_m21_1_unnotified_adverse_gik_always_viol
       "tbk6098_m21_1_unnotified_gik_not_written" ∈
         (evalStandardTermTier2 r c.counterpartyRole c.standardTerm).violations := by
     unfold evalStandardTermTier2
+    simp only [hNoUni, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
     simp only [classifyTier2Regime, hPre, hNeg, ↓reduceIte]
     rw [hm21.1]
     exact hm21
@@ -1289,6 +1332,7 @@ theorem tbk_m21_1_unnotified_adverse_gik_always_viol
     aleyhe standart sart, tacir sifati ve okuma secimi ne olursa olsun her okumada `.viol` olur. -/
 theorem tbk_m21_1_missing_opportunity_or_acceptance_always_viol
     (r : ContractReading) (c : ContractClauseCase)
+    (hNoUni : c.standardTerm.grantsUnilateralChangeAgainstCounterparty = false)
     (hPre : c.standardTerm.preparedForMultipleContracts = true)
     (hNeg : c.standardTerm.individuallyNegotiated = .no)
     (hAdv : c.standardTerm.adverseToCounterparty = .yes)
@@ -1347,6 +1391,7 @@ theorem tbk_m21_1_missing_opportunity_or_acceptance_always_viol
       exact and_viol_right (and_status_ne_conf hInfoNe hOppNe) hAccViol
   have ht2 : (evalStandardTermTier2 r c.counterpartyRole c.standardTerm).status = .viol := by
     unfold evalStandardTermTier2
+    simp only [hNoUni, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
     simp only [classifyTier2Regime, hPre, hNeg, ↓reduceIte]
     rw [hm21]
     exact hm21
@@ -1360,6 +1405,7 @@ theorem tbk_m21_1_missing_opportunity_or_acceptance_always_viol
     tacirler arasinda ve acikca bildirilip kabul edilmis olsa dahi tum 16 okumada yazilmamis sayilir. -/
 theorem tbk_m21_2_surprise_term_always_viol
     (r : ContractReading) (c : ContractClauseCase)
+    (hNoUni : c.standardTerm.grantsUnilateralChangeAgainstCounterparty = false)
     (hPre : c.standardTerm.preparedForMultipleContracts = true)
     (hNeg : c.standardTerm.individuallyNegotiated = .no)
     (hSurp : c.standardTerm.foreignToContractNatureAndWork = .yes) :
@@ -1434,6 +1480,7 @@ theorem tbk_m21_2_surprise_term_always_viol
       "tbk6098_m21_2_surprise_term_not_written" ∈
         (evalStandardTermTier2 r c.counterpartyRole c.standardTerm).violations := by
     unfold evalStandardTermTier2
+    simp only [hNoUni, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
     simp only [classifyTier2Regime, hPre, hNeg, ↓reduceIte]
     rw [hm21.1]
     exact hm21
@@ -1575,6 +1622,8 @@ theorem tbk_m21_incorporation_failure_suppresses_content_invalidity
     simp only [Verdict.and, List.mem_append, not_or]
     exact ⟨⟨hSurp.1, hAdv.1⟩, ⟨hSurp.2, hAdv.2⟩⟩
   unfold evalStandardTermTier2
+  split
+  · simp [Verdict.mkViol]
   cases hreg : classifyTier2Regime r role s
   · simp [Verdict.mkSat]
   · dsimp only
@@ -1595,6 +1644,7 @@ theorem tbk_m21_incorporation_failure_suppresses_content_invalidity
     sozlesmeler incelenmis haksiz sart, tum kabul edilen okumalarda `.viol` uretir. -/
 theorem tkhk_m5_1_single_contract_non_negotiated_unfair_consumer_term_viol
     (r : ContractReading) (c : ContractClauseCase)
+    (hNoUni : c.standardTerm.grantsUnilateralChangeAgainstCounterparty = false)
     (hAdm : isAdmissibleContractReading r = true)
     (hRole : c.counterpartyRole = .consumer)
     (hSingle : c.standardTerm.preparedForMultipleContracts = false)
@@ -1621,6 +1671,7 @@ theorem tkhk_m5_1_single_contract_non_negotiated_unfair_consumer_term_viol
   have ht2 : evalStandardTermTier2 r c.counterpartyRole c.standardTerm =
       Verdict.mkViol "tkhk6502_m5_unfair_consumer_term_void" := by
     unfold evalStandardTermTier2
+    simp only [hNoUni, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
     rw [hRole]
     simp [classifyTier2Regime, hSingle, hLex, hNotNeg, hcc]
   simp only [evalContractClause, Verdict.andAll, List.foldl]
@@ -1638,6 +1689,7 @@ theorem tkhk_m5_1_single_contract_non_negotiated_unfair_consumer_term_viol
     olarak uygulanmaz; Katman 2 `.undet` kalir ve kesin hukumsuzluk veya `.sat` uretilmez. -/
 theorem tkhk_m5_3_single_contract_unknown_negotiation_stays_undet
     (r : ContractReading) (c : ContractClauseCase)
+    (hNoUni : c.standardTerm.grantsUnilateralChangeAgainstCounterparty = false)
     (hRole : c.counterpartyRole = .consumer)
     (hSingle : c.standardTerm.preparedForMultipleContracts = false)
     (hNegUnk : c.standardTerm.individuallyNegotiated = .unknown)
@@ -1646,7 +1698,7 @@ theorem tkhk_m5_3_single_contract_unknown_negotiation_stays_undet
     (evalContractClause r c).status ≠ .sat := by
   have ht2 : (evalStandardTermTier2 r c.counterpartyRole c.standardTerm).status = .undet := by
     rw [hRole]
-    simp [evalStandardTermTier2, classifyTier2Regime, hSingle, hNegUnk, hLex, Verdict.mkUndet]
+    simp [evalStandardTermTier2, hNoUni, classifyTier2Regime, hSingle, hNegUnk, hLex, Verdict.mkUndet]
   refine ⟨ht2, ?_⟩
   simp only [evalContractClause, Verdict.andAll, List.foldl]
   exact and_ne_sat_right (by rw [ht2]; decide)
@@ -1657,6 +1709,7 @@ theorem tkhk_m5_3_single_contract_unknown_negotiation_stays_undet
     ve birlesik karar asla `.sat` olmaz. -/
 theorem tkhk_m5_1_single_contract_non_negotiated_unknown_unfairness_never_sat
     (r : ContractReading) (c : ContractClauseCase)
+    (hNoUni : c.standardTerm.grantsUnilateralChangeAgainstCounterparty = false)
     (hAdm : isAdmissibleContractReading r = true)
     (hRole : c.counterpartyRole = .consumer)
     (hSingle : c.standardTerm.preparedForMultipleContracts = false)
@@ -1685,6 +1738,7 @@ theorem tkhk_m5_1_single_contract_non_negotiated_unknown_unfairness_never_sat
         simp [evalConsumerInterpretationM5_4, hLex, h4, hUnk, hOpen, Verdict.mkUndet]
   have ht2 : (evalStandardTermTier2 r c.counterpartyRole c.standardTerm).status = .undet := by
     unfold evalStandardTermTier2
+    simp only [hNoUni, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
     rw [hRole]
     cases hneg : c.standardTerm.individuallyNegotiated
     · exact absurd hneg hNotNeg
@@ -1700,6 +1754,7 @@ theorem tkhk_m5_1_single_contract_non_negotiated_unknown_unfairness_never_sat
     hukumsuzdur (`.viol`). -/
 theorem tkhk_m5_3_consumer_unknown_negotiation_unfair_term_viol
     (r : ContractReading) (c : ContractClauseCase)
+    (hNoUni : c.standardTerm.grantsUnilateralChangeAgainstCounterparty = false)
     (hLex : r.consumer6502LexSpecialis = true)
     (hRole : c.counterpartyRole = .consumer)
     (hPre : c.standardTerm.preparedForMultipleContracts = true)
@@ -1716,6 +1771,7 @@ theorem tkhk_m5_3_consumer_unknown_negotiation_unfair_term_viol
   have ht2 : evalStandardTermTier2 r c.counterpartyRole c.standardTerm =
       Verdict.mkViol "tkhk6502_m5_unfair_consumer_term_void" := by
     unfold evalStandardTermTier2
+    simp only [hNoUni, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
     rw [hRole]
     simp only [classifyTier2Regime, hPre, hNeg, hLex, beq_self_eq_true, Bool.and_self, ↓reduceIte]
     rw [hIncSat]
@@ -1828,6 +1884,7 @@ theorem tkhk_m5_6_unassessed_formation_or_linked_contracts_preserves_undet
     icerik denetimini asla kaldirmaz; m. 21'i gecen haksiz ticari GIK her okumada `.viol` olur. -/
 theorem tbk_m25_merchant_content_control_never_abolished
     (r : ContractReading) (c : ContractClauseCase)
+    (hNoUni : c.standardTerm.grantsUnilateralChangeAgainstCounterparty = false)
     (hRole : c.counterpartyRole = .merchant)
     (hPre : c.standardTerm.preparedForMultipleContracts = true)
     (hNeg : c.standardTerm.individuallyNegotiated = .no)
@@ -1841,6 +1898,7 @@ theorem tbk_m25_merchant_content_control_never_abolished
   have ht2 : evalStandardTermTier2 r c.counterpartyRole c.standardTerm =
       Verdict.mkViol "tbk6098_m25_gik_content_control_void" := by
     unfold evalStandardTermTier2
+    simp only [hNoUni, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
     rw [hRole]
     simp only [classifyTier2Regime, hPre, hNeg, ↓reduceIte]
     rw [hIncSat]
@@ -1860,6 +1918,7 @@ theorem tbk_m25_merchant_content_control_never_abolished
     takdiri `.unknown` iken ne Katman 2 ne de birlesik `evalContractClause` sonucu asla `.sat` donmez. -/
 theorem tbk_m25_unknown_unfairness_never_sat_any_admissible_reading
     (r : ContractReading) (c : ContractClauseCase)
+    (hNoUni : c.standardTerm.grantsUnilateralChangeAgainstCounterparty = false)
     (hAdm : isAdmissibleContractReading r = true)
     (hNonConsumer : c.counterpartyRole ≠ .consumer)
     (hPre : c.standardTerm.preparedForMultipleContracts = true)
@@ -1877,6 +1936,7 @@ theorem tbk_m25_unknown_unfairness_never_sat_any_admissible_reading
     · simp [hUnk, hOpen, Verdict.mkUndet]
   have ht2 : (evalStandardTermTier2 r c.counterpartyRole c.standardTerm).status ≠ .sat := by
     unfold evalStandardTermTier2
+    simp only [hNoUni, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
     simp only [classifyTier2Regime, hPre, hNeg, ↓reduceIte]
     cases hst : (evalGikIncorporationM21 r c.counterpartyRole c.standardTerm).status
     · rw [hcc]; decide
@@ -2022,7 +2082,8 @@ theorem tbk_m28_2_cause_selects_trigger_date (inp : ExcessiveExploitationInputM2
     tutarli tarihlerde ve 2020-2035 dini tatil takvimi kapsaminda (`verified2020_2035`),
     tatil-uzamali 1 takvim yili gecmisse asiri yararlanma istemi kesin olarak `.viol` doner. -/
 theorem tbk_m28_2_one_year_expired_bars_remedy
-    (inp : ExcessiveExploitationInputM28) (trigger : SimpleDate)
+    (inp : ExcessiveExploitationInputM28)
+    (hPost : dateLe ⟨2012, 7, 1⟩ inp.contractFormationDate = true) (trigger : SimpleDate)
     (hValidForm : isValidSimpleDate inp.contractFormationDate = true)
     (hValidClaim : isValidSimpleDate inp.claimDate = true)
     (hOrdForm : dateLe inp.contractFormationDate inp.claimDate = true)
@@ -2030,17 +2091,19 @@ theorem tbk_m28_2_one_year_expired_bars_remedy
     (hValidTrig : isValidSimpleDate trigger = true)
     (hOrdTrig : dateLe inp.contractFormationDate trigger = true ∧ dateLe trigger inp.claimDate = true)
     (hCov : nextBusinessDayCalendarStatus (addCalendarYears trigger 1) = .verified2020_2035)
-    (hExp : dateLe inp.claimDate (nextBusinessDay (addCalendarYears trigger 1)) = false) :
+    (hExp : dateLe inp.claimDate (nextBusinessDay (addCalendarYears trigger 1)) = false)
+    (hEve : dateLe inp.claimDate (latestReadingBusinessDay (addCalendarYears trigger 1)) = false) :
     (evalExcessiveExploitationM28 inp).status = .viol ∧
     "tbk6098_m28_2_one_year_forfeiture_expired" ∈
       (evalExcessiveExploitationM28 inp).violations := by
   unfold evalExcessiveExploitationM28
+  simp only [hPost, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   simp only [hValidForm, hValidClaim, hOrdForm, hTrig, hValidTrig, hOrdTrig.1, hOrdTrig.2,
     Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   have hv1 : evalM28DeadlineBound inp.claimDate (addCalendarYears trigger 1)
       "tbk6098_m28_2_one_year_forfeiture_expired" =
       Verdict.mkViol "tbk6098_m28_2_one_year_forfeiture_expired" := by
-    simp [evalM28DeadlineBound, hExp, hCov]
+    simp [evalM28DeadlineBound, hExp, hEve, hCov]
   rw [hv1]
   have h5ne := evalM28DeadlineBound_ne_conf inp.claimDate
     (addCalendarYears inp.contractFormationDate 5) "tbk6098_m28_2_five_year_forfeiture_expired"
@@ -2059,21 +2122,24 @@ theorem tbk_m28_2_one_year_expired_bars_remedy
     5 takvim yili gecmisse, 1 yillik tetikleyici tarih bilinmese dahi istem kesin `.viol` doner. -/
 theorem tbk_m28_2_five_year_expired_bars_remedy
     (inp : ExcessiveExploitationInputM28)
+    (hPost : dateLe ⟨2012, 7, 1⟩ inp.contractFormationDate = true)
     (hValidForm : isValidSimpleDate inp.contractFormationDate = true)
     (hValidClaim : isValidSimpleDate inp.claimDate = true)
     (hOrdForm : dateLe inp.contractFormationDate inp.claimDate = true)
     (hCov : nextBusinessDayCalendarStatus (addCalendarYears inp.contractFormationDate 5) = .verified2020_2035)
-    (hExp : dateLe inp.claimDate (m28FiveYearDeadline inp) = false) :
+    (hExp : dateLe inp.claimDate (m28FiveYearDeadline inp) = false)
+    (hEve : dateLe inp.claimDate (latestReadingBusinessDay (addCalendarYears inp.contractFormationDate 5)) = false) :
     (evalExcessiveExploitationM28 inp).status = .viol ∧
     "tbk6098_m28_2_five_year_forfeiture_expired" ∈
       (evalExcessiveExploitationM28 inp).violations := by
   unfold evalExcessiveExploitationM28
+  simp only [hPost, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   simp only [hValidForm, hValidClaim, hOrdForm, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   have hv5 : evalM28DeadlineBound inp.claimDate (addCalendarYears inp.contractFormationDate 5)
       "tbk6098_m28_2_five_year_forfeiture_expired" =
       Verdict.mkViol "tbk6098_m28_2_five_year_forfeiture_expired" := by
     unfold m28FiveYearDeadline at hExp
-    simp [evalM28DeadlineBound, hExp, hCov]
+    simp [evalM28DeadlineBound, hExp, hEve, hCov]
   rw [hv5]
   cases htr : m28OneYearTriggerDate inp
   · cases inp.obviousDisproportion <;>
@@ -2118,7 +2184,9 @@ theorem tbk_m28_2_out_of_religious_calendar_range_no_false_forfeiture
     (hAfter : dateLe claimDate (nextBusinessDay rawDeadline) = false) :
     (evalM28DeadlineBound claimDate rawDeadline code).status = .undet ∧
     (evalM28DeadlineBound claimDate rawDeadline code).violations = [] := by
-  simp [evalM28DeadlineBound, hAfter, hOut, Verdict.mkUndet]
+  cases hEve : dateLe claimDate
+      (latestReadingBusinessDay rawDeadline) <;>
+    simp [hEve, Verdict.mkHalfDayEveUndet, Verdict.mkUndet, evalM28DeadlineBound, hAfter, hOut, Verdict.mkUndet]
 
 /-- TBK m. 28/2 tarih gecerliligi ve kronolojik tutarlilik guvencesi:
     gecersiz takvim tarihi (`isValidSimpleDate = false`), kurulus oncesi talep
@@ -2126,6 +2194,7 @@ theorem tbk_m28_2_out_of_religious_calendar_range_no_false_forfeiture
     (`trigger < formation` veya `claimDate < trigger`) hicbir durumda `.sat` uretmez. -/
 theorem tbk_m28_2_invalid_or_inconsistent_dates_never_sat
     (inp : ExcessiveExploitationInputM28)
+    (hPost : dateLe ⟨2012, 7, 1⟩ inp.contractFormationDate = true)
     (hBad : isValidSimpleDate inp.contractFormationDate = false ∨
             isValidSimpleDate inp.claimDate = false ∨
             dateLe inp.contractFormationDate inp.claimDate = false ∨
@@ -2135,6 +2204,7 @@ theorem tbk_m28_2_invalid_or_inconsistent_dates_never_sat
                dateLe t inp.claimDate = false))) :
     (evalExcessiveExploitationM28 inp).status ≠ .sat := by
   unfold evalExcessiveExploitationM28
+  simp only [hPost, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   rcases hBad with hvf | hvc | hof | ⟨t, htr, hbt⟩
   · simp [hvf, Verdict.mkUndet]
   · simp [hvc, Verdict.mkUndet]
@@ -2169,7 +2239,8 @@ theorem tbk_m28_2_invalid_or_inconsistent_dates_never_sat
     tatil-uzamali takvim sinirlari icindeyken acik oransizlik `.unknown` kalmissa (ve yararlanma
     unsuru `.no` degilse) sonuc `.undet` korunur. -/
 theorem tbk_m28_unknown_disproportion_stays_undet
-    (inp : ExcessiveExploitationInputM28) (trigger : SimpleDate)
+    (inp : ExcessiveExploitationInputM28)
+    (hPost : dateLe ⟨2012, 7, 1⟩ inp.contractFormationDate = true) (trigger : SimpleDate)
     (hValidForm : isValidSimpleDate inp.contractFormationDate = true)
     (hValidClaim : isValidSimpleDate inp.claimDate = true)
     (hOrdForm : dateLe inp.contractFormationDate inp.claimDate = true)
@@ -2184,6 +2255,7 @@ theorem tbk_m28_unknown_disproportion_stays_undet
     UncertaintyItem.openTexture (.custom "tbk28_acik_oransizlik") ∈
       (evalExcessiveExploitationM28 inp).uncertain := by
   unfold evalExcessiveExploitationM28
+  simp only [hPost, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   unfold m28FiveYearDeadline at h5
   simp only [hValidForm, hValidClaim, hOrdForm, hTrig, hValidTrig, hOrdTrig.1, hOrdTrig.2,
     evalM28DeadlineBound, h1, h5, hDisp, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
@@ -2379,6 +2451,16 @@ example :
     (evalHardshipM138 hInst).status = .sat ∧
     hardshipFallbackRemedy hInst = .rescissionDonme ∧
     hardshipFallbackRemedy hCont = .terminationFesih := by
+  decide
+
+/-! ### Yarim gun arefe penceresi: erken son gunden sonra, arefeyi tatil sayan son gune
+    kadar yapilan islem `.viol` degil `.undet` doner (28 Ekim 2026; 19 Mart 2026). -/
+
+example :
+    (evalM28DeadlineBound ⟨2026, 10, 28⟩ ⟨2026, 10, 28⟩ "exp").status = .sat ∧
+    (evalM28DeadlineBound ⟨2026, 10, 30⟩ ⟨2026, 10, 28⟩ "exp").status = .undet ∧
+    (evalM28DeadlineBound ⟨2026, 11, 2⟩ ⟨2026, 10, 28⟩ "exp").status = .viol ∧
+    (evalM28DeadlineBound ⟨2026, 3, 23⟩ ⟨2026, 3, 19⟩ "exp").status = .undet := by
   decide
 
 end TrLaw.Reasoning.ContractsObligationsDefeasible

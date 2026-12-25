@@ -28,6 +28,7 @@ import TrLaw.Codes.Tatiller2429
 import TrLaw.TextReader
 import TrLaw.Temporal
 import TrLaw.Reasoning.Verdict
+import TrLaw.RuleGroupAudit
 
 namespace TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible
 
@@ -95,7 +96,14 @@ def dateMin (d1 d2 : SimpleDate) : SimpleDate :=
 def dateMax (d1 d2 : SimpleDate) : SimpleDate :=
   if dateLe d1 d2 then d2 else d1
 
-/-- TBK m. 93 tatil uzamasi ve 2020-2035 dini tatil takvimi kapsam denetimli sure degerlendiricisi:
+/-- Cumartesi okumasi: TBK m. 93 "kanunlarda tatil olarak kabul edilen gun"den soz eder; 2429
+    sayili Kanun m. 3/A ise hafta tatilini Pazar olarak belirler ve tatili Cumartesi gunu en
+    gec saat 13.00'ten itibaren baslatir. Burada kullanilan ortak takvim Cumartesiyi ozel hukuk
+    sureleri icin de tatil sayar (son gunu Pazartesiye tasir). Cumartesinin tasimadigi okumada
+    ayni sure bir veya iki gun once biter; bu okuma hesaplanmaz, sonuc Cumartesiye denk
+    geldiginde ayrica degerlendirilmelidir.
+
+    TBK m. 93 tatil uzamasi ve 2020-2035 dini tatil takvimi kapsam denetimli sure degerlendiricisi:
     - `actionDate ≤ nextBusinessDay rawDeadline` ise sure kesinlikle korunmustur (`.sat`).
     - Asildiginda `nextBusinessDayCalendarStatus rawDeadline == .verified2020_2035` ise
       kesin `.viol expiredCode` doner; kapsam disinda sahte `.viol` yerine `.undet` doner. -/
@@ -103,6 +111,8 @@ def evalDeadlineBound (actionDate rawDeadline : SimpleDate)
     (expiredCode outOfCoverageCode : String) : Verdict :=
   if dateLe actionDate (nextBusinessDay rawDeadline) then
     Verdict.mkSat
+  else if dateLe actionDate (latestReadingBusinessDay rawDeadline) then
+    Verdict.mkHalfDayEveUndet
   else if nextBusinessDayCalendarStatus rawDeadline == .verified2020_2035 then
     Verdict.mkViol expiredCode
   else
@@ -222,6 +232,8 @@ structure DistanceDeliveryInput where
   isGoodsContract              : Bool := true
   /-- 7392/7 istisnasi: tuketicinin istekleri veya kisisel ihtiyaclari dogrultusunda hazirlanan mal mi? -/
   isCustomMadeForConsumerNeeds : Bool := false
+  /-- Mal ve hizmetin birlikte sunuldugu karma sozlesme mi? -/
+  isMixedContract              : Bool := false
   /-- Satici veya saglayici tarafindan taahhut edilen teslim/ifa suresi (gun, varsa).
       Standart mal satisinda 30 gunden kisa taahhut baglayicidir (`min 30 promised`);
       30 gunden uzun taahhut 30 gunluk kanuni tavani asamaz. -/
@@ -235,36 +247,46 @@ structure DistanceDeliveryInput where
 /-- 6502 TKHK m. 48/3 teslim suresi degerlendiricisi:
     - Standart mal satisinda siparisin ulastigi tarihten itibaren hem taahhut edilen sureye
       hem her halde 30 gunluk kanuni ust sinira (`min 30 promised`, tatil uzamasiyla) uyulmalidir.
-    - Hizmet ifasinda veya tuketicinin kisisel ihtiyaclarina gore hazirlanan mallarda 30 gunluk
-      kanuni tavan uygulanmaz; ancak taraflarca taahhut edilen ozel sure varsa ona uyulur. -/
+    - Hizmet ifasinda veya kisisel ihtiyaca gore hazirlanan malda 30 gunluk tavan uygulanmaz.
+      Sure taahhut edilmemisse 48/3 bir son gun vermez; edim TBK m. 90 uyarinca hemen
+      muaccel olabileceginden sonuc `.undet` kalir.
+    - Karma sozlesmede 30 gun tavaninin sonucu degistirebildigi durumlar `.undet` kalir. -/
 def evalDistanceDeliveryM48_3 (inp : DistanceDeliveryInput) : Verdict :=
   if !(isValidEpochDate inp.orderReceiptDate && isValidEpochDate inp.deliveryDate) then
     Verdict.mkUndet (.missingFact "tkhk6502_m48_3_invalid_calendar_date")
   else if !dateLe inp.orderReceiptDate inp.deliveryDate then
     Verdict.mkUndet (.missingFact "tkhk6502_m48_3_delivery_before_order")
-  else if !inp.isGoodsContract || inp.isCustomMadeForConsumerNeeds then
-    match inp.promisedDeliveryDays with
-    | none => Verdict.mkSat
-    | some p =>
-        evalDeadlineBound inp.deliveryDate (addDays inp.orderReceiptDate p)
-          "tkhk6502_m48_3_promised_delivery_period_exceeded"
-          "tkhk6502_m48_3_calendar_out_of_coverage"
   else
-    let v30 :=
-      evalDeadlineBound inp.deliveryDate (addDays inp.orderReceiptDate 30)
-        "tkhk6502_m48_3_delivery_exceeded_30_days"
+    let promised : Nat → Verdict := fun p =>
+      evalDeadlineBound inp.deliveryDate (addDays inp.orderReceiptDate p)
+        "tkhk6502_m48_3_promised_delivery_period_exceeded"
         "tkhk6502_m48_3_calendar_out_of_coverage"
-    match inp.promisedDeliveryDays with
-    | none => v30
-    | some p =>
-        if p < 30 then
-          let vProm :=
-            evalDeadlineBound inp.deliveryDate (addDays inp.orderReceiptDate p)
-              "tkhk6502_m48_3_promised_delivery_period_exceeded"
-              "tkhk6502_m48_3_calendar_out_of_coverage"
-          Verdict.and v30 vProm
-        else
-          v30
+    if inp.isMixedContract && !inp.isCustomMadeForConsumerNeeds then
+      let within30 := dateLe inp.deliveryDate (nextBusinessDay (addDays inp.orderReceiptDate 30))
+      match inp.promisedDeliveryDays with
+      | none =>
+          if within30 then Verdict.mkUndet (.missingFact "tkhk6502_m48_3_no_period_tbk90")
+          else Verdict.mkUndet (.openTexture (.custom "tkhk6502_m48_3_karma_sozlesme_30_gun"))
+      | some p =>
+          if p ≤ 30 then promised p
+          else if within30 then promised p
+          else Verdict.mkUndet (.openTexture (.custom "tkhk6502_m48_3_karma_sozlesme_30_gun"))
+    else if !inp.isGoodsContract || inp.isCustomMadeForConsumerNeeds then
+      match inp.promisedDeliveryDays with
+      | none => Verdict.mkUndet (.missingFact "tkhk6502_m48_3_no_period_tbk90")
+      | some p => promised p
+    else
+      let v30 :=
+        evalDeadlineBound inp.deliveryDate (addDays inp.orderReceiptDate 30)
+          "tkhk6502_m48_3_delivery_exceeded_30_days"
+          "tkhk6502_m48_3_calendar_out_of_coverage"
+      match inp.promisedDeliveryDays with
+      | none => v30
+      | some p =>
+          if p < 30 then
+            Verdict.and v30 (promised p)
+          else
+            v30
 
 /-- Mesafeli sozlesme turu (cayma suresinin baslangic tarihini belirler, Yonetmelik m. 9/2-3). -/
 inductive DistanceContractKind where
@@ -309,6 +331,16 @@ inductive WithdrawalExemptionM15 where
   | instantDigitalContentOrIntangibleGoods
   /-- m. 15/1-h: Cayma hakki suresi sona ermeden once tuketicinin onayi ile ifasina baslanan hizmetler. -/
   | serviceStartedWithConsumerPriorApproval
+  /-- m. 15/1-ı: 2918 sayili Kanuna gore tescili zorunlu tasinirlar ile kayit veya tescil
+      zorunlulugu bulunan insansiz hava araclari. (ı, j, k bentleri RG 23.08.2022 degisikligiyle
+      eklendi. Gecici m. 1 (RG 04.11.2023, RG 10.08.2024 ile degisik) uyarinca bu uc bent
+      01.01.2026 oncesinde uygulanmaz; bkz. `exemptionApplies`.) -/
+  | registrableVehicleOrDrone
+  /-- m. 15/1-j: canli muzayede seklinde acik artirmayla kurulan sozlesmeler. -/
+  | liveAuction
+  /-- m. 15/1-k: kurulum veya montaji satici ya da yetkili servisce yapilacagi belirtilen ve
+      kurulumu yapilmis mallar. -/
+  | installedGoods
   deriving DecidableEq, Repr
 
 /-- 6502 TKHK m. 48/4 & Mesafeli Sozlesmeler Yonetmeligi m. 9, 10, 15 cayma hakki girdisi. -/
@@ -336,6 +368,14 @@ structure DistanceWithdrawalInput where
       giderildiyse giderim tarihi (14 gunluk sure giderim tarihinden itibaren isler). -/
   curedNoticeDate                              : Option SimpleDate := none
   deriving DecidableEq, Repr
+
+/-- Istisnanin sozlesme tarihinde uygulanip uygulanmadigi. m. 15/1-(ı), (j), (k) bentleri
+    Gecici m. 1 uyarinca 01.01.2026 tarihine kadar uygulanmaz. -/
+def WithdrawalExemptionM15.appliesOn (e : WithdrawalExemptionM15) (contractDate : SimpleDate) : Bool :=
+  match e with
+  | .none => false
+  | .registrableVehicleOrDrone | .liveAuction | .installedGoods => dateLe ⟨2026, 1, 1⟩ contractDate
+  | _ => true
 
 /-- Sozlesme turune gore 14 gunluk cayma suresinin baslangic tarihini secer (Yonetmelik m. 9/2-3). -/
 def withdrawalClockStart (inp : DistanceWithdrawalInput) : Option SimpleDate :=
@@ -401,7 +441,7 @@ def evalDistanceWithdrawalM48_4 (inp : DistanceWithdrawalInput) : Verdict :=
         match badStart? with
         | some err => Verdict.mkUndet (.missingFact err)
         | none =>
-            if inp.exemption != .none && !inp.partiesAgreedToAllowWithdrawalDespiteExemption then
+            if inp.exemption.appliesOn inp.contractDate && !inp.partiesAgreedToAllowWithdrawalDespiteExemption then
               Verdict.mkViol "tkhk6502_msy_m15_withdrawal_exempted"
             else
               match startOpt with
@@ -430,6 +470,9 @@ def evalDistanceWithdrawalM48_4 (inp : DistanceWithdrawalInput) : Verdict :=
                         | none =>
                             if dateLe inp.withdrawalDate (nextBusinessDay outerRaw) then
                               Verdict.mkSat
+                            else if dateLe inp.withdrawalDate (latestReadingBusinessDay
+                                (addOneCalendarYear (latestReadingBusinessDay raw14))) then
+                              Verdict.mkHalfDayEveUndet
                             else if raw14Verified && outerVerified then
                               Verdict.mkViol "tkhk6502_m48_4_extended_1y14d_window_expired"
                             else
@@ -441,6 +484,10 @@ def evalDistanceWithdrawalM48_4 (inp : DistanceWithdrawalInput) : Verdict :=
                               nextBusinessDayCalendarStatus curedRaw == .verified2020_2035
                             if dateLe inp.withdrawalDate (nextBusinessDay curedRaw) then
                               Verdict.mkSat
+                            else if dateLe inp.withdrawalDate (latestReadingBusinessDay
+                                (dateMin (dateMax (latestReadingBusinessDay raw14) (addDays cured 14))
+                                  (addOneCalendarYear (latestReadingBusinessDay raw14)))) then
+                              Verdict.mkHalfDayEveUndet
                             else if raw14Verified && outerVerified && curedVerified then
                               Verdict.mkViol "tkhk6502_m48_4_cured_notice_window_expired"
                             else
@@ -448,6 +495,10 @@ def evalDistanceWithdrawalM48_4 (inp : DistanceWithdrawalInput) : Verdict :=
                     | .unknown =>
                         if dateLe inp.withdrawalDate stdEnd then
                           Verdict.mkSat
+                        else if !dateLe inp.withdrawalDate (nextBusinessDay outerRaw) &&
+                            dateLe inp.withdrawalDate (latestReadingBusinessDay
+                              (addOneCalendarYear (latestReadingBusinessDay raw14))) then
+                          Verdict.mkHalfDayEveUndet
                         else if !dateLe inp.withdrawalDate (nextBusinessDay outerRaw) &&
                             raw14Verified && outerVerified then
                           Verdict.mkViol "tkhk6502_m48_4_withdrawal_expired_beyond_outer_limit"
@@ -553,7 +604,29 @@ structure ConsumerDefectPrescriptionInput where
   contractualPeriodYears            : Option Nat := none
   /-- m. 12/3: ayip agir kusur veya hile ile gizlendiyse zamanasimi hukumleri uygulanmaz. -/
   concealedByGrossNegligenceOrFraud : TriBool := .no
+  /-- Okuma: ikinci el satista sure kararlastirilmamissa genel 2/5 yil mi uygulanir (varsayilan,
+      m. 12/1 "daha uzun bir sure belirlenmedigi takdirde"), yoksa 1/3 yillik ikinci el
+      tabani mi? -/
+  secondHandSilentUsesGeneralPeriod : Bool := true
+  /-- Okuma: tabandan kisa kayit gecersizse yerine genel 2/5 yil mi (varsayilan), yoksa
+      kanuni asgari (1/2/3/5 yil) mi gecer? -/
+  voidShorteningFallsToFloor        : Bool := false
   deriving DecidableEq, Repr
+
+/-- `effectiveDefectPrescriptionYearsM12`'nin iki tartismali okumayi secilebilir kilan hali. -/
+def effectiveDefectYearsUnderReading (inp : ConsumerDefectPrescriptionInput) : Nat :=
+  match inp.contractualPeriodYears with
+  | none =>
+      if !inp.secondHandSilentUsesGeneralPeriod &&
+          (inp.category == .movableSecondHand ||
+           inp.category == .residentialOrVacationImmovableSecondHand) then
+        statutoryDefectFloorYears inp.category
+      else statutoryDefectDefaultYears inp.category
+  | some k =>
+      if k < statutoryDefectFloorYears inp.category then
+        if inp.voidShorteningFallsToFloor then statutoryDefectFloorYears inp.category
+        else statutoryDefectDefaultYears inp.category
+      else k
 
 /-- 6502 TKHK m. 12/1-3 ayip zamanasimi degerlendiricisi:
     - Agir kusur veya hile ile gizleme (`.yes`) halinde zamanasimi uygulanmaz (`.sat`).
@@ -565,7 +638,7 @@ def evalConsumerDefectClaimM12 (inp : ConsumerDefectPrescriptionInput) : Verdict
   else if !dateLe inp.deliveryDate inp.claimDate then
     Verdict.mkUndet (.missingFact "tkhk6502_m12_claim_before_delivery")
   else
-    let effYrs := effectiveDefectPrescriptionYearsM12 inp.category inp.contractualPeriodYears
+    let effYrs := effectiveDefectYearsUnderReading inp
     let rawDeadline := addCalendarYears inp.deliveryDate effYrs
     match inp.concealedByGrossNegligenceOrFraud with
     | .yes => Verdict.mkSat
@@ -659,7 +732,26 @@ structure LeaseRenewalInputM344 where
   /-- TBK m. 138: asiri ifa guclugu nedeniyle mahkemece uyarlama karari verildi mi?
       (Yalniz `hardshipM138Established = .yes` olmasi tek tarafli keyfi artisi gecerli kilmaz.) -/
   courtAdaptationRendered             : TriBool := .unknown
+  /-- Yeni kira doneminin basladigi tarih (TUFE kurali 01.01.2019; Gecici m. 1-2 pencereleri). -/
+  renewalDate                         : SimpleDate
+  /-- Konut kirasi mi? (Gecici m. 1-2 yalniz konutta; 6217 yalniz isyerinde.) -/
+  isResidential                       : Bool
+  /-- 6217 Gecici m. 2: kiraci tacir veya tuzel kisi mi (01.07.2020 oncesi isyeri)? -/
+  tenantIsMerchantOrLegalPerson       : Option Bool := none
+  /-- Mahkemeden m. 344/3 uyarinca belirleme isteniyor mu? -/
+  courtDeterminationSought            : Bool := false
+  /-- Okuma: bes yil gecse de belirleme istenmedigi surece anlasilan artis tavana tabi mi
+      (varsayilan `true`)? -/
+  capBindsAfterFiveYears              : Bool := true
   deriving DecidableEq, Repr
+
+/-- Kira yenileme tarihi degerlendirme kapsaminda mi (gecerli ve 01.07.2012 sonrasi)? -/
+def leaseRenewalDateInScope (inp : LeaseRenewalInputM344) : Bool :=
+  isValidSimpleDate inp.renewalDate && dateLe ⟨2012, 7, 1⟩ inp.renewalDate
+
+/-- 6217 Gecici m. 2 erteleme penceresinde isyeri kirasi mi? -/
+def leaseRenewalIn6217Window (inp : LeaseRenewalInputM344) : Bool :=
+  !inp.isResidential && !dateLe ⟨2020, 7, 1⟩ inp.renewalDate
 
 /-- Baz puan cinsinden artisla yeni kira bedelini kurus cinsinden hesaplar (tam sayi aritmetigi). -/
 def computeAdjustedRentKurus (priorRentKurus increaseBps : Nat) : Nat :=
@@ -677,29 +769,46 @@ def isFiveYearDeterminationCycleOpen (inp : LeaseRenewalInputM344) : Bool :=
     | none   => true
     | some k => k ≥ 5
 
-/-- 6098 TBK m. 344/1-4 ve m. 138 kira artis orani degerlendiricisi:
-    - `yearsSinceLastFiveYearDetermination = some k` iken ilk 5 yillik tespit en erken 5. yilin
-      sonunda yapilabileceginden `k + 5 > completedLeaseYears` kronolojik tutarsizligi `.undet` uretir.
-    - Yabanci para kirasinda 5 yillik tespit dongusu acik degilken (`completedLeaseYears < 5` veya
-      ara yillar) kira artisi yapilamaz; TBK m. 138 istisnasi icin hem asiri ifa guclugu hem de
-      mahkeme uyarlama karari (`courtAdaptationRendered = .yes`) birlikte aranir (tek tarafli artis `.viol`).
-    - Yabanci para kirasinda 5 yillik dongude `comparableAndEquityAssessed` ile birlikte yabanci
-      paranin degerindeki degisikliklerin (`fxValueChangesConsidered`) gozetilmesi zorunludur.
-    - TL kirasinda ilk 5 yilda ve 5 yillik tespiti izleyen ara yillarda (`m. 344/3 c. 2`) 12 aylik
-      ortalama TUFE tavanini asan artis her halde `.viol` olur. -/
+/-- 6098 TBK m. 344/1-4, Gecici m. 1-2, 6217 Gecici m. 2 ve m. 138 kira artis degerlendiricisi:
+    - `yearsSinceLastFiveYearDetermination = some k` iken `k + 5 > completedLeaseYears`
+      kronolojik tutarsizligi `.undet` uretir.
+    - 6217 penceresinde tacir/tuzel kisi kiracida m. 344 askidadir; yalniz TUFE kurali
+      01.01.2019'dan itibaren TL yenilemesine uygulanir (7161 sayili Kanun). Kiracinin sifati
+      bilinmiyorsa ve sonuc buna bagliysa `.undet`.
+    - 01.01.2019 oncesi TL yenilemesinde tavan uretici fiyat endeksidir; girdide
+      bulunmadigindan `.undet`.
+    - TL kirasinda tavan `tbk344StatutoryCapBps`'tir (25/2022-2024 konut pencereleri dahil).
+    - Bes yil sonrasinda emsal/hakkaniyet dali yalniz belirleme istenmisse, anlasma yoksa veya
+      `capBindsAfterFiveYears = false` okumasinda calisir; aksi halde anlasma tavana tabidir.
+    - Yabanci para kirasinda ilk bes yilda artis yapilamaz (m. 138 icin mahkeme uyarlamasi
+      aranir). Bir tespitten sonraki ara yillarda yeni dondurma isleyip islemedigi m. 344/3-4
+      metninde belli degildir (`.undet`). -/
 def evalLeaseRenewalM344 (inp : LeaseRenewalInputM344) : Verdict :=
   let badCycleYears : Bool :=
     match inp.yearsSinceLastFiveYearDetermination with
     | none   => false
     | some k => k + 5 > inp.completedLeaseYears
+  let cpiApplies : Bool := dateLe ⟨2019, 1, 1⟩ inp.renewalDate
+  let exemptWindow : Bool := leaseRenewalIn6217Window inp
+  let exempt : Bool := exemptWindow && inp.tenantIsMerchantOrLegalPerson == some true
+  let statusMatters : Bool :=
+    exemptWindow && (!cpiApplies || inp.currency == .foreignCurrencyLease)
   if badCycleYears then
     Verdict.mkUndet (.missingFact "tbk6098_m344_inconsistent_determination_years")
+  else if !leaseRenewalDateInScope inp then
+    Verdict.mkUndet (.missingFact "tbk6098_m344_renewal_date_out_of_scope")
+  else if statusMatters && inp.tenantIsMerchantOrLegalPerson == none then
+    Verdict.mkUndet (.missingFact "6217_gecici2_tenant_status_unknown")
+  else if statusMatters && exempt then
+    Verdict.mkSat
   else
     match inp.currency with
     | .foreignCurrencyLease =>
         if !isFiveYearDeterminationCycleOpen inp then
           if inp.proposedIncreaseBps == 0 then
             Verdict.mkSat
+          else if inp.yearsSinceLastFiveYearDetermination.isSome then
+            Verdict.mkUndet (.openTexture (.custom "tbk6098_m344_3_4_tespit_sonrasi_yabanci_para"))
           else
             let vHardship : Verdict :=
               match inp.hardshipM138Established with
@@ -729,9 +838,24 @@ def evalLeaseRenewalM344 (inp : LeaseRenewalInputM344) : Verdict :=
                 Verdict.mkUndet (.openTexture (.custom "tbk6098_m344_4_yabanci_para_deger_degisimi"))
           Verdict.andAll [vComp, vFx]
     | .tryLease =>
-        if !isFiveYearDeterminationCycleOpen inp then
-          if inp.proposedIncreaseBps > inp.cpi12MonthAvgBps then
+        if !cpiApplies then
+          Verdict.mkUndet (.missingFact "tbk6098_m344_pre_2019_ppi_ceiling_data_missing")
+        else
+          let courtBranch : Bool :=
+            isFiveYearDeterminationCycleOpen inp && !exempt &&
+              (inp.courtDeterminationSought || !inp.hasPartyAgreement || !inp.capBindsAfterFiveYears)
+          if courtBranch then
+            match inp.comparableAndEquityAssessed with
+            | .yes => Verdict.mkSat
+            | .no  => Verdict.mkViol "tbk6098_m344_3_comparable_and_equity_not_met"
+            | .unknown =>
+                Verdict.mkUndet (.openTexture (.custom "tbk6098_m344_3_4_emsal_kira_hakkaniyet"))
+          else if inp.proposedIncreaseBps > inp.cpi12MonthAvgBps then
             Verdict.mkViol "tbk6098_m344_1_2_exceeds_cpi_12m_avg"
+          else if inp.proposedIncreaseBps >
+              TrLaw.RuleGroupAudit.tbk344StatutoryCapBps
+                ⟨inp.renewalDate, inp.isResidential, inp.cpi12MonthAvgBps⟩ then
+            Verdict.mkViol "tbk6098_gecici1_2_residential_25pct_cap_exceeded"
           else if inp.hasPartyAgreement then
             Verdict.mkSat
           else
@@ -740,12 +864,6 @@ def evalLeaseRenewalM344 (inp : LeaseRenewalInputM344) : Verdict :=
             | .no  => Verdict.mkViol "tbk6098_m344_2_equity_criteria_not_met"
             | .unknown =>
                 Verdict.mkUndet (.openTexture (.custom "tbk6098_m344_2_kiralanan_durumu_hakkaniyet"))
-        else
-          match inp.comparableAndEquityAssessed with
-          | .yes => Verdict.mkSat
-          | .no  => Verdict.mkViol "tbk6098_m344_3_comparable_and_equity_not_met"
-          | .unknown =>
-              Verdict.mkUndet (.openTexture (.custom "tbk6098_m344_3_4_emsal_kira_hakkaniyet"))
 
 /-! ### 5. Alt Sistem 3: Zamanasimi, Durma, Kesilme, Def'i ve Muteselsil Borcluluk (6098 TBK m. 72, 146-166) -/
 
@@ -813,6 +931,9 @@ structure PrescriptionCaseInput where
   debtorRaisedDefense          : Bool := false
   /-- Mahkemenin eylemi: zamanasimi nedeniyle ret mi, esasa devam mi? -/
   courtAction                  : CourtPrescriptionAction := .dismissOnPrescription
+  /-- TBK m. 157/1-2: dava veya icra takibindeki son islem/karar tarihi (yeni sure bu
+      tarihten isler). Yalniz dava/tahkim ve icra takibi ile kesilmede kullanilir. -/
+  lastProceduralActDate        : Option SimpleDate := none
   /-- TBK m. 153 kesilme oncesi (veya tek donem) yapilandirilmis durma donemleri. -/
   preInterruptionTolling       : List TollingPeriodM153 := []
   /-- TBK m. 154 kesilme nedeni. -/
@@ -837,6 +958,8 @@ inductive PrescriptionExpiryStatus where
 def checkRawPrescriptionExpiry (targetDate rawDeadline : SimpleDate) : PrescriptionExpiryStatus :=
   if dateLe targetDate (nextBusinessDay rawDeadline) then
     .notExpired
+  else if dateLe targetDate (latestReadingBusinessDay rawDeadline) then
+    .undetermined halfDayEveOpenCode
   else if nextBusinessDayCalendarStatus rawDeadline == .verified2020_2035 then
     .expiredVerified
   else
@@ -852,7 +975,9 @@ def checkPrescriptionInterval (targetDate minRaw maxRaw : SimpleDate) : Prescrip
   else if dateLe targetDate (nextBusinessDay minRaw) then
     .notExpired
   else if !dateLe targetDate (nextBusinessDay maxRaw) then
-    if nextBusinessDayCalendarStatus maxRaw == .verified2020_2035 then
+    if dateLe targetDate (latestReadingBusinessDay maxRaw) then
+      .undetermined halfDayEveOpenCode
+    else if nextBusinessDayCalendarStatus maxRaw == .verified2020_2035 then
       .expiredVerified
     else
       .undetermined "tbk6098_prescription_calendar_out_of_coverage"
@@ -875,6 +1000,8 @@ private def applyTollingAfterStart (prevEndOpt : Option SimpleDate) (curDeadline
       else if dateLe p.startDate (nextBusinessDay curDeadline) then
         let days := toEpochDay p.endDate - toEpochDay p.startDate
         applyTollingAfterStart (some p.endDate) (addDaysFast curDeadline days) rest
+      else if dateLe p.startDate (latestReadingBusinessDay curDeadline) then
+        .error halfDayEveOpenCode
       else if nextBusinessDayCalendarStatus curDeadline == .verified2020_2035 then
         applyTollingAfterStart (some p.endDate) curDeadline rest
       else
@@ -905,6 +1032,8 @@ private def applyTollingBeforeStart (years : Nat) (prevEndOpt : Option SimpleDat
         if dateLe p.startDate (nextBusinessDay curDeadline) then
           let days := toEpochDay p.endDate - toEpochDay p.startDate
           applyTollingAfterStart (some p.endDate) (addDaysFast curDeadline days) rest
+        else if dateLe p.startDate (latestReadingBusinessDay curDeadline) then
+          .error halfDayEveOpenCode
         else if nextBusinessDayCalendarStatus curDeadline == .verified2020_2035 then
           applyTollingAfterStart (some p.endDate) curDeadline rest
         else
@@ -1021,11 +1150,44 @@ def computeInitialPrescriptionBounds (r : PrivateLawReading) (inp : Prescription
             | _, .error e, _ => .error e
             | _, _, .error e => .error e
 
+/-- TBK m. 157/1-2: dava veya takipte sure her islemden sonra yeniden isler. Son islem
+    tarihi bilinmiyorsa dosyalama tarihinden hesaplanan sure dolmus sayilamaz. -/
+def guardUnknownProceduralAct (ground : InterruptionGroundM154)
+    (lastProceduralAct : Option SimpleDate) (status : PrescriptionExpiryStatus) :
+    PrescriptionExpiryStatus :=
+  match status with
+  | .expiredVerified =>
+      match ground, lastProceduralAct with
+      | .creditorSuitOrArbitration, none
+      | .creditorEnforcementTracking _, none =>
+          .undetermined "tbk6098_m157_last_procedural_act_unknown"
+      | _, _ => .expiredVerified
+  | other => other
+
+private theorem guardUnknownProceduralAct_ne_expired (ground : InterruptionGroundM154)
+    (act : Option SimpleDate) (status : PrescriptionExpiryStatus)
+    (h : status ≠ .expiredVerified) :
+    guardUnknownProceduralAct ground act status ≠ .expiredVerified := by
+  unfold guardUnknownProceduralAct
+  split
+  · exact absurd rfl h
+  · exact h
+
+/-- 6101 sayili Kanun bakimindan belirleyici tarih: haksiz fiilde fiil tarihi, digerlerinde
+    muacceliyet tarihi. -/
+def prescriptionTransitionDate (inp : PrescriptionCaseInput) : SimpleDate :=
+  match inp.regime with
+  | .tortM72 actDate _ _ _ => actDate
+  | _ => inp.dueDate
+
 /-- TBK m. 72, 146, 147, 153, 154, 156, 157 uyarinca zamanasimi dolma durumunu hesaplar. -/
 def computePrescriptionExpiry (r : PrivateLawReading) (inp : PrescriptionCaseInput) :
     PrescriptionExpiryStatus :=
   if !isValidEpochDate inp.suitDate then
     .undetermined "tbk6098_prescription_invalid_suit_date"
+  else if !dateLe ⟨2012, 7, 1⟩ (prescriptionTransitionDate inp) then
+    -- 6101 s.K. m. 1 ve m. 5: 01.07.2012'den once islemeye baslayan sure eski kanuna tabidir
+    .undetermined "tbk6101_pre_2012_old_law"
   else
     match computeInitialPrescriptionBounds r inp with
     | .error code => .undetermined code
@@ -1057,6 +1219,16 @@ def computePrescriptionExpiry (r : PrivateLawReading) (inp : PrescriptionCaseInp
                                   .error "tbk6098_m157_3_reassertable_before_filing"
                                 else
                                   .ok rdate
+                        | .creditorSuitOrArbitration | .creditorEnforcementTracking _ =>
+                            match inp.lastProceduralActDate with
+                            | none => .ok idate
+                            | some adate =>
+                                if !isValidEpochDate adate then
+                                  .error "tbk6098_m157_invalid_procedural_act_date"
+                                else if !dateLe idate adate then
+                                  .error "tbk6098_m157_procedural_act_before_filing"
+                                else
+                                  .ok adate
                         | _ => .ok idate
                       match freshStartRes with
                       | .error code => .undetermined code
@@ -1069,7 +1241,9 @@ def computePrescriptionExpiry (r : PrivateLawReading) (inp : PrescriptionCaseInp
                             match applyTollingPeriodsM153 freshStart freshYrs
                               inp.postInterruptionTolling with
                             | .error code => .undetermined code
-                            | .ok freshRaw => checkRawPrescriptionExpiry inp.suitDate freshRaw
+                            | .ok freshRaw =>
+                                guardUnknownProceduralAct ground inp.lastProceduralActDate
+                                  (checkRawPrescriptionExpiry inp.suitDate freshRaw)
                   | .expiredVerified =>
                       .expiredVerified
                   | .undetermined code =>
@@ -1091,7 +1265,9 @@ def evalPrescriptionCourtActionM161 (r : PrivateLawReading) (inp : PrescriptionC
         match computePrescriptionExpiry r inp with
         | .expiredVerified   => Verdict.mkSat
         | .notExpired        => Verdict.mkViol "tbk6098_prescription_not_yet_expired"
-        | .undetermined code => Verdict.mkUndet (.missingFact code)
+        | .undetermined code =>
+            if code == halfDayEveOpenCode then Verdict.mkHalfDayEveUndet
+            else Verdict.mkUndet (.missingFact code)
   | .proceedOnMerits =>
       if !inp.debtorRaisedDefense then
         Verdict.mkSat
@@ -1099,7 +1275,9 @@ def evalPrescriptionCourtActionM161 (r : PrivateLawReading) (inp : PrescriptionC
         match computePrescriptionExpiry r inp with
         | .notExpired        => Verdict.mkSat
         | .expiredVerified   => Verdict.mkViol "tbk6098_m161_valid_prescription_defense_ignored"
-        | .undetermined code => Verdict.mkUndet (.missingFact code)
+        | .undetermined code =>
+            if code == halfDayEveOpenCode then Verdict.mkHalfDayEveUndet
+            else Verdict.mkUndet (.missingFact code)
 
 /-- 6098 TBK m. 162 muteselsil borclulugun dogmasi girdisi. -/
 structure JointLiabilityCreationInputM162 where
@@ -1206,6 +1384,8 @@ inductive CopyrightDurationKind where
       (authorDeathYear : Option Nat := none)
   /-- m. 27/4: Ilk eser sahibi tuzel kisi, alenilesme yili + 70. -/
   | legalEntityFirstOwner (publicationYear : Nat)
+  /-- m. 27/1: eser sahibi (veya adini aciklamis mustear sahip) hayatta; koruma devam eder. -/
+  | livingAuthor
   deriving DecidableEq, Repr
 
 /-- FSEK m. 26 & m. 27 uyarinca koruma suresinin son buldugu takvim yili (31 Aralik dahil).
@@ -1218,6 +1398,7 @@ def copyrightExpiryYearM27 : CopyrightDurationKind → Option Nat
   | .anonymousOrPseudonymousWork _  true  (some dy) => some (dy + 70)
   | .anonymousOrPseudonymousWork _  true  none      => none
   | .legalEntityFirstOwner py                       => some (py + 70)
+  | .livingAuthor                                   => none
 
 /-- FSEK m. 27 koruma suresi girdisinin yil/tarih tutarliligi denetimi. -/
 def isValidCopyrightDurationInput (kind : CopyrightDurationKind) (useDate : SimpleDate) : Bool :=
@@ -1230,6 +1411,13 @@ def isValidCopyrightDurationInput (kind : CopyrightDurationKind) (useDate : Simp
   | .anonymousOrPseudonymousWork py true  (some dy) => py > 0 && dy > 0
   | .anonymousOrPseudonymousWork py true  none      => py > 0
   | .legalEntityFirstOwner py                       => py > 0
+  | .livingAuthor                                   => true
+
+/-- Olumden sonra alenilesen eser kullanim tarihinde henuz alenilesmemis mi? -/
+def notYetPublicM26_3 (kind : CopyrightDurationKind) (useDate : SimpleDate) : Bool :=
+  match kind with
+  | .posthumousPublication _ py => decide (useDate.year < py)
+  | _ => false
 
 /-- 5846 FSEK m. 26 & m. 27 izinsiz kullanim sure denetimi:
     - Takvim tarihi veya yil verisi gecersizse ya da adini aciklayan eser sahibinin olum yili
@@ -1242,6 +1430,12 @@ def evalUnlicensedUseDurationM27 (kind : CopyrightDurationKind) (useDate : Simpl
     Verdict.mkUndet (.missingFact "fsek5846_m27_invalid_use_date")
   else if !isValidCopyrightDurationInput kind useDate then
     Verdict.mkUndet (.missingFact "fsek5846_m27_invalid_duration_years")
+  else if kind == .livingAuthor then
+    Verdict.mkViol "fsek5846_m27_copyright_term_active"
+  else if notYetPublicM26_3 kind useDate then
+    -- m. 26/3 (sure alenilesmeden once islemez) ile m. 27/2 (olumden 70 yil) birlikte
+    -- okundugunda henuz alenilesmemis eserde sonuc kesin degildir
+    Verdict.mkUndet (.openTexture (.custom "fsek5846_m26_3_m27_2_alenilesmemis_eser"))
   else
     match copyrightExpiryYearM27 kind with
     | none =>
@@ -1323,6 +1517,9 @@ structure QuotationInputM35 where
   isScientificWork                     : Bool := false
   /-- Bilim eserlerinde alintinin alindigi yer (sayfa/bolum/baski) gosterildi mi? -/
   sourceLocationCited                  : TriBool := .no
+  /-- Okuma: "maksadin hakli gosterecegi nispet" yalniz m. 35/1-3'te yazilidir; diger uc
+      iktibas turunde de aranir mi? `none`: tartismali (`.no` iken sonuc `.undet`). -/
+  proportionalityBeyondM35_3           : Option Bool := none
   deriving DecidableEq, Repr
 
 /-- 5846 FSEK m. 35 iktibas serbestisi degerlendiricisi (`m. 35/1-1..4` ve `m. 35/son`). -/
@@ -1379,12 +1576,22 @@ def evalQuotationM35 (inp : QuotationInputM35) : Verdict :=
     | .yes     => Verdict.mkSat
     | .no      => Verdict.mkViol "fsek5846_m35_not_clearly_marked_as_quotation"
     | .unknown => Verdict.mkUndet (.missingFact "fsek5846_m35_quotation_marking_unknown")
+  let propRequired : Option Bool :=
+    if inp.quotationKind == .m35_3_fineArtsInScientificWork then some true
+    else inp.proportionalityBeyondM35_3
   let vProp : Verdict :=
-    match inp.proportionalToPurpose with
-    | .yes     => Verdict.mkSat
-    | .no      => Verdict.mkViol "fsek5846_m35_disproportionate_quotation"
-    | .unknown =>
-        Verdict.mkUndet (.openTexture (.custom "fsek5846_m35_maksadin_hakli_gosterecegi_nispet"))
+    if propRequired == some false then
+      Verdict.mkSat
+    else
+      match inp.proportionalToPurpose with
+      | .yes     => Verdict.mkSat
+      | .no      =>
+          if propRequired == some true then
+            Verdict.mkViol "fsek5846_m35_disproportionate_quotation"
+          else
+            Verdict.mkUndet (.openTexture (.custom "fsek5846_m35_nispet_sarti_okumasi"))
+      | .unknown =>
+          Verdict.mkUndet (.openTexture (.custom "fsek5846_m35_maksadin_hakli_gosterecegi_nispet"))
   let vAttr : Verdict :=
     match inp.workAndAuthorAttributed with
     | .yes     => Verdict.mkSat
@@ -1474,6 +1681,9 @@ structure SoftwareExceptionInputM38 where
   rightInvoked               : SoftwareStatutoryRightM38
   /-- Sozlesmede ilgili fiili yasaklayan bir hukum var mi? -/
   contractPurportsToProhibit : Bool := false
+  /-- Okuma: "sozlesme ile onlenemez" yalniz m. 38/4'te yazilidir; m. 38/5'teki gozlem ve
+      sinama da sozlesme yasagina ustun mu? `none`: tartismali. -/
+  m385OverridesContract      : Option Bool := none
   deriving DecidableEq, Repr
 
 /-- 5846 FSEK m. 38/3-5 bilgisayar programi hakkinin kullanimi:
@@ -1483,7 +1693,8 @@ structure SoftwareExceptionInputM38 where
     - `m. 38/4` yukleme/calistirma/hata duzeltme ve kullanim icin gerekli TEK yedekleme kopyasi
       sozlesmede yasaklansa dahi gecerlidir (`.sat`).
     - `m. 38/5` yetkili kullanim fiilleri sirasinda ve altta yatan dusunce/ilkeleri belirleme amaciyla
-      yapildiginda sozlesme yasagina ragmen gecerlidir (`.sat`). -/
+      yapildiginda, sozlesme yasagi varsa sonuc `m385OverridesContract` okumasina baglidir
+      (`none`: `.undet`; `some true`: `.sat`; `some false`: `.viol`). -/
 def evalSoftwareRightM38 (inp : SoftwareExceptionInputM38) : Verdict :=
   match inp.rightInvoked with
   | .defaultIntendedUseReproductionOrAdaptationM38_3 necessaryForUse =>
@@ -1516,8 +1727,14 @@ def evalSoftwareRightM38 (inp : SoftwareExceptionInputM38) : Verdict :=
         Verdict.mkViol "fsek5846_m38_5_not_during_authorized_act"
       else if !toDetermineIdeas then
         Verdict.mkViol "fsek5846_m38_5_not_for_underlying_ideas_or_principles"
-      else
+      else if !inp.contractPurportsToProhibit then
         Verdict.mkSat
+      else
+        match inp.m385OverridesContract with
+        | some true  => Verdict.mkSat
+        | some false => Verdict.mkViol "fsek5846_m38_5_excluded_by_contract_provision"
+        | none       =>
+            Verdict.mkUndet (.openTexture (.custom "fsek5846_m38_5_sozlesme_yasagi"))
 
 /-- 5846 FSEK m. 38/3-5 kapsaminda sozlesmedeki yasaklama kaydinin gecerliligi:
     - `m. 38/3` yedek hukuk kurali oldugundan sozlesmeyle aksine hukum konulabilir (`.sat`).
@@ -1526,7 +1743,7 @@ def evalSoftwareRightM38 (inp : SoftwareExceptionInputM38) : Verdict :=
       2 yedek kopya, gereksiz tek yedek kopya veya yetkili fiil disindaki incelemeyi yasaklayan
       sozlesme hukmu m. 38 gerekcesiyle gecersiz sayilmaz (`.sat`). -/
 def evalSoftwareProhibitionClauseM38 (rightTargeted : SoftwareStatutoryRightM38)
-    (purportsToProhibit : Bool) : Verdict :=
+    (purportsToProhibit : Bool) (m385OverridesContract : Option Bool := none) : Verdict :=
   if !purportsToProhibit then
     Verdict.mkSat
   else
@@ -1542,7 +1759,11 @@ def evalSoftwareProhibitionClauseM38 (rightTargeted : SoftwareStatutoryRightM38)
           Verdict.mkSat
     | .mandatoryObserveStudyTestM38_5 duringAuth toDetermineIdeas =>
         if duringAuth && toDetermineIdeas then
-          Verdict.mkViol "fsek5846_m38_4_5_contractual_prohibition_void"
+          match m385OverridesContract with
+          | some true  => Verdict.mkViol "fsek5846_m38_4_5_contractual_prohibition_void"
+          | some false => Verdict.mkSat
+          | none       =>
+              Verdict.mkUndet (.openTexture (.custom "fsek5846_m38_5_sozlesme_yasagi"))
         else
           Verdict.mkSat
 
@@ -1580,7 +1801,9 @@ def witnessMissingNoticeDay30Withdrawal : DistanceWithdrawalInput :=
 /-- NC35 pozitif ikizi (kisim 1, TBK m. 344/1): 2. kira yili TL yenilemesinde 12 aylik ortalama
     TUFE %45.25 (`4525` bps) iken %55.00 (`5500` bps) artis orani kararlastirilmasi `.viol` olur. -/
 def witnessLeaseExceedingCpiM344 : LeaseRenewalInputM344 :=
-  { currency := .tryLease
+  { renewalDate := ⟨2025, 3, 1⟩
+    isResidential := true
+    currency := .tryLease
     completedLeaseYears := 2
     yearsSinceLastFiveYearDetermination := none
     hasPartyAgreement := true
@@ -1978,6 +2201,8 @@ private theorem applyTollingAfterStart_ge (periods : List TollingPeriodM153)
             (if dateLe p.startDate (nextBusinessDay curDeadline) then
                 applyTollingAfterStart (some p.endDate)
                   (addDaysFast curDeadline (toEpochDay p.endDate - toEpochDay p.startDate)) rest
+             else if dateLe p.startDate (latestReadingBusinessDay curDeadline) then
+                 .error halfDayEveOpenCode
              else if nextBusinessDayCalendarStatus curDeadline == .verified2020_2035 then
                 applyTollingAfterStart (some p.endDate) curDeadline rest
              else
@@ -1991,6 +2216,10 @@ private theorem applyTollingAfterStart_ge (periods : List TollingPeriodM153)
                 · simpa [h1, h2, h3] using hOk
           cases h5 : dateLe p.startDate (nextBusinessDay curDeadline)
           · simp only [h5, Bool.false_eq_true, ↓reduceIte] at hstepNoOverlap
+            cases hE : dateLe p.startDate (latestReadingBusinessDay curDeadline)
+            rotate_left
+            · simp [hE] at hstepNoOverlap
+            simp only [hE, Bool.false_eq_true, ↓reduceIte] at hstepNoOverlap
             cases h6 : (nextBusinessDayCalendarStatus curDeadline == .verified2020_2035)
             · simp [h6] at hstepNoOverlap
             · simp only [h6, ↓reduceIte] at hstepNoOverlap
@@ -2030,6 +2259,8 @@ private theorem applyTollingBeforeStart_ge (years : Nat) (periods : List Tolling
                 if dateLe p.startDate (nextBusinessDay curDeadline) then
                   applyTollingAfterStart (some p.endDate)
                     (addDaysFast curDeadline (toEpochDay p.endDate - toEpochDay p.startDate)) rest
+                else if dateLe p.startDate (latestReadingBusinessDay curDeadline) then
+                    .error halfDayEveOpenCode
                 else if nextBusinessDayCalendarStatus curDeadline == .verified2020_2035 then
                   applyTollingAfterStart (some p.endDate) curDeadline rest
                 else
@@ -2050,6 +2281,10 @@ private theorem applyTollingBeforeStart_ge (years : Nat) (periods : List Tolling
               have hValidCur := isValidEpochDate_addCalendarYears effStart years hValidStart
               cases h6 : dateLe p.startDate (nextBusinessDay (addCalendarYears effStart years))
               · simp only [h6, Bool.false_eq_true, ↓reduceIte] at hstepNoOverlap
+                cases hE : dateLe p.startDate (latestReadingBusinessDay (addCalendarYears effStart years))
+                rotate_left
+                · simp [hE] at hstepNoOverlap
+                simp only [hE, Bool.false_eq_true, ↓reduceIte] at hstepNoOverlap
                 cases h7 : (nextBusinessDayCalendarStatus (addCalendarYears effStart years) == .verified2020_2035)
                 · simp [h7] at hstepNoOverlap
                 · simp only [h7, ↓reduceIte] at hstepNoOverlap
@@ -2167,20 +2402,22 @@ theorem evalDeadlineBound_sat_when_timely (act raw : SimpleDate) (expCode covCod
     kesinlikle `.viol` ve ilgili ihlal kodunu uretir. -/
 theorem evalDeadlineBound_viol_when_late_and_verified (act raw : SimpleDate) (expCode covCode : String)
     (hLate : dateLe act (nextBusinessDay raw) = false)
+    (hEve : dateLe act (latestReadingBusinessDay raw) = false)
     (hCov : nextBusinessDayCalendarStatus raw = .verified2020_2035) :
     (evalDeadlineBound act raw expCode covCode).status = .viol ∧
     expCode ∈ (evalDeadlineBound act raw expCode covCode).violations := by
-  simp [evalDeadlineBound, hLate, hCov, Verdict.mkViol]
+  simp [evalDeadlineBound, hLate, hEve, hCov, Verdict.mkViol]
 
 /-- `evalDeadlineBound`: son gun asilmis ancak 2020-2035 dini tatil takvimi kapsami disindaysa
     sahte `.viol` yerine kesinlikle `.undet` doner. -/
 theorem evalDeadlineBound_undet_when_late_and_out_of_coverage (act raw : SimpleDate)
     (expCode covCode : String)
     (hLate : dateLe act (nextBusinessDay raw) = false)
+    (hEve : dateLe act (latestReadingBusinessDay raw) = false)
     (hCov : nextBusinessDayCalendarStatus raw = .outOfReligiousCalendarRange) :
     (evalDeadlineBound act raw expCode covCode).status = .undet ∧
     UncertaintyItem.missingFact covCode ∈ (evalDeadlineBound act raw expCode covCode).uncertain := by
-  simp [evalDeadlineBound, hLate, hCov, Verdict.mkUndet]
+  simp [evalDeadlineBound, hLate, hEve, hCov, Verdict.mkUndet]
 
 /-! #### Grup B: Tuketici Mesafeli Sozlesmeleri ve Ayip Rejimi (6502 TKHK m. 8, 10, 11, 12, 48, 58) -/
 
@@ -2254,19 +2491,20 @@ theorem tkhk_m48_3_custom_made_goods_exempt_from_30_day_cap (inp : DistanceDeliv
     (hOrder : dateLe inp.orderReceiptDate inp.deliveryDate = true)
     (hCustom : inp.isCustomMadeForConsumerNeeds = true)
     (hNoProm : inp.promisedDeliveryDays = none) :
-    (evalDistanceDeliveryM48_3 inp).status = .sat := by
-  simp [evalDistanceDeliveryM48_3, hValidOrd, hValidDel, hOrder, hCustom, hNoProm, Verdict.mkSat]
+    (evalDistanceDeliveryM48_3 inp).status = .undet := by
+  simp [evalDistanceDeliveryM48_3, hValidOrd, hValidDel, hOrder, hCustom, hNoProm, Verdict.mkUndet]
 
-/-- 6502 TKHK m. 48/3: hizmet sozlesmeleri, ozel bir ifa suresi taahhut edilmemisse
-    (`promisedDeliveryDays = none`), mal satisina ozgu 30 gunluk teslim tavanina tabi degildir. -/
-theorem tkhk_m48_3_non_goods_not_subject_to_30_day_cap (inp : DistanceDeliveryInput)
+/-- 6502 TKHK m. 48/3: hizmet sozlesmesinde sure taahhut edilmemisse 30 gunluk mal tavani
+    uygulanmaz, ancak ifanin hic muaccel olmadigi da soylenemez: sonuc `.undet` (TBK m. 90). -/
+theorem tkhk_m48_3_service_without_period_undet (inp : DistanceDeliveryInput)
     (hValidOrd : isValidEpochDate inp.orderReceiptDate = true)
     (hValidDel : isValidEpochDate inp.deliveryDate = true)
     (hOrder : dateLe inp.orderReceiptDate inp.deliveryDate = true)
+    (hPure : inp.isMixedContract = false)
     (hServ : inp.isGoodsContract = false)
     (hNoProm : inp.promisedDeliveryDays = none) :
-    (evalDistanceDeliveryM48_3 inp).status = .sat := by
-  simp [evalDistanceDeliveryM48_3, hValidOrd, hValidDel, hOrder, hServ, hNoProm, Verdict.mkSat]
+    (evalDistanceDeliveryM48_3 inp).status = .undet := by
+  simp [evalDistanceDeliveryM48_3, hValidOrd, hValidDel, hOrder, hPure, hServ, hNoProm, Verdict.mkUndet]
 
 /-- 6502 TKHK m. 48/3: standart mal satisinda teslimat 30 gunluk tatil-uzamali siniri astiginda
     (2020-2035 kapsaminda) taahhut edilen sureden bagimsiz olarak kesinlikle `.viol` ve
@@ -2275,19 +2513,21 @@ theorem tkhk_m48_3_standard_goods_exceeding_30_days_viol (inp : DistanceDelivery
     (hValidOrd : isValidEpochDate inp.orderReceiptDate = true)
     (hValidDel : isValidEpochDate inp.deliveryDate = true)
     (hOrder : dateLe inp.orderReceiptDate inp.deliveryDate = true)
+    (hPure : inp.isMixedContract = false)
     (hGoods : inp.isGoodsContract = true)
     (hNotCustom : inp.isCustomMadeForConsumerNeeds = false)
     (hLate : dateLe inp.deliveryDate (nextBusinessDay (addDays inp.orderReceiptDate 30)) = false)
+    (hEve : dateLe inp.deliveryDate (latestReadingBusinessDay (addDays inp.orderReceiptDate 30)) = false)
     (hCov : nextBusinessDayCalendarStatus (addDays inp.orderReceiptDate 30) = .verified2020_2035) :
     (evalDistanceDeliveryM48_3 inp).status = .viol ∧
     "tkhk6502_m48_3_delivery_exceeded_30_days" ∈ (evalDistanceDeliveryM48_3 inp).violations := by
   unfold evalDistanceDeliveryM48_3
-  simp only [hValidOrd, hValidDel, hOrder, hGoods, hNotCustom, Bool.and_self, Bool.not_true,
-    Bool.false_or, Bool.false_eq_true, ↓reduceIte]
+  simp only [hValidOrd, hValidDel, hOrder, hPure, hGoods, hNotCustom, Bool.and_self, Bool.not_true,
+    Bool.false_or, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
   have hv30 : evalDeadlineBound inp.deliveryDate (addDays inp.orderReceiptDate 30)
       "tkhk6502_m48_3_delivery_exceeded_30_days" "tkhk6502_m48_3_calendar_out_of_coverage" =
       Verdict.mkViol "tkhk6502_m48_3_delivery_exceeded_30_days" := by
-    simp [evalDeadlineBound, hLate, hCov]
+    simp [evalDeadlineBound, hLate, hEve, hCov]
   rw [hv30]
   cases inp.promisedDeliveryDays with
   | none =>
@@ -2298,7 +2538,8 @@ theorem tkhk_m48_3_standard_goods_exceeding_30_days_viol (inp : DistanceDelivery
         unfold evalDeadlineBound
         split
         · simp [Verdict.and, Verdict.mkViol, Verdict.mkSat, statusAnd]
-        · split <;> simp [Verdict.and, Verdict.mkViol, Verdict.mkUndet, statusAnd]
+        · repeat' split
+          all_goals simp [Verdict.and, Verdict.mkViol, Verdict.mkUndet, Verdict.mkHalfDayEveUndet, statusAnd]
       · simp [hlt, Verdict.mkViol]
 
 /-- 6502 TKHK m. 48/3: standart mal satisinda satici 30 gunden daha kisa bir teslim suresi
@@ -2308,26 +2549,29 @@ theorem tkhk_m48_3_shorter_promised_delivery_exceeded_viol (inp : DistanceDelive
     (hValidOrd : isValidEpochDate inp.orderReceiptDate = true)
     (hValidDel : isValidEpochDate inp.deliveryDate = true)
     (hOrder : dateLe inp.orderReceiptDate inp.deliveryDate = true)
+    (hPure : inp.isMixedContract = false)
     (hGoods : inp.isGoodsContract = true)
     (hNotCustom : inp.isCustomMadeForConsumerNeeds = false)
     (hProm : inp.promisedDeliveryDays = some p)
     (hShort : p < 30)
     (hLateProm : dateLe inp.deliveryDate (nextBusinessDay (addDays inp.orderReceiptDate p)) = false)
+    (hEve : dateLe inp.deliveryDate (latestReadingBusinessDay (addDays inp.orderReceiptDate p)) = false)
     (hCovProm : nextBusinessDayCalendarStatus (addDays inp.orderReceiptDate p) = .verified2020_2035) :
     (evalDistanceDeliveryM48_3 inp).status = .viol ∧
     "tkhk6502_m48_3_promised_delivery_period_exceeded" ∈ (evalDistanceDeliveryM48_3 inp).violations := by
   unfold evalDistanceDeliveryM48_3
-  simp only [hValidOrd, hValidDel, hOrder, hGoods, hNotCustom, hProm, hShort,
-    Bool.and_self, Bool.not_true, Bool.false_or, Bool.false_eq_true, ↓reduceIte]
+  simp only [hValidOrd, hValidDel, hOrder, hPure, hGoods, hNotCustom, hProm, hShort,
+    Bool.and_self, Bool.not_true, Bool.false_or, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
   have hvProm : evalDeadlineBound inp.deliveryDate (addDays inp.orderReceiptDate p)
       "tkhk6502_m48_3_promised_delivery_period_exceeded" "tkhk6502_m48_3_calendar_out_of_coverage" =
       Verdict.mkViol "tkhk6502_m48_3_promised_delivery_period_exceeded" := by
-    simp [evalDeadlineBound, hLateProm, hCovProm]
+    simp [evalDeadlineBound, hLateProm, hEve, hCovProm]
   rw [hvProm]
   unfold evalDeadlineBound
   split
   · simp [Verdict.and, Verdict.mkViol, Verdict.mkSat, statusAnd]
-  · split <;> simp [Verdict.and, Verdict.mkViol, Verdict.mkUndet, statusAnd]
+  · repeat' split
+    all_goals simp [Verdict.and, Verdict.mkViol, Verdict.mkUndet, Verdict.mkHalfDayEveUndet, statusAnd]
 
 /-- 6502 TKHK m. 48/3: gecersiz takvim tarihi veya siparis oncesi teslim tarihi asla `.sat` olmaz. -/
 theorem tkhk_m48_3_invalid_or_reversed_dates_undet (inp : DistanceDeliveryInput)
@@ -2407,12 +2651,10 @@ theorem tkhk_m48_4_exemption_defeats_withdrawal (inp : DistanceWithdrawalInput)
     (hStartOk : match withdrawalClockStart inp with
                 | none => True
                 | some s => isValidEpochDate s = true ∧ dateLe inp.contractDate s = true)
-    (hEx : inp.exemption ≠ .none)
+    (hEx : inp.exemption.appliesOn inp.contractDate = true)
     (hNoOverride : inp.partiesAgreedToAllowWithdrawalDespiteExemption = false) :
     (evalDistanceWithdrawalM48_4 inp).status = .viol ∧
     "tkhk6502_msy_m15_withdrawal_exempted" ∈ (evalDistanceWithdrawalM48_4 inp).violations := by
-  have hne : (inp.exemption != .none) = true := by
-    cases h : inp.exemption <;> simp_all
   have hBadCuredNone :
       (match inp.curedNoticeDate with
        | none => (none : Option String)
@@ -2431,11 +2673,11 @@ theorem tkhk_m48_4_exemption_defeats_withdrawal (inp : DistanceWithdrawalInput)
     Bool.false_eq_true, ↓reduceIte]
   cases hs : withdrawalClockStart inp with
   | none =>
-      simp [hne, hNoOverride, Verdict.mkViol]
+      simp [hEx, hNoOverride, Verdict.mkViol]
   | some s =>
       rw [hs] at hStartOk
       rcases hStartOk with ⟨hvs, hcs⟩
-      simp [hvs, hcs, hne, hNoOverride, Verdict.mkViol]
+      simp [hvs, hcs, hEx, hNoOverride, Verdict.mkViol]
 
 /-- M1 regresyonu: Mesafeli Sozlesmeler Yonetmeligi m. 15/1-e (koruyucu unsurlari acilmis maddi
     ortamdaki kitap/dijital icerik/bilgisayar sarf malzemesi) ve m. 15/1-f (abonelik disi gazete
@@ -2474,10 +2716,9 @@ theorem tkhk_m48_4_pre_delivery_withdrawal_sat (inp : DistanceWithdrawalInput)
         isValidEpochDate start = true ∧ dateLe inp.contractDate start = true ∧
         inp.contractKind ≠ .service ∧ dateLe inp.withdrawalDate start = true) :
     (evalDistanceWithdrawalM48_4 inp).status = .sat := by
-  have hExCond : (inp.exemption != .none && !inp.partiesAgreedToAllowWithdrawalDespiteExemption) = false := by
-    rcases hNoEx with h1 | h2
-    · simp [h1]
-    · simp [h2]
+  have hExCond : (inp.exemption.appliesOn inp.contractDate &&
+      !inp.partiesAgreedToAllowWithdrawalDespiteExemption) = false := by
+    rcases hNoEx with h | h <;> simp [h, WithdrawalExemptionM15.appliesOn]
   have hBadCuredNone :
       (match inp.curedNoticeDate with
        | none => (none : Option String)
@@ -2520,7 +2761,7 @@ theorem tkhk_m48_4_missing_notice_extends_to_one_year_after_standard_end
     (evalDistanceWithdrawalM48_4 inp).status = .sat := by
   unfold evalDistanceWithdrawalM48_4
   simp only [hNoEx, hValidC, hValidW, hOrdCW, hStart, hValidS, hOrdCS, hNoNotice, hNoCure,
-    bne_self_eq_false, Bool.false_and, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+    WithdrawalExemptionM15.appliesOn, Bool.false_and, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   split
   · simp [Verdict.mkSat]
   · simp [withdrawalMissingNoticeOuterLimit, withdrawalStandardEnd] at hWithin
@@ -2532,19 +2773,19 @@ theorem tkhk_m48_4_missing_notice_day30_sat :
   decide
 
 /-- 6502 TKHK m. 48/4 c. 5 & Yonetmelik m. 10/1 tatil-uzamali 1 yil ust siniri regresyonu:
-    2026-05-12 teslim -> 14. gun 2026-05-26 (Kurban Bayrami Arefesi) -> tatil uzamali standart son
+    2026-05-13 teslim -> 14. gun 2026-05-27 (Kurban Bayrami 1. gunu) -> tatil uzamali standart son
     2026-06-01 -> 1 yillik dis sinir 2027-06-01 -> 2027-05-31 cayma bildirimi `.sat` olur (`.viol` degil). -/
 theorem tkhk_m48_4_missing_notice_holiday_rolled_outer_limit_regression :
     let inp : DistanceWithdrawalInput :=
       { contractKind := .singleGood
         exemption := .none
         contractDate := ⟨2026, 5, 10⟩
-        deliveryDate := some ⟨2026, 5, 12⟩
+        deliveryDate := some ⟨2026, 5, 13⟩
         withdrawalDate := ⟨2027, 5, 31⟩
         withdrawalNoticeGiven := .no
         curedNoticeDate := none }
-    withdrawalStandardEnd ⟨2026, 5, 12⟩ = ⟨2026, 6, 1⟩ ∧
-    withdrawalMissingNoticeOuterLimit ⟨2026, 5, 12⟩ = ⟨2027, 6, 1⟩ ∧
+    withdrawalStandardEnd ⟨2026, 5, 13⟩ = ⟨2026, 6, 1⟩ ∧
+    withdrawalMissingNoticeOuterLimit ⟨2026, 5, 13⟩ = ⟨2027, 6, 1⟩ ∧
     (evalDistanceWithdrawalM48_4 inp).status = .sat ∧
     (evalDistanceWithdrawalM48_4 { inp with withdrawalDate := ⟨2027, 6, 1⟩ }).status = .sat ∧
     (evalDistanceWithdrawalM48_4 { inp with withdrawalDate := ⟨2027, 6, 2⟩ }).status = .viol := by
@@ -2572,7 +2813,7 @@ theorem tkhk_m48_4_cured_notice_grants_14_days_capped
     (evalDistanceWithdrawalM48_4 inp).status = .sat := by
   unfold evalDistanceWithdrawalM48_4
   simp only [hNoEx, hValidC, hValidW, hOrdCW, hStart, hValidS, hOrdCS, hNoNotice, hCured,
-    hValidCur, hOrdCCur, bne_self_eq_false, Bool.false_and, Bool.and_self, Bool.not_true,
+    hValidCur, hOrdCCur, WithdrawalExemptionM15.appliesOn, Bool.false_and, Bool.and_self, Bool.not_true,
     Bool.false_eq_true, ↓reduceIte]
   split
   · simp [Verdict.mkSat]
@@ -2600,6 +2841,9 @@ theorem tkhk_m48_4_cured_notice_cannot_exceed_outer_cap
       (dateMax (withdrawalStandardEnd start) (addDays cured 14)) = true)
     (hLateOuter : dateLe inp.withdrawalDate
       (nextBusinessDay (withdrawalMissingNoticeOuterLimit start)) = false)
+    (hEve : dateLe inp.withdrawalDate (latestReadingBusinessDay
+      (dateMin (dateMax (latestReadingBusinessDay (addDays start 14)) (addDays cured 14))
+        (addOneCalendarYear (latestReadingBusinessDay (addDays start 14))))) = false)
     (hCov14 : nextBusinessDayCalendarStatus (addDays start 14) = .verified2020_2035)
     (hCovOuter : nextBusinessDayCalendarStatus (withdrawalMissingNoticeOuterLimit start) =
       .verified2020_2035) :
@@ -2613,8 +2857,8 @@ theorem tkhk_m48_4_cured_notice_cannot_exceed_outer_cap
     (dateMax (withdrawalStandardEnd start) (addDays cured 14))
     (withdrawalMissingNoticeOuterLimit start) hExceedsOuter
   unfold withdrawalMissingNoticeOuterLimit withdrawalStandardEnd at hmin hLateOuter hCovOuter
-  simp [evalDistanceWithdrawalM48_4, hNoEx, hValidC, hValidW, hOrdCW, hStart, hValidS, hOrdCS,
-    hPreFalse, hNoNotice, hCured, hValidCur, hOrdCCur, hmin, hLateOuter, hCov14, hCovOuter,
+  simp [evalDistanceWithdrawalM48_4, WithdrawalExemptionM15.appliesOn, hNoEx, hValidC, hValidW, hOrdCW, hStart, hValidS, hOrdCS,
+    hPreFalse, hNoNotice, hCured, hValidCur, hOrdCCur, hmin, hLateOuter, hEve, hCov14, hCovOuter,
     Verdict.mkViol]
 
 /-- 6502 TKHK m. 48/4: on bilgilendirme durumu `.unknown` olsa dahi (gecerli giderim tarihiyle)
@@ -2649,7 +2893,7 @@ theorem tkhk_m48_4_unknown_notice_timely_within_14_days_sat
         simp [hvc, hcc]
   unfold evalDistanceWithdrawalM48_4
   simp only [hNoEx, hValidC, hValidW, hOrdCW, hBadCuredNone, hStart, hValidS, hOrdCS, hUnk,
-    bne_self_eq_false, Bool.false_and, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+    WithdrawalExemptionM15.appliesOn, Bool.false_and, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   split
   · simp [Verdict.mkSat]
   · unfold withdrawalStandardEnd at hWithin14
@@ -2679,7 +2923,7 @@ theorem tkhk_m48_4_unknown_notice_between_14d_and_outer_undet
   unfold withdrawalStandardEnd at hPast14
   unfold withdrawalMissingNoticeOuterLimit withdrawalStandardEnd at hWithinOuter
   unfold evalDistanceWithdrawalM48_4
-  simp only [hNoEx, hValidC, hValidW, hOrdCW, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+  simp only [hNoEx, WithdrawalExemptionM15.appliesOn, hValidC, hValidW, hOrdCW, Bool.false_and, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   cases hc : inp.curedNoticeDate with
   | none =>
       simp [hStart, hValidS, hOrdCS, hPreFalse, hUnk, hPast14, hWithinOuter, Verdict.mkUndet]
@@ -2795,12 +3039,13 @@ theorem tkhk_m12_void_shortening_cannot_bar_claim_within_statutory_default
     (hNoFraud : inp.concealedByGrossNegligenceOrFraud = .no)
     (hShort : inp.contractualPeriodYears = some shortYrs)
     (hLt : shortYrs < statutoryDefectFloorYears inp.category)
+    (hReading : inp.voidShorteningFallsToFloor = false)
     (hWithin : dateLe inp.claimDate
       (nextBusinessDay (addCalendarYears inp.deliveryDate
         (statutoryDefectDefaultYears inp.category))) = true) :
     (evalConsumerDefectClaimM12 inp).status = .sat := by
-  simp [evalConsumerDefectClaimM12, effectiveDefectPrescriptionYearsM12, evalDeadlineBound,
-    hValidD, hValidC, hOrd, hNoFraud, hShort, hLt, hWithin, Verdict.mkSat]
+  simp [evalConsumerDefectClaimM12, effectiveDefectYearsUnderReading, evalDeadlineBound,
+    hValidD, hValidC, hOrd, hNoFraud, hShort, hLt, hReading, hWithin, Verdict.mkSat]
 
 /-- 6502 TKHK m. 11/4 & m. 58: genel tasinirlarda 30 is gunu, konut/tatil tasinmazlarinda 60 is gunu,
     m. 58 yonetmelik eki listedeki mallarda ise ucretsiz onarimda ozel yonetmelik suresi (`maxDays > 0`),
@@ -2871,7 +3116,9 @@ theorem tbk_m344_3_inconsistent_past_determination_years_undet (inp : LeaseRenew
     olamayacagindan (`5 + 5 = 10 > 6`) sonuc kesinlikle `.undet` olur. -/
 theorem tbk_m344_3_year6_with_some5_determination_undet :
     let inconsistentInp : LeaseRenewalInputM344 :=
-      { currency := .tryLease
+      { renewalDate := ⟨2025, 3, 1⟩
+        isResidential := true
+        currency := .tryLease
         completedLeaseYears := 6
         yearsSinceLastFiveYearDetermination := some 5
         hasPartyAgreement := true
@@ -2891,8 +3138,13 @@ theorem tbk_m344_1_agreed_within_cpi_sat (inp : LeaseRenewalInputM344)
                    | none => True
                    | some k => k + 5 ≤ inp.completedLeaseYears)
     (hNotCycle : isFiveYearDeterminationCycleOpen inp = false)
+    (hScope : leaseRenewalDateInScope inp = true)
+    (hCpiDate : dateLe ⟨2019, 1, 1⟩ inp.renewalDate = true)
+    (hRes : inp.isResidential = true)
     (hAgr : inp.hasPartyAgreement = true)
-    (hCap : inp.proposedIncreaseBps ≤ inp.cpi12MonthAvgBps) :
+    (hCap : inp.proposedIncreaseBps ≤ inp.cpi12MonthAvgBps)
+    (hStat : inp.proposedIncreaseBps ≤ TrLaw.RuleGroupAudit.tbk344StatutoryCapBps
+      ⟨inp.renewalDate, inp.isResidential, inp.cpi12MonthAvgBps⟩) :
     (evalLeaseRenewalM344 inp).status = .sat := by
   have hBadFalse : (match inp.yearsSinceLastFiveYearDetermination with
                     | none => false
@@ -2903,9 +3155,13 @@ theorem tbk_m344_1_agreed_within_cpi_sat (inp : LeaseRenewalInputM344)
         rw [hy] at hConsistent
         simp [Nat.not_lt.mpr hConsistent]
   have hnot : ¬ (inp.proposedIncreaseBps > inp.cpi12MonthAvgBps) := Nat.not_lt.mpr hCap
+  have hnot2 : ¬ (inp.proposedIncreaseBps > TrLaw.RuleGroupAudit.tbk344StatutoryCapBps
+      ⟨inp.renewalDate, inp.isResidential, inp.cpi12MonthAvgBps⟩) := Nat.not_lt.mpr hStat
+  have hW : leaseRenewalIn6217Window inp = false := by
+    simp [leaseRenewalIn6217Window, hRes]
+  rw [hRes] at hnot2
   unfold evalLeaseRenewalM344
-  simp only [hBadFalse, hCur, hNotCycle, hAgr, hnot, Bool.not_false, Bool.false_eq_true, ↓reduceIte,
-    Verdict.mkSat]
+  simp [hBadFalse, hScope, hCpiDate, hW, hRes, hCur, hNotCycle, hAgr, hnot, hnot2, Verdict.mkSat]
 
 /-- 6098 TBK m. 344/1-2 & m. 344/3 c. 2: TL kirasinda 5 yillik tespit dongusu acik degilken
     (ilk 5 yil veya 5 yillik tespiti izleyen ara yillar), 12 aylik ortalama TUFE oranini asan artis
@@ -2916,6 +3172,9 @@ theorem tbk_m344_1_2_exceeding_cpi_always_viol (inp : LeaseRenewalInputM344)
                    | none => True
                    | some k => k + 5 ≤ inp.completedLeaseYears)
     (hNotCycle : isFiveYearDeterminationCycleOpen inp = false)
+    (hScope : leaseRenewalDateInScope inp = true)
+    (hCpiDate : dateLe ⟨2019, 1, 1⟩ inp.renewalDate = true)
+    (hRes : inp.isResidential = true)
     (hOver : inp.proposedIncreaseBps > inp.cpi12MonthAvgBps) :
     (evalLeaseRenewalM344 inp).status = .viol ∧
     "tbk6098_m344_1_2_exceeds_cpi_12m_avg" ∈ (evalLeaseRenewalM344 inp).violations := by
@@ -2927,17 +3186,20 @@ theorem tbk_m344_1_2_exceeding_cpi_always_viol (inp : LeaseRenewalInputM344)
     | some k =>
         rw [hy] at hConsistent
         simp [Nat.not_lt.mpr hConsistent]
+  have hW : leaseRenewalIn6217Window inp = false := by
+    simp [leaseRenewalIn6217Window, hRes]
   unfold evalLeaseRenewalM344
-  simp only [hBadFalse, hCur, hNotCycle, hOver, Bool.not_false, Bool.false_eq_true, ↓reduceIte,
-    Verdict.mkViol, List.mem_singleton, and_self]
+  simp [hBadFalse, hScope, hCpiDate, hW, hCur, hNotCycle, hOver, Verdict.mkViol]
 
 /-- 6098 TBK m. 344/3 c. 2 ara yil regresyonu: 5. yilda m. 344/3 tespiti yapildiktan sonra
     6. yilda (`completedLeaseYears = 6`, `yearsSinceLastFiveYearDetermination = some 1 < 5`)
     TUFE tavanina donulur; %45.25 TUFE'ye karsi %55.00 artis (emsal degerlendirilse dahi) `.viol` olur;
-    10. yilda (`some 5`) yeni 5 yillik tespit dongusu tekrar acilir. -/
+    10. yilda (`some 5`) yeni 5 yillik tespit dongusu tekrar acilir (belirleme istenirse). -/
 theorem tbk_m344_3_year6_intermediate_reverts_to_cpi_cap :
     let yr6 : LeaseRenewalInputM344 :=
-      { currency := .tryLease
+      { renewalDate := ⟨2025, 3, 1⟩
+        isResidential := true
+        currency := .tryLease
         completedLeaseYears := 6
         yearsSinceLastFiveYearDetermination := some 1
         hasPartyAgreement := true
@@ -2947,7 +3209,8 @@ theorem tbk_m344_3_year6_intermediate_reverts_to_cpi_cap :
     let yr10 : LeaseRenewalInputM344 :=
       { yr6 with
         completedLeaseYears := 10
-        yearsSinceLastFiveYearDetermination := some 5 }
+        yearsSinceLastFiveYearDetermination := some 5
+        courtDeterminationSought := true }
     (evalLeaseRenewalM344 yr6).status = .viol ∧
     "tbk6098_m344_1_2_exceeds_cpi_12m_avg" ∈ (evalLeaseRenewalM344 yr6).violations ∧
     (evalLeaseRenewalM344 yr10).status = .sat := by
@@ -2961,6 +3224,11 @@ theorem tbk_m344_2_unagreed_unknown_equity_stays_undet (inp : LeaseRenewalInputM
                    | none => True
                    | some k => k + 5 ≤ inp.completedLeaseYears)
     (hNotCycle : isFiveYearDeterminationCycleOpen inp = false)
+    (hScope : leaseRenewalDateInScope inp = true)
+    (hCpiDate : dateLe ⟨2019, 1, 1⟩ inp.renewalDate = true)
+    (hRes : inp.isResidential = true)
+    (hStat : inp.proposedIncreaseBps ≤ TrLaw.RuleGroupAudit.tbk344StatutoryCapBps
+      ⟨inp.renewalDate, inp.isResidential, inp.cpi12MonthAvgBps⟩)
     (hNoAgr : inp.hasPartyAgreement = false)
     (hCap : inp.proposedIncreaseBps ≤ inp.cpi12MonthAvgBps)
     (hUnk : inp.propertyConditionAndEquityAssessed = .unknown) :
@@ -2976,9 +3244,13 @@ theorem tbk_m344_2_unagreed_unknown_equity_stays_undet (inp : LeaseRenewalInputM
         rw [hy] at hConsistent
         simp [Nat.not_lt.mpr hConsistent]
   have hnot : ¬ (inp.proposedIncreaseBps > inp.cpi12MonthAvgBps) := Nat.not_lt.mpr hCap
+  have hnot2 : ¬ (inp.proposedIncreaseBps > TrLaw.RuleGroupAudit.tbk344StatutoryCapBps
+      ⟨inp.renewalDate, inp.isResidential, inp.cpi12MonthAvgBps⟩) := Nat.not_lt.mpr hStat
+  have hW : leaseRenewalIn6217Window inp = false := by
+    simp [leaseRenewalIn6217Window, hRes]
+  rw [hRes] at hnot2
   unfold evalLeaseRenewalM344
-  simp only [hBadFalse, hCur, hNotCycle, hNoAgr, hnot, hUnk, Bool.not_false, Bool.false_eq_true,
-    ↓reduceIte, Verdict.mkUndet, List.mem_singleton, and_self]
+  simp [hBadFalse, hScope, hCpiDate, hW, hRes, hCur, hNotCycle, hNoAgr, hnot, hnot2, hUnk, Verdict.mkUndet]
 
 /-- 6098 TBK m. 344/3 acik doku korunumu: 5 yillik tespit dongusu acikken emsal kira ve hakkaniyet
     degerlendirmesi `.unknown` iken sonuc `.undet` korunur. -/
@@ -2988,6 +3260,10 @@ theorem tbk_m344_3_post_five_years_unknown_comparable_stays_undet (inp : LeaseRe
                    | none => True
                    | some k => k + 5 ≤ inp.completedLeaseYears)
     (hCycle : isFiveYearDeterminationCycleOpen inp = true)
+    (hScope : leaseRenewalDateInScope inp = true)
+    (hCpiDate : dateLe ⟨2019, 1, 1⟩ inp.renewalDate = true)
+    (hRes : inp.isResidential = true)
+    (hCourt : inp.courtDeterminationSought = true)
     (hUnk : inp.comparableAndEquityAssessed = .unknown) :
     (evalLeaseRenewalM344 inp).status = .undet ∧
     UncertaintyItem.openTexture (.custom "tbk6098_m344_3_4_emsal_kira_hakkaniyet") ∈
@@ -3000,11 +3276,12 @@ theorem tbk_m344_3_post_five_years_unknown_comparable_stays_undet (inp : LeaseRe
     | some k =>
         rw [hy] at hConsistent
         simp [Nat.not_lt.mpr hConsistent]
+  have hW : leaseRenewalIn6217Window inp = false := by
+    simp [leaseRenewalIn6217Window, hRes]
   unfold evalLeaseRenewalM344
-  simp only [hBadFalse, hCur, hCycle, hUnk, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
-    Verdict.mkUndet, List.mem_singleton, and_self]
+  simp [hBadFalse, hScope, hCpiDate, hW, hCur, hCycle, hCourt, hUnk, Verdict.mkUndet]
 
-/-- 6098 TBK m. 344/3: 5 yillik tespit dongusu acikken TUFE + kiralananin durumu + emsal kira +
+/-- 6098 TBK m. 344/3: mahkemeden belirleme istendiginde TUFE + kiralananin durumu + emsal kira +
     hakkaniyet degerlendirildiginde (`.yes`), 12 aylik TUFE ust siniri asilsa dahi belirleme `.sat` olur. -/
 theorem tbk_m344_3_post_five_years_assessed_allows_above_cpi (inp : LeaseRenewalInputM344)
     (hCur : inp.currency = .tryLease)
@@ -3012,6 +3289,10 @@ theorem tbk_m344_3_post_five_years_assessed_allows_above_cpi (inp : LeaseRenewal
                    | none => True
                    | some k => k + 5 ≤ inp.completedLeaseYears)
     (hCycle : isFiveYearDeterminationCycleOpen inp = true)
+    (hScope : leaseRenewalDateInScope inp = true)
+    (hCpiDate : dateLe ⟨2019, 1, 1⟩ inp.renewalDate = true)
+    (hRes : inp.isResidential = true)
+    (hCourt : inp.courtDeterminationSought = true)
     (hAssessed : inp.comparableAndEquityAssessed = .yes) :
     (evalLeaseRenewalM344 inp).status = .sat := by
   have hBadFalse : (match inp.yearsSinceLastFiveYearDetermination with
@@ -3022,9 +3303,10 @@ theorem tbk_m344_3_post_five_years_assessed_allows_above_cpi (inp : LeaseRenewal
     | some k =>
         rw [hy] at hConsistent
         simp [Nat.not_lt.mpr hConsistent]
+  have hW : leaseRenewalIn6217Window inp = false := by
+    simp [leaseRenewalIn6217Window, hRes]
   unfold evalLeaseRenewalM344
-  simp only [hBadFalse, hCur, hCycle, hAssessed, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
-    Verdict.mkSat]
+  simp [hBadFalse, hScope, hCpiDate, hW, hCur, hCycle, hCourt, hAssessed, Verdict.mkSat]
 
 /-- 6098 TBK m. 344/4: yabanci para kirasinda 5 yillik dongu acik degilken TBK m. 138 asiri ifa
     guclugu bulunmuyorsa (`.no`) herhangi bir kira artisi gecersizdir (`.viol`). -/
@@ -3035,6 +3317,9 @@ theorem tbk_m344_4_foreign_currency_five_year_freeze_viol_without_hardship
                    | none => True
                    | some k => k + 5 ≤ inp.completedLeaseYears)
     (hNotCycle : isFiveYearDeterminationCycleOpen inp = false)
+    (hScope : leaseRenewalDateInScope inp = true)
+    (hRes : inp.isResidential = true)
+    (hNoDet : inp.yearsSinceLastFiveYearDetermination = none)
     (hPos : inp.proposedIncreaseBps > 0)
     (hNoHardship : inp.hardshipM138Established = .no) :
     (evalLeaseRenewalM344 inp).status = .viol ∧
@@ -3050,11 +3335,11 @@ theorem tbk_m344_4_foreign_currency_five_year_freeze_viol_without_hardship
   have hne : (inp.proposedIncreaseBps == 0) = false := by
     have : inp.proposedIncreaseBps ≠ 0 := by omega
     exact beq_false_of_ne this
-  unfold evalLeaseRenewalM344
-  simp only [hBadFalse, hCur, hNotCycle, hne, hNoHardship, Bool.not_false, Bool.false_eq_true,
-    ↓reduceIte]
-  cases inp.courtAdaptationRendered <;>
-    simp [Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet, statusAnd]
+  have hW : leaseRenewalIn6217Window inp = false := by
+    simp [leaseRenewalIn6217Window, hRes]
+  cases hA : inp.courtAdaptationRendered <;>
+    simp [evalLeaseRenewalM344, hNoDet, hScope, hW, hCur, hNotCycle, hne, hNoHardship, hA,
+      Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet, statusAnd]
 
 /-- 6098 TBK m. 344/4 & m. 138: yabanci para kirasinda ilk 5 yilda asiri ifa guclugu sabit olsa dahi
     mahkemece uyarlama karari verilmeden (`courtAdaptationRendered = .no`) tek tarafli artis (orn. %1000)
@@ -3067,6 +3352,9 @@ theorem tbk_m344_4_m138_requires_court_adaptation_not_unilateral_increase
                    | none => True
                    | some k => k + 5 ≤ inp.completedLeaseYears)
     (hNotCycle : isFiveYearDeterminationCycleOpen inp = false)
+    (hScope : leaseRenewalDateInScope inp = true)
+    (hRes : inp.isResidential = true)
+    (hNoDet : inp.yearsSinceLastFiveYearDetermination = none)
     (hPos : inp.proposedIncreaseBps > 0)
     (hHardship : inp.hardshipM138Established = .yes) :
     (inp.courtAdaptationRendered = .no →
@@ -3087,15 +3375,17 @@ theorem tbk_m344_4_m138_requires_court_adaptation_not_unilateral_increase
   have hne : (inp.proposedIncreaseBps == 0) = false := by
     have : inp.proposedIncreaseBps ≠ 0 := by omega
     exact beq_false_of_ne this
+  have hW : leaseRenewalIn6217Window inp = false := by
+    simp [leaseRenewalIn6217Window, hRes]
   refine ⟨?_, ?_, ?_⟩
   · intro hNo
-    simp [evalLeaseRenewalM344, hBadFalse, hCur, hNotCycle, hne, hHardship, hNo,
+    simp [evalLeaseRenewalM344, hScope, hW, hNoDet, hCur, hNotCycle, hne, hHardship, hNo,
       Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkViol, statusAnd]
   · intro hUnk
-    simp [evalLeaseRenewalM344, hBadFalse, hCur, hNotCycle, hne, hHardship, hUnk,
+    simp [evalLeaseRenewalM344, hScope, hW, hNoDet, hCur, hNotCycle, hne, hHardship, hUnk,
       Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
   · intro hYes
-    simp [evalLeaseRenewalM344, hBadFalse, hCur, hNotCycle, hne, hHardship, hYes,
+    simp [evalLeaseRenewalM344, hScope, hW, hNoDet, hCur, hNotCycle, hne, hHardship, hYes,
       Verdict.andAll, Verdict.and, Verdict.mkSat, statusAnd]
 
 /-- 6098 TBK m. 344/4 c. 3: yabanci para kirasinda 5 yil sonrasi belirlemede emsal/hakkaniyet
@@ -3107,6 +3397,8 @@ theorem tbk_m344_4_post_five_years_requires_fx_value_changes (inp : LeaseRenewal
                    | none => True
                    | some k => k + 5 ≤ inp.completedLeaseYears)
     (hCycle : isFiveYearDeterminationCycleOpen inp = true)
+    (hScope : leaseRenewalDateInScope inp = true)
+    (hRes : inp.isResidential = true)
     (hComp : inp.comparableAndEquityAssessed = .yes) :
     (inp.fxValueChangesConsidered = .no →
       (evalLeaseRenewalM344 inp).status = .viol ∧
@@ -3123,16 +3415,30 @@ theorem tbk_m344_4_post_five_years_requires_fx_value_changes (inp : LeaseRenewal
     | some k =>
         rw [hy] at hConsistent
         simp [Nat.not_lt.mpr hConsistent]
+  have hW : leaseRenewalIn6217Window inp = false := by
+    simp [leaseRenewalIn6217Window, hRes]
   refine ⟨?_, ?_, ?_⟩
   · intro hNo
-    simp [evalLeaseRenewalM344, hBadFalse, hCur, hCycle, hComp, hNo,
+    simp [evalLeaseRenewalM344, hBadFalse, hScope, hW, hCur, hCycle, hComp, hNo,
       Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkViol, statusAnd]
   · intro hUnk
-    simp [evalLeaseRenewalM344, hBadFalse, hCur, hCycle, hComp, hUnk,
+    simp [evalLeaseRenewalM344, hBadFalse, hScope, hW, hCur, hCycle, hComp, hUnk,
       Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
   · intro hYes
-    simp [evalLeaseRenewalM344, hBadFalse, hCur, hCycle, hComp, hYes,
+    simp [evalLeaseRenewalM344, hBadFalse, hScope, hW, hCur, hCycle, hComp, hYes,
       Verdict.andAll, Verdict.and, Verdict.mkSat, statusAnd]
+
+/-- Kira gecis taniklari: 2023 konut yenilemesinde %50 artis TUFE %70 olsa da %25 tavanini
+    asar; 2018 yenilemesi TUFE ile olculemez; bes yil sonrasinda belirleme istenmedikce
+    anlasma tavana tabidir, istendiginde degildir. -/
+theorem tbk_m344_transition_and_five_year_witnesses :
+    (evalLeaseRenewalM344 { renewalDate := ⟨2023, 3, 1⟩, isResidential := true, proposedIncreaseBps := 5000, cpi12MonthAvgBps := 7000 }).status = .viol ∧
+    (evalLeaseRenewalM344 { renewalDate := ⟨2018, 3, 1⟩, isResidential := true, proposedIncreaseBps := 1200, cpi12MonthAvgBps := 1100 }).status = .undet ∧
+    (evalLeaseRenewalM344 { renewalDate := ⟨2025, 3, 1⟩, isResidential := true, completedLeaseYears := 6, proposedIncreaseBps := 9000, cpi12MonthAvgBps := 4000, comparableAndEquityAssessed := .yes }).status = .viol ∧
+    (evalLeaseRenewalM344 { renewalDate := ⟨2025, 3, 1⟩, isResidential := true, completedLeaseYears := 6, proposedIncreaseBps := 9000, cpi12MonthAvgBps := 4000, comparableAndEquityAssessed := .yes, courtDeterminationSought := true }).status = .sat ∧
+    (evalLeaseRenewalM344 { renewalDate := ⟨2025, 3, 1⟩, isResidential := true, completedLeaseYears := 6, proposedIncreaseBps := 9000, cpi12MonthAvgBps := 4000, comparableAndEquityAssessed := .yes, capBindsAfterFiveYears := false }).status = .sat ∧
+    (evalLeaseRenewalM344 { renewalDate := ⟨2019, 3, 1⟩, isResidential := false, proposedIncreaseBps := 3000, cpi12MonthAvgBps := 2000, tenantIsMerchantOrLegalPerson := some true }).status = .viol := by
+  decide
 
 /-- Tam sayi baz puan kira hesabinda monotonluk: dusuk artis orani asla daha yuksek kira uretmez. -/
 theorem computeAdjustedRentKurus_monotone_in_bps (priorRent bps1 bps2 : Nat)
@@ -3220,10 +3526,11 @@ theorem tbk_m146_general_ten_years_timely_dismissal_viol (r : PrivateLawReading)
     (hValidDue : isValidEpochDate inp.dueDate = true)
     (hValidSuit : isValidEpochDate inp.suitDate = true)
     (hOrd : dateLe inp.dueDate inp.suitDate = true)
+    (hPost : dateLe ⟨2012, 7, 1⟩ inp.dueDate = true)
     (hTimely : dateLe inp.suitDate (nextBusinessDay (addCalendarYears inp.dueDate 10)) = true) :
     (evalPrescriptionCourtActionM161 r inp).status = .viol ∧
     "tbk6098_prescription_not_yet_expired" ∈ (evalPrescriptionCourtActionM161 r inp).violations := by
-  simp [evalPrescriptionCourtActionM161, computePrescriptionExpiry, computeInitialPrescriptionBounds,
+  simp [evalPrescriptionCourtActionM161, computePrescriptionExpiry, prescriptionTransitionDate, hPost, computeInitialPrescriptionBounds,
     applyTollingPeriodsM153, applyTollingBeforeStart, checkPrescriptionInterval,
     checkRawPrescriptionExpiry, hReg, hAct, hDef, hNoToll, hNoInt, hValidDue, hValidSuit, hOrd,
     hTimely, Verdict.mkViol]
@@ -3240,13 +3547,15 @@ theorem tbk_m146_general_ten_years_expired_with_defense_sat (r : PrivateLawReadi
     (hValidDue : isValidEpochDate inp.dueDate = true)
     (hValidSuit : isValidEpochDate inp.suitDate = true)
     (hOrd : dateLe inp.dueDate inp.suitDate = true)
+    (hPost : dateLe ⟨2012, 7, 1⟩ inp.dueDate = true)
     (hLate : dateLe inp.suitDate (nextBusinessDay (addCalendarYears inp.dueDate 10)) = false)
+    (hEve : dateLe inp.suitDate (latestReadingBusinessDay (addCalendarYears inp.dueDate 10)) = false)
     (hCov : nextBusinessDayCalendarStatus (addCalendarYears inp.dueDate 10) = .verified2020_2035) :
     (evalPrescriptionCourtActionM161 r inp).status = .sat := by
-  simp [evalPrescriptionCourtActionM161, computePrescriptionExpiry, computeInitialPrescriptionBounds,
+  simp [evalPrescriptionCourtActionM161, computePrescriptionExpiry, prescriptionTransitionDate, hPost, computeInitialPrescriptionBounds,
     applyTollingPeriodsM153, applyTollingBeforeStart, checkPrescriptionInterval,
     checkRawPrescriptionExpiry, hReg, hAct, hDef, hNoToll, hNoInt, hValidDue, hValidSuit, hOrd,
-    hLate, hCov, Verdict.mkSat]
+    hLate, hEve, hCov, Verdict.mkSat]
 
 /-- 6098 TBK m. 147: durma ve kesilme yokken 5 yillik zamanasimi dolmus (2020-2035 takvimiyle
     dogrulanmis) ve borclu def'i ileri surmusse zamanasimindan ret karari `.sat` olur. -/
@@ -3260,13 +3569,15 @@ theorem tbk_m147_five_years_expired_with_defense_sat (r : PrivateLawReading)
     (hValidDue : isValidEpochDate inp.dueDate = true)
     (hValidSuit : isValidEpochDate inp.suitDate = true)
     (hOrd : dateLe inp.dueDate inp.suitDate = true)
+    (hPost : dateLe ⟨2012, 7, 1⟩ inp.dueDate = true)
     (hLate : dateLe inp.suitDate (nextBusinessDay (addCalendarYears inp.dueDate 5)) = false)
+    (hEve : dateLe inp.suitDate (latestReadingBusinessDay (addCalendarYears inp.dueDate 5)) = false)
     (hCov : nextBusinessDayCalendarStatus (addCalendarYears inp.dueDate 5) = .verified2020_2035) :
     (evalPrescriptionCourtActionM161 r inp).status = .sat := by
-  simp [evalPrescriptionCourtActionM161, computePrescriptionExpiry, computeInitialPrescriptionBounds,
+  simp [evalPrescriptionCourtActionM161, computePrescriptionExpiry, prescriptionTransitionDate, hPost, computeInitialPrescriptionBounds,
     applyTollingPeriodsM153, applyTollingBeforeStart, checkPrescriptionInterval,
     checkRawPrescriptionExpiry, hReg, hAct, hDef, hNoToll, hNoInt, hValidDue, hValidSuit, hOrd,
-    hLate, hCov, Verdict.mkSat]
+    hLate, hEve, hCov, Verdict.mkSat]
 
 /-- 6098 TBK m. 153 yapilandirilmis durma monotonlugu: gecerli durma donemleri listesi ham
     zamanasimi son tarihini asla geriye cekmez (`addCalendarYears baseStart years ≤ finalDeadline`). -/
@@ -3394,6 +3705,8 @@ theorem tbk_m154_incompetent_enforcement_office_interrupts_and_restarts
     (hOrdDueSuit : dateLe inp.dueDate inp.suitDate = true)
     (hOrdDueInt : dateLe inp.dueDate idate = true)
     (hOrdIntSuit : dateLe idate inp.suitDate = true)
+    (hPost : dateLe ⟨2012, 7, 1⟩ inp.dueDate = true)
+    (hNoAct : inp.lastProceduralActDate = none)
     (hIntTimely : dateLe idate (nextBusinessDay (addCalendarYears inp.dueDate 5)) = true)
     (hSuitInFresh : dateLe inp.suitDate
       (nextBusinessDay (addCalendarYears idate
@@ -3408,9 +3721,9 @@ theorem tbk_m154_incompetent_enforcement_office_interrupts_and_restarts
   have hfresh : freshPrescriptionYearsM156 r .fiveYearsM147 inp.acknowledgedByDeedOrJudgment =
       if inp.acknowledgedByDeedOrJudgment then 10 else 5 := by
     cases inp.acknowledgedByDeedOrJudgment <;> simp [freshPrescriptionYearsM156]
-  simp [evalPrescriptionCourtActionM161, computePrescriptionExpiry, computeInitialPrescriptionBounds,
+  simp [evalPrescriptionCourtActionM161, computePrescriptionExpiry, prescriptionTransitionDate, hPost, hNoAct, computeInitialPrescriptionBounds,
     applyTollingPeriodsM153, applyTollingBeforeStart, checkPrescriptionInterval,
-    checkRawPrescriptionExpiry, hReg, hAct, hDef, hNoPre, hNoPost, hInt, hIntDate, hValidDue,
+    checkRawPrescriptionExpiry, guardUnknownProceduralAct, hReg, hAct, hDef, hNoPre, hNoPost, hInt, hIntDate, hValidDue,
     hValidSuit, hValidInt, hOrdDueSuit, hOrdDueInt, hOrdIntSuit, hIntTimely, hNotLt, hfresh,
     hSuitInFresh, Verdict.mkViol]
 
@@ -3431,6 +3744,7 @@ theorem tbk_m154_debtor_acknowledgment_restarts_period
     (hOrdDueSuit : dateLe inp.dueDate inp.suitDate = true)
     (hOrdDueInt : dateLe inp.dueDate idate = true)
     (hOrdIntSuit : dateLe idate inp.suitDate = true)
+    (hPost : dateLe ⟨2012, 7, 1⟩ inp.dueDate = true)
     (hIntTimely : dateLe idate (nextBusinessDay (addCalendarYears inp.dueDate 10)) = true)
     (hSuitInFresh : dateLe inp.suitDate (nextBusinessDay (addCalendarYears idate 10)) = true) :
     (evalPrescriptionCourtActionM161 r inp).status = .viol := by
@@ -3441,9 +3755,9 @@ theorem tbk_m154_debtor_acknowledgment_restarts_period
     simp [hnot]
   have hfresh : freshPrescriptionYearsM156 r .generalTenYearsM146 inp.acknowledgedByDeedOrJudgment = 10 := by
     cases inp.acknowledgedByDeedOrJudgment <;> simp [freshPrescriptionYearsM156]
-  simp [evalPrescriptionCourtActionM161, computePrescriptionExpiry, computeInitialPrescriptionBounds,
+  simp [evalPrescriptionCourtActionM161, computePrescriptionExpiry, prescriptionTransitionDate, hPost, computeInitialPrescriptionBounds,
     applyTollingPeriodsM153, applyTollingBeforeStart, checkPrescriptionInterval,
-    checkRawPrescriptionExpiry, hReg, hAct, hDef, hNoPre, hNoPost, hInt, hIntDate, hValidDue,
+    checkRawPrescriptionExpiry, guardUnknownProceduralAct, hReg, hAct, hDef, hNoPre, hNoPost, hInt, hIntDate, hValidDue,
     hValidSuit, hValidInt, hOrdDueSuit, hOrdDueInt, hOrdIntSuit, hIntTimely, hNotLt, hfresh,
     hSuitInFresh, Verdict.mkViol]
 
@@ -3465,6 +3779,7 @@ theorem tbk_m72_direct_perpetrator_criminal_prescription_all_readings
     (hOrd1 : dateLe actDate inp.suitDate = true)
     (hOrd2 : dateLe actDate ld = true)
     (hOrd3 : dateLe ld inp.suitDate = true)
+    (hPost : dateLe ⟨2012, 7, 1⟩ actDate = true)
     (hCrimLonger : dateLe (dateMin (addCalendarYears ld 2) (addCalendarYears actDate 10))
       (addCalendarYears actDate cy) = true)
     (hWithinCrim : dateLe inp.suitDate (nextBusinessDay (addCalendarYears actDate cy)) = true) :
@@ -3472,7 +3787,7 @@ theorem tbk_m72_direct_perpetrator_criminal_prescription_all_readings
   have hmax : dateMax (dateMin (addCalendarYears ld 2) (addCalendarYears actDate 10))
       (addCalendarYears actDate cy) = addCalendarYears actDate cy := by
     simp [dateMax, hCrimLonger]
-  simp [evalPrescriptionCourtActionM161, computePrescriptionExpiry, computeInitialPrescriptionBounds,
+  simp [evalPrescriptionCourtActionM161, computePrescriptionExpiry, prescriptionTransitionDate, hPost, computeInitialPrescriptionBounds,
     applyTollingPeriodsM153, applyTollingBeforeStart, checkPrescriptionInterval,
     checkRawPrescriptionExpiry, hReg, hCyPos, hAct, hDef, hNoToll, hNoInt, hValidAct, hValidLd,
     hValidSuit, hOrd1, hOrd2, hOrd3, hmax, hWithinCrim, Verdict.mkViol]
@@ -3545,7 +3860,7 @@ theorem tbk_prescription_invalid_suit_date_undet (r : PrivateLawReading)
     (hBadSuit : isValidEpochDate inp.suitDate = false) :
     (evalPrescriptionCourtActionM161 r inp).status = .undet := by
   simp [evalPrescriptionCourtActionM161, computePrescriptionExpiry, hAct, hDef, hBadSuit,
-    Verdict.mkUndet]
+    Verdict.mkUndet, halfDayEveOpenCode]
 
 /-- Genellestirilmis 2020-2035 takvim kapsami korumasi (kesilmesiz ve kesilmeli tum durumlar, m3):
     herhangi bir zamanasimi rejimi, durma listesi ve kesilme halinde, ilgili ust ham bitis tarihi
@@ -3571,19 +3886,22 @@ theorem tbk_prescription_out_of_coverage_never_sat_dismissal (r : PrivateLawRead
     by_cases heq : (minRaw == maxRaw) = true
     · have hmeq : minRaw = maxRaw := by simpa using heq
       subst hmeq
-      cases dateLe target (nextBusinessDay minRaw) <;> simp [hOutInit]
+      cases dateLe target (nextBusinessDay minRaw) <;>
+        cases dateLe target (latestReadingBusinessDay minRaw) <;> simp [hOutInit]
     · simp only [heq, Bool.false_eq_true, ↓reduceIte]
       cases dateLe target (nextBusinessDay minRaw) <;>
-        cases dateLe target (nextBusinessDay maxRaw) <;> simp [hOutInit]
-  have hPostBranch : ∀ fs,
+        cases dateLe target (nextBusinessDay maxRaw) <;>
+        cases dateLe target (latestReadingBusinessDay maxRaw) <;> simp [hOutInit]
+  have hPostBranch : ∀ (g : InterruptionGroundM154) (fs : SimpleDate),
       (if dateLt inp.suitDate fs then PrescriptionExpiryStatus.notExpired
        else
          match applyTollingPeriodsM153 fs
            (freshPrescriptionYearsM156 r inp.regime inp.acknowledgedByDeedOrJudgment)
            inp.postInterruptionTolling with
          | .error code => .undetermined code
-         | .ok freshRaw => checkRawPrescriptionExpiry inp.suitDate freshRaw) ≠ .expiredVerified := by
-    intro fs
+         | .ok freshRaw => guardUnknownProceduralAct g inp.lastProceduralActDate
+             (checkRawPrescriptionExpiry inp.suitDate freshRaw)) ≠ .expiredVerified := by
+    intro g fs
     cases dateLt inp.suitDate fs
     · simp only [Bool.false_eq_true, ↓reduceIte]
       cases hpost : applyTollingPeriodsM153 fs
@@ -3592,19 +3910,21 @@ theorem tbk_prescription_out_of_coverage_never_sat_dismissal (r : PrivateLawRead
       | error code => simp
       | ok freshRaw =>
           have hOutFresh := hOutPost fs freshRaw hpost
+          apply guardUnknownProceduralAct_ne_expired
           unfold checkRawPrescriptionExpiry
           by_cases hle : dateLe inp.suitDate (nextBusinessDay freshRaw) = true <;>
-            simp [hle, hOutFresh]
+            by_cases hle' : dateLe inp.suitDate (latestReadingBusinessDay freshRaw) = true <;>
+            simp [hle, hle', hOutFresh]
     · simp
   have hNotExp : computePrescriptionExpiry r inp ≠ .expiredVerified := by
     unfold computePrescriptionExpiry
-    simp only [hValidSuit, hBounds, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+    by_cases htr : (!dateLe ⟨2012, 7, 1⟩ (prescriptionTransitionDate inp)) = true
+    · simp [hValidSuit, htr]
+    simp only [hValidSuit, hBounds, htr, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
     cases inp.interruptionGround with
     | none =>
         exact hIntervalNotExpiredVerified inp.suitDate
-    | debtorAcknowledgmentOrPartialPayment
-    | creditorSuitOrArbitration
-    | creditorEnforcementTracking _ =>
+    | debtorAcknowledgmentOrPartialPayment =>
         cases inp.interruptionDate with
         | none => simp
         | some idate =>
@@ -3614,7 +3934,39 @@ theorem tbk_prescription_out_of_coverage_never_sat_dismissal (r : PrivateLawRead
                 cases hci : checkPrescriptionInterval idate minRaw maxRaw with
                 | expiredVerified => exact absurd hci (hIntervalNotExpiredVerified idate)
                 | undetermined code => simp
-                | notExpired => exact hPostBranch idate
+                | notExpired => exact hPostBranch _ idate
+              · simp [hvid, hord]
+            · simp [hvid]
+    | creditorSuitOrArbitration | creditorEnforcementTracking _ =>
+        cases inp.interruptionDate with
+        | none => simp
+        | some idate =>
+            by_cases hvid : isValidEpochDate idate = true
+            · by_cases hord : (dateLe start idate && dateLe idate inp.suitDate) = true
+              · simp only [hvid, hord, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+                cases hci : checkPrescriptionInterval idate minRaw maxRaw with
+                | expiredVerified => exact absurd hci (hIntervalNotExpiredVerified idate)
+                | undetermined code => simp
+                | notExpired =>
+                    cases hAct' : inp.lastProceduralActDate with
+                    | none =>
+                        simp only
+                        have h := hPostBranch .creditorSuitOrArbitration idate
+                        have h' := hPostBranch (.creditorEnforcementTracking true) idate
+                        have h'' := hPostBranch (.creditorEnforcementTracking false) idate
+                        rw [hAct'] at h h' h''
+                        first | exact h | exact h' | exact h''
+                    | some adate =>
+                        by_cases hva : isValidEpochDate adate = true
+                        · by_cases horda : dateLe idate adate = true
+                          · simp only [hva, horda, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+                            have h := hPostBranch .creditorSuitOrArbitration adate
+                            have h' := hPostBranch (.creditorEnforcementTracking true) adate
+                            have h'' := hPostBranch (.creditorEnforcementTracking false) adate
+                            rw [hAct'] at h h' h''
+                            first | exact h | exact h' | exact h''
+                          · simp [hva, horda]
+                        · simp [hva]
               · simp [hvid, hord]
             · simp [hvid]
     | bankruptcyEstateFiling reassertOpt =>
@@ -3634,7 +3986,7 @@ theorem tbk_prescription_out_of_coverage_never_sat_dismissal (r : PrivateLawRead
                         by_cases hvr : isValidEpochDate rdate = true
                         · by_cases hordr : dateLe idate rdate = true
                           · simp only [hvr, hordr, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-                            exact hPostBranch rdate
+                            exact hPostBranch _ rdate
                           · simp [hvr, hordr]
                         · simp [hvr]
               · simp [hvid, hord]
@@ -3644,7 +3996,9 @@ theorem tbk_prescription_out_of_coverage_never_sat_dismissal (r : PrivateLawRead
   cases hce : computePrescriptionExpiry r inp with
   | expiredVerified => exact absurd hce hNotExp
   | notExpired => simp [Verdict.mkViol]
-  | undetermined code => simp [Verdict.mkUndet]
+  | undetermined code =>
+      by_cases hc : (code == halfDayEveOpenCode) = true <;>
+        simp [hc, Verdict.mkHalfDayEveUndet, Verdict.mkUndet]
 
 /-- Kesilmeli 2020-2035 kapsam disi korumasi (m3): kesilme sonrasinda isleyen yeni surenin
     ham bitisi 2020-2035 Diyanet takvimi kapsami disindaysa ve dava tarihi bu bitisi asmissa
@@ -3671,9 +4025,14 @@ theorem tbk_prescription_interrupted_out_of_coverage_undet (r : PrivateLawReadin
     have hle : toEpochDay idate ≤ toEpochDay inp.suitDate := by simpa [dateLe] using hOrd.2
     have hnot : ¬ (toEpochDay inp.suitDate < toEpochDay idate) := Nat.not_lt.mpr hle
     simp [hnot]
-  simp [evalPrescriptionCourtActionM161, computePrescriptionExpiry, checkRawPrescriptionExpiry,
-    hAct, hDef, hValidSuit, hBounds, hInt, hIntDate, hValidInt, hOrd.1, hOrd.2, hIntNotExp,
-    hNotLt, hPost, hPastFresh, hOutFresh, Verdict.mkUndet]
+  by_cases htr : (!dateLe ⟨2012, 7, 1⟩ (prescriptionTransitionDate inp)) = true
+  · simp [evalPrescriptionCourtActionM161, computePrescriptionExpiry, hAct, hDef, hValidSuit, htr,
+      Verdict.mkUndet, halfDayEveOpenCode]
+  cases hEve : dateLe inp.suitDate (latestReadingBusinessDay freshRaw) <;>
+    simp [hEve, halfDayEveOpenCode, Verdict.mkHalfDayEveUndet, evalPrescriptionCourtActionM161, computePrescriptionExpiry, checkRawPrescriptionExpiry,
+      guardUnknownProceduralAct, htr,
+      hAct, hDef, hValidSuit, hBounds, hInt, hIntDate, hValidInt, hOrd.1, hOrd.2, hIntNotExp,
+      hNotLt, hPost, hPastFresh, hOutFresh, Verdict.mkUndet]
 
 /-! #### Grup E: Fikir ve Sanat Eserleri Koruma Suresi ve Istisnalar (5846 FSEK m. 26, 27, 31, 35, 38) -/
 
@@ -3699,6 +4058,7 @@ theorem fsek_m27_protected_within_70_calendar_years (kind : CopyrightDurationKin
     (useDate : SimpleDate) (expYear : Nat)
     (hValid : isValidCopyrightDurationInput kind useDate = true)
     (hExp : copyrightExpiryYearM27 kind = some expYear)
+    (hPublic : ∀ dy py, kind = .posthumousPublication dy py → py ≤ useDate.year)
     (hWithin : useDate.year ≤ expYear) :
     (evalUnlicensedUseDurationM27 kind useDate).status = .viol ∧
     "fsek5846_m27_copyright_term_active" ∈ (evalUnlicensedUseDurationM27 kind useDate).violations := by
@@ -3707,7 +4067,16 @@ theorem fsek_m27_protected_within_70_calendar_years (kind : CopyrightDurationKin
     simp only [Bool.and_eq_true] at hValid
     exact hValid.1
   have hnotgt : ¬ (useDate.year > expYear) := Nat.not_lt.mpr hWithin
-  simp [evalUnlicensedUseDurationM27, hDateValid, hValid, hExp, hnotgt, Verdict.mkViol]
+  have hNotLive : kind ≠ .livingAuthor := by
+    intro h; subst h; simp [copyrightExpiryYearM27] at hExp
+  have hPub : notYetPublicM26_3 kind useDate = false := by
+    unfold notYetPublicM26_3
+    split
+    · rename_i dy py
+      have := hPublic dy py rfl
+      simpa using this
+    · rfl
+  simp [evalUnlicensedUseDurationM27, hDateValid, hValid, hNotLive, hPub, hExp, hnotgt, Verdict.mkViol]
 
 /-- 5846 FSEK m. 26 & m. 27: bilinen 70. takvim yili gectikten sonra (ertesi yilin 1 Ocagindan
     itibaren) eser kamu malina gecer ve izinsiz kullanim `.sat` olur. -/
@@ -3715,13 +4084,23 @@ theorem fsek_m27_public_domain_after_70_calendar_years (kind : CopyrightDuration
     (useDate : SimpleDate) (expYear : Nat)
     (hValid : isValidCopyrightDurationInput kind useDate = true)
     (hExp : copyrightExpiryYearM27 kind = some expYear)
+    (hPublic : ∀ dy py, kind = .posthumousPublication dy py → py ≤ useDate.year)
     (hAfter : useDate.year > expYear) :
     (evalUnlicensedUseDurationM27 kind useDate).status = .sat := by
   have hDateValid : isValidSimpleDate useDate = true := by
     unfold isValidCopyrightDurationInput at hValid
     simp only [Bool.and_eq_true] at hValid
     exact hValid.1
-  simp [evalUnlicensedUseDurationM27, hDateValid, hValid, hExp, hAfter, Verdict.mkSat]
+  have hNotLive : kind ≠ .livingAuthor := by
+    intro h; subst h; simp [copyrightExpiryYearM27] at hExp
+  have hPub : notYetPublicM26_3 kind useDate = false := by
+    unfold notYetPublicM26_3
+    split
+    · rename_i dy py
+      have := hPublic dy py rfl
+      simpa using this
+    · rfl
+  simp [evalUnlicensedUseDurationM27, hDateValid, hValid, hNotLive, hPub, hExp, hAfter, Verdict.mkSat]
 
 /-- 5846 FSEK m. 27/2: eser sahibinin olumunden sonra alenilesen eserlerde 70 yil alenilesme
     yilindan degil, olum yilindan baslar. -/
@@ -3783,7 +4162,7 @@ theorem fsek_m35_unpublished_work_quotation_viol (inp : QuotationInputM35)
       · simp [Verdict.mkSat]
       · cases inp.shownByProjectionOrSimilarToClarify <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
     · cases inp.clearlyMarkedAsQuotation <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
-    · cases inp.proportionalToPurpose <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
+    · (repeat' split) <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
     · cases inp.workAndAuthorAttributed <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
     · split
       · simp [Verdict.mkSat]
@@ -3819,7 +4198,7 @@ theorem fsek_m35_unmarked_quotation_viol (inp : QuotationInputM35)
       · simp [Verdict.mkSat]
       · cases inp.shownByProjectionOrSimilarToClarify <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
     · simp [hNotMarked, Verdict.mkViol]
-    · cases inp.proportionalToPurpose <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
+    · (repeat' split) <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
     · cases inp.workAndAuthorAttributed <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
     · split
       · simp [Verdict.mkSat]
@@ -3843,24 +4222,25 @@ theorem fsek_m35_unknown_proportionality_stays_undet (inp : QuotationInputM35)
     (hAttr : inp.workAndAuthorAttributed = .yes)
     (hLoc : (inp.isScientificWork = false ∧ inp.quotationKind ≠ .m35_3_fineArtsInScientificWork) ∨
             inp.sourceLocationCited = .yes)
-    (hProp : inp.proportionalToPurpose = .unknown) :
+    (hProp : inp.proportionalToPurpose = .unknown)
+    (hRead : inp.proportionalityBeyondM35_3 = none) :
     (evalQuotationM35 inp).status = .undet ∧
     UncertaintyItem.openTexture (.custom "fsek5846_m35_maksadin_hakli_gosterecegi_nispet") ∈
       (evalQuotationM35 inp).uncertain := by
   unfold evalQuotationM35
   cases hk : inp.quotationKind <;> rw [hk] at hKindOk hLoc
   · rcases hLoc with ⟨hNonSci, _⟩ | hCited
-    · simp [hPub, hKindOk, hMarked, hAttr, hNonSci, hProp,
+    · simp [hPub, hKindOk, hMarked, hAttr, hNonSci, hProp, hRead,
         Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
     · cases inp.isScientificWork <;>
-        simp [hPub, hKindOk, hMarked, hAttr, hCited, hProp,
+        simp [hPub, hKindOk, hMarked, hAttr, hCited, hProp, hRead,
           Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
   · rcases hKindOk with ⟨hInd, hMotif⟩
     rcases hLoc with ⟨hNonSci, _⟩ | hCited
-    · simp [hPub, hInd, hMotif, hMarked, hAttr, hNonSci, hProp,
+    · simp [hPub, hInd, hMotif, hMarked, hAttr, hNonSci, hProp, hRead,
         Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
     · cases inp.isScientificWork <;>
-        simp [hPub, hInd, hMotif, hMarked, hAttr, hCited, hProp,
+        simp [hPub, hInd, hMotif, hMarked, hAttr, hCited, hProp, hRead,
           Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
   · rcases hLoc with ⟨_, hNot3⟩ | hCited
     · exact absurd rfl hNot3
@@ -3868,10 +4248,10 @@ theorem fsek_m35_unknown_proportionality_stays_undet (inp : QuotationInputM35)
         Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
   · rcases hKindOk with ⟨hLec, hProj⟩
     rcases hLoc with ⟨hNonSci, _⟩ | hCited
-    · simp [hPub, hLec, hProj, hMarked, hAttr, hNonSci, hProp,
+    · simp [hPub, hLec, hProj, hMarked, hAttr, hNonSci, hProp, hRead,
         Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
     · cases inp.isScientificWork <;>
-        simp [hPub, hLec, hProj, hMarked, hAttr, hCited, hProp,
+        simp [hPub, hLec, hProj, hMarked, hAttr, hCited, hProp, hRead,
           Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
 
 /-- 5846 FSEK m. 35/3 & m. 35/son: bilim eserlerinde (ve dogasi geregi m. 35/3 kapsaminda)
@@ -3907,7 +4287,7 @@ theorem fsek_m35_scientific_work_requires_source_location (inp : QuotationInputM
       · simp [Verdict.mkSat]
       · cases inp.shownByProjectionOrSimilarToClarify <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
     · cases inp.clearlyMarkedAsQuotation <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
-    · cases inp.proportionalToPurpose <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
+    · (repeat' split) <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
     · cases inp.workAndAuthorAttributed <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
     · simp [hNeeds, hNoLoc, Verdict.mkViol]
   · refine ⟨Verdict.mkViol "fsek5846_m35_missing_scientific_source_location", ?_, rfl, by simp [Verdict.mkViol]⟩
@@ -4009,9 +4389,8 @@ theorem fsek_m38_unknown_three_step_test_stays_undet (r : PrivateLawReading) (in
 /-- 5846 FSEK m. 38/3 vs. m. 38/4-5 yazilim haklari ayrimi ve sozlesmesel yasak sinirlari (M2):
     - `m. 38/3` yedek kural oldugundan sozlesmeyle yasaklanabilir (`evalSoftwareRightM38` -> `.viol`,
       `evalSoftwareProhibitionClauseM38` -> `.sat`).
-    - `m. 38/4` (yukleme/calistirma/hata duzeltme ve gerekli TEK yedekleme kopyasi) ile
-      `m. 38/5` (yetkili fiil sirasinda altta yatan dusunce/ilkeleri belirleme) sozlesme yasagina
-      ragmen gecerlidir (`.sat`), bunlari yasaklayan sozlesme kaydi YALNIZ kanuni sinirlar icinde
+    - `m. 38/4` (yukleme/calistirma/hata duzeltme ve gerekli TEK yedekleme kopyasi) sozlesme
+      yasagina ragmen gecerlidir (`.sat`); `m. 38/5` bakimindan yasagin etkisi okumaya baglidir, bunlari yasaklayan sozlesme kaydi YALNIZ kanuni sinirlar icinde
       gecersizdir (`.viol`).
     - 2 yedek kopya, gereksiz tek yedek kopya veya yetkili fiil disindaki incelemeyi yasaklayan
       sozlesme kaydi m. 38 gerekcesiyle gecersiz sayilmaz (`.sat`).
@@ -4061,7 +4440,7 @@ theorem fsek_m38_3_4_5_software_rights_separation (prohibitedByContract : Bool) 
       hasRightToUseProgram := true,
       rightInvoked := .mandatoryObserveStudyTestM38_5 true true,
       contractPurportsToProhibit := prohibitedByContract
-    }).status = .sat ∧
+    }).status = (if prohibitedByContract then .undet else .sat) ∧
     (evalSoftwareRightM38 {
       isLawfulAcquirer := true,
       hasRightToUseProgram := true,
@@ -4075,12 +4454,49 @@ theorem fsek_m38_3_4_5_software_rights_separation (prohibitedByContract : Bool) 
     (evalSoftwareProhibitionClauseM38
       (.mandatorySingleBackupCopyM38_4 1 false) true).status = .sat ∧
     (evalSoftwareProhibitionClauseM38
-      (.mandatoryObserveStudyTestM38_5 true true) true).status = .viol ∧
+      (.mandatoryObserveStudyTestM38_5 true true) true).status = .undet ∧
+    (evalSoftwareProhibitionClauseM38
+      (.mandatoryObserveStudyTestM38_5 true true) true (some true)).status = .viol ∧
     (evalSoftwareProhibitionClauseM38
       (.mandatoryObserveStudyTestM38_5 false true) true).status = .sat ∧
     (evalSoftwareProhibitionClauseM38
       (.mandatoryObserveStudyTestM38_5 true false) true).status = .sat := by
   cases prohibitedByContract <;> decide
+
+/-- FSEK ve TKHK duzeltme taniklari. -/
+theorem fsek_tkhk_reading_witnesses :
+    (evalUnlicensedUseDurationM27 (.posthumousPublication 1940 2030) ⟨2025, 1, 1⟩).status = .undet ∧
+    (evalUnlicensedUseDurationM27 .livingAuthor ⟨2025, 1, 1⟩).status = .viol ∧
+    (evalQuotationM35 { quotationKind := .m35_4_fineArtsInLecture, inScientificLectureOrConferenceM35_4 := .yes, shownByProjectionOrSimilarToClarify := .yes, clearlyMarkedAsQuotation := .yes, workAndAuthorAttributed := .yes, proportionalToPurpose := .no }).status = .undet ∧
+    (evalDistanceDeliveryM48_3 { isGoodsContract := false, orderReceiptDate := ⟨2025, 1, 6⟩, deliveryDate := ⟨2026, 1, 6⟩ }).status = .undet := by
+  decide
+
+/-- Zamanasimi duzeltme taniklari: dava devam ederken (son islem bilinmiyorsa) sure dolmus
+    sayilmaz (TBK m. 157); 01.07.2012 oncesi fiilde eski kanun (6101 m. 1, 5). -/
+theorem tbk_prescription_m157_and_transition_witnesses :
+    (evalPrescriptionCourtActionM161 r_mainstream
+      { regime := .fiveYearsM147, dueDate := ⟨2019, 1, 7⟩, suitDate := ⟨2026, 3, 2⟩, debtorRaisedDefense := true,
+        courtAction := .proceedOnMerits, interruptionGround := .creditorSuitOrArbitration, interruptionDate := some ⟨2020, 3, 2⟩ }).status = .undet ∧
+    (evalPrescriptionCourtActionM161 r_mainstream
+      { regime := .fiveYearsM147, dueDate := ⟨2019, 1, 7⟩, suitDate := ⟨2026, 3, 2⟩, debtorRaisedDefense := true,
+        courtAction := .proceedOnMerits, interruptionGround := .creditorSuitOrArbitration, interruptionDate := some ⟨2020, 3, 2⟩,
+        lastProceduralActDate := some ⟨2025, 5, 2⟩ }).status = .sat ∧
+    (evalPrescriptionCourtActionM161 r_mainstream
+      { regime := .tortM72 ⟨2008, 3, 3⟩ (some ⟨2008, 3, 3⟩) none true, dueDate := ⟨2008, 3, 3⟩, suitDate := ⟨2009, 9, 1⟩,
+        debtorRaisedDefense := true, courtAction := .proceedOnMerits }).status = .undet := by
+  decide
+
+/-- Yonetmelik m. 15/1-ı ve Gecici m. 1: tescili zorunlu tasit istisnasi 01.01.2026'dan itibaren
+    uygulanir; daha once kurulan sozlesmede cayma hakki suresinde kullanilabilir. -/
+theorem tkhk_msy_m15_vehicle_exemption_witness :
+    let car (year : Nat) : DistanceWithdrawalInput :=
+      { exemption := .registrableVehicleOrDrone
+        contractDate := ⟨year, 3, 3⟩
+        deliveryDate := some ⟨year, 3, 6⟩
+        withdrawalDate := ⟨year, 3, 10⟩ }
+    (evalDistanceWithdrawalM48_4 (car 2025)).status = .sat ∧
+    (evalDistanceWithdrawalM48_4 (car 2026)).status = .viol := by
+  decide
 
 /-! #### Grup F: 3 ortogonal doktrin koordinati duyarlilik taniklari ve 8-okuma degismezi -/
 
@@ -4150,12 +4566,12 @@ example :
     -- Gec giderim 2027-06-10 -> dis sinir 2027-06-16 (Carsamba) -> 2027-06-17 `.viol`
     let curedNearCapLate : DistanceWithdrawalInput :=
       { missingDay30 with curedNoticeDate := some ⟨2027, 6, 10⟩, withdrawalDate := ⟨2027, 6, 17⟩ }
-    -- 2026 Kurban Bayrami: 2026-05-12 teslim -> standart son 2026-06-01 -> 1 yil dis sinir 2027-06-01
+    -- 2026 Kurban Bayrami: 2026-05-13 teslim -> standart son 2026-06-01 -> 1 yil dis sinir 2027-06-01
     let kurbanHolidayOk : DistanceWithdrawalInput :=
       { contractKind := .singleGood
         exemption := .none
         contractDate := ⟨2026, 5, 10⟩
-        deliveryDate := some ⟨2026, 5, 12⟩
+        deliveryDate := some ⟨2026, 5, 13⟩
         withdrawalDate := ⟨2026, 6, 1⟩
         withdrawalNoticeGiven := .yes }
     let kurbanHolidayLate : DistanceWithdrawalInput :=
@@ -4215,7 +4631,9 @@ example :
 example :
     -- Yabanci para kirasinda ilk 5 yilda mahkeme uyarlamasi olmadan %1000 tek tarafli artis `.viol`
     let fxUnilateral1000 : LeaseRenewalInputM344 :=
-      { currency := .foreignCurrencyLease
+      { renewalDate := ⟨2025, 3, 1⟩
+        isResidential := true
+        currency := .foreignCurrencyLease
         completedLeaseYears := 2
         proposedIncreaseBps := 100000
         hardshipM138Established := .yes
@@ -4364,5 +4782,23 @@ example :
       contractPurportsToProhibit := true
     }).status = .sat := by
   decide
+
+/-! ### Yarim gun arefe penceresi: erken son gunden sonra, arefeyi tatil sayan son gune
+    kadar yapilan islem `.viol` degil `.undet` doner (28 Ekim 2026; 19 Mart 2026). -/
+
+example :
+    (evalDeadlineBound ⟨2026, 10, 28⟩ ⟨2026, 10, 28⟩ "exp" "cov").status = .sat ∧
+    (evalDeadlineBound ⟨2026, 10, 30⟩ ⟨2026, 10, 28⟩ "exp" "cov").status = .undet ∧
+    (evalDeadlineBound ⟨2026, 11, 2⟩ ⟨2026, 10, 28⟩ "exp" "cov").status = .viol ∧
+    (evalDeadlineBound ⟨2026, 3, 23⟩ ⟨2026, 3, 19⟩ "exp" "cov").status = .undet := by
+  decide
+
+example :
+    checkRawPrescriptionExpiry ⟨2026, 10, 30⟩ ⟨2026, 10, 28⟩ = .undetermined halfDayEveOpenCode ∧
+    checkPrescriptionInterval ⟨2026, 10, 30⟩ ⟨2026, 10, 1⟩ ⟨2026, 10, 28⟩
+      = .undetermined halfDayEveOpenCode ∧
+    applyTollingPeriodsM153 ⟨2016, 10, 28⟩ 10 [⟨.guardianshipClaim, ⟨2026, 10, 30⟩, ⟨2026, 11, 30⟩⟩]
+      = .error halfDayEveOpenCode := by
+  refine ⟨by decide, by decide, by rfl⟩
 
 end TrLaw.Reasoning.ConsumerLeasePrescriptionIpDefeasible

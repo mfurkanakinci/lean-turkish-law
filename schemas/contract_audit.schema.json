@@ -22,7 +22,13 @@
         "tufe12mAvgBps": { "type": "integer", "minimum": 0 },
         "hasLatePenaltyClause": { "type": "boolean" },
         "hasAccelerationClause": { "type": "boolean" },
-        "hasExtraPaymentObligation": { "type": "boolean" }
+        "hasExtraPaymentObligation": { "type": "boolean" },
+        "tenantIsMerchantOrLegalPerson": {
+          "type": "boolean",
+          "description": "6217 s.K. Gecici m. 2: tacir or legal-person tenant of a workplace; required for non-residential renewals before 2020-07-01."
+        },
+        "isForeignCurrency": { "type": "boolean", "description": "6098 TBK m. 344/4; omitted means a Turkish-lira rent." },
+        "fiveYearsElapsed": { "type": "boolean", "description": "6098 TBK m. 344/4: five years have passed on a foreign-currency lease." }
       },
       "required": [
         "domain",
@@ -33,6 +39,18 @@
         "proposedIncreaseBps",
         "tufe12mAvgBps"
       ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "isResidential": { "const": false },
+              "renewalDate": { "pattern": "^(?:201[2-9]-|2020-0[1-6]-)" }
+            },
+            "required": ["isResidential", "renewalDate"]
+          },
+          "then": { "required": ["tenantIsMerchantOrLegalPerson"] }
+        }
+      ],
       "additionalProperties": false
     },
     {
@@ -41,6 +59,7 @@
         "isCollectiveBargaining": { "type": "boolean" },
         "probationMonths": { "type": "integer", "minimum": 0 },
         "tenureMonths": { "type": "integer", "minimum": 0 },
+        "tenureExtraDays": { "type": "integer", "minimum": 0, "maximum": 30 },
         "contractNoticeWeeks": { "type": "integer", "minimum": 0 },
         "annualOvertimeCapHours": { "type": "integer", "minimum": 0 },
         "hasWorkerOvertimeConsent": { "type": "boolean" },
@@ -56,7 +75,13 @@
         "ncProtectedInfoAndRisk": { "type": "boolean" },
         "ncDurationMonths": { "type": "integer", "minimum": 0 },
         "ncHasSpecialCircumstances": { "type": "boolean" },
-        "ncUnreasonableScope": { "type": "boolean" }
+        "ncUnreasonableScope": { "type": "boolean" },
+        "isIndefiniteTerm": { "type": "boolean", "description": "4857 m. 17 floors apply to indefinite-term contracts only; default true." },
+        "isUndergroundWork": { "type": "boolean" },
+        "isNightWork": { "type": "boolean" },
+        "isHealthLimitedWork": { "type": "boolean" },
+        "isPartTime": { "type": "boolean" },
+        "isPregnantOrNursing": { "type": "boolean" }
       },
       "required": [
         "domain",
@@ -106,15 +131,14 @@
         "legalBaseInterestBps": { "type": "integer", "minimum": 0 },
         "contractBaseInterestBps": { "type": "integer", "minimum": 0 },
         "legalDefaultInterestBps": { "type": "integer", "minimum": 0 },
-        "contractDefaultInterestBps": { "type": "integer", "minimum": 0 }
+        "contractDefaultInterestBps": { "type": "integer", "minimum": 0 },
+        "isConsumerTransaction": { "type": "boolean" }
       },
       "required": [
         "domain",
         "isCommercialBusiness",
         "legalBaseInterestBps",
-        "contractBaseInterestBps",
-        "legalDefaultInterestBps",
-        "contractDefaultInterestBps"
+        "legalDefaultInterestBps"
       ],
       "additionalProperties": false
     },
@@ -127,13 +151,33 @@
         "isSpecificTopic": { "type": "boolean" },
         "isInformed": { "type": "boolean" },
         "isFreelyGiven": { "type": "boolean" },
-        "isBundledAsMandatoryCondition": { "type": "boolean" }
+        "isBundledAsMandatoryCondition": { "type": "boolean" },
+        "hasBoardAdequateMeasures": { "type": "boolean" },
+        "consentCoversSameProcessing": { "type": "boolean" }
       },
       "required": [
         "domain",
+        "isSpecialCategoryData",
         "hasConsentClause"
       ],
       "allOf": [
+        {
+          "if": {
+            "properties": { "isSpecialCategoryData": { "const": true } },
+            "required": ["isSpecialCategoryData"]
+          },
+          "then": { "required": ["hasBoardAdequateMeasures"] }
+        },
+        {
+          "if": {
+            "properties": {
+              "hasConsentClause": { "const": true },
+              "hasNonConsentStatutoryBasis": { "const": true }
+            },
+            "required": ["hasConsentClause", "hasNonConsentStatutoryBasis"]
+          },
+          "then": { "required": ["consentCoversSameProcessing"] }
+        },
         {
           "if": {
             "properties": { "hasConsentClause": { "const": true } },

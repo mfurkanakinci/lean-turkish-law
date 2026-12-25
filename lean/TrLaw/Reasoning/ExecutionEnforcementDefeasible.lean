@@ -120,6 +120,8 @@ def evalIikDeadlineBound (filingDate rawDeadline : SimpleDate) (expiredCode : St
     Verdict.mkUndet (.missingFact "iik2004_m19_invalid_calendar_date")
   else if dateLe filingDate (nextBusinessDay rawDeadline) then
     Verdict.mkSat
+  else if dateLe filingDate (latestReadingBusinessDay rawDeadline) then
+    Verdict.mkHalfDayEveUndet
   else if nextBusinessDayCalendarStatus rawDeadline == .verified2020_2035 then
     Verdict.mkViol expiredCode
   else
@@ -1409,13 +1411,8 @@ private theorem status_and_left_ne_sat {a b : Verdict}
 private theorem evalIikDeadlineBound_ne_conf (f r : SimpleDate) (code : String) :
     (evalIikDeadlineBound f r code).status ≠ .conf := by
   unfold evalIikDeadlineBound
-  split
-  · simp [Verdict.mkUndet]
-  · split
-    · simp [Verdict.mkSat]
-    · split
-      · simp [Verdict.mkViol]
-      · simp [Verdict.mkUndet]
+  repeat' split
+  all_goals simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet, Verdict.mkHalfDayEveUndet]
 
 private theorem evalIikDatedBound_ne_conf (s f r : SimpleDate) (c1 c2 c3 : String) :
     (evalIikDatedBound s f r c1 c2 c3).status ≠ .conf := by
@@ -1533,9 +1530,10 @@ theorem iik_deadline_bound_viol_when_after_and_verified
     (hValidF : isValidSimpleDate filingDate = true)
     (hValidR : isValidSimpleDate rawDeadline = true)
     (hAfter : dateLe filingDate (nextBusinessDay rawDeadline) = false)
+    (hEve : dateLe filingDate (latestReadingBusinessDay rawDeadline) = false)
     (hCov : nextBusinessDayCalendarStatus rawDeadline = .verified2020_2035) :
     (evalIikDeadlineBound filingDate rawDeadline code).status = .viol := by
-  simp [evalIikDeadlineBound, hValidF, hValidR, hAfter, hCov, Verdict.mkViol]
+  simp [evalIikDeadlineBound, hValidF, hValidR, hAfter, hEve, hCov, Verdict.mkViol]
 
 /-- Gecerli takvim tarihlerinde 2020-2035 dini tatil takvimi kapsami disindaki sure
     asimlarinda sahte `.viol` degil, `.undet` uretilir. -/
@@ -1546,7 +1544,9 @@ theorem iik_deadline_bound_undet_when_out_of_calendar_range
     (hAfter : dateLe filingDate (nextBusinessDay rawDeadline) = false)
     (hOut : nextBusinessDayCalendarStatus rawDeadline = .outOfReligiousCalendarRange) :
     (evalIikDeadlineBound filingDate rawDeadline code).status = .undet := by
-  simp [evalIikDeadlineBound, hValidF, hValidR, hAfter, hOut, Verdict.mkUndet]
+  cases hEve : dateLe filingDate
+      (latestReadingBusinessDay rawDeadline) <;>
+    simp [hEve, Verdict.mkHalfDayEveUndet, Verdict.mkUndet, evalIikDeadlineBound, hValidF, hValidR, hAfter, hOut, Verdict.mkUndet]
 
 /-- Gecersiz veya 1970 oncesi tarihte `evalIikDeadlineBound` dogrudan cagrildiginda dahi
     asla `.sat` veya `.viol` uretmez (`.undet`). -/
@@ -1772,12 +1772,13 @@ theorem m16_standard_ground_late_verified_viol (inp : EnforcementComplaintInput)
     (hValidF : isValidSimpleDate inp.filingDate = true)
     (hOrd : dateLe inp.learningDate inp.filingDate = true)
     (hLate : dateLe inp.filingDate (nextBusinessDay (iikRawDayDeadline inp.learningDate 7)) = false)
+    (hEve : dateLe inp.filingDate (latestReadingBusinessDay (iikRawDayDeadline inp.learningDate 7)) = false)
     (hCov : nextBusinessDayCalendarStatus (iikRawDayDeadline inp.learningDate 7) = .verified2020_2035) :
     (evalEnforcementComplaint inp).verdict.status = .viol := by
   have hValidRaw := isValidSimpleDate_iikRawDayDeadline inp.learningDate 7 hValidL
   have hRawOrd := dateLe_iikRawDayDeadline inp.learningDate 7 hValidL
   simp [evalEnforcementComplaint, hStd, hScope, evalIikDatedBound,
-    hValidL, hValidF, hValidRaw, hOrd, hRawOrd, evalIikDeadlineBound, hLate, hCov,
+    hValidL, hValidF, hValidRaw, hOrd, hRawOrd, evalIikDeadlineBound, hLate, hEve, hCov,
     Verdict.and, Verdict.mkSat, Verdict.mkViol, statusAnd]
 
 /-- Genel 7 gunluk sikayette 2020-2035 dini tatil tablosu disinda kalan sure asiminda
@@ -1793,9 +1794,11 @@ theorem m16_standard_ground_out_of_coverage_never_false_viol (inp : EnforcementC
     (evalEnforcementComplaint inp).verdict.status = .undet := by
   have hValidRaw := isValidSimpleDate_iikRawDayDeadline inp.learningDate 7 hValidL
   have hRawOrd := dateLe_iikRawDayDeadline inp.learningDate 7 hValidL
-  simp [evalEnforcementComplaint, hStd, hScope, evalIikDatedBound,
-    hValidL, hValidF, hValidRaw, hOrd, hRawOrd, evalIikDeadlineBound, hLate, hOut,
-    Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
+  cases hEve : dateLe inp.filingDate
+      (latestReadingBusinessDay (iikRawDayDeadline inp.learningDate 7)) <;>
+    simp [hEve, Verdict.mkHalfDayEveUndet, Verdict.mkUndet, evalEnforcementComplaint, hStd, hScope, evalIikDatedBound,
+      hValidL, hValidF, hValidRaw, hOrd, hRawOrd, evalIikDeadlineBound, hLate, hOut,
+      Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
 
 /-! #### 6.C. Alt Sistem 2: Odeme emrine itiraz ve gecikmis itiraz (`m. 62, 65, 66`) teoremleri -/
 
@@ -2112,6 +2115,7 @@ theorem m66_1_late_objection_never_stays_all_readings
     (hValidF : isValidSimpleDate inp.filingDate = true)
     (hOrd : dateLe service inp.filingDate = true)
     (hLate : dateLe inp.filingDate (nextBusinessDay (iikRawDayDeadline service 7)) = false)
+    (hEve : dateLe inp.filingDate (latestReadingBusinessDay (iikRawDayDeadline service 7)) = false)
     (hCov : nextBusinessDayCalendarStatus (iikRawDayDeadline service 7) = .verified2020_2035) :
     (evalPaymentOrderObjection r inp).verdict.status = .viol ∧
     (evalPaymentOrderObjection r inp).stayEffect =
@@ -2131,7 +2135,7 @@ theorem m66_1_late_objection_never_stays_all_readings
         "iik2004_m62_1_filing_before_service"
         "iik2004_m62_1_seven_day_objection_deadline_expired").status = .viol := by
       simp [evalIikDatedBound, hValidS, hValidF, hValidRaw, hOrd, hRawOrd,
-        evalIikDeadlineBound, hLate, hCov, Verdict.mkViol]
+        evalIikDeadlineBound, hLate, hEve, hCov, Verdict.mkViol]
     exact status_and_viol_of_right h12 hTimeViol
   exact ⟨hv, objection_stay_of_viol _ inp hDates hv⟩
 
@@ -2354,6 +2358,7 @@ theorem m65_belated_objection_three_day_late_verified_viol
     (hValidF : isValidSimpleDate inp.filingDate = true)
     (hOrd : dateLe inp.impedimentCessationDate inp.filingDate = true)
     (hLate : dateLe inp.filingDate (nextBusinessDay (iikRawDayDeadline inp.impedimentCessationDate 3)) = false)
+    (hEve : dateLe inp.filingDate (latestReadingBusinessDay (iikRawDayDeadline inp.impedimentCessationDate 3)) = false)
     (hCov : nextBusinessDayCalendarStatus (iikRawDayDeadline inp.impedimentCessationDate 3) = .verified2020_2035) :
     (evalBelatedObjectionApplicationM65 inp).verdict.status = .viol := by
   have hValidRaw := isValidSimpleDate_iikRawDayDeadline inp.impedimentCessationDate 3 hValidC
@@ -2368,7 +2373,7 @@ theorem m65_belated_objection_three_day_late_verified_viol
       "iik2004_m65_2_filing_before_impediment_cessation"
       "iik2004_m65_2_three_day_deadline_expired").status = .viol := by
     simp [evalIikDatedBound, hValidC, hValidF, hValidRaw, hOrd, hRawOrd,
-      evalIikDeadlineBound, hLate, hCov, Verdict.mkViol]
+      evalIikDeadlineBound, hLate, hEve, hCov, Verdict.mkViol]
   have h12 := status_and_ne_conf hForum hSale
   have h3 := status_and_viol_of_right h12 hTimeViol
   have h4 := status_and_viol_of_left h3 hExc
@@ -2412,6 +2417,7 @@ theorem m67_late_annulment_bars_m67_preserves_general_suit
     (hValidF : isValidSimpleDate inp.filingDate = true)
     (hOrd : dateLe inp.objectionServiceDate inp.filingDate = true)
     (hLate : dateLe inp.filingDate (nextBusinessDay (iikRawMonthDeadline inp.objectionServiceDate 12)) = false)
+    (hEve : dateLe inp.filingDate (latestReadingBusinessDay (iikRawMonthDeadline inp.objectionServiceDate 12)) = false)
     (hCov : nextBusinessDayCalendarStatus (iikRawMonthDeadline inp.objectionServiceDate 12) = .verified2020_2035) :
     let res := evalAnnulmentOfObjectionM67 inp
     res.actionTimelinessVerdict.status = .viol ∧
@@ -2425,7 +2431,7 @@ theorem m67_late_annulment_bars_m67_preserves_general_suit
       "iik2004_m67_1_filing_before_objection_service"
       "iik2004_m67_1_one_year_deadline_expired").status = .viol := by
     simp [evalIikDatedBound, hValidS, hValidF, hValidRaw, hOrd, hRawOrd,
-      evalIikDeadlineBound, hLate, hCov, Verdict.mkViol]
+      evalIikDeadlineBound, hLate, hEve, hCov, Verdict.mkViol]
   rcases m67_indemnity_pieces_ne_conf inp with ⟨hReq, hUnj, hLiq, hRate, hBad⟩
   refine ⟨hAct, ?_, rfl⟩
   unfold evalAnnulmentOfObjectionM67
@@ -2581,6 +2587,7 @@ theorem m68_m68a_six_month_late_verified_viol (inp : ObjectionRemovalInput)
     (hValidF : isValidSimpleDate inp.filingDate = true)
     (hOrd : dateLe inp.objectionServiceDate inp.filingDate = true)
     (hLate : dateLe inp.filingDate (nextBusinessDay (iikRawMonthDeadline inp.objectionServiceDate 6)) = false)
+    (hEve : dateLe inp.filingDate (latestReadingBusinessDay (iikRawMonthDeadline inp.objectionServiceDate 6)) = false)
     (hCov : nextBusinessDayCalendarStatus (iikRawMonthDeadline inp.objectionServiceDate 6) = .verified2020_2035) :
     (evalObjectionRemoval inp).verdict.status = .viol := by
   have hValidRaw := isValidSimpleDate_iikRawMonthDeadline inp.objectionServiceDate 6 hValidS
@@ -2592,7 +2599,7 @@ theorem m68_m68a_six_month_late_verified_viol (inp : ObjectionRemovalInput)
       "iik2004_m68_filing_before_objection_service"
       "iik2004_m68_six_month_deadline_expired").status = .viol := by
     simp [evalIikDatedBound, hValidS, hValidF, hValidRaw, hOrd, hRawOrd,
-      evalIikDeadlineBound, hLate, hCov, Verdict.mkViol]
+      evalIikDeadlineBound, hLate, hEve, hCov, Verdict.mkViol]
   exact status_and_viol_of_left hTimeViol
     (evalRemovalDocumentGate_ne_conf inp.requestKind inp.documentKind
       inp.expressSignatureDenial inp.containsUnconditionalDebtAcknowledgment)
@@ -2672,6 +2679,7 @@ theorem m69_2_release_suit_late_7_days_verified_dismissed (inp : ReleaseFromDebt
     (hValidF : isValidSimpleDate inp.filingDate = true)
     (hOrd : dateLe inp.provisionalRemovalNoticeDate inp.filingDate = true)
     (hLate : dateLe inp.filingDate (nextBusinessDay (iikRawDayDeadline inp.provisionalRemovalNoticeDate 7)) = false)
+    (hEve : dateLe inp.filingDate (latestReadingBusinessDay (iikRawDayDeadline inp.provisionalRemovalNoticeDate 7)) = false)
     (hCov : nextBusinessDayCalendarStatus (iikRawDayDeadline inp.provisionalRemovalNoticeDate 7) = .verified2020_2035) :
     (evalReleaseFromDebtSuitM69 inp).verdict.status = .viol ∧
     (evalReleaseFromDebtSuitM69 inp).dismissedForSecurityOrTime = true := by
@@ -2685,7 +2693,7 @@ theorem m69_2_release_suit_late_7_days_verified_dismissed (inp : ReleaseFromDebt
         "iik2004_m69_2_filing_before_notice"
         "iik2004_m69_2_seven_day_deadline_expired").status = .viol := by
       simp [evalIikDatedBound, hValidN, hValidF, hValidRaw, hOrd, hRawOrd,
-        evalIikDeadlineBound, hLate, hCov, Verdict.mkViol]
+        evalIikDeadlineBound, hLate, hEve, hCov, Verdict.mkViol]
     have hSec : (match inp.securityPctDepositedByFirstHearing with
         | none => Verdict.mkUndet (.missingFact "iik2004_m69_2_security_deposit_status_unknown")
         | some p => if p ≥ 15 then Verdict.mkSat
@@ -2818,6 +2826,7 @@ theorem m72_7_restitution_late_1_year_verified_viol (inp : RestitutionSuitInputM
     (hValidF : isValidSimpleDate inp.filingDate = true)
     (hOrd : dateLe inp.fullPaymentDate inp.filingDate = true)
     (hLate : dateLe inp.filingDate (nextBusinessDay (iikRawMonthDeadline inp.fullPaymentDate 12)) = false)
+    (hEve : dateLe inp.filingDate (latestReadingBusinessDay (iikRawMonthDeadline inp.fullPaymentDate 12)) = false)
     (hCov : nextBusinessDayCalendarStatus (iikRawMonthDeadline inp.fullPaymentDate 12) = .verified2020_2035) :
     (evalRestitutionSuitM72 inp).verdict.status = .viol := by
   have hValidRaw := isValidSimpleDate_iikRawMonthDeadline inp.fullPaymentDate 12 hValidP
@@ -2830,7 +2839,7 @@ theorem m72_7_restitution_late_1_year_verified_viol (inp : RestitutionSuitInputM
       "iik2004_m72_7_filing_before_payment"
       "iik2004_m72_7_one_year_forfeiture_expired").status = .viol := by
     simp [evalIikDatedBound, hValidP, hValidF, hValidRaw, hOrd, hRawOrd,
-      evalIikDeadlineBound, hLate, hCov, Verdict.mkViol]
+      evalIikDeadlineBound, hLate, hEve, hCov, Verdict.mkViol]
   have hCoer : (match inp.paidUnderEnforcementCoercion with
       | .yes => Verdict.mkSat
       | .no => Verdict.mkViol "iik2004_m72_7_not_paid_under_enforcement_coercion"
@@ -3017,17 +3026,17 @@ example :
     res.verdict.status = .viol ∧ res.disposition = .absolutelyVoidM83a := by
   decide
 
-/-- `m. 19/3` 2026 Ramazan Bayrami uzamasi: 2026-03-12 + 7 gun = 2026-03-19 (Arefe) ->
+/-- `m. 19/3` 2026 Ramazan Bayrami uzamasi: 2026-03-13 + 7 gun = 2026-03-20 (Bayram 1. gunu) ->
     2026-03-23 Pazartesi son gun; 23 Mart basvurusu `.sat`, 24 Mart basvurusu `.viol`. -/
 example :
     let timely := evalEnforcementComplaint {
       ground := .illegality,
-      learningDate := ⟨2026, 3, 12⟩,
+      learningDate := ⟨2026, 3, 13⟩,
       filingDate := ⟨2026, 3, 23⟩
     }
     let late := evalEnforcementComplaint {
       ground := .illegality,
-      learningDate := ⟨2026, 3, 12⟩,
+      learningDate := ⟨2026, 3, 13⟩,
       filingDate := ⟨2026, 3, 24⟩
     }
     timely.effectiveDeadline = some ⟨2026, 3, 23⟩ ∧
@@ -3123,6 +3132,16 @@ theorem m68_1_statutorily_qualified_official_doc_sat_without_separate_debt_ack :
       objectionServiceDate := ⟨2026, 3, 1⟩,
       filingDate := ⟨2026, 4, 1⟩
     }).verdict.status = .sat := by
+  decide
+
+/-! ### Yarim gun arefe penceresi: erken son gunden sonra, arefeyi tatil sayan son gune
+    kadar yapilan islem `.viol` degil `.undet` doner (28 Ekim 2026; 19 Mart 2026). -/
+
+example :
+    (evalIikDeadlineBound ⟨2026, 10, 28⟩ ⟨2026, 10, 28⟩ "exp").status = .sat ∧
+    (evalIikDeadlineBound ⟨2026, 10, 30⟩ ⟨2026, 10, 28⟩ "exp").status = .undet ∧
+    (evalIikDeadlineBound ⟨2026, 11, 2⟩ ⟨2026, 10, 28⟩ "exp").status = .viol ∧
+    (evalIikDeadlineBound ⟨2026, 3, 23⟩ ⟨2026, 3, 19⟩ "exp").status = .undet := by
   decide
 
 end TrLaw.Reasoning.ExecutionEnforcementDefeasible

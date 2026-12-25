@@ -259,8 +259,8 @@ def _build_statutory_groups() -> list[Z3RuleGroup]:
         variables={"tenureMonths": m},
         rules=[
             Z3Rule("4857_m17_2_a", "4857 s.K. m. 17/2-a (<6 ay)", m < 6, z3.IntVal(2)),
-            Z3Rule("4857_m17_2_b", "4857 s.K. m. 17/2-b (6-17 ay)", z3.And(m >= 6, m < 18), z3.IntVal(4)),
-            Z3Rule("4857_m17_2_c", "4857 s.K. m. 17/2-c (18-36 ay)", z3.And(m >= 18, m <= 36), z3.IntVal(6)),
+            Z3Rule("4857_m17_2_b", "4857 s.K. m. 17/2-b (6-18 ay; tam 18 ay varsayilan okuma)", z3.And(m >= 6, m <= 18), z3.IntVal(4)),
+            Z3Rule("4857_m17_2_c", "4857 s.K. m. 17/2-c (19-36 ay)", z3.And(m > 18, m <= 36), z3.IntVal(6)),
             Z3Rule("4857_m17_2_d", "4857 s.K. m. 17/2-d (>36 ay)", m > 36, z3.IntVal(8)),
         ],
         beats=[],
@@ -349,7 +349,8 @@ def _build_statutory_groups() -> list[Z3RuleGroup]:
         lean_module="TrLaw.RuleGroupAudit",
         domain_constraints=[
             *_valid_date_constraints(ry, rm, rd, 2012, 2035),
-            dkey >= 20120701,
+            # TUFE tavani 7161 ile 01.01.2019'dan itibaren; onceki metin uretici fiyat endeksidir.
+            dkey >= 20190101,
             tufe >= 0, tufe <= 20000,
         ],
         variables={

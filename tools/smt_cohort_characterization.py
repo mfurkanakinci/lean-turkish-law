@@ -212,8 +212,11 @@ def verify_eyt7438_z3() -> dict[str, Any]:
     eff_key = z3.Int("eff_key")
     fulfill_year = z3.Int("fulfill_year")
     claim_key = z3.Int("claim_key")
+    birth_key = z3.Int("birth_key")
+    adult_start_exempt = z3.Bool("adult_start_exempt")
 
     domain = z3.And(
+        birth_key >= 19300101, birth_key <= eff_key,
         eff_key >= 19650101, eff_key <= 20251231,
         fulfill_year >= 1965, fulfill_year <= 2055,
         claim_key >= eff_key, claim_key <= 20551231,
@@ -222,7 +225,11 @@ def verify_eyt7438_z3() -> dict[str, Any]:
 
     is_pre1999 = eff_key <= 19990908
     is_mid = z3.And(eff_key > 19990908, eff_key <= 20080430)
-    is_81a = z3.If(is_female, eff_key <= 19810908, eff_key <= 19760908)
+    # 506 m. 60/G, 5510 m. 38/2: the insurance period starts at 18 unless the entry is exempt
+    # (registration before 1981-04-01, or the judicial-majority reading)
+    age18_key = birth_key + 180000
+    period_key = z3.If(z3.Or(adult_start_exempt, eff_key >= age18_key), eff_key, age18_key)
+    is_81a = z3.If(is_female, period_key <= 19810908, period_key <= 19760908)
     eyt_cut = 20230303
 
     def age_m28_step(fy: z3.ArithRef) -> z3.ArithRef:

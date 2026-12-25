@@ -92,6 +92,10 @@ def law7251M18EffectiveDate : SimpleDate := ⟨2020, 7, 28⟩
     ve HMK m. 109/4'u ekleyen (m. 20) hukumlerinin yururluk tarihi: 31 Temmuz 2026. -/
 def law7589CutoffDate : SimpleDate := ⟨2026, 7, 31⟩
 
+/-- 6100 sayili HMK'nin yururluk tarihi: 1 Ekim 2011 (m. 451). Daha once acilan davalarda
+    1086 sayili Kanun donemine ait gecis sorunlari bu modelde degildir (`.undet`). -/
+def hmk6100EffectiveDate : SimpleDate := ⟨2011, 10, 1⟩
+
 /-! ### 2. Temmuz 2026 hukmu icin alternatif yorum varsayimlari (`PartialAmendmentReading`) -/
 
 /-- Temmuz 2026 tarihli 7589/20 ile yeni eklenen HMK m. 109/4 bir defalik talep artirimi
@@ -196,6 +200,8 @@ inductive TemporalRegimeDisposition where
   | pre7589LegacyM107Allowed
   | pre7589PartialM109LegacyPhase
   | pre7589PartialM109ImmediateM448
+  /-- 31.07.2026 oncesi kismi dava, sinir tarihinde artik derdest degil: m. 109/4 acilmaz. -/
+  | pre7589PartialM109NoLongerPending
   | pre7589FullClaim
   | post7589M107Repealed
   | post7589PartialM109WithM109_4
@@ -211,6 +217,8 @@ structure TemporalRegimeResult where
   deriving DecidableEq
 
 /-- 7589/19-20 ve Gecici m. 1/10 ile HMK m. 448/1 zamansal rejim degerlendiricisi.
+    31.07.2026 oncesi acilan kismi davada m. 109/4 (m. 448/1 derhal uygulanma) yalniz dava hala
+    derdestse aciktir; `pendingAtCutoff = .no` ise kapalidir.
     7589 Gecici m. 1/10 geregince `2026-07-31` oncesinde acilan belirsiz alacak davalari
     (`lexDateLt filingDate ⟨2026, 7, 31⟩`), `pendingAtCutoff` alanindan bagimsiz olarak
     eski `m. 107` rejimine tabi olmaya devam eder. -/
@@ -252,6 +260,11 @@ def evalTemporalRegime (inp : TemporalRegimeInput) : TemporalRegimeResult :=
     | .partialM109 =>
         if lexDateLt inp.evaluationDate law7589CutoffDate then
           { disposition := .pre7589PartialM109LegacyPhase
+            legacyM107Allowed := false
+            m109_4Available := false
+            verdict := Verdict.mkSat }
+        else if inp.pendingAtCutoff == .no then
+          { disposition := .pre7589PartialM109NoLongerPending
             legacyM107Allowed := false
             m109_4Available := false
             verdict := Verdict.mkSat }
@@ -364,12 +377,20 @@ structure PartialActionFilingResult where
   verdict         : Verdict
   deriving DecidableEq
 
-/-- 6100 HMK m. 109/1 (bolunebilirlik) ve m. 109/3 (zimni feragat yoklugu) degerlendiricisi. -/
+/-- 6100 HMK m. 109/1 (bolunebilirlik) ve m. 109/3 (zimni feragat yoklugu) degerlendiricisi.
+    Kayit: eski m. 109/2 (miktari belli alacakta kismi dava yasagi) 6644 sayili Kanunla
+    (RG 11.04.2015) kaldirilmistir; kaldirma derdest davalara da derhal uygulandigi
+    gorusu benimsendiginden eski yasak icin ayri bir kural yoktur. HMK'nin yururlugunden
+    (01.10.2011) once acilan davalar `.undet` kalir. -/
 def evalPartialActionFilingM109 (inp : PartialActionFilingInput) : PartialActionFilingResult :=
   if !isValidSimpleDate inp.filingDate then
     { remainderStatus := .invalidDate
       remainderWaived := false
       verdict := Verdict.mkUndet (.missingFact "hmk6100_m109_invalid_filing_date") }
+  else if !lexDateLe hmk6100EffectiveDate inp.filingDate then
+    { remainderStatus := .waiverFactUnknown
+      remainderWaived := false
+      verdict := Verdict.mkUndet (.missingFact "hmk6100_yururluk_oncesi_dava_2011_10_01") }
   else
     let vDiv : Verdict :=
       match inp.claimDivisible with
@@ -411,6 +432,9 @@ structure M109_4IncreaseInput where
   claimDivisible              : TriBool := .unknown
   /-- HMK m. 109/3: dava acilirken kalan kisimdan acikca feragat edilmis mi? -/
   expressWaiverAtFiling       : TriBool := .unknown
+  /-- HMK m. 307-311: dava acildiktan sonra kalan kisimdan feragat edildi mi? Feragat acik irade
+      beyani gerektirdiginden (m. 309) varsayilan "boyle bir beyan yok"tur. -/
+  remainderWaivedAfterFiling  : TriBool := .no
   /-- HMK m. 109/4: tahkikat sona ermis mi? (Sona ermeden once artirilabilir.) -/
   investigationClosed         : TriBool := .unknown
   /-- Davali iddianin genisletilmesine acik muvafakat verdi mi?
@@ -457,6 +481,10 @@ def m109_4Checks (r : PartialAmendmentReading) (inp : M109_4IncreaseInput) : Lis
       | .no      => Verdict.mkSat
       | .yes     => Verdict.mkViol "hmk6100_m109_3_remainder_expressly_waived"
       | .unknown => Verdict.mkUndet (.missingFact "hmk6100_m109_3_express_waiver_unknown")),
+    (match inp.remainderWaivedAfterFiling with
+      | .no      => Verdict.mkSat
+      | .yes     => Verdict.mkViol "hmk6100_m307_311_remainder_waived_after_filing"
+      | .unknown => Verdict.mkUndet (.missingFact "hmk6100_m307_311_later_waiver_unknown")),
     (match inp.priorM109_4IncreaseUsed with
       | .no      => Verdict.mkSat
       | .yes     => Verdict.mkViol "hmk6100_m109_4_second_increase_prohibited"
@@ -473,7 +501,13 @@ def m109_4Checks (r : PartialAmendmentReading) (inp : M109_4IncreaseInput) : Lis
         | some 0       => Verdict.mkSat
         | some (_ + 1) => Verdict.mkViol "hmk6100_m109_4_budget_consumed_by_prior_m176_shared_reading") ]
 
-/-- 6100 HMK m. 109/1, 3, 4 (Ek: 16/7/2026 - 7589/20 md.) talep artirimi degerlendiricisi. -/
+/-- 6100 HMK m. 109/1, 3, 4 (Ek: 16/7/2026 - 7589/20 md.) talep artirimi degerlendiricisi.
+    Acik kalan sorular (model bir cozum iddia etmez):
+    - 31.07.2026 oncesi acilan davada, kalan kisim bakimindan zamanasimi bu tarihten once
+      dolmussa sonradan yapilan artirimin dava tarihine geriye yuruyup yurumeyecegi
+      tartismalidir; model m. 109/4 c. 2 metnini uygular.
+    - Bozma veya kaldirma sonrasi artirim bakimindan m. 109/4'te, m. 177/2 c. 2'deki usuli
+      kazanilmis hak kaydinin karsiligi yoktur; model bu kaydi aramaz. -/
 def evalM109_4ClaimIncrease (r : PartialAmendmentReading) (inp : M109_4IncreaseInput) :
     M109_4IncreaseResult :=
   if !(isValidSimpleDate inp.filingDate && isValidSimpleDate inp.increaseDate) then
@@ -514,6 +548,9 @@ structure M107_2QuantificationInput where
   /-- HMK m. 107/2 (7251/7): 28.07.2020 ve sonrasinda hakimin verdigi iki haftalik
       kesin sure icinde talep belirlendi mi? -/
   withinJudicialPeriod        : TriBool := .unknown
+  /-- Hakim m. 107/2'deki iki haftalik kesin sureyi henuz vermeden davaci kendiliginden mi
+      belirledi? (`true` ise sureye uyma sorunu dogmaz.) -/
+  judicialPeriodNotYetSet     : Bool := false
   /-- Tahkikat sona ermis mi? (Sona ermeden once belirlenebilir.) -/
   investigationClosed         : TriBool := .unknown
   /-- Davali iddianin genisletilmesine muvafakat verdi mi?
@@ -555,7 +592,7 @@ def m107_2Checks (inp : M107_2QuantificationInput) : List Verdict :=
       | .no      => Verdict.mkSat
       | .yes     => Verdict.mkViol "hmk6100_m107_2_investigation_already_closed"
       | .unknown => Verdict.mkUndet (.missingFact "hmk6100_m107_2_investigation_phase_unknown")),
-    (if lexDateLe law7251M7EffectiveDate inp.quantificationDate then
+    (if lexDateLe law7251M7EffectiveDate inp.quantificationDate && !inp.judicialPeriodNotYetSet then
         match inp.withinJudicialPeriod with
         | .yes     => Verdict.mkSat
         | .no      => Verdict.mkViol "hmk6100_m107_2_missed_7251_m7_two_week_period"
@@ -579,6 +616,11 @@ def evalM107_2ClaimQuantification (inp : M107_2QuantificationInput) :
       consumesIslahRight := false
       prescriptionEffect := .noneNotEstablished
       verdict := Verdict.mkUndet (.missingFact "hmk6100_m107_2_quantification_before_filing") }
+  else if !lexDateLe hmk6100EffectiveDate inp.filingDate then
+    { exemptFromExpansionProhibition := false
+      consumesIslahRight := false
+      prescriptionEffect := .noneNotEstablished
+      verdict := Verdict.mkUndet (.missingFact "hmk6100_yururluk_oncesi_dava_2011_10_01") }
   else
     let combined := Verdict.andAll (m107_2Checks inp)
     if combined.status == .sat then
@@ -752,9 +794,13 @@ def islahChecks (r : PartialAmendmentReading) (inp : IslahInput) : List Verdict 
           Verdict.mkUndet (.missingFact "hmk6100_m177_1_investigation_phase_unknown")
   let postRemandChecks : List Verdict :=
     if isPostRemand then
+      -- 28.07.2020 oncesi yasak Yargitay IBBGK kararlarina dayanir ve Yargitay bozmasina
+      -- iliskindir; BAM kaldirmasina uygulanmasi bir okumadir (`.undet`).
       let vEffective7251 : Verdict :=
         if lexDateLe law7251M18EffectiveDate inp.islahDate then
           Verdict.mkSat
+        else if inp.stage == some .postBamVacaturRemand then
+          Verdict.mkUndet (.openTexture (.custom "hmk6100_m177_2_bam_kaldirma_sonrasi_2020_oncesi_islah_okumasi"))
         else
           Verdict.mkViol "hmk6100_m177_2_post_remand_islah_barred_before_7251_m18_2020_07_28"
       let vInvAct : Verdict :=
@@ -784,6 +830,9 @@ def evalIslah (r : PartialAmendmentReading) (inp : IslahInput) : IslahResult :=
   else if !lexDateLe inp.filingDate inp.islahDate then
     { prescriptionEffect := .noneNotEstablished
       verdict := Verdict.mkUndet (.missingFact "hmk6100_m177_islah_before_filing") }
+  else if !lexDateLe hmk6100EffectiveDate inp.islahDate then
+    { prescriptionEffect := .noneNotEstablished
+      verdict := Verdict.mkUndet (.missingFact "hmk6100_yururluk_oncesi_islah_2011_10_01") }
   else
     match islahStageDateError inp with
     | some errCode =>
@@ -856,6 +905,17 @@ def evalM448ForCase (regime : TemporalRegimeInput) (actDate : SimpleDate) :
     })
   else
     none
+
+/-- Birlesik degerlendiricide m. 109/4: 31.07.2026 oncesi acilip sinir tarihinde derdest
+    olmayan davada artirim kapalidir. -/
+def evalM109_4ForRegime (r : PartialAmendmentReading) (regime : TemporalRegimeInput)
+    (inp : M109_4IncreaseInput) : M109_4IncreaseResult :=
+  if regime.pendingAtCutoff == .no && !lexDateLe law7589CutoffDate regime.filingDate then
+    { exemptFromExpansionProhibition := false
+      prescriptionEffect := .noneNotEstablished
+      verdict := Verdict.mkViol "hmk6100_m109_4_dava_sinir_tarihinde_derdest_degil" }
+  else
+    evalM109_4ClaimIncrease r inp
 
 /-- `.m109_4ThenIslah` sirali isleminde taraf kimligi ve hem ayni taraf hem farkli
     taraflar arasi capraz onceki islah gecmisi tutarliligi denetimi:
@@ -1005,7 +1065,7 @@ def evalPartialClaimAmendmentCase (r : PartialAmendmentReading)
               (Verdict.mkViol "hmk6100_m109_4_only_applies_to_partial_suit_m109")
               .noneNotEstablished
           else
-            let resInc := evalM109_4ClaimIncrease r req
+            let resInc := evalM109_4ForRegime r regime req
             combineWithM448 m448Opt resInc.verdict resInc.prescriptionEffect
     | .islah req =>
         if req.filingDate != regime.filingDate then
@@ -1067,7 +1127,7 @@ def evalPartialClaimAmendmentCase (r : PartialAmendmentReading)
                       actionVerdict := actV
                       overall := ov }
                   else
-                    let resInc := evalM109_4ClaimIncrease r inc
+                    let resInc := evalM109_4ForRegime r regime inc
                     let islBase : IslahInput := { isl with actionForm := some regime.filingForm }
                     let islAfter : IslahInput :=
                       if inc.party != isl.party then
@@ -1102,7 +1162,7 @@ def evalPartialClaimAmendmentCase (r : PartialAmendmentReading)
                       (Verdict.mkViol "hmk6100_m109_4_only_applies_to_partial_suit_m109")
                       .noneNotEstablished
                   else
-                    let resInc := evalM109_4ClaimIncrease r inc
+                    let resInc := evalM109_4ForRegime r regime inc
                     let islBase : IslahInput := { isl with actionForm := some regime.filingForm }
                     let islAfter : IslahInput :=
                       if inc.party != isl.party then
@@ -1452,6 +1512,17 @@ theorem regression_pre1970_boundary_lexicographic_chronology :
       priorM109_4IncreaseUsedByParty := .no,
       increasesClaimAmount := .no,
       investigationClosed := .no
+    }).verdict.status = .undet ∧
+    (evalIslah r_separateRights {
+      party := some .plaintiff,
+      stage := some .ordinaryFirstInstance,
+      actionForm := some .partialM109,
+      filingDate := ⟨2011, 12, 31⟩,
+      islahDate := ⟨2012, 1, 1⟩,
+      priorIslahCountByParty := some 0,
+      priorM109_4IncreaseUsedByParty := .no,
+      increasesClaimAmount := .no,
+      investigationClosed := .no
     }).verdict.status = .sat := by
   decide
 
@@ -1520,13 +1591,16 @@ theorem post7589_cutoff_day_exact_m107_repealed (evalDate : SimpleDate)
   have hrefl : lexDateLe law7589CutoffDate law7589CutoffDate = true := by decide
   simp [evalTemporalRegime, hcut, hve, hord, hrefl, Verdict.mkViol]
 
-/-- B1 (7589 Gecici m. 1/10): zamansal gecis degerlendirmesi `pendingAtCutoff` alanindan
-    tamamen bagimsizdir; kanun metninde yer almayan ek bir derdestlik engeli koymaz. -/
+/-- B1 (7589 Gecici m. 1/10): `m. 107` davalarinda zamansal gecis degerlendirmesi
+    `pendingAtCutoff` alanindan bagimsizdir; kanun metninde yer almayan ek bir derdestlik engeli
+    koymaz. (Kismi davada m. 109/4'un derhal uygulanmasi ise derdestligi arar.) -/
 theorem pre7589_m107_gecici_m1_10_independent_of_pendingAtCutoff
-    (inp : TemporalRegimeInput) (p1 p2 : TriBool) :
+    (inp : TemporalRegimeInput) (p1 p2 : TriBool)
+    (hForm : inp.filingForm = .unquantifiedM107) :
     evalTemporalRegime { inp with pendingAtCutoff := p1 } =
     evalTemporalRegime { inp with pendingAtCutoff := p2 } := by
-  rfl
+  unfold evalTemporalRegime
+  simp only [hForm]
 
 /-- B1 (7589 Gecici m. 1/10): `2026-07-31` oncesinde (`lexDateLt filingDate ⟨2026, 7, 31⟩`)
     acilan her `HMK m. 107` belirsiz alacak davasi, `pendingAtCutoff` (`.yes`, `.no`, `.unknown`)
@@ -1594,11 +1668,13 @@ theorem pre7589_partial_m109_post_cutoff_immediate_m448 (inp : TemporalRegimeInp
     (hord : lexDateLe inp.filingDate inp.evaluationDate = true)
     (hpreF : lexDateLe law7589CutoffDate inp.filingDate = false)
     (hpostE : lexDateLt inp.evaluationDate law7589CutoffDate = false)
-    (hform : inp.filingForm = .partialM109) :
+    (hform : inp.filingForm = .partialM109)
+    (hPend : inp.pendingAtCutoff ≠ .no) :
     (evalTemporalRegime inp).disposition = .pre7589PartialM109ImmediateM448 ∧
     (evalTemporalRegime inp).m109_4Available = true ∧
     (evalTemporalRegime inp).verdict.status = .sat := by
-  simp [evalTemporalRegime, hvf, hve, hord, hpreF, hpostE, hform, Verdict.mkSat]
+  have hp : (inp.pendingAtCutoff == .no) = false := beq_false_of_ne hPend
+  simp [evalTemporalRegime, hvf, hve, hord, hpreF, hpostE, hform, hp, Verdict.mkSat]
 
 /-- HMK m. 448/1 tarih ve kronoloji guvencesi: gecersiz tarih veya davadan onceki usul islemi
     `.invalidDateOrChronology` ve `.undet` verir. -/
@@ -1696,55 +1772,90 @@ theorem partial_filing_invalid_date_undet (inp : PartialActionFilingInput)
 /-- HMK m. 109/1: talep konusu bolunemiyorsa (`claimDivisible = .no`) kismi dava acilmasi
     acik feragat durumundan bagimsiz olarak daima `.viol` olur. -/
 theorem partial_filing_m109_1_indivisible_always_viol (inp : PartialActionFilingInput)
+    (hHmk : lexDateLe hmk6100EffectiveDate inp.filingDate = true)
     (hvf : isValidSimpleDate inp.filingDate = true)
     (hno : inp.claimDivisible = .no) :
     (evalPartialActionFilingM109 inp).verdict.status = .viol := by
   cases hw : inp.expressWaiverAtFiling <;>
-    simp [evalPartialActionFilingM109, hvf, hno, hw, Verdict.and, Verdict.mkViol,
+    simp [evalPartialActionFilingM109, hvf, hHmk, hno, hw, Verdict.and, Verdict.mkViol,
       Verdict.mkSat, Verdict.mkUndet, statusAnd]
 
 /-- HMK m. 109/1: bolunebilirlik olgusu `.unknown` iken kismi dava asla `.sat` uretmez. -/
 theorem partial_filing_m109_1_unknown_divisibility_never_sat (inp : PartialActionFilingInput)
+    (hHmk : lexDateLe hmk6100EffectiveDate inp.filingDate = true)
     (hunk : inp.claimDivisible = .unknown) :
     (evalPartialActionFilingM109 inp).verdict.status ≠ .sat := by
   cases hvf : isValidSimpleDate inp.filingDate
   · simp [evalPartialActionFilingM109, hvf, Verdict.mkUndet]
   · cases hw : inp.expressWaiverAtFiling <;>
-      simp [evalPartialActionFilingM109, hvf, hunk, hw, Verdict.and,
+      simp [evalPartialActionFilingM109, hvf, hHmk, hunk, hw, Verdict.and,
         Verdict.mkSat, Verdict.mkUndet, statusAnd]
 
 /-- HMK m. 109/3: acik feragat olmadigi surece (`expressWaiverAtFiling = .no`) kismi dava
     acilmasi kalan kisimdan feragat edildigi anlamina gelmez (`remainderWaived = false`). -/
 theorem partial_filing_m109_3_no_implied_waiver (inp : PartialActionFilingInput)
+    (hHmk : lexDateLe hmk6100EffectiveDate inp.filingDate = true)
     (hvf : isValidSimpleDate inp.filingDate = true)
     (hdiv : inp.claimDivisible = .yes)
     (hnowaiv : inp.expressWaiverAtFiling = .no) :
     (evalPartialActionFilingM109 inp).remainderStatus = .preservedNoImpliedWaiver ∧
     (evalPartialActionFilingM109 inp).remainderWaived = false ∧
     (evalPartialActionFilingM109 inp).verdict.status = .sat := by
-  simp [evalPartialActionFilingM109, hvf, hdiv, hnowaiv, Verdict.and, Verdict.mkSat, statusAnd]
+  simp [evalPartialActionFilingM109, hvf, hHmk, hdiv, hnowaiv, Verdict.and, Verdict.mkSat, statusAnd]
 
 /-- HMK m. 109/3 istisnasi: dava acilirken kalan kisimdan acikca feragat edildiyse
     (`expressWaiverAtFiling = .yes`), `remainderWaived = true` olarak kayda alinir. -/
 theorem partial_filing_m109_3_express_waiver_recorded (inp : PartialActionFilingInput)
+    (hHmk : lexDateLe hmk6100EffectiveDate inp.filingDate = true)
     (hvf : isValidSimpleDate inp.filingDate = true)
     (hdiv : inp.claimDivisible = .yes)
     (hwaiv : inp.expressWaiverAtFiling = .yes) :
     (evalPartialActionFilingM109 inp).remainderStatus = .expresslyWaivedAtFiling ∧
     (evalPartialActionFilingM109 inp).remainderWaived = true ∧
     (evalPartialActionFilingM109 inp).verdict.status = .sat := by
-  simp [evalPartialActionFilingM109, hvf, hdiv, hwaiv, Verdict.and, Verdict.mkSat, statusAnd]
+  simp [evalPartialActionFilingM109, hvf, hHmk, hdiv, hwaiv, Verdict.and, Verdict.mkSat, statusAnd]
 
 /-- HMK m. 109/3 belirsizlik korunumu: acik feragat olgusu `.unknown` iken kalan kisim
     sessizce korunmus veya feragat edilmis sayilmaz; sonuc `.sat` olamaz. -/
 theorem partial_filing_m109_3_unknown_waiver_never_silent_preserved (inp : PartialActionFilingInput)
+    (hHmk : lexDateLe hmk6100EffectiveDate inp.filingDate = true)
     (hvf : isValidSimpleDate inp.filingDate = true)
     (hunk : inp.expressWaiverAtFiling = .unknown) :
     (evalPartialActionFilingM109 inp).remainderStatus = .waiverFactUnknown ∧
     (evalPartialActionFilingM109 inp).verdict.status ≠ .sat := by
   cases hd : inp.claimDivisible <;>
-    simp [evalPartialActionFilingM109, hvf, hd, hunk, Verdict.and,
+    simp [evalPartialActionFilingM109, hvf, hHmk, hd, hunk, Verdict.and,
       Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet, statusAnd]
+
+/-- Okuma ve kapsam regresyonlari: (i) 01.10.2011 oncesi kismi dava `.undet`; (ii) sinir
+    tarihinde derdest olmayan kismi davada m. 109/4 kapali; (iii) sonradan feragat (m. 307-311)
+    artirimi engeller; (iv) sure verilmeden yapilan m. 107/2 belirlemesi; (v) 2020 oncesi BAM
+    kaldirmasi sonrasi islah `.undet`, Yargitay bozmasi sonrasi `.viol`. -/
+theorem pca_reading_and_scope_regressions :
+    (evalPartialActionFilingM109 {
+      filingDate := ⟨2010, 3, 1⟩, claimDivisible := .yes,
+      expressWaiverAtFiling := .no }).verdict.status = .undet ∧
+    (evalTemporalRegime {
+      filingDate := ⟨2024, 3, 1⟩, evaluationDate := ⟨2026, 9, 1⟩,
+      filingForm := .partialM109, pendingAtCutoff := .no }).m109_4Available = false ∧
+    (evalM109_4ClaimIncrease r_separateRights {
+      party := some .plaintiff, filingDate := ⟨2026, 8, 3⟩, increaseDate := ⟨2026, 9, 1⟩,
+      isPartialAction := .yes, claimDivisible := .yes, expressWaiverAtFiling := .no,
+      remainderWaivedAfterFiling := .yes, investigationClosed := .no,
+      priorM109_4IncreaseUsed := .no }).verdict.status = .viol ∧
+    (evalM107_2ClaimQuantification {
+      party := some .plaintiff, filingDate := ⟨2025, 3, 1⟩, quantificationDate := ⟨2025, 9, 1⟩,
+      isUnquantifiedM107Action := .yes, claimBecameDeterminable := .yes,
+      withinJudicialPeriod := .no, judicialPeriodNotYetSet := true,
+      investigationClosed := .no }).verdict.status = .sat ∧
+    (evalIslah r_separateRights {
+      party := some .plaintiff, stage := some .postBamVacaturRemand, actionForm := some .partialM109,
+      filingDate := ⟨2017, 3, 10⟩, remandDate := some ⟨2019, 2, 15⟩, islahDate := ⟨2019, 6, 20⟩,
+      priorIslahCountByParty := some 0, priorM109_4IncreaseUsedByParty := .no,
+      increasesClaimAmount := .yes, investigationClosed := .no,
+      firstInstancePerformedInvestigationActAfterRemand := .yes,
+      undoesReversalComplianceStatus := .no }).verdict.status = .undet := by
+  decide
 
 /-- HMK m. 109/4 tarih ve kronoloji guvencesi: gecersiz tarih veya davadan onceki artirim
     daima `.undet` uretir ve zamanasimi kesilmesi dogurmaz. -/
@@ -1767,7 +1878,7 @@ private theorem m109_4Checks_ne_conf (r : PartialAmendmentReading) (inp : M109_4
     ∀ v ∈ m109_4Checks r inp, v.status ≠ .conf := by
   intro v hv
   simp only [m109_4Checks, List.mem_cons, List.not_mem_nil, or_false] at hv
-  rcases hv with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases hv with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · split <;> simp [Verdict.mkSat, Verdict.mkViol]
   · cases inp.party with
     | none => simp [Verdict.mkUndet]
@@ -1775,6 +1886,7 @@ private theorem m109_4Checks_ne_conf (r : PartialAmendmentReading) (inp : M109_4
   · cases inp.isPartialAction <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
   · cases inp.claimDivisible <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
   · cases inp.expressWaiverAtFiling <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
+  · cases inp.remainderWaivedAfterFiling <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
   · cases inp.priorM109_4IncreaseUsed <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
   · cases inp.investigationClosed <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
   · split
@@ -1941,6 +2053,7 @@ theorem m109_4_missing_party_undet (r : PartialAmendmentReading)
     (hpart : inp.isPartialAction = .yes)
     (hdiv : inp.claimDivisible = .yes)
     (hnowaiv : inp.expressWaiverAtFiling = .no)
+    (hNoLater : inp.remainderWaivedAfterFiling = .no)
     (hopen : inp.investigationClosed = .no)
     (hunused : inp.priorM109_4IncreaseUsed = .no)
     (hnoIslah : inp.priorIslahCountByParty = some 0) :
@@ -1949,7 +2062,7 @@ theorem m109_4_missing_party_undet (r : PartialAmendmentReading)
   rcases r with ⟨b⟩
   cases b <;>
     simp [evalM109_4ClaimIncrease, m109_4Checks, hvf, hvi, hord, hpost, hparty, hpart, hdiv,
-      hnowaiv, hopen, hunused, hnoIslah, Verdict.andAll, Verdict.and, Verdict.mkSat,
+      hnowaiv, hNoLater, hopen, hunused, hnoIslah, Verdict.andAll, Verdict.and, Verdict.mkSat,
       Verdict.mkUndet, statusAnd]
 
 /-- M5 (`r_sharedBudget`): ortak butce varsayiminda `priorIslahCountByParty = none` birakildiginda
@@ -1985,6 +2098,7 @@ theorem m109_4_valid_once_exempt_from_expansion_bar (r : PartialAmendmentReading
     (hpart : inp.isPartialAction = .yes)
     (hdiv : inp.claimDivisible = .yes)
     (hnowaiv : inp.expressWaiverAtFiling = .no)
+    (hNoLater : inp.remainderWaivedAfterFiling = .no)
     (hopen : inp.investigationClosed = .no)
     (hunused : inp.priorM109_4IncreaseUsed = .no)
     (hnoIslah : inp.priorIslahCountByParty = some 0) :
@@ -1993,7 +2107,7 @@ theorem m109_4_valid_once_exempt_from_expansion_bar (r : PartialAmendmentReading
   rcases r with ⟨b⟩
   cases b <;>
     simp [evalM109_4ClaimIncrease, m109_4Checks, hvf, hvi, hord, hpost, hparty, hpart, hdiv,
-      hnowaiv, hopen, hunused, hnoIslah, Verdict.andAll, Verdict.and, Verdict.mkSat, statusAnd]
+      hnowaiv, hNoLater, hopen, hunused, hnoIslah, Verdict.andAll, Verdict.and, Verdict.mkSat, statusAnd]
 
 /-- HMK m. 109/4 c. 2: gecerli `m. 109/4` talep artiriminda artirilan kisim icin zamanasimi
     artirim tarihinden degil, geriye etkili olarak dava tarihinden itibaren kesilmis sayilir. -/
@@ -2007,6 +2121,7 @@ theorem m109_4_c2_prescription_retroactive_to_filing_date (r : PartialAmendmentR
     (hpart : inp.isPartialAction = .yes)
     (hdiv : inp.claimDivisible = .yes)
     (hnowaiv : inp.expressWaiverAtFiling = .no)
+    (hNoLater : inp.remainderWaivedAfterFiling = .no)
     (hopen : inp.investigationClosed = .no)
     (hunused : inp.priorM109_4IncreaseUsed = .no)
     (hnoIslah : inp.priorIslahCountByParty = some 0) :
@@ -2017,7 +2132,7 @@ theorem m109_4_c2_prescription_retroactive_to_filing_date (r : PartialAmendmentR
   rcases r with ⟨b⟩
   cases b <;>
     simp [evalM109_4ClaimIncrease, m109_4Checks, hvf, hvi, hord, hpost, hparty, hpart, hdiv,
-      hnowaiv, hopen, hunused, hnoIslah, Verdict.andAll, Verdict.and, Verdict.mkSat, statusAnd]
+      hnowaiv, hNoLater, hopen, hunused, hnoIslah, Verdict.andAll, Verdict.and, Verdict.mkSat, statusAnd]
 
 /-- `defendantConsentToExpansion` degerinin degismesi `evalM109_4ClaimIncrease` sonucunu hic degistirmez
     (iddianin genisletilmesi yasagindan tam muafiyet). -/
@@ -2049,12 +2164,13 @@ private theorem evalM107_2_of_viol_check (inp : M107_2QuantificationInput)
     (hvf : isValidSimpleDate inp.filingDate = true)
     (hvq : isValidSimpleDate inp.quantificationDate = true)
     (hord : lexDateLe inp.filingDate inp.quantificationDate = true)
+    (hHmk : lexDateLe hmk6100EffectiveDate inp.filingDate = true)
     (w : Verdict) (hmem : w ∈ m107_2Checks inp) (hw : w.status = .viol) :
     (evalM107_2ClaimQuantification inp).verdict.status = .viol ∧
     (evalM107_2ClaimQuantification inp).prescriptionEffect = .noneNotEstablished := by
   have hviol : (Verdict.andAll (m107_2Checks inp)).status = .viol :=
     andAll_viol_of_mem (m107_2Checks inp) w (m107_2Checks_ne_conf inp) hmem hw
-  simp [evalM107_2ClaimQuantification, hvf, hvq, hord, hviol]
+  simp [evalM107_2ClaimQuantification, hvf, hvq, hord, hHmk, hviol]
 
 /-- Eski `HMK m. 107/2` talep belirlemesi degerlendiricisi asla sahte `.conf` uretmez. -/
 theorem evalM107_2ClaimQuantification_never_conf (inp : M107_2QuantificationInput) :
@@ -2064,9 +2180,11 @@ theorem evalM107_2ClaimQuantification_never_conf (inp : M107_2QuantificationInpu
   · exact mkUndet_ne_conf _
   · split
     · exact mkUndet_ne_conf _
-    · dsimp only
-      have hnc := andAll_ne_conf (m107_2Checks inp) (m107_2Checks_ne_conf inp)
-      split <;> exact hnc
+    · split
+      · exact mkUndet_ne_conf _
+      · dsimp only
+        have hnc := andAll_ne_conf (m107_2Checks inp) (m107_2Checks_ne_conf inp)
+        split <;> exact hnc
 
 /-- Eski `HMK m. 107/2` tarih ve kronoloji guvencesi: gecersiz tarih veya davadan once
     talep belirlemesi daima `.undet` uretir. -/
@@ -2090,10 +2208,11 @@ theorem m107_2_post7589_filing_always_viol (inp : M107_2QuantificationInput)
     (hvf : isValidSimpleDate inp.filingDate = true)
     (hvq : isValidSimpleDate inp.quantificationDate = true)
     (hord : lexDateLe inp.filingDate inp.quantificationDate = true)
-    (hpost : lexDateLe law7589CutoffDate inp.filingDate = true) :
+    (hpost : lexDateLe law7589CutoffDate inp.filingDate = true)
+    (hHmk : lexDateLe hmk6100EffectiveDate inp.filingDate = true) :
     (evalM107_2ClaimQuantification inp).verdict.status = .viol ∧
     (evalM107_2ClaimQuantification inp).prescriptionEffect = .noneNotEstablished := by
-  apply evalM107_2_of_viol_check inp hvf hvq hord
+  apply evalM107_2_of_viol_check inp hvf hvq hord hHmk
     (Verdict.mkViol "hmk6100_m107_repealed_by_7589_m19")
   · simp [m107_2Checks, hpost]
   · simp [Verdict.mkViol]
@@ -2103,9 +2222,10 @@ theorem m107_2_defendant_cannot_quantify_viol (inp : M107_2QuantificationInput)
     (hvf : isValidSimpleDate inp.filingDate = true)
     (hvq : isValidSimpleDate inp.quantificationDate = true)
     (hord : lexDateLe inp.filingDate inp.quantificationDate = true)
-    (hdef : inp.party = some .defendant) :
+    (hdef : inp.party = some .defendant)
+    (hHmk : lexDateLe hmk6100EffectiveDate inp.filingDate = true) :
     (evalM107_2ClaimQuantification inp).verdict.status = .viol := by
-  exact (evalM107_2_of_viol_check inp hvf hvq hord
+  exact (evalM107_2_of_viol_check inp hvf hvq hord hHmk
     (Verdict.mkViol "hmk6100_m107_2_quantification_requires_plaintiff")
     (by simp [m107_2Checks, hdef]) (by simp [Verdict.mkViol])).1
 
@@ -2118,7 +2238,7 @@ theorem m107_2_unknown_required_fact_never_sat (inp : M107_2QuantificationInput)
             inp.claimBecameDeterminable = .unknown ∨
             inp.investigationClosed = .unknown ∨
             (lexDateLe law7251M7EffectiveDate inp.quantificationDate = true ∧
-              inp.withinJudicialPeriod = .unknown)) :
+              inp.withinJudicialPeriod = .unknown ∧ inp.judicialPeriodNotYetSet = false)) :
     (evalM107_2ClaimQuantification inp).verdict.status ≠ .sat ∧
     (evalM107_2ClaimQuantification inp).prescriptionEffect = .noneNotEstablished := by
   unfold evalM107_2ClaimQuantification
@@ -2128,8 +2248,10 @@ theorem m107_2_unknown_required_fact_never_sat (inp : M107_2QuantificationInput)
     · simp [Verdict.mkUndet]
     · cases hord : lexDateLe inp.filingDate inp.quantificationDate
       · simp [Verdict.mkUndet]
-      · have hne : (Verdict.andAll (m107_2Checks inp)).status ≠ .sat := by
-          rcases hunk with h0 | h1 | h2 | h3 | ⟨h7251, h4⟩
+      · cases hHmk : lexDateLe hmk6100EffectiveDate inp.filingDate
+        · simp [Verdict.mkUndet]
+        have hne : (Verdict.andAll (m107_2Checks inp)).status ≠ .sat := by
+          rcases hunk with h0 | h1 | h2 | h3 | ⟨h7251, h4, hSet⟩
           · exact andAll_ne_sat_of_mem (m107_2Checks inp)
               (Verdict.mkUndet (.missingFact "hmk6100_m107_2_acting_party_unknown"))
               (by simp [m107_2Checks, h0]) (by simp [Verdict.mkUndet])
@@ -2144,7 +2266,7 @@ theorem m107_2_unknown_required_fact_never_sat (inp : M107_2QuantificationInput)
               (by simp [m107_2Checks, h3]) (by simp [Verdict.mkUndet])
           · exact andAll_ne_sat_of_mem (m107_2Checks inp)
               (Verdict.mkUndet (.missingFact "hmk6100_m107_2_two_week_period_unknown"))
-              (by simp [m107_2Checks, h7251, h4]) (by simp [Verdict.mkUndet])
+              (by simp [m107_2Checks, h7251, h4, hSet]) (by simp [Verdict.mkUndet])
         have hbeq : ((Verdict.andAll (m107_2Checks inp)).status == .sat) = false :=
           beq_false_of_ne hne
         simp [hbeq, hne]
@@ -2180,7 +2302,8 @@ theorem m107_2_quantification_valid_even_after_prior_islah_and_retroactive
     (hm107 : inp.isUnquantifiedM107Action = .yes)
     (hdet : inp.claimBecameDeterminable = .yes)
     (hopen : inp.investigationClosed = .no)
-    (hper : inp.withinJudicialPeriod = .yes) :
+    (hper : inp.withinJudicialPeriod = .yes)
+    (hHmk : lexDateLe hmk6100EffectiveDate inp.filingDate = true) :
     (evalM107_2ClaimQuantification inp).verdict.status = .sat ∧
     (evalM107_2ClaimQuantification inp).exemptFromExpansionProhibition = true ∧
     (evalM107_2ClaimQuantification inp).consumesIslahRight = false ∧
@@ -2191,7 +2314,7 @@ theorem m107_2_quantification_valid_even_after_prior_islah_and_retroactive
   have hnotPost : lexDateLe law7589CutoffDate inp.filingDate = false :=
     (lexDateLt_iff_not_lexDateLe inp.filingDate law7589CutoffDate).mp hPre7589
   cases h7251 : lexDateLe law7251M7EffectiveDate inp.quantificationDate <;>
-    simp [evalM107_2ClaimQuantification, m107_2Checks, hvf, hvq, hord, hnotPost, hparty,
+    simp [evalM107_2ClaimQuantification, m107_2Checks, hvf, hvq, hord, hHmk, hnotPost, hparty,
       hm107, hdet, hopen, hper, h7251, Verdict.andAll, Verdict.and, Verdict.mkSat, statusAnd]
 
 /-! ### 13. Grup D: Alt Sistem 3 - Usul islemlerinin islahi (`HMK m. 176/1-2 & m. 177/1-2`) teoremleri -/
@@ -2214,6 +2337,10 @@ theorem islah_invalid_date_or_chronology_undet (r : PartialAmendmentReading) (in
     (evalIslah r inp).verdict.status = .undet ∧
     (evalIslah r inp).prescriptionEffect = .noneNotEstablished := by
   unfold evalIslah
+  cases hHmk : lexDateLe hmk6100EffectiveDate inp.islahDate
+  · cases isValidSimpleDate inp.filingDate <;> cases isValidSimpleDate inp.islahDate <;>
+      cases lexDateLe inp.filingDate inp.islahDate <;> simp [Verdict.mkUndet]
+  simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   rcases hBad with hf | hi | ho | hnoneStage | hrem
   · simp [hf, Verdict.mkUndet]
   · simp [hi, Verdict.mkUndet]
@@ -2272,7 +2399,8 @@ def IslahDatesValid (inp : IslahInput) : Prop :=
   isValidSimpleDate inp.filingDate = true ∧
   isValidSimpleDate inp.islahDate = true ∧
   lexDateLe inp.filingDate inp.islahDate = true ∧
-  islahStageDateError inp = none
+  islahStageDateError inp = none ∧
+  lexDateLe hmk6100EffectiveDate inp.islahDate = true
 
 private theorem islahChecks_ne_conf (r : PartialAmendmentReading) (inp : IslahInput) :
     ∀ v ∈ islahChecks r inp, v.status ≠ .conf := by
@@ -2305,7 +2433,9 @@ private theorem islahChecks_ne_conf (r : PartialAmendmentReading) (inp : IslahIn
   · by_cases hpr : (match inp.stage with | some st => st.isPostRemand | none => false) = true
     · simp only [hpr, ↓reduceIte, List.mem_cons, List.not_mem_nil, or_false] at hpost
       rcases hpost with rfl | rfl | rfl
-      · split <;> simp [Verdict.mkSat, Verdict.mkViol]
+      · split
+        · simp [Verdict.mkSat]
+        · split <;> simp [Verdict.mkViol, Verdict.mkUndet]
       · cases inp.firstInstancePerformedInvestigationActAfterRemand <;>
           simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
       · cases inp.undoesReversalComplianceStatus <;>
@@ -2317,10 +2447,10 @@ private theorem evalIslah_of_viol_check (r : PartialAmendmentReading) (inp : Isl
     (hmem : w ∈ islahChecks r inp) (hw : w.status = .viol) :
     (evalIslah r inp).verdict.status = .viol ∧
     (evalIslah r inp).prescriptionEffect = .noneNotEstablished := by
-  rcases hd with ⟨hvf, hvi, hord, hnone⟩
+  rcases hd with ⟨hvf, hvi, hord, hnone, hHmk⟩
   have hviol : (Verdict.andAll (islahChecks r inp)).status = .viol :=
     andAll_viol_of_mem (islahChecks r inp) w (islahChecks_ne_conf r inp) hmem hw
-  simp [evalIslah, hvf, hvi, hord, hnone, hviol]
+  simp [evalIslah, hvf, hvi, hord, hnone, hHmk, hviol]
 
 /-- HMK m. 176/2 kesin kural: ayni tarafin ikinci islahi (`priorIslahCountByParty = some (k + 1)`)
     hem olagan hem bozma/kaldirma sonrasi asamalarda ve tum varsayimlarda daima `.viol` olur. -/
@@ -2346,7 +2476,10 @@ theorem islah_missing_party_never_sat (r : PartialAmendmentReading) (inp : Islah
     · simp [Verdict.mkUndet]
     · cases hord : lexDateLe inp.filingDate inp.islahDate
       · simp [Verdict.mkUndet]
-      · cases herr : islahStageDateError inp
+      · cases hHmk : lexDateLe hmk6100EffectiveDate inp.islahDate
+        · simp [Verdict.mkUndet]
+        simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+        cases herr : islahStageDateError inp
         · simp only [Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
           have hne : (Verdict.andAll (islahChecks r inp)).status ≠ .sat :=
             andAll_ne_sat_of_mem (islahChecks r inp)
@@ -2370,7 +2503,10 @@ theorem islah_unknown_increases_claim_amount_never_sat (r : PartialAmendmentRead
     · simp [Verdict.mkUndet]
     · cases hord : lexDateLe inp.filingDate inp.islahDate
       · simp [Verdict.mkUndet]
-      · cases herr : islahStageDateError inp
+      · cases hHmk : lexDateLe hmk6100EffectiveDate inp.islahDate
+        · simp [Verdict.mkUndet]
+        simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+        cases herr : islahStageDateError inp
         · simp only [Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
           have hne : (Verdict.andAll (islahChecks r inp)).status ≠ .sat :=
             andAll_ne_sat_of_mem (islahChecks r inp)
@@ -2393,7 +2529,10 @@ theorem islah_m176_2_unknown_prior_count_never_sat (r : PartialAmendmentReading)
     · simp [Verdict.mkUndet]
     · cases hord : lexDateLe inp.filingDate inp.islahDate
       · simp [Verdict.mkUndet]
-      · cases herr : islahStageDateError inp
+      · cases hHmk : lexDateLe hmk6100EffectiveDate inp.islahDate
+        · simp [Verdict.mkUndet]
+        simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+        cases herr : islahStageDateError inp
         · simp only [Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
           exact andAll_ne_sat_of_mem (islahChecks r inp)
             (Verdict.mkUndet (.missingFact "hmk6100_m176_2_prior_islah_count_unknown"))
@@ -2435,7 +2574,10 @@ theorem islah_m177_1_ordinary_unknown_investigation_never_sat
     · simp [Verdict.mkUndet]
     · cases hord : lexDateLe inp.filingDate inp.islahDate
       · simp [Verdict.mkUndet]
-      · cases herr : islahStageDateError inp
+      · cases hHmk : lexDateLe hmk6100EffectiveDate inp.islahDate
+        · simp [Verdict.mkUndet]
+        simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+        cases herr : islahStageDateError inp
         · simp only [Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
           exact andAll_ne_sat_of_mem (islahChecks r inp)
             (Verdict.mkUndet (.missingFact "hmk6100_m177_1_investigation_phase_unknown"))
@@ -2462,20 +2604,20 @@ theorem islah_m177_1_ordinary_valid_sat (r : PartialAmendmentReading) (inp : Isl
       hNoPrior109, hInc, hOpen, IslahStage.isPostRemand, Verdict.andAll, Verdict.and,
       Verdict.mkSat, statusAnd]
 
-/-- M7 (7251/18 yururluk tarihi `2020-07-28`): 28 Temmuz 2020 oncesinde bozma/kaldirma
-    sonrasi islah, baglayici Yargitay IBBGK 4.2.1948 E.1944/10 K.1948/3 ve 6.5.2016
+/-- M7 (7251/18 yururluk tarihi `2020-07-28`): 28 Temmuz 2020 oncesinde Yargitay bozmasi
+    sonrasi islah (BAM kaldirmasi sonrasi islahta `.undet`, bkz. `pca_reading_and_scope_regressions`), baglayici Yargitay IBBGK 4.2.1948 E.1944/10 K.1948/3 ve 6.5.2016
     E.2015/1 K.2016/1 kararlari geregince tum varsayimlarda `.viol` olur. -/
 theorem islah_m177_2_before_7251_m18_always_viol
     (r : PartialAmendmentReading) (inp : IslahInput)
-    (hd : IslahDatesValid inp) (st : IslahStage)
-    (hStage : inp.stage = some st)
-    (hPost : st.isPostRemand = true)
+    (hd : IslahDatesValid inp)
+    (hStage : inp.stage = some .postYargitayReversalRemand)
     (hPre7251 : lexDateLe law7251M18EffectiveDate inp.islahDate = false) :
     (evalIslah r inp).verdict.status = .viol ∧
     (evalIslah r inp).prescriptionEffect = .noneNotEstablished := by
   apply evalIslah_of_viol_check r inp hd
     (Verdict.mkViol "hmk6100_m177_2_post_remand_islah_barred_before_7251_m18_2020_07_28")
-  · simp [islahChecks, hStage, hPost, hPre7251]
+  · have hne : (some IslahStage.postYargitayReversalRemand == some IslahStage.postBamVacaturRemand) = false := rfl
+    simp [islahChecks, IslahStage.isPostRemand, hStage, hPre7251, hne]
   · simp [Verdict.mkViol]
 
 /-- M7 regresyonu: 2019 yilinda (7251/18 oncesi) bozma sonrasi yapilmak istenen islah,
@@ -2531,7 +2673,10 @@ theorem islah_m177_2_post_remand_unknown_investigation_act_never_sat
     · simp [Verdict.mkUndet]
     · cases hord : lexDateLe inp.filingDate inp.islahDate
       · simp [Verdict.mkUndet]
-      · cases herr : islahStageDateError inp
+      · cases hHmk : lexDateLe hmk6100EffectiveDate inp.islahDate
+        · simp [Verdict.mkUndet]
+        simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+        cases herr : islahStageDateError inp
         · simp only [Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
           exact andAll_ne_sat_of_mem (islahChecks r inp)
             (Verdict.mkUndet (.missingFact "hmk6100_m177_2_post_remand_investigation_act_unknown"))
@@ -2570,7 +2715,10 @@ theorem islah_m177_2_c2_unknown_compliance_impact_never_sat
     · simp [Verdict.mkUndet]
     · cases hord : lexDateLe inp.filingDate inp.islahDate
       · simp [Verdict.mkUndet]
-      · cases herr : islahStageDateError inp
+      · cases hHmk : lexDateLe hmk6100EffectiveDate inp.islahDate
+        · simp [Verdict.mkUndet]
+        simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+        cases herr : islahStageDateError inp
         · simp only [Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
           exact andAll_ne_sat_of_mem (islahChecks r inp)
             (Verdict.mkUndet (.missingFact "hmk6100_m177_2_c2_reversal_compliance_impact_unknown"))
@@ -2630,10 +2778,10 @@ theorem islah_partial_claim_increase_prescription_at_amendment_date
     (hOpen : inp.investigationClosed = .no)
     (hInc : inp.increasesClaimAmount = .yes) :
     (evalIslah r inp).prescriptionEffect = .asOfAmendmentDate inp.islahDate := by
-  rcases hd with ⟨hvf, hvi, hord, hnone⟩
+  rcases hd with ⟨hvf, hvi, hord, hnone, hHmk⟩
   rcases r with ⟨b⟩
   cases b <;>
-    simp [evalIslah, islahChecks, hvf, hvi, hord, hnone, hParty, hStage, hForm, hFirst,
+    simp [evalIslah, islahChecks, hvf, hvi, hord, hnone, hHmk, hParty, hStage, hForm, hFirst,
       hNoPrior109, hOpen, hInc, IslahStage.isPostRemand, Verdict.andAll, Verdict.and,
       Verdict.mkSat, statusAnd]
 
@@ -2646,7 +2794,8 @@ theorem prescription_contrast_legacy_m107_2_vs_classic_partial_islah
     (hvf : isValidSimpleDate filingDate = true)
     (hva : isValidSimpleDate actionDate = true)
     (hord : lexDateLe filingDate actionDate = true)
-    (hPre7589 : lexDateLt filingDate law7589CutoffDate = true) :
+    (hPre7589 : lexDateLt filingDate law7589CutoffDate = true)
+    (hHmk : lexDateLe hmk6100EffectiveDate filingDate = true) :
     let legacy107Res := evalM107_2ClaimQuantification {
       party := some .plaintiff,
       filingDate := filingDate,
@@ -2677,10 +2826,11 @@ theorem prescription_contrast_legacy_m107_2_vs_classic_partial_islah
     legacy107Res.prescriptionEffect ≠ classicPartialRes.prescriptionEffect := by
   have hnotPost : lexDateLe law7589CutoffDate filingDate = false :=
     (lexDateLt_iff_not_lexDateLe filingDate law7589CutoffDate).mp hPre7589
+  have hHmkA := lexDateLe_trans _ _ _ hHmk hord
   rcases r with ⟨b⟩
   cases h7251 : lexDateLe law7251M7EffectiveDate actionDate <;> cases b <;>
     simp [evalM107_2ClaimQuantification, m107_2Checks, evalIslah, islahStageDateError,
-      islahChecks, hvf, hva, hord, hnotPost, h7251, IslahStage.isPostRemand,
+      islahChecks, hvf, hva, hord, hHmk, hHmkA, hnotPost, h7251, IslahStage.isPostRemand,
       Verdict.andAll, Verdict.and, Verdict.mkSat, statusAnd]
 
 /-- Talep artirimi icermeyen gecerli islah (orn. vakia/delil islahi) `.notApplicableNoClaimIncrease` doner. -/
@@ -2695,10 +2845,10 @@ theorem islah_non_monetary_prescription_not_applicable
     (hOpen : inp.investigationClosed = .no)
     (hNoInc : inp.increasesClaimAmount = .no) :
     (evalIslah r inp).prescriptionEffect = .notApplicableNoClaimIncrease := by
-  rcases hd with ⟨hvf, hvi, hord, hnone⟩
+  rcases hd with ⟨hvf, hvi, hord, hnone, hHmk⟩
   rcases r with ⟨b⟩
   cases b <;>
-    simp [evalIslah, islahChecks, hvf, hvi, hord, hnone, hParty, hStage, hForm, hFirst,
+    simp [evalIslah, islahChecks, hvf, hvi, hord, hnone, hHmk, hParty, hStage, hForm, hFirst,
       hNoPrior109, hOpen, hNoInc, IslahStage.isPostRemand, Verdict.andAll, Verdict.and,
       Verdict.mkSat, statusAnd]
 
@@ -2738,10 +2888,12 @@ theorem prescription_contrast_m109_4_vs_classic_islah
     m109Res.prescriptionEffect = .retroactiveToOriginalFilingDate filingDate ∧
     islahRes.prescriptionEffect = .asOfAmendmentDate actionDate ∧
     m109Res.prescriptionEffect ≠ islahRes.prescriptionEffect := by
+  have hHmkA : lexDateLe hmk6100EffectiveDate actionDate = true :=
+    lexDateLe_trans _ law7589CutoffDate _ (by decide) hpost
   rcases r with ⟨b⟩
   cases b <;>
     simp [evalM109_4ClaimIncrease, m109_4Checks, evalIslah, islahStageDateError, islahChecks,
-      hvf, hva, hord, hpost, IslahStage.isPostRemand, Verdict.andAll, Verdict.and,
+      hvf, hva, hord, hHmkA, hpost, IslahStage.isPostRemand, Verdict.andAll, Verdict.and,
       Verdict.mkSat, statusAnd]
 
 /-! ### 14. Grup E: Alternatif yorum varsayimlari duyarliligi ve birlesik dava teoremleri -/
@@ -2817,7 +2969,8 @@ theorem evalTemporalRegime_never_conf (inp : TemporalRegimeInput) :
       · cases inp.filingForm
         · exact mkSat_ne_conf
         · dsimp only
-          split <;> exact mkSat_ne_conf
+          repeat' split
+          all_goals exact mkSat_ne_conf
         · exact mkSat_ne_conf
 
 /-- HMK m. 448/1 degerlendiricisi asla sahte `.conf` uretmez. -/
@@ -2840,8 +2993,10 @@ theorem evalPartialActionFilingM109_never_conf (inp : PartialActionFilingInput) 
   unfold evalPartialActionFilingM109
   split
   · exact mkUndet_ne_conf _
-  · cases inp.claimDivisible <;> cases inp.expressWaiverAtFiling <;>
-      simp [Verdict.and, Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet, statusAnd]
+  · split
+    · exact mkUndet_ne_conf _
+    · cases inp.claimDivisible <;> cases inp.expressWaiverAtFiling <;>
+        simp [Verdict.and, Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet, statusAnd]
 
 /-- HMK m. 109/4 talep artirimi degerlendiricisi asla sahte `.conf` uretmez. -/
 theorem evalM109_4ClaimIncrease_never_conf (r : PartialAmendmentReading) (inp : M109_4IncreaseInput) :
@@ -2865,7 +3020,9 @@ theorem evalIslah_never_conf (r : PartialAmendmentReading) (inp : IslahInput) :
     · exact mkUndet_ne_conf _
     · split
       · exact mkUndet_ne_conf _
-      · exact andAll_ne_conf (islahChecks r inp) (islahChecks_ne_conf r inp)
+      · split
+        · exact mkUndet_ne_conf _
+        · exact andAll_ne_conf (islahChecks r inp) (islahChecks_ne_conf r inp)
 
 private theorem evalTemporalRegime_invalid_implies_undet (inp : TemporalRegimeInput)
     (h : (evalTemporalRegime inp).disposition = .invalidDateOrChronology) :
@@ -2884,7 +3041,8 @@ private theorem evalTemporalRegime_invalid_implies_undet (inp : TemporalRegimeIn
         cases hf : inp.filingForm
         · simp [hf] at h
         · simp only [hf] at h
-          split at h <;> simp at h
+          repeat' split at h
+          all_goals simp at h
         · simp [hf] at h
       · simp only [h3, ↓reduceIte] at h
         cases hf : inp.filingForm <;> simp [hf] at h
@@ -2923,7 +3081,8 @@ private theorem evalTemporalRegime_not_invalid (regime : TemporalRegimeInput)
   · cases regime.filingForm
     · rfl
     · dsimp only
-      split <;> rfl
+      repeat' split
+      all_goals rfl
     · rfl
 
 /-- M5 (birlesik degerlendirici): kismi davada `.filingOnly none` sessiz `.sat` uretmez;
@@ -3601,10 +3760,12 @@ theorem unified_case_m109_4_then_claim_increasing_islah_both_prescription_effect
     lexDateLe_trans law7589CutoffDate filingDate islahDate hPostFile hFIsl
   have hPostEval : lexDateLe law7589CutoffDate evalDate = true :=
     lexDateLe_trans law7589CutoffDate filingDate evalDate hPostFile hFEval
+  have hHmkIsl : lexDateLe hmk6100EffectiveDate islahDate = true :=
+    lexDateLe_trans _ law7589CutoffDate _ (by decide) hPostIsl
   simp [evalPartialClaimAmendmentCase, PartialClaimAmendmentCaseResult.prescriptionEffects,
     evalTemporalRegime, evalM448ForCase, evalHmkM448ProceduralAct,
-    sequencePartyHistoryError, evalM109_4ClaimIncrease, m109_4Checks,
-    evalIslah, islahStageDateError, islahChecks, r_separateRights,
+    sequencePartyHistoryError, evalM109_4ForRegime, evalM109_4ClaimIncrease, m109_4Checks,
+    evalIslah, islahStageDateError, islahChecks, r_separateRights, hHmkIsl,
     law7589CutoffDate_valid, IslahStage.isPostRemand,
     hvf, hvi, hvs, hve, hPostFile, hFInc, hIncIsl, hIslEval, hFIsl, hIncEval, hFEval,
     hPostInc, hPostIsl, hPostEval, Verdict.andAll, Verdict.and, Verdict.mkSat, statusAnd]

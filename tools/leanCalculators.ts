@@ -155,11 +155,13 @@ export function inReligiousCalendarRange(d: SimpleDate): boolean {
 export function fixedHolidayName(d: SimpleDate): string | null {
   if (d.month === 1 && d.day === 1) return '1 Ocak Yılbaşı (2429 m.2/C)';
   if (d.month === 4 && d.day === 23) return '23 Nisan Ulusal Egemenlik ve Çocuk Bayramı (2429 m.2/A)';
-  if (d.month === 5 && d.day === 1) return '1 Mayıs Emek ve Dayanışma Günü (2429 m.2/C)';
+  // 1 Mayıs 5892 sayılı Kanunla 2009'dan, 15 Temmuz 6752 sayılı Kanunla 2017'den itibaren tatildir.
+  if (d.month === 5 && d.day === 1 && d.year >= 2009) return '1 Mayıs Emek ve Dayanışma Günü (2429 m.2/C)';
   if (d.month === 5 && d.day === 19) return '19 Mayıs Atatürk\'ü Anma, Gençlik ve Spor Bayramı (2429 m.2/A)';
-  if (d.month === 7 && d.day === 15) return '15 Temmuz Demokrasi ve Milli Birlik Günü (2429 m.2/C)';
+  if (d.month === 7 && d.day === 15 && d.year >= 2017) return '15 Temmuz Demokrasi ve Milli Birlik Günü (2429 m.2/C)';
   if (d.month === 8 && d.day === 30) return '30 Ağustos Zafer Bayramı (2429 m.2/A)';
   if (d.month === 10 && d.day === 29) return '29 Ekim Cumhuriyet Bayramı (2429 m.1)';
+  if (d.year === 1999 && d.month === 12 && d.day === 31) return '31 Aralık 1999 (2429 geçici m.1)';
   return null;
 }
 
@@ -376,6 +378,7 @@ export function nonWorkingDayInfo(
   d: SimpleDate,
   apply2429Calendar = true,
   extraHolidaysSet?: Set<string>,
+  eveRolls = false,
 ): { reason: string; tag: SkippedHolidayDay['tag'] } | null {
   const fixed = apply2429Calendar ? fixedHolidayName(d) : null;
   const religious = apply2429Calendar ? religiousHolidayName(d) : null;
@@ -388,9 +391,10 @@ export function nonWorkingDayInfo(
   if (religious) parts.push(religious);
   if (eve) parts.push(eve);
   if (wk) parts.push(`Hafta sonu (${dayOfWeekName(d)})`);
-  if (isExtra) parts.push('Ek idari tatil');
+  if (isExtra) parts.push('Kanunla ek tatil');
 
-  if (parts.length === 0) return null;
+  // Yarım gün arefe varsayılan okumada süre son günü olabilir (Lean `EveRule.noRoll`).
+  if (!(fixed || religious || wk || isExtra || (eveRolls && eve))) return null;
 
   const tag: SkippedHolidayDay['tag'] = eve
     ? 'arefe'
@@ -405,12 +409,14 @@ export function nonWorkingDayInfo(
 
 /**
  * Tatiller2429.lean içindeki `nextBusinessDay`, `explainExtension` ve `nextBusinessDayLoopCovered`
- * (fuel = 14) karşılığı.
+ * karşılığı (yakıt 14 + ek tatil sayısı). `extraHolidaysIso` yalnız kanunla ek tatil içindir;
+ * idari izin günü verilmez.
  */
 export function rollForwardWith2429(
   start: SimpleDate,
   apply2429Calendar = true,
   extraHolidaysIso: string[] = [],
+  eveRolls = false,
 ): {
   finalDate: SimpleDate;
   shiftDays: number;
@@ -423,11 +429,11 @@ export function rollForwardWith2429(
   const extraSet = extraHolidaysIso.length > 0 ? new Set(extraHolidaysIso) : undefined;
   let religiousCalendarVerified = true;
 
-  for (let fuel = 0; fuel < 14; fuel += 1) {
+  for (let fuel = 0; fuel < 14 + extraHolidaysIso.length; fuel += 1) {
     if (!inReligiousCalendarRange(cur)) {
       religiousCalendarVerified = false;
     }
-    const info = nonWorkingDayInfo(cur, apply2429Calendar, extraSet);
+    const info = nonWorkingDayInfo(cur, apply2429Calendar, extraSet, eveRolls);
     if (!info) break;
     skippedDays.push({
       date: { ...cur },
@@ -505,15 +511,42 @@ export function rollForwardWith2429(
   };
 }
 
+/** Varsayılan son gün yarım gün arefeyse, arefeyi tatil sayan okumadaki son gün. */
+export function halfDayEveRollAlternative(d: SimpleDate, extraHolidaysIso: string[] = []): SimpleDate | null {
+  const r = rollForwardWith2429(d, true, extraHolidaysIso).finalDate;
+  return halfDayEveName(r) !== null ? rollForwardWith2429(r, true, extraHolidaysIso, true).finalDate : null;
+}
+
+/** 7226 geçici m.1 durma penceresiyle (13.03.2020 - 15.06.2020) örtüşme; durma hesaplanmaz. */
+export function overlapsSuspension7226(start: SimpleDate, finalDate: SimpleDate): boolean {
+  return (
+    toEpochDay(start) <= toEpochDay({ year: 2020, month: 6, day: 15 }) &&
+    toEpochDay({ year: 2020, month: 3, day: 13 }) <= toEpochDay(finalDate)
+  );
+}
+
+/** Hmk6100.hmkLatestReadingDeadline karşılığı (HGK 8 Eylül, kaydırma sonrası adli tatil ve
+    yarım gün arefeyi tatil sayan okuma). */
+export function hmkLatestReadingDeadline(raw: SimpleDate, subject: boolean, extraHolidaysIso: string[] = []): SimpleDate {
+  const rolled = rollForwardWith2429(raw, true, extraHolidaysIso, true).finalDate;
+  if (subject && (inJudicialRecess(raw) || inJudicialRecess(rolled))) {
+    return rollForwardWith2429({ year: raw.year, month: 9, day: 8 }, true, extraHolidaysIso, true).finalDate;
+  }
+  return rolled;
+}
+
 export type DeadlineRegime = 'iyuk' | 'hmk';
-export type IyukSuitKind = 'idareDanistay' | 'vergi' | 'ozel';
+export type IyukSuitKind = 'idareDanistay' | 'vergi' | 'ozel' | 'ivedi' | 'merkeziSinav' | 'ozelOtherStatute';
 export type IyukFlowMode = 'dogrudan' | 'm10_sukut' | 'm11_ust_makam';
 export type HmkKind =
   | 'cevapSuresi'
   | 'istinafBasvurusu'
   | 'temyizBasvurusu'
   | 'ihtiyatiTedbirItiraz'
-  | 'ozelGun';
+  | 'ozelGun'
+  | 'hmkKanuniGun';
+/** HMK m.103 iş sınıfı: m.103'te sayılmayan / sayılan / bilinmiyor. */
+export type HmkRecessClass = 'notListed' | 'exempt' | 'unknown';
 
 export interface DeadlineStep {
   rule: string;
@@ -533,6 +566,17 @@ export interface DeadlineResult {
   extensionExplanation: string | null;
   religiousCalendarVerified: boolean;
   calendarCoverageNote?: string;
+  /** Adli tatil / ara verme okumalarının verdiği daha geç son gün. */
+  recessAlternativeIso?: string;
+  /** Yarım gün arefeyi tatil sayan okumadaki son gün. */
+  eveAlternativeIso?: string;
+  /** İş m.103 kapsamındaysa (HMK) geçerli uzamasız son gün veya tersi durumda uzamalı son gün. */
+  m103ExemptIso?: string;
+  ordinaryRecessIso?: string;
+  /** İYUK m.10/m.11 30 günlük cevap süresi tatilde uzarsa oluşan son gün. */
+  answerWindowAlternativeIso?: string;
+  /** Süre 2020 durma dönemiyle (7226) örtüşüyor; durma hesaplanmadı. */
+  suspensionPeriodNotComputed?: boolean;
   steps: DeadlineStep[];
   leanExpr: string;
 }
@@ -551,6 +595,11 @@ export function calculateProceduralDeadline(params: {
   extraHolidaysIso?: string[];
   hmkKind: HmkKind;
   hmkCustomDays?: number;
+  hmkRecessClass?: HmkRecessClass;
+  /** İYUK: 30 günlük cevap süresinin son günü tatilde uzar okuması. */
+  iyukRollAnswerWindow?: boolean;
+  /** İYUK m.11: 30 gün içinde tebliğ edilen açık ret; süre bu tebliğden işler. */
+  iyukRefusalNotificationDateIso?: string;
 }): DeadlineResult {
   const start = fromIsoDate(params.startDateIso);
   const steps: DeadlineStep[] = [];
@@ -558,12 +607,24 @@ export function calculateProceduralDeadline(params: {
   const extraHolidaysIso = params.extraHolidaysIso ?? [];
 
   if (params.regime === 'iyuk') {
+    if (!['dogrudan', 'm10_sukut', 'm11_ust_makam'].includes(params.iyukFlow)) {
+      throw new RangeError(`Tanınmayan İYUK akışı: ${String(params.iyukFlow)}`);
+    }
+    if (params.iyukRefusalNotificationDateIso && params.iyukFlow !== 'm11_ust_makam') {
+      throw new RangeError('Açık ret tebliğ tarihi yalnız İYUK m.11 akışında kullanılır.');
+    }
     const suitBase =
-      params.iyukSuit === 'idareDanistay'
+      params.iyukSuit === 'merkeziSinav'
+        ? 10
+        : params.iyukSuit === 'idareDanistay'
         ? 60
-        : params.iyukSuit === 'vergi'
+        : params.iyukSuit === 'vergi' || params.iyukSuit === 'ivedi'
           ? 30
           : Math.max(1, Math.min(365, Math.round(params.iyukCustomDays || 30)));
+    // m.8/3 "bu Kanunda yazılı süreler": başka kanundaki sürede varsayılan uzamasız (erken) tarih.
+    const subjectM83 = params.iyukSuit !== 'ozelOtherStatute';
+    const windowEnd = (app: SimpleDate, roll: boolean): SimpleDate =>
+      roll ? rollForwardWith2429(addDays(app, 30), apply2429, extraHolidaysIso).finalDate : addDays(app, 30);
 
     let countOrigin = start;
     let effectiveDays = suitBase;
@@ -576,7 +637,7 @@ export function calculateProceduralDeadline(params: {
         tone: 'neutral',
       });
     } else if (params.iyukFlow === 'm10_sukut') {
-      countOrigin = addDays(start, 30);
+      countOrigin = windowEnd(start, params.iyukRollAnswerWindow === true);
       steps.push({
         rule: 'İYUK m.10/2 Zımni Ret Süresi (30 Gün)',
         dateLabel: formatTrDate(countOrigin),
@@ -585,15 +646,29 @@ export function calculateProceduralDeadline(params: {
       });
     } else {
       const elapsed = params.iyukElapsedBeforeAppeal;
+      if (params.iyukSuit === 'ivedi') {
+        throw new RangeError('İvedi yargılama usulünde İYUK m.11 uygulanmaz (m.20/A/2-b).');
+      }
+      if (params.iyukSuit === 'merkeziSinav') {
+        throw new RangeError('Merkezî sınav davalarında İYUK m.11 uygulanmaz (m.20/B/1-b).');
+      }
       if (!Number.isInteger(elapsed) || elapsed < 0 || elapsed >= suitBase) {
         throw new RangeError('Geçen gün sayısı dava süresinden küçük ve negatif olmayan bir tam sayı olmalı.');
       }
       effectiveDays = suitBase - elapsed;
-      countOrigin = addDays(start, 30);
+      const silentEnd = windowEnd(start, params.iyukRollAnswerWindow === true);
+      const refusal = params.iyukRefusalNotificationDateIso
+        ? fromIsoDate(params.iyukRefusalNotificationDateIso)
+        : null;
+      if (refusal && toEpochDay(refusal) < toEpochDay(start)) {
+        throw new RangeError('Açık ret tebliği başvurudan önce olamaz.');
+      }
+      const explicit = refusal !== null && toEpochDay(refusal) <= toEpochDay(silentEnd);
+      countOrigin = explicit ? refusal : silentEnd;
       steps.push({
         rule: 'İYUK m.11 Üst Makama Başvuru ve Kalan Süre',
         dateLabel: formatTrDate(countOrigin),
-        detail: `Başvurudan önce ${elapsed} gün işlemişti. 30 günlük zımni ret (${formatTrDate(countOrigin, false)}) sonunda kalan ${effectiveDays} gün kaldığı yerden işler (${elapsed} + ${effectiveDays} = ${suitBase} gün).`,
+        detail: `Başvurudan önce ${elapsed} gün işlemişti. ${explicit ? 'Açık ret tebliğinden' : 'Zımni retten'} (${formatTrDate(countOrigin, false)}) sonra kalan ${effectiveDays} gün işler (${elapsed} + ${effectiveDays} = ${suitBase} gün).${explicit ? '' : ' 30 gün içinde açık ret tebliğ edildiyse süre o tebliğden işler ve son gün daha erken olur.'}`,
         tone: 'blue',
       });
     }
@@ -608,7 +683,7 @@ export function calculateProceduralDeadline(params: {
 
     let afterRecess = rawEnd;
     let recessApplied = false;
-    if (inJudicialRecess(rawEnd)) {
+    if (subjectM83 && inJudicialRecess(rawEnd)) {
       recessApplied = true;
       afterRecess = { year: rawEnd.year, month: 9, day: 7 };
       steps.push({
@@ -634,11 +709,14 @@ export function calculateProceduralDeadline(params: {
         tone: 'yellow',
       });
     } else {
+      const onHalfDay = halfDayEveRollAlternative(afterRecess, extraHolidaysIso);
       steps.push({
         rule: 'İYUK m.8/2 Çalışma Günü Kontrolü',
         dateLabel: formatTrDate(cur),
         detail: religiousCalendarVerified
-          ? 'Son gün hafta sonuna, dini/ulusal bayrama veya yarım gün arefeye rastlamadığından ek uzama gerekmedi.'
+          ? onHalfDay
+            ? `Son gün yarım gün tatile (arefe veya 28 Ekim) rastlıyor. Süre uzatılmadı; yarım günü tatil sayan okumada son gün ${formatTrDate(onHalfDay, false)}.`
+            : 'Son gün hafta sonuna, dini veya ulusal bayrama rastlamadığından ek uzama gerekmedi.'
           : 'Son gün sabit resmi tatil ve hafta sonu kontrolünden geçti ancak 2020-2035 dini tatil tablosu dışında kaldığı için dini bayram ve arefe teyidi yapılamadı.',
         tone: religiousCalendarVerified ? 'green' : 'yellow',
       });
@@ -658,15 +736,50 @@ export function calculateProceduralDeadline(params: {
         ? '.idareDanistay'
         : params.iyukSuit === 'vergi'
           ? '.vergi'
-          : `(.ozel ${suitBase})`;
+          : params.iyukSuit === 'ivedi'
+            ? '.ivedi'
+            : params.iyukSuit === 'merkeziSinav'
+              ? '.merkeziSinav'
+            : params.iyukSuit === 'ozelOtherStatute'
+              ? `(.ozelOtherStatute ${suitBase})`
+              : `(.ozel ${suitBase})`;
+
+    const rolledRaw = rollForwardWith2429(rawEnd, apply2429, extraHolidaysIso, true).finalDate;
+    const latest =
+      inJudicialRecess(rawEnd) || inJudicialRecess(rolledRaw)
+        ? rollForwardWith2429({ year: rawEnd.year, month: 9, day: 7 }, apply2429, extraHolidaysIso, true).finalDate
+        : rolledRaw;
+    const eveAlt = halfDayEveRollAlternative(afterRecess, extraHolidaysIso);
+    const recessAlternativeIso =
+      toIsoDate(latest) === toIsoDate(apply2429 && eveAlt ? eveAlt : cur) ? undefined : toIsoDate(latest);
+    let answerWindowAlternativeIso: string | undefined;
+    if (params.iyukFlow !== 'dogrudan' && !params.iyukRollAnswerWindow) {
+      const rolledOrigin = windowEnd(start, true);
+      if (toIsoDate(rolledOrigin) !== toIsoDate(countOrigin)) {
+        const alt = calculateProceduralDeadline({ ...params, iyukRollAnswerWindow: true });
+        answerWindowAlternativeIso = alt.finalIso;
+      }
+    }
+    const suspensionPeriodNotComputed = overlapsSuspension7226(start, cur);
     const dExpr = `⟨${start.year}, ${start.month}, ${start.day}⟩`;
     const rExpr = `⟨${cur.year}, ${cur.month}, ${cur.day}⟩`;
+    const leanDate = (d: SimpleDate) => `⟨${d.year}, ${d.month}, ${d.day}⟩`;
+    const leanNamed = [
+      extraHolidaysIso.length
+        ? ` (extraStatutoryHolidays := [${extraHolidaysIso.map((iso) => leanDate(fromIsoDate(iso))).join(', ')}])`
+        : '',
+      params.iyukFlow !== 'dogrudan' && params.iyukRollAnswerWindow ? ' (rollWindow := true)' : '',
+      params.iyukRefusalNotificationDateIso
+        ? ` (refusalNotificationDate := some ${leanDate(fromIsoDate(params.iyukRefusalNotificationDateIso))})`
+        : '',
+    ].join('');
     const leanFn =
       params.iyukFlow === 'm10_sukut'
         ? `computeIyukM10SilentRejectionDeadline ${dExpr} ${leanSuit}`
         : params.iyukFlow === 'm11_ust_makam'
           ? `computeIyukM11ResumeDeadline ${dExpr} ${leanSuit} ${params.iyukElapsedBeforeAppeal}`
           : `computeIyukDeadline ${dExpr} ${leanSuit}`;
+    const leanResult = params.iyukFlow === 'm11_ust_makam' ? `some ${rExpr}` : rExpr;
 
     return {
       finalDate: cur,
@@ -679,8 +792,12 @@ export function calculateProceduralDeadline(params: {
       extensionExplanation: ext.naturalSummary,
       religiousCalendarVerified,
       calendarCoverageNote: religiousCalendarVerified ? undefined : OUT_OF_CALENDAR_NOTE,
+      recessAlternativeIso,
+      eveAlternativeIso: eveAlt ? toIsoDate(eveAlt) : undefined,
+      answerWindowAlternativeIso,
+      suspensionPeriodNotComputed,
       steps,
-      leanExpr: `${leanFn} = ${rExpr}`,
+      leanExpr: `${leanFn}${leanNamed} = ${leanResult}`,
     };
   }
 
@@ -689,10 +806,14 @@ export function calculateProceduralDeadline(params: {
   const baseDays =
     params.hmkKind === 'ihtiyatiTedbirItiraz'
       ? 7
-      : params.hmkKind === 'ozelGun'
+      : params.hmkKind === 'ozelGun' || params.hmkKind === 'hmkKanuniGun'
         ? customHmkDays
         : 14;
-  const subjectRecess = params.hmkKind !== 'ihtiyatiTedbirItiraz';
+  // m.104 yalnız HMK'nın tayin ettiği süreleri uzatır; m.103 işi uzamaz. Sınıf bilinmiyorsa
+  // erken (güvenli) tarih gösterilir ve uzamalı tarih ayrıca raporlanır.
+  const hmkPeriod = params.hmkKind !== 'ihtiyatiTedbirItiraz' && params.hmkKind !== 'ozelGun';
+  const recessClass: HmkRecessClass = params.hmkRecessClass ?? 'notListed';
+  const subjectRecess = hmkPeriod && recessClass === 'notListed';
   const kindRuleLabel =
     params.hmkKind === 'cevapSuresi'
       ? 'HMK m.127 Cevap Dilekçesi Süresi (2 Hafta = 14 Gün)'
@@ -702,7 +823,9 @@ export function calculateProceduralDeadline(params: {
           ? 'HMK m.361 Temyiz Başvuru Süresi (2 Hafta = 14 Gün)'
           : params.hmkKind === 'ihtiyatiTedbirItiraz'
             ? 'HMK m.394 İhtiyati Tedbire İtiraz Süresi (1 Hafta = 7 Gün)'
-            : `HMK m.90-92 Kanuni / Hakim Tayinli Süre (${baseDays} Gün)`;
+            : params.hmkKind === 'hmkKanuniGun'
+              ? `HMK'nın tayin ettiği süre (${baseDays} Gün)`
+              : `HMK m.90-92 Hâkim veya Başka Kanun Süresi (${baseDays} Gün)`;
 
   steps.push({
     rule: kindRuleLabel,
@@ -733,9 +856,14 @@ export function calculateProceduralDeadline(params: {
       });
     } else {
       steps.push({
-        rule: 'HMK m.103/1-a Adli Tatilde Görülen İş İstisnası',
+        rule: hmkPeriod ? 'HMK m.103 Adli Tatilde Görülen İş / İş Sınıfı' : 'HMK m.104 Kapsamı',
         dateLabel: formatTrDate(raw),
-        detail: 'İhtiyati tedbire ilişkin işler adli tatilde de görüldüğünden HMK m.104 uzaması uygulanmaz.',
+        detail:
+          params.hmkKind === 'ozelGun'
+            ? 'HMK m.104 yalnız bu Kanunun tayin ettiği süreleri uzatır; bu süre uzatılmadı.'
+            : recessClass === 'unknown' && hmkPeriod
+              ? 'İş sınıfı belirtilmediğinden uzamasız (erken) tarih gösterildi; iş m.103 kapsamında değilse süre 7 Eylül\'e uzar.'
+              : 'm.103 kapsamındaki işler adli tatilde de görüldüğünden HMK m.104 uzaması uygulanmaz.',
         tone: 'blue',
       });
     }
@@ -756,11 +884,14 @@ export function calculateProceduralDeadline(params: {
       tone: 'yellow',
     });
   } else {
+    const onHalfDay = halfDayEveRollAlternative(afterRecess, extraHolidaysIso);
     steps.push({
       rule: 'HMK m.93 İş Günü Kontrolü',
       dateLabel: formatTrDate(cur),
       detail: religiousCalendarVerified
-        ? 'Son gün hafta sonuna, dini/ulusal bayrama veya yarım gün arefeye rastlamadığından süre aynı gün mesai bitiminde sona erer.'
+        ? onHalfDay
+          ? `Son gün yarım gün tatile (arefe veya 28 Ekim) rastlıyor. Süre uzatılmadı; yarım günü tatil sayan okumada son gün ${formatTrDate(onHalfDay, false)}.`
+          : 'Son gün hafta sonuna, dini veya ulusal bayrama rastlamadığından süre aynı gün mesai bitiminde sona erer.'
         : 'Son gün sabit resmi tatil ve hafta sonu kontrolünden geçti ancak 2020-2035 dini tatil tablosu dışında kaldığı için dini bayram ve arefe teyidi yapılamadı.',
       tone: religiousCalendarVerified ? 'green' : 'yellow',
     });
@@ -775,7 +906,23 @@ export function calculateProceduralDeadline(params: {
     });
   }
 
-  const leanKindExpr = params.hmkKind === 'ozelGun' ? `(.ozelGun ${baseDays})` : `.${params.hmkKind}`;
+  const leanKindExpr =
+    params.hmkKind === 'ozelGun' || params.hmkKind === 'hmkKanuniGun'
+      ? `(.${params.hmkKind} ${baseDays})`
+      : `.${params.hmkKind}`;
+  const latest = hmkLatestReadingDeadline(raw, subjectRecess, extraHolidaysIso);
+  const eveAlt = halfDayEveRollAlternative(afterRecess, extraHolidaysIso);
+  const extendedOrdinary = rollForwardWith2429(
+    hmkPeriod && inJudicialRecess(raw) ? { year: raw.year, month: 9, day: 7 } : raw,
+    apply2429,
+    extraHolidaysIso,
+  ).finalDate;
+  const unextended = rollForwardWith2429(raw, apply2429, extraHolidaysIso).finalDate;
+  const m103ExemptIso = subjectRecess && toIsoDate(unextended) !== toIsoDate(cur) ? toIsoDate(unextended) : undefined;
+  const ordinaryRecessIso =
+    recessClass === 'unknown' && toIsoDate(extendedOrdinary) !== toIsoDate(cur)
+      ? toIsoDate(extendedOrdinary)
+      : undefined;
 
   return {
     finalDate: cur,
@@ -788,8 +935,18 @@ export function calculateProceduralDeadline(params: {
     extensionExplanation: ext.naturalSummary,
     religiousCalendarVerified,
     calendarCoverageNote: religiousCalendarVerified ? undefined : OUT_OF_CALENDAR_NOTE,
+    recessAlternativeIso: toIsoDate(latest) === toIsoDate(eveAlt ?? cur) ? undefined : toIsoDate(latest),
+    eveAlternativeIso: eveAlt ? toIsoDate(eveAlt) : undefined,
+    m103ExemptIso,
+    ordinaryRecessIso,
+    suspensionPeriodNotComputed: overlapsSuspension7226(start, cur),
     steps,
-    leanExpr: `computeHmkDeadline ⟨${start.year}, ${start.month}, ${start.day}⟩ ${leanKindExpr} = ⟨${cur.year}, ${cur.month}, ${cur.day}⟩`,
+    leanExpr: extraHolidaysIso.length
+      ? `(computeHmkDeadlineDetail ⟨${start.year}, ${start.month}, ${start.day}⟩ ${leanKindExpr} ${hmkPeriod && !subjectRecess} [${extraHolidaysIso
+          .map((iso) => fromIsoDate(iso))
+          .map((d) => `⟨${d.year}, ${d.month}, ${d.day}⟩`)
+          .join(', ')}]).finalDate = ⟨${cur.year}, ${cur.month}, ${cur.day}⟩`
+      : `computeHmkDeadline ⟨${start.year}, ${start.month}, ${start.day}⟩ ${leanKindExpr}${hmkPeriod && !subjectRecess ? ' (urgent := true)' : ''} = ⟨${cur.year}, ${cur.month}, ${cur.day}⟩`,
   };
 }
 
@@ -806,22 +963,52 @@ export type TerminationReason =
   | 'employerJustCauseM25_2'
   | 'employeeResignation';
 
-export function noticeWeeks(tenureMonths: number): number {
+// Tam 18 ayda (birbuçuk yıl) varsayılan okuma (b) bendidir (4 hafta); diğer okuma 6 hafta.
+export type EighteenMonthReading = 'bracketB' | 'bracketC';
+
+export function noticeWeeks(tenureMonths: number, reading: EighteenMonthReading = 'bracketB'): number {
   if (tenureMonths < 6) return 2;
   if (tenureMonths < 18) return 4;
+  if (tenureMonths === 18 && reading === 'bracketB') return 4;
   if (tenureMonths <= 36) return 6;
   return 8;
 }
 
-export function annualLeaveDays(tenureYears: number, age: number, underground: boolean): number {
-  if (tenureYears < 1) return 0;
-  const base = tenureYears <= 5 ? 14 : tenureYears < 15 ? 20 : 26;
-  const withAgeFloor = age <= 18 || age >= 50 ? Math.max(base, 20) : base;
-  return underground ? withAgeFloor + 4 : withAgeFloor;
+// 4857 m.53/4-5 sıra okumaları: taban sonra +4 (varsayılan) ya da +4 sonra taban.
+export type LeaveOrder = 'floorThenAdd' | 'addThenFloor';
+
+/** IsKanunu4857.noticeWeeksDuration karşılığı: 18 ve 36 ay sınırları artan tek günle aşılır;
+    "altı aydan az" tamamlanan aya bakar. */
+export function noticeWeeksDuration(months: number, days: number): number {
+  return noticeWeeks(days > 0 && (months === 18 || months === 36) ? months + 1 : months);
 }
 
+export function annualLeaveDays(
+  tenureYears: number,
+  age: number,
+  underground: boolean,
+  order: LeaveOrder = 'floorThenAdd',
+): number {
+  if (tenureYears < 1) return 0;
+  const base = tenureYears <= 5 ? 14 : tenureYears < 15 ? 20 : 26;
+  const ageFloor = (d: number) => (age <= 18 || age >= 50 ? Math.max(d, 20) : d);
+  const bonus = underground ? 4 : 0;
+  return order === 'floorThenAdd' ? ageFloor(base) + bonus : ageFloor(base + bonus);
+}
+
+export const SEVERANCE_REASONS: Record<TerminationReason, boolean> = {
+  employerWithoutJustCause: true,
+  employeeJustCauseM24: true,
+  militaryService: true,
+  retirement: true,
+  marriageWithinOneYear: true,
+  death: true,
+  employerJustCauseM25_2: false,
+  employeeResignation: false,
+};
+
 export function qualifiesForSeverance(reason: TerminationReason): boolean {
-  return reason !== 'employerJustCauseM25_2' && reason !== 'employeeResignation';
+  return SEVERANCE_REASONS[reason] === true;
 }
 
 export function computeSeveranceKurus(
@@ -848,6 +1035,57 @@ export type PenaltyCeiling =
 export type Culpability12to14 = 'present' | 'absent' | 'undetermined';
 export type TckOutcomeKind = 'computed' | 'noCriminalLiability' | 'culpabilityUndetermined';
 
+// TCK m.33/1: sagir ve dilsizde yas gruplari uc yil kaydirilir.
+export function effectiveTckAge(age: number, deafMute: boolean): number {
+  return deafMute && age < 21 ? Math.max(0, age - 3) : age;
+}
+
+// TCK m.67/4: kesilme halinde en fazla yari kadar uzama.
+export function maxExtendedLimitationMonths(limitationMonths: number): number {
+  return limitationMonths + Math.floor(limitationMonths / 2);
+}
+
+// TCK m.50/3 (zorunlu cevirme) ve m.51/1 (erteleme ust siniri) yas kollari.
+export function tck50_3MandatoryConversion(
+  sentenceDays: number,
+  age: number,
+  priorPrisonSentence: boolean,
+  deafMute = false,
+): boolean {
+  const limb = effectiveTckAge(age, deafMute) < 18 || age >= 65;
+  return !priorPrisonSentence && (sentenceDays <= 30 || (limb && sentenceDays <= 365));
+}
+
+export function tck51SuspensionCeilingYears(age: number, deafMute = false): number {
+  return effectiveTckAge(age, deafMute) < 18 || age >= 65 ? 3 : 2;
+}
+
+export type M31LifeOutcome =
+  | { kind: 'noCriminalLiability' }
+  | { kind: 'unreducedSentence' }
+  | { kind: 'range'; minYears: number; maxYears: number };
+
+// TCK m.31/2-3 muebbet araliklari (surume gore); 12-14 yasta kusur yetenegi onkosuldur.
+export function m31LifeRange(
+  ver: Tck31Version,
+  age: number,
+  kind: 'aggravatedLife' | 'life',
+  eligibleM31F4 = false,
+): M31LifeOutcome {
+  const table: Record<Tck31Version, Record<'aggravatedLife' | 'life', [[number, number], [number, number]]>> = {
+    v2005_original: { aggravatedLife: [[9, 12], [14, 20]], life: [[7, 9], [9, 12]] },
+    v2005_5377: { aggravatedLife: [[12, 15], [18, 24]], life: [[9, 11], [12, 15]] },
+    v2026_7593: { aggravatedLife: [[13, 18], [19, 27]], life: [[10, 12], [15, 18]] },
+  };
+  const [under15, under18] = table[ver][kind];
+  const f4 = eligibleM31F4 && ver === 'v2026_7593';
+  const range = ([minYears, maxYears]: [number, number]): M31LifeOutcome => ({ kind: 'range', minYears, maxYears });
+  if (age < 12) return { kind: 'noCriminalLiability' };
+  if (age < 15) return range(f4 ? under18 : under15);
+  if (age < 18) return f4 ? { kind: 'unreducedSentence' } : range(under18);
+  return { kind: 'unreducedSentence' };
+}
+
 export function computeTckChain(params: {
   baseDays: number;
   age: number;
@@ -858,7 +1096,10 @@ export function computeTckChain(params: {
   applyM62: boolean;
   applyM31F4?: boolean;
   ceiling: PenaltyCeiling;
+  // TCK m.33: sagir ve dilsiz failde yas grubu uc yas kaydirilir.
+  deafMute?: boolean;
 }) {
+  const age = effectiveTckAge(params.age, Boolean(params.deafMute));
   const daysPerYear = 365;
   const applyM31F4 = Boolean(params.applyM31F4);
   const culpability: Culpability12to14 = params.culpability12to14 ?? 'present';
@@ -871,11 +1112,11 @@ export function computeTckChain(params: {
   let outcomeKind: TckOutcomeKind = 'computed';
   let scopeWarning: string | undefined;
 
-  if (params.age < 12) {
+  if (age < 12) {
     afterAge = 0;
     outcomeKind = 'noCriminalLiability';
     ageBracketLabel = '12 yaş altı (TCK m.31/1 ceza sorumluluğu yok)';
-  } else if (params.age < 15) {
+  } else if (age < 15) {
     if (culpability === 'absent') {
       afterAge = 0;
       outcomeKind = 'noCriminalLiability';
@@ -893,7 +1134,7 @@ export function computeTckChain(params: {
       afterAge = Math.min(Math.floor(afterAiding / 2), 9 * daysPerYear);
       ageBracketLabel = '12-14 yaş grubu (kusur yeteneği var seçildi, TCK m.31/2 yarı indirim ve en çok 9 yıl)';
     }
-  } else if (params.age < 18) {
+  } else if (age < 18) {
     if (applyM31F4) {
       afterAge = afterAiding;
       ageBracketLabel = '15-17 yaş grubu, m.31/4 istisnası (m.31/3 indirimi uygulanmaz)';
@@ -916,14 +1157,13 @@ export function computeTckChain(params: {
     yearsLe5OrFine: 96,
   };
   const adultLimMonths = baseLimMap[params.ceiling];
+  // m.66/2 yariya indirme yalniz yasa baglidir; kusur yetenegi aranmaz.
   const minorLimMonths =
-    params.age < 12
+    age < 12
       ? 0
-      : params.age < 15
-        ? culpability === 'absent'
-          ? 0
-          : Math.floor(adultLimMonths / 2)
-        : params.age < 18
+      : age < 15
+        ? Math.floor(adultLimMonths / 2)
+        : age < 18
           ? Math.floor((adultLimMonths * 2) / 3)
           : adultLimMonths;
 
@@ -939,6 +1179,8 @@ export function computeTckChain(params: {
     culpability,
     scopeWarning,
     historicalScopeNote,
+    dayScaleNote:
+      'Gün sayısı yaklaşıktır (yıl = 365 gün); hüküm yıl ve ay olarak kurulur (TCK m.61/6). Temel ceza müebbet ise bu hesap uygulanmaz.',
     ageBracketLabel,
     adultLimMonths,
     minorLimMonths,
@@ -1217,6 +1459,7 @@ export function computeTypedTckPenaltyOutcome(params: {
   isAiding?: boolean;
   applyM62?: boolean;
   judgeAppliesM31F4?: boolean;
+  deafMute?: boolean;
 }) {
   const effectiveM31F4 = isM31F4CatalogOffense(params.offense) && Boolean(params.judgeAppliesM31F4);
   const res = computeTckChain({
@@ -1229,6 +1472,7 @@ export function computeTypedTckPenaltyOutcome(params: {
     applyM62: params.applyM62 ?? false,
     applyM31F4: effectiveM31F4,
     ceiling: 'aggravatedLife',
+    deafMute: params.deafMute,
   });
   return {
     effectiveM31F4,
@@ -1349,12 +1593,20 @@ export function computeHmkMonthlyDeadline(
   served: SimpleDate,
   months: number,
   urgent = false,
-): { rawEnd: SimpleDate; hitRecess: boolean; afterRecess: SimpleDate; finalDate: SimpleDate } {
+): {
+  rawEnd: SimpleDate;
+  hitRecess: boolean;
+  afterRecess: SimpleDate;
+  finalDate: SimpleDate;
+  religiousCalendarVerified: boolean;
+} {
   const rawEnd = addMonthsClamped(served, months);
   const hitRecess = !urgent && inJudicialRecess(rawEnd);
   const afterRecess: SimpleDate = hitRecess ? { year: rawEnd.year, month: 9, day: 7 } : rawEnd;
-  const finalDate = rollForwardWith2429(afterRecess).finalDate;
-  return { rawEnd, hitRecess, afterRecess, finalDate };
+  const ext = rollForwardWith2429(afterRecess);
+  const religiousCalendarVerified =
+    inReligiousCalendarRange(rawEnd) && inReligiousCalendarRange(afterRecess) && ext.religiousCalendarVerified;
+  return { rawEnd, hitRecess, afterRecess, finalDate: ext.finalDate, religiousCalendarVerified };
 }
 
 // ---------------------------------------------------------------------------
@@ -1403,7 +1655,8 @@ export function fracToString(f: Frac): string {
   return `${n.num}/${n.den}`;
 }
 
-export type TmkZumre = 'first' | 'second' | 'third' | 'none';
+// `cousinsOnly`: 3. zumrede yalniz kuzenler (es yoksa mirasci; es varsa tamami ese, m.499/3).
+export type TmkZumre = 'first' | 'second' | 'third' | 'none' | 'cousinsOnly';
 export type TmkParentSide = 'alive' | 'descendantsOnly' | 'empty';
 
 export interface TmkInheritanceResult {
@@ -1420,6 +1673,8 @@ export interface TmkInheritanceResult {
   fatherSideReserved: Frac;
   totalReserved: Frac;
   disposablePortion: Frac;
+  // `first` zumresi 0 basla: altsoy yoksa uygun zumre secilmelidir.
+  invalidInput?: boolean;
 }
 
 export function computeTmkInheritance(params: {
@@ -1435,6 +1690,15 @@ export function computeTmkInheritance(params: {
   const zero: Frac = { num: 0, den: 1 };
   const one: Frac = { num: 1, den: 1 };
 
+  if (zumre === 'first' && !(Number.isFinite(params.heads) && params.heads >= 1)) {
+    return {
+      spouseLegal: zero, kinGroupTotalLegal: zero, perKinHeadLegal: zero, stateLegal: zero,
+      spouseReserved: zero, kinGroupTotalReserved: zero, perKinHeadReserved: zero,
+      motherSideLegal: zero, motherSideReserved: zero, fatherSideLegal: zero, fatherSideReserved: zero,
+      totalReserved: zero, disposablePortion: zero, invalidInput: true,
+    };
+  }
+
   const secondEmpty = zumre === 'second' && motherSide === 'empty' && fatherSide === 'empty';
   const effectivelyEmpty = zumre === 'none' || secondEmpty;
 
@@ -1448,9 +1712,11 @@ export function computeTmkInheritance(params: {
           ? { num: 3, den: 4 }
           : one;
 
-  const kinGroupTotalLegal: Frac = effectivelyEmpty
+  const kinGroupTotalLegal: Frac = effectivelyEmpty || (zumre === 'cousinsOnly' && hasSpouse)
     ? zero
-    : zumre === 'first'
+    : zumre === 'cousinsOnly'
+      ? one
+      : zumre === 'first'
       ? hasSpouse
         ? { num: 3, den: 4 }
         : one
@@ -1616,6 +1882,8 @@ export interface InfazExecutionResult {
   law7550FloorApplied: boolean;
   gecici6Applied: boolean;
   gecici10Applied: boolean;
+  // m.106/3: cevrilen adli para cezasinda once kamuya yararli isi; netPrisonDays yalniz uyumsuzluk halinde.
+  communityWorkPrecedesImprisonment: boolean;
   ratioKind: 'barred' | 'convertedFine' | 'fraction' | 'years';
   ratioNum: number;
   ratioDen: number;
@@ -1625,6 +1893,8 @@ export interface InfazExecutionResult {
 
 const INFAZ_DAYS_PER_YEAR = 365;
 const INFAZ_DAYS_PER_MONTH = 30;
+// 3713 Gecici m.7: m.17 yalniz Kanunun yururlugunden (12.04.1991) sonraki fiillere uygulanir.
+const EPOCH_3713 = toEpochDay({ year: 1991, month: 4, day: 12 });
 const EPOCH_6545 = toEpochDay({ year: 2014, month: 6, day: 28 });
 const EPOCH_KHK671_CUTOFF = toEpochDay({ year: 2016, month: 7, day: 1 });
 const EPOCH_KHK671_EFF = toEpochDay({ year: 2016, month: 8, day: 17 });
@@ -1857,15 +2127,17 @@ function isInfazConditionalReleaseBarred(
   inOrg: boolean,
   terrorDisqualified: boolean,
   commutedFromDeathPenalty: boolean,
+  offEpoch: number,
 ): boolean {
-  if (offense === 'terrorism3713' && terrorDisqualified) return true;
+  const m17Applies = offense === 'terrorism3713' && offEpoch >= EPOCH_3713;
+  if (m17Applies && terrorDisqualified) return true;
   if (sentenceKind === 'aggravatedLife') {
-    if (offense === 'terrorism3713') return true;
+    if (offense === 'terrorism3713') return m17Applies;
     if (offense === 'stateSecurityCh456') return inOrg;
     return false;
   }
   if (sentenceKind === 'life') {
-    return offense === 'terrorism3713' && commutedFromDeathPenalty;
+    return m17Applies && commutedFromDeathPenalty;
   }
   return false;
 }
@@ -1894,7 +2166,7 @@ function singleInfazCr(
   terrorDisqualified: boolean,
   commutedFromDeathPenalty: boolean,
 ): SingleCrMeta {
-  if (isInfazConditionalReleaseBarred(sentenceKind, offense, inOrg, terrorDisqualified, commutedFromDeathPenalty)) {
+  if (isInfazConditionalReleaseBarred(sentenceKind, offense, inOrg, terrorDisqualified, commutedFromDeathPenalty, offEpoch)) {
     return {
       barred: true,
       crDays: 0,
@@ -2128,6 +2400,7 @@ export function computeInfaz5275(inp: InfazExecutionInput): InfazExecutionResult
         law7550FloorApplied: false,
         gecici6Applied: false,
         gecici10Applied: false,
+        communityWorkPrecedesImprisonment: false,
         ratioKind: 'convertedFine',
         ratioNum: 1,
         ratioDen: 1,
@@ -2152,6 +2425,7 @@ export function computeInfaz5275(inp: InfazExecutionInput): InfazExecutionResult
       law7550FloorApplied: false,
       gecici6Applied: false,
       gecici10Applied: false,
+      communityWorkPrecedesImprisonment: true,
       ratioKind: 'convertedFine',
       ratioNum: 1,
       ratioDen: 1,
@@ -2191,6 +2465,7 @@ export function computeInfaz5275(inp: InfazExecutionInput): InfazExecutionResult
       law7550FloorApplied: false,
       gecici6Applied: false,
       gecici10Applied: false,
+      communityWorkPrecedesImprisonment: false,
       ratioKind: 'barred',
       ratioNum: 0,
       ratioDen: 0,
@@ -2287,6 +2562,7 @@ export function computeInfaz5275(inp: InfazExecutionInput): InfazExecutionResult
     law7550FloorApplied: law7550Applies && !usedGec10,
     gecici6Applied: gec6Used,
     gecici10Applied: usedGec10,
+    communityWorkPrecedesImprisonment: false,
     ratioKind: single.ratioKind,
     ratioNum: single.ratioNum,
     ratioDen: single.ratioDen,
@@ -2462,8 +2738,10 @@ export type EmeklilikOutcomeKind =
   | 'needs2002ServiceData'
   | 'needs1999ServiceData'
   | 'needsTaxDeductionRight'
+  | 'needsLast7YearsData'
   | 'requires4cAtClaim'
-  | 'contradictoryFulfillment';
+  | 'contradictoryFulfillment'
+  | 'claimBeforeCommencement';
 
 export interface Emeklilik5510Input {
   gender: EmeklilikGender;
@@ -2491,6 +2769,8 @@ export interface Emeklilik5510Input {
   serviceDaysAt1999Ref?: number | null;
   hasSeverelyDisabledChild?: boolean;
   post2008CareDays?: number;
+  // m.28/2-(a) gun sayisinin doldugu tarih; yalniz m.28/3 diger yas okumasini raporlamak icin.
+  fullDaysFulfillmentDateIso?: string;
 }
 
 export interface Emeklilik5510Result {
@@ -2518,6 +2798,14 @@ export interface Emeklilik5510Result {
   eligibleNow: boolean;
   earliestAgeDateIso: string | null;
   earliestPeriodDateIso: string | null;
+  // m.38/2 metninde olmayan kazai rust istisnasina dayanan sonuc.
+  emancipationExceptionReadingApplied: boolean;
+  // Talep tam 03.03.2023'te: Gecici m.95 "yururluk tarihinden sonra" der.
+  eytBoundaryDayFlag: boolean;
+  partialAgeAlternativeReadingYears: number | null;
+  gecici4StatusReadingFlag: boolean;
+  // 4/b, 4/c: kalan sure 17 (kadin) / 22 (erkek) tam yili asiyor; son bent yasi okumaya duyarli.
+  fullAgeLastRowReadingFlag: boolean;
 }
 
 const DEFAULT_EMEKLILIK_CLAIM_ISO = '2026-12-10';
@@ -2589,13 +2877,14 @@ function pickMajorityStatus5510(
   return 's4c';
 }
 
-function is506Gecici81ATs(gender: EmeklilikGender, effStart: SimpleDate): boolean {
-  const k = dateKeySimple(effStart);
+// periodStart: sigortalilik suresi baslangici (506 m.60/G), tescil tarihi degil.
+function is506Gecici81ATs(gender: EmeklilikGender, periodStart: SimpleDate): boolean {
+  const k = dateKeySimple(periodStart);
   return gender === 'female' ? k <= 19810908 : k <= 19760908;
 }
 
-function table506Gecici81ABTs(gender: EmeklilikGender, effStart: SimpleDate): [number | null, number] {
-  const k = dateKeySimple(effStart);
+function table506Gecici81ABTs(gender: EmeklilikGender, periodStart: SimpleDate): [number | null, number] {
+  const k = dateKeySimple(periodStart);
   if (gender === 'female') {
     if (k <= 19810908) return [null, 5000];
     if (k <= 19840523) return [40, 5000];
@@ -2683,6 +2972,7 @@ function agePreEyt4b4cFullTs(
     if (rem <= 5400) return 53;
     if (rem <= 5760) return 54;
     if (rem <= 6120) return 55;
+    // 2002'de 3 tam yildan az hizmet: yas kademelendirilmez
     return 58;
   }
   if (rem <= 720) return 44;
@@ -2700,6 +2990,7 @@ function agePreEyt4b4cFullTs(
   if (rem <= 7200) return 56;
   if (rem <= 7740) return 57;
   if (rem <= 7920) return 58;
+  // 2002'de 3 tam yildan az hizmet: yas kademelendirilmez
   return 60;
 }
 
@@ -2780,7 +3071,7 @@ export function computeEmeklilik5510(inp: Emeklilik5510Input): Emeklilik5510Resu
   const emancipatedMinorStart = Boolean(inp.emancipatedMinorStart);
   const hasPre2008Law5434Status = Boolean(inp.hasPre2008Law5434Status);
   const disabilityBeforeWork = Boolean(inp.disabilityBeforeWork);
-  const hasTaxDeductionRight = inp.hasTaxDeductionRight !== false;
+  const hasTaxDeductionRight = inp.hasTaxDeductionRight === true;
   const borrow = Math.max(0, Math.floor(inp.preStartBorrowDays ?? 0));
   const path: EmeklilikPath = inp.path ?? 'full';
   const last7y4a = Math.max(0, Math.floor(inp.last7y4a ?? 0));
@@ -2837,10 +3128,13 @@ export function computeEmeklilik5510(inp: Emeklilik5510Input): Emeklilik5510Resu
     ? 'law2829Last7Years'
     : 'law5510TotalMajority';
 
+  const noLast7y = last7y4a + last7y4b + last7y4c === 0;
   const status =
-    statusRule === 'law2829Last7Years'
+    statusRule === 'law2829Last7Years' && !noLast7y
       ? pickMajorityStatus5510(last7y4a, last7y4b, last7y4c, lastStatus, secondLastStatus)
       : pickMajorityStatus5510(total4a, total4b, total4c, lastStatus, secondLastStatus);
+  const missingLast7Years =
+    statusRule === 'law2829Last7Years' && noLast7y && [total4a, total4b, total4c].filter((d) => d > 0).length > 1;
 
   const rawTotalDays = total4a + total4b + total4c;
   const qualifyingCareDays = Math.min(post2008CareDays, rawTotalDays);
@@ -2863,7 +3157,8 @@ export function computeEmeklilik5510(inp: Emeklilik5510Input): Emeklilik5510Resu
     if (status === 's4c' && isOld5434Participant) {
       reqPrem = disabilityBeforeWork ? 5400 : 5760;
       reqYears = 0;
-      if (lastStatus !== 's4c') outcomeBase = 'requires4cAtClaim';
+      if (dateLtSimple(claimDate, octCutoff)) outcomeBase = 'claimBeforeCommencement';
+      else if (lastStatus !== 's4c') outcomeBase = 'requires4cAtClaim';
     } else if (status === 's4a' && dateLtSimple(effStart, octCutoff) && !law7538InForce) {
       const [yOld, pOld] = disability4aPre7538ThirdDegreeTs(effStart);
       reqPrem = pOld;
@@ -2873,12 +3168,14 @@ export function computeEmeklilik5510(inp: Emeklilik5510Input): Emeklilik5510Resu
     } else {
       reqPrem = status === 's4a' ? disability4aPremiumPost7538Ts(true, effStart.year) : 4320;
       reqYears = 16;
+      if (dateLtSimple(claimDate, octCutoff)) outcomeBase = 'claimBeforeCommencement';
     }
   } else if (path === 'disability40to49') {
     if (status === 's4c' && isOld5434Participant) {
       reqPrem = disabilityBeforeWork ? 5400 : 6480;
       reqYears = 0;
-      if (lastStatus !== 's4c') outcomeBase = 'requires4cAtClaim';
+      if (dateLtSimple(claimDate, octCutoff)) outcomeBase = 'claimBeforeCommencement';
+      else if (lastStatus !== 's4c') outcomeBase = 'requires4cAtClaim';
     } else if (status === 's4a' && dateLtSimple(effStart, octCutoff) && !law7538InForce) {
       const [yOld, pOld] = disability4aPre7538ThirdDegreeTs(effStart);
       reqPrem = pOld;
@@ -2888,11 +3185,12 @@ export function computeEmeklilik5510(inp: Emeklilik5510Input): Emeklilik5510Resu
     } else {
       reqPrem = status === 's4a' ? disability4aPremiumPost7538Ts(false, effStart.year) : 4680;
       reqYears = 18;
+      if (dateLtSimple(claimDate, octCutoff)) outcomeBase = 'claimBeforeCommencement';
     }
   } else if (path === 'full') {
     if (cohort === 'pre1999Sep8') {
       if (status === 's4a') {
-        const [preA, pr] = table506Gecici81ABTs(inp.gender, effStart);
+        const [preA, pr] = table506Gecici81ABTs(inp.gender, periodStart);
         reqPrem = pr;
         reqYears = inp.gender === 'female' ? 20 : 25;
         preEytAge = preA;
@@ -2942,23 +3240,17 @@ export function computeEmeklilik5510(inp: Emeklilik5510Input): Emeklilik5510Resu
       statAge = baseAge;
       preEytAge = baseAge;
     } else {
-      if (status === 's4c' && isOld5434Participant) {
-        const baseAge = inp.gender === 'female' ? 58 : 60;
-        reqPrem = 9000;
-        statAge = baseAge;
-        preEytAge = baseAge;
-      } else {
-        reqPrem = status === 's4a' ? 7200 : 9000;
-        const stepAge = age5510M28StepTs(inp.gender, fulfillDate);
-        statAge = stepAge;
-        preEytAge = stepAge;
-      }
+      // 5510 Gecici m.7: 30.04.2008 sonrasi ilk tescillerde (5434 dahil) m.28/2
+      reqPrem = status === 's4a' ? 7200 : 9000;
+      const stepAge = age5510M28StepTs(inp.gender, fulfillDate);
+      statAge = stepAge;
+      preEytAge = stepAge;
     }
   } else {
     // partialAge
     if (cohort === 'pre1999Sep8') {
       if (status === 's4a') {
-        if (is506Gecici81ATs(inp.gender, effStart)) {
+        if (is506Gecici81ATs(inp.gender, periodStart)) {
           const preservedAge = inp.gender === 'female' ? 50 : 55;
           reqPrem = 3600;
           reqYears = 15;
@@ -3004,22 +3296,21 @@ export function computeEmeklilik5510(inp: Emeklilik5510Input): Emeklilik5510Resu
         preEytAge = 61;
       }
     } else {
-      if (status === 's4c' && isOld5434Participant) {
-        reqPrem = 5400;
-        statAge = 61;
-        preEytAge = 61;
-      } else {
-        reqPrem = status === 's4a' ? partial4aPremium5510Gecici6Ts(effStart.year) : 5400;
-        const rAge = Math.min(65, age5510M28StepTs(inp.gender, fulfillDate) + 3);
-        statAge = rAge;
-        preEytAge = rAge;
-      }
+      // 5510 Gecici m.7: 30.04.2008 sonrasi ilk tescillerde (5434 dahil) m.28/3
+      reqPrem = status === 's4a' ? partial4aPremium5510Gecici6Ts(effStart.year) : 5400;
+      const rAge = Math.min(65, age5510M28StepTs(inp.gender, fulfillDate) + 3);
+      statAge = rAge;
+      preEytAge = rAge;
     }
   }
 
   const fulfillContradiction =
     effTotalDays >= reqPrem && dateLtSimple(claimDate, fulfillDate);
-  const finalOutcome: EmeklilikOutcomeKind = fulfillContradiction ? 'contradictoryFulfillment' : outcomeBase;
+  const finalOutcome: EmeklilikOutcomeKind = fulfillContradiction
+    ? 'contradictoryFulfillment'
+    : missingLast7Years
+      ? 'needsLast7YearsData'
+      : outcomeBase;
 
   const earliestAgeDate =
     statAge === null ? null : subSgkYmdSimple(addYearsClampedSimple(birth, statAge), careBonus);
@@ -3054,6 +3345,30 @@ export function computeEmeklilik5510(inp: Emeklilik5510Input): Emeklilik5510Resu
     eligibleNow: finalOutcome === 'computed' && premOk && periodOk && ageOk,
     earliestAgeDateIso: earliestAgeDate ? toIsoDate(earliestAgeDate) : null,
     earliestPeriodDateIso: earliestPeriodDate ? toIsoDate(earliestPeriodDate) : null,
+    emancipationExceptionReadingApplied:
+      emancipatedMinorStart &&
+      firstEntryStatus !== 's4a' &&
+      dateLtSimple(effStart, addYearsClampedSimple(birth, 18)),
+    eytBoundaryDayFlag: dateKeySimple(claimDate) === dateKeySimple(dateEytEff),
+    partialAgeAlternativeReadingYears:
+      path === 'partialAge' && cohort === 'post2008May1' && inp.fullDaysFulfillmentDateIso
+        ? ((alt) => (alt === statAge ? null : alt))(
+            Math.min(65, age5510M28StepTs(inp.gender, parseCivilIsoDate(inp.fullDaysFulfillmentDateIso)) + 3),
+          )
+        : null,
+    gecici4StatusReadingFlag:
+      (path === 'disability50to59' || path === 'disability40to49') &&
+      isOld5434Participant &&
+      lastStatus === 's4c' &&
+      status !== 's4c',
+    fullAgeLastRowReadingFlag:
+      path === 'full' &&
+      cohort === 'pre1999Sep8' &&
+      status === 's4b' &&
+      statAge !== null &&
+      serviceDaysAt2002Ref !== null &&
+      serviceDaysAt2002Ref !== undefined &&
+      (inp.gender === 'female' ? 7200 - serviceDaysAt2002Ref > 17 * 360 : 9000 - serviceDaysAt2002Ref > 22 * 360),
   };
 }
 
@@ -3085,6 +3400,8 @@ export interface ParentRoot4721 {
   activeSiblingCount?: number;
   allSiblingsRenounced?: boolean;
   contractPreservesDescendants?: boolean;
+  // Kollardan kacinda yerini yegenler aliyor (5650 oncesi 1/8 yalniz bizzat sag kardesin).
+  siblingBranchesThroughNephews?: number;
 }
 
 export interface GrandparentRoot4721 {
@@ -3111,7 +3428,8 @@ export type SuccessionOutcomeKind4721 =
   | 'spouseOnly'
   | 'spouseTakesAllM613'
   | 'insolvencyLiquidationM612'
-  | 'stateM501';
+  | 'stateM501'
+  | 'deathDateNotCovered';
 
 export interface SuccessionSharesResult4721 {
   outcomeKind: SuccessionOutcomeKind4721;
@@ -3136,11 +3454,15 @@ export interface SuccessionSharesResult4721 {
 
 export type DispositionKind4721 = 'willPrivate' | 'giftPrivate' | 'willPublic' | 'giftPublic';
 
+// m.561: lehine kazandirma yapilan yasal mirasci; `child:i` firstZumre listesindeki sira.
+export type HeirRef4721 = 'spouse' | 'mother' | 'father' | `child:${number}`;
+
 export interface DispositionItem4721 {
   id: number;
   kind: DispositionKind4721;
   amount: number | bigint | string;
   dateKey: number;
+  beneficiary?: HeirRef4721 | null;
 }
 
 export interface AbatementEntry4721 {
@@ -3161,6 +3483,8 @@ export interface AbatementEntry4721 {
 
 export interface TenkisInput4721 {
   tree: SuccessionTreeInput4721;
+  // Olum tarihi (YYYY-MM-DD); 4722 m.17. Eksik veya 2002 oncesiyse hesap yapilmaz.
+  deathDateIso: string;
   grossAssets: number | bigint | string;
   debtsAndExpenses: number | bigint | string;
   dispositions: DispositionItem4721[];
@@ -3201,6 +3525,11 @@ export interface TenkisResult4721 {
   abatedFromPublicGifts: number;
   abatedFromPublicGiftsBig: bigint;
   entries: AbatementEntry4721[];
+  abatablePrivateWillsBig: bigint;
+  // Borc aktifi asarsa diger okuma (net tereke once 0, bagislar sonra); farkli degilse null.
+  calculationBaseIfNetFlooredFirstBig: bigint | null;
+  tenkisApplicable: boolean;
+  timeLimitNote: string;
 }
 
 function gcd4721(a: number, b: number): number {
@@ -3465,6 +3794,7 @@ interface BigDispositionItem {
   kind: DispositionKind4721;
   amountBig: bigint;
   dateKey: number;
+  beneficiary?: HeirRef4721 | null;
 }
 
 function abateGroupProportionalBigTs(
@@ -3593,8 +3923,96 @@ function mergeWillEntriesBigTs(
   return out;
 }
 
+function tmk506VersionAtDeathIso4721(iso: string | undefined): 'preLaw5650' | 'postLaw5650' | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? '');
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (y < 1900 || y > 2200 || mo < 1 || mo > 12 || d < 1 || d > daysInMonth(y, mo)) return null;
+  const key = y * 10000 + mo * 100 + d;
+  if (key < 20020101) return null;
+  return key < 20070510 ? 'preLaw5650' : 'postLaw5650';
+}
+
+function directSiblingPortion4721(p: ParentRoot4721, sideLegal: Frac): Frac {
+  const n = p.activeSiblingCount ?? 0;
+  if (p.status === 'alive' || n === 0) return { num: 0, den: 1 };
+  return fracMul(sideLegal, { num: n - Math.min(n, p.siblingBranchesThroughNephews ?? 0), den: n });
+}
+
+// Mulga m.506/3 (5650 oncesi): sag kardesin yasal payinin 1/8'i saklidir.
+function computeSuccessionTreeAt4721(
+  version: 'preLaw5650' | 'postLaw5650',
+  tree: SuccessionTreeInput4721,
+): SuccessionSharesResult4721 {
+  const s = computeSuccessionTree4721(tree);
+  if (version === 'postLaw5650' || s.outcomeKind !== 'normalSecondZumre') return s;
+  const eighth: Frac = { num: 1, den: 8 };
+  const mAdd = fracMul(directSiblingPortion4721(tree.secondMother, s.secondMotherLegal), eighth);
+  const fAdd = fracMul(directSiblingPortion4721(tree.secondFather, s.secondFatherLegal), eighth);
+  const totR = fracAdd(s.totalReserved, fracAdd(mAdd, fAdd));
+  return {
+    ...s,
+    secondMotherReserved: fracAdd(s.secondMotherReserved, mAdd),
+    secondFatherReserved: fracAdd(s.secondFatherReserved, fAdd),
+    totalReserved: totR,
+    disposablePortion: fracSub({ num: 1, den: 1 }, totR),
+  };
+}
+
+function notCoveredShares4721(): SuccessionSharesResult4721 {
+  const Z: Frac = { num: 0, den: 1 };
+  return {
+    outcomeKind: 'deathDateNotCovered',
+    spouseLegal: Z, spouseReserved: Z, firstZumreTotalLegal: Z, firstZumreTotalRes: Z,
+    activeChildBranches: 0, secondMotherLegal: Z, secondMotherReserved: Z,
+    secondFatherLegal: Z, secondFatherReserved: Z, thirdTotalLegal: Z, thirdMatGmLegal: Z,
+    thirdMatGfLegal: Z, thirdPatGmLegal: Z, thirdPatGfLegal: Z, stateLegal: Z,
+    totalReserved: Z, disposablePortion: Z,
+  };
+}
+
+interface ReservedUnit4721 {
+  ref: HeirRef4721 | null;
+  reserved: Frac;
+  legal: Frac;
+}
+
+function reservedUnits4721(tree: SuccessionTreeInput4721, s: SuccessionSharesResult4721): ReservedUnit4721[] {
+  const per: Frac = { num: 1, den: s.activeChildBranches === 0 ? 1 : s.activeChildBranches };
+  const parent = (p: ParentRoot4721, h: HeirRef4721, reserved: Frac, legal: Frac): ReservedUnit4721 =>
+    p.status === 'alive'
+      ? { ref: h, reserved, legal }
+      : { ref: null, reserved, legal: directSiblingPortion4721(p, legal) };
+  const units: ReservedUnit4721[] = [
+    { ref: 'spouse', reserved: s.spouseReserved, legal: s.spouseLegal },
+    parent(tree.secondMother, 'mother', s.secondMotherReserved, s.secondMotherLegal),
+    parent(tree.secondFather, 'father', s.secondFatherReserved, s.secondFatherLegal),
+  ];
+  tree.firstZumre.forEach((c, i) => {
+    if (!childIsActive4721(c)) return;
+    units.push({
+      ref: c.status === 'alive' ? `child:${i}` : null,
+      reserved: fracMul(s.firstZumreTotalRes, per),
+      legal: fracMul(s.firstZumreTotalLegal, per),
+    });
+  });
+  return units;
+}
+
+function reservedCeil4721(baseBig: bigint, f: Frac): bigint {
+  const n = fracNorm(f);
+  return n.den === 0 || n.num === 0 ? 0n : (baseBig * BigInt(n.num) + BigInt(n.den - 1)) / BigInt(n.den);
+}
+
 export function computeMirasTenkis4721(inp: TenkisInput4721): TenkisResult4721 {
-  const shares = computeSuccessionTree4721(inp.tree);
+  const version = tmk506VersionAtDeathIso4721(inp.deathDateIso);
+  if (version === null) {
+    return computeTenkisWith4721(notCoveredShares4721(), { ...inp, dispositions: [] });
+  }
+  return computeTenkisWith4721(computeSuccessionTreeAt4721(version, inp.tree), inp);
+}
+
+function computeTenkisWith4721(shares: SuccessionSharesResult4721, inp: TenkisInput4721): TenkisResult4721 {
   const grossBig = toNatBigInt(inp.grossAssets);
   const debtsBig = toNatBigInt(inp.debtsAndExpenses);
   const netEstateBig = grossBig > debtsBig ? grossBig - debtsBig : 0n;
@@ -3604,6 +4022,7 @@ export function computeMirasTenkis4721(inp: TenkisInput4721): TenkisResult4721 {
     kind: d.kind,
     amountBig: toNatBigInt(d.amount),
     dateKey: d.dateKey,
+    beneficiary: d.beneficiary ?? null,
   });
 
   const privWills = inp.dispositions.filter((d) => d.kind === 'willPrivate').map(toBigItem);
@@ -3616,11 +4035,7 @@ export function computeMirasTenkis4721(inp: TenkisInput4721): TenkisResult4721 {
   const willsBig = sumBig(privWills) + sumBig(pubWills);
   const grossPlusGifts = grossBig + interVivosBig;
   const baseEstateBig = grossPlusGifts > debtsBig ? grossPlusGifts - debtsBig : 0n;
-  const resFrac = fracNorm(shares.totalReserved);
-  const totalReservedBig =
-    resFrac.den === 0 || resFrac.num === 0
-      ? 0n
-      : (baseEstateBig * BigInt(resFrac.num) + BigInt(resFrac.den - 1)) / BigInt(resFrac.den);
+  const totalReservedBig = reservedCeil4721(baseEstateBig, shares.totalReserved);
   const disposableBig = baseEstateBig > totalReservedBig ? baseEstateBig - totalReservedBig : 0n;
   const totalDispBig = willsBig + interVivosBig;
 
@@ -3630,11 +4045,12 @@ export function computeMirasTenkis4721(inp: TenkisInput4721): TenkisResult4721 {
   const m519Res = abateGroupProportionalBigTs(allWills, unfundedWillBig);
   const m519PrivEntries = m519Res.entries.slice(0, privWills.length);
   const m519PubEntries = m519Res.entries.slice(privWills.length);
-  const remPrivWills: BigDispositionItem[] = m519PrivEntries.map((e) => ({
+  const fundedPrivWills: BigDispositionItem[] = m519PrivEntries.map((e, idx) => ({
     id: e.id,
     kind: e.kind,
     amountBig: e.remainingBig,
     dateKey: e.dateKey,
+    beneficiary: privWills[idx].beneficiary,
   }));
   const remPubWills: BigDispositionItem[] = m519PubEntries.map((e) => ({
     id: e.id,
@@ -3645,8 +4061,47 @@ export function computeMirasTenkis4721(inp: TenkisInput4721): TenkisResult4721 {
 
   // 2. Aşama (TMK m. 560 & m. 570): Saf saklı pay açığı (<= totalReservedBig; borç açığı ve m. 519 hariç)
   const netEstateForHeirsBig = netEstateBig > willsBig ? netEstateBig - willsBig : 0n;
-  const pureReservedDeficitBig =
+  const aggregateDeficitBig =
     totalReservedBig > netEstateForHeirsBig ? totalReservedBig - netEstateForHeirsBig : 0n;
+  const units = reservedUnits4721(inp.tree, shares);
+  const reservedOf = (h: HeirRef4721): bigint => {
+    const u = units.find((x) => x.ref === h);
+    return u ? reservedCeil4721(baseEstateBig, u.reserved) : 0n;
+  };
+  let pureReservedDeficitBig = aggregateDeficitBig;
+  if (privWills.some((d) => d.beneficiary && reservedOf(d.beneficiary) > 0n)) {
+    // m.560: her mirascinin alamadigi sakli payin toplami, nisap asimiyla sinirli.
+    const shortfall = units.reduce((acc, u) => {
+      const fromResidue =
+        u.legal.den === 0 ? 0n : (netEstateForHeirsBig * BigInt(u.legal.num)) / BigInt(u.legal.den);
+      const fromWills = u.ref
+        ? fundedPrivWills.reduce((a, x) => a + (x.beneficiary === u.ref ? x.amountBig : 0n), 0n)
+        : 0n;
+      const need = reservedCeil4721(baseEstateBig, u.reserved);
+      const got = fromResidue + fromWills;
+      return acc + (need > got ? need - got : 0n);
+    }, 0n);
+    if (shortfall < pureReservedDeficitBig) pureReservedDeficitBig = shortfall;
+  }
+  // m.561: sakli pay sahibi lehine vasiyetin sakli payi kadari korunur, yalniz asan kisim tenkise aciktir.
+  // Koruma ayni kisiye yapilan vasiyetlere tutarlariyla orantili dagitilir (m.561, m.563).
+  const legacyTotals = new Map<HeirRef4721, bigint>();
+  for (const x of fundedPrivWills) {
+    if (x.beneficiary) legacyTotals.set(x.beneficiary, (legacyTotals.get(x.beneficiary) ?? 0n) + x.amountBig);
+  }
+  const seen = new Map<HeirRef4721, bigint>();
+  const remPrivWills: BigDispositionItem[] = fundedPrivWills.map((x) => {
+    if (!x.beneficiary) return x;
+    const total = legacyTotals.get(x.beneficiary) ?? 0n;
+    if (total === 0n) return x;
+    const reserved = reservedOf(x.beneficiary);
+    const prot = reserved < total ? reserved : total;
+    const before = seen.get(x.beneficiary) ?? 0n;
+    const after = before + x.amountBig;
+    seen.set(x.beneficiary, after);
+    const share = (prot * after) / total - (prot * before) / total;
+    return { ...x, amountBig: x.amountBig - share };
+  });
 
   const t1 = abateGroupProportionalBigTs(remPrivWills, pureReservedDeficitBig);
   const t2 = abateGiftsNewestFirstBigTs(privGifts, t1.remBig);
@@ -3693,6 +4148,13 @@ export function computeMirasTenkis4721(inp: TenkisInput4721): TenkisResult4721 {
     abatedFromPublicGifts: Number(t4.cutBig),
     abatedFromPublicGiftsBig: t4.cutBig,
     entries: [...e1, ...t2.entries, ...e3, ...t4.entries],
+    abatablePrivateWillsBig: sumBig(remPrivWills),
+    calculationBaseIfNetFlooredFirstBig:
+      netEstateBig + interVivosBig === baseEstateBig ? null : netEstateBig + interVivosBig,
+    tenkisApplicable:
+      shares.outcomeKind !== 'insolvencyLiquidationM612' && shares.outcomeKind !== 'deathDateNotCovered',
+    timeLimitNote:
+      "TMK m. 571: tenkis davası, saklı payın zedelendiğinin öğrenilmesinden itibaren bir yıl ve her halde on yılda düşer; tenkis def'i her zaman ileri sürülebilir.",
   };
 }
 
@@ -4612,7 +5074,12 @@ export function evaluateCaseApplicationTs(
     if (!m) return 'invalidInput';
     if (m.priorRejectionWithinTenYrs) return 'barredByTenYearRuleM152_4';
     if (m.aymDecisionArrived && !m.mainJudgmentFinalized) return 'mustApplyAymDecisionM152_3';
-    if (!m.mainJudgmentFinalized) return 'pendingUnderExistingLawAwaitingAym';
+    if (!m.mainJudgmentFinalized) {
+      // AY m. 152/3: bes ay icinde karar gelmezse dava yururlukteki kanuna gore sonuclandirilir.
+      return m.fiveMonthsElapsed
+        ? 'decideUnderExistingLawFiveMonthsElapsedM152_3'
+        : 'pendingUnderExistingLawAwaitingAym';
+    }
     return 'finalizedUnderExistingLaw';
   }
   if (posture.stage === 'finalizedPreEffective' && posture.branch === 'civilOrAdmin') {

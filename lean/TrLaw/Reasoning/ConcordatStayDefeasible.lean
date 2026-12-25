@@ -197,6 +197,8 @@ def evalM288DeadlineBound (announcementDate filingDate : SimpleDate) : Verdict :
     let rawDl := m288RawDeadline announcementDate
     if simpleDateLe filingDate (nextBusinessDay rawDl) then
       Verdict.mkSat
+    else if simpleDateLe filingDate (latestReadingBusinessDay rawDl) then
+      Verdict.mkHalfDayEveUndet
     else if nextBusinessDayCalendarStatus rawDl == .verified2020_2035 then
       Verdict.mkViol "iik2004_m288_2_seven_day_peremptory_deadline_expired"
     else
@@ -1507,12 +1509,13 @@ theorem m288_2_late_objection_verified_calendar_viol (inp : CreditorObjectionInp
     (hValF : isValidSimpleDate filD = true)
     (hOrd : simpleDateLe annD filD = true)
     (hLate : simpleDateLe filD (m288EffectiveDeadline annD) = false)
+    (hEve : simpleDateLe filD (latestReadingBusinessDay (m288RawDeadline annD)) = false)
     (hCov : nextBusinessDayCalendarStatus (m288RawDeadline annD) = .verified2020_2035) :
     (evalCreditorObjectionM288 inp).verdict.status = .viol ∧
     (evalCreditorObjectionM288 inp).disposition = .rejectedTimeBarredOrDefective := by
   simp only [evalCreditorObjectionM288, evalM288DeadlineBound, m288EffectiveDeadline,
     isValidOptionalSimpleDate] at *
-  simp only [hKind, hStage, hAnn, hFil, hValA, hValF, hOrd, hLate, hCov, Bool.not_true,
+  simp only [hKind, hStage, hAnn, hFil, hValA, hValF, hOrd, hLate, hEve, hCov, Bool.not_true,
     Bool.and_self, Bool.false_eq_true, ↓reduceIte, beq_self_eq_true, Verdict.andAll, List.foldl]
   cases inp.isCreditor <;> cases inp.filedByPetitionWithEvidence <;>
     cases inp.allegesNoGroundForMoratorium <;>
@@ -1535,7 +1538,8 @@ theorem m288_2_late_objection_outside_2020_2035_never_viol (inp : CreditorObject
   unfold m288EffectiveDeadline at hLate
   have hBeq : (nextBusinessDayCalendarStatus (m288RawDeadline annD) == .verified2020_2035) = false :=
     beq_false_of_ne hOut
-  simp [evalCreditorObjectionM288, evalM288DeadlineBound, isValidOptionalSimpleDate,
+  cases hEve : simpleDateLe filD (latestReadingBusinessDay (m288RawDeadline annD)) <;>
+    simp [hEve, Verdict.mkHalfDayEveUndet, evalCreditorObjectionM288, evalM288DeadlineBound, isValidOptionalSimpleDate,
     hKind, hStage, hAnn, hFil, hValA, hValF, hOrd, hLate, hBeq, hCred, hEvid, hGrnd,
     triToGroundVerdict, Verdict.andAll, Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
 
@@ -1560,7 +1564,9 @@ theorem m288_2_missing_evidence_viol (inp : CreditorObjectionInputM288)
       · simp [Verdict.mkUndet]
       · split
         · simp [Verdict.mkSat]
-        · split <;> simp [Verdict.mkViol, Verdict.mkUndet]
+        · split
+          · simp [Verdict.mkHalfDayEveUndet, Verdict.mkUndet]
+          · split <;> simp [Verdict.mkViol, Verdict.mkUndet]
   cases hd : (evalM288DeadlineBound annD filD).status
   · cases inp.isCreditor <;> cases inp.allegesNoGroundForMoratorium <;>
       simp [Verdict.and, triToGroundVerdict, Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet, statusAnd, hd]
@@ -3041,6 +3047,15 @@ example :
       courtPermissionGranted := .yes,
       creditorsBoardConsentObtained := .no
     }).verdict.status = .sat := by
+  decide
+
+/-! ### Yarim gun arefe penceresi: erken son gunden sonra, arefeyi tatil sayan son gune
+    kadar yapilan islem `.viol` degil `.undet` doner (28 Ekim 2026; 19 Mart 2026). -/
+
+example :
+    (evalM288DeadlineBound ⟨2026, 3, 12⟩ ⟨2026, 3, 19⟩).status = .sat ∧
+    (evalM288DeadlineBound ⟨2026, 3, 12⟩ ⟨2026, 3, 23⟩).status = .undet ∧
+    (evalM288DeadlineBound ⟨2026, 3, 12⟩ ⟨2026, 3, 24⟩).status = .viol := by
   decide
 
 end TrLaw.Reasoning.ConcordatStayDefeasible

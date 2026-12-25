@@ -210,10 +210,10 @@ def noticeWeeksRuleGroup : RuleGroup Nat Nat :=
     rules := [
       { id := "4857_m17_2_a", citation := "4857 s.K. m. 17/2-a (<6 ay)",
         applies := fun m => decide (m < 6), outcome := fun _ => 2 },
-      { id := "4857_m17_2_b", citation := "4857 s.K. m. 17/2-b (6-17 ay)",
-        applies := fun m => decide (6 ≤ m && m < 18), outcome := fun _ => 4 },
-      { id := "4857_m17_2_c", citation := "4857 s.K. m. 17/2-c (18-36 ay)",
-        applies := fun m => decide (18 ≤ m && m ≤ 36), outcome := fun _ => 6 },
+      { id := "4857_m17_2_b", citation := "4857 s.K. m. 17/2-b (6-18 ay; tam 18 ay varsayilan okuma)",
+        applies := fun m => decide (6 ≤ m && m ≤ 18), outcome := fun _ => 4 },
+      { id := "4857_m17_2_c", citation := "4857 s.K. m. 17/2-c (19-36 ay)",
+        applies := fun m => decide (18 < m && m ≤ 36), outcome := fun _ => 6 },
       { id := "4857_m17_2_d", citation := "4857 s.K. m. 17/2-d (>36 ay)",
         applies := fun m => decide (36 < m), outcome := fun _ => 8 }
     ]
@@ -225,27 +225,47 @@ theorem noticeWeeksRuleGroup_exact_eq (m : Nat) :
     ∃ wid, evalRuleGroup noticeWeeksRuleGroup m = .resolved wid (noticeWeeks m) := by
   by_cases h1 : m < 6
   · refine ⟨"4857_m17_2_a", ?_⟩
-    have h2 : ¬(6 ≤ m ∧ m < 18) := by omega
-    have h3 : ¬(18 ≤ m ∧ m ≤ 36) := by omega
+    have hW : noticeWeeks m = 2 := by
+      unfold noticeWeeks noticeWeeksWith; simp [h1]
+    have h2 : ¬(6 ≤ m ∧ m ≤ 18) := by omega
+    have h3 : ¬(18 < m ∧ m ≤ 36) := by omega
     have h4 : ¬(36 < m) := by omega
-    unfold evalRuleGroup winningRules applicableRules beatsRel noticeWeeksRuleGroup noticeWeeks
+    rw [hW]
+    unfold evalRuleGroup winningRules applicableRules beatsRel noticeWeeksRuleGroup
     simp [h1, h2, h3, h4]
-  · by_cases h2 : m < 18
+  · by_cases h2 : m ≤ 18
     · refine ⟨"4857_m17_2_b", ?_⟩
+      have hW : noticeWeeks m = 4 := by
+        unfold noticeWeeks noticeWeeksWith
+        by_cases hlt : m < 18
+        · simp [h1, hlt]
+        · have he : m = 18 := by omega
+          subst he; decide
       have h2a : 6 ≤ m := by omega
-      have h3 : ¬(18 ≤ m ∧ m ≤ 36) := by omega
+      have h3 : ¬(18 < m ∧ m ≤ 36) := by omega
       have h4 : ¬(36 < m) := by omega
-      unfold evalRuleGroup winningRules applicableRules beatsRel noticeWeeksRuleGroup noticeWeeks
+      rw [hW]
+      unfold evalRuleGroup winningRules applicableRules beatsRel noticeWeeksRuleGroup
       simp [h1, h2, h2a, h3, h4]
     · by_cases h3 : m ≤ 36
       · refine ⟨"4857_m17_2_c", ?_⟩
-        have h3a : 18 ≤ m := by omega
+        have hlt : ¬(m < 18) := by omega
+        have hne : m ≠ 18 := by omega
+        have hW : noticeWeeks m = 6 := by
+          unfold noticeWeeks noticeWeeksWith; simp [h1, hlt, hne, h3]
+        have h3a : 18 < m := by omega
         have h4 : ¬(36 < m) := by omega
-        unfold evalRuleGroup winningRules applicableRules beatsRel noticeWeeksRuleGroup noticeWeeks
+        rw [hW]
+        unfold evalRuleGroup winningRules applicableRules beatsRel noticeWeeksRuleGroup
         simp [h1, h2, h3, h3a, h4]
       · refine ⟨"4857_m17_2_d", ?_⟩
+        have hlt : ¬(m < 18) := by omega
+        have hne : m ≠ 18 := by omega
+        have hW : noticeWeeks m = 8 := by
+          unfold noticeWeeks noticeWeeksWith; simp [h1, hlt, hne, h3]
         have h4 : 36 < m := by omega
-        unfold evalRuleGroup winningRules applicableRules beatsRel noticeWeeksRuleGroup noticeWeeks
+        rw [hW]
+        unfold evalRuleGroup winningRules applicableRules beatsRel noticeWeeksRuleGroup
         simp [h1, h2, h3, h4]
 
 /-- 4857 m. 17/2 kural grubundaki dort kuralin tamami canlidir (0 olu kural). -/
@@ -254,7 +274,7 @@ theorem noticeWeeksRuleGroup_all_live :
     IsLiveRule noticeWeeksRuleGroup "4857_m17_2_b" ∧
     IsLiveRule noticeWeeksRuleGroup "4857_m17_2_c" ∧
     IsLiveRule noticeWeeksRuleGroup "4857_m17_2_d" := by
-  exact ⟨⟨0, by decide⟩, ⟨6, by decide⟩, ⟨18, by decide⟩, ⟨37, by decide⟩⟩
+  exact ⟨⟨0, by decide⟩, ⟨6, by decide⟩, ⟨19, by decide⟩, ⟨37, by decide⟩⟩
 
 /-- 4857 sayili Is Kanunu m. 53 yillik izin kurallari (acik `beats` oncelikleriyle):
     - `m53_5_age_floor_surface` (<=18 veya >=50 yas, 1-5 yil, yerustu -> 20 gun) `beats` `m53_4_a_surface` (14 gun).
@@ -314,7 +334,7 @@ theorem annualLeaveRuleGroup_exact_eq (q : AnnualLeaveQuery) :
   · refine ⟨"4857_m53_1_under_1y", ?_⟩
     have hyEq0 : y = 0 := by omega
     subst hyEq0
-    unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays
+    unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays annualLeaveDaysWith
     cases ug <;> simp
   · have hy1 : 1 ≤ y := by omega
     have hyNe0 : y ≠ 0 := by omega
@@ -327,21 +347,21 @@ theorem annualLeaveRuleGroup_exact_eq (q : AnnualLeaveQuery) :
         by_cases ha : a ≤ 18 ∨ a ≥ 50
         · have haB : (decide (a ≤ 18) || decide (50 ≤ a)) = true := by
             simp only [Bool.or_eq_true, decide_eq_true_eq]; exact ha
-          unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays
+          unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays annualLeaveDaysWith
           simp [hy0, hy1, hyNe0, hy5, hgt5, h15, haB]
           omega
         · have ha1 : ¬(a ≤ 18) := fun h => ha (Or.inl h)
           have ha2 : ¬(50 ≤ a) := fun h => ha (Or.inr h)
-          unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays
+          unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays annualLeaveDaysWith
           simp [hy0, hy1, hyNe0, hy5, hgt5, h15, ha1, ha2]
       · by_cases hy15 : y < 15
         · have hgt5 : 5 < y := by omega
           have hge15 : ¬(15 ≤ y) := by omega
-          unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays
+          unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays annualLeaveDaysWith
           simp [hy0, hy1, hyNe0, hy5, hgt5, hy15, hge15]
         · have hgt5 : 5 < y := by omega
           have hge15 : 15 ≤ y := by omega
-          unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays
+          unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays annualLeaveDaysWith
           simp [hy0, hy1, hyNe0, hy5, hgt5, hy15, hge15]
     | false =>
       by_cases hy5 : y ≤ 5
@@ -351,23 +371,23 @@ theorem annualLeaveRuleGroup_exact_eq (q : AnnualLeaveQuery) :
         · refine ⟨"4857_m53_5_age_floor", ?_⟩
           have haB : (decide (a ≤ 18) || decide (50 ≤ a)) = true := by
             simp only [Bool.or_eq_true, decide_eq_true_eq]; exact ha
-          unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays
+          unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays annualLeaveDaysWith
           simp [hy0, hy1, hyNe0, hy5, hgt5, h15, haB]
         · refine ⟨"4857_m53_4_a_base", ?_⟩
           have ha1 : ¬(a ≤ 18) := fun h => ha (Or.inl h)
           have ha2 : ¬(50 ≤ a) := fun h => ha (Or.inr h)
-          unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays
+          unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays annualLeaveDaysWith
           simp [hy0, hy1, hyNe0, hy5, hgt5, h15, ha1, ha2]
       · by_cases hy15 : y < 15
         · refine ⟨"4857_m53_4_b_mid", ?_⟩
           have hgt5 : 5 < y := by omega
           have hge15 : ¬(15 ≤ y) := by omega
-          unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays
+          unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays annualLeaveDaysWith
           simp [hy0, hy1, hyNe0, hy5, hgt5, hy15, hge15]
         · refine ⟨"4857_m53_4_c_senior", ?_⟩
           have hgt5 : 5 < y := by omega
           have hge15 : 15 ≤ y := by omega
-          unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays
+          unfold evalRuleGroup winningRules applicableRules beatsRel annualLeaveRuleGroup annualLeaveDays annualLeaveDaysWith
           simp [hy0, hy1, hyNe0, hy5, hgt5, hy15, hge15]
 
 /-- 4857 m. 53 kural grubundaki 6 kuralin tamami canlidir (0 olu kural). -/
@@ -411,12 +431,17 @@ def tbkGecici2End   : SimpleDate := ⟨2024, 7, 1⟩  -- 1/7/2024 dahil
 def inDateWindow (d startD endD : SimpleDate) : Bool :=
   diffDateLe startD d && diffDateLe d endD
 
+/-- TBK m. 344/1'de TUFE 12 aylik ortalama tavani 7161 sayili Kanunla 01.01.2019'da
+    yururluge girdi; daha onceki yenilemelerde metin uretici fiyat endeksindeki artisi
+    esas aliyordu. Bu kural grubu yalnizca 01.01.2019 ve sonrasini kapsar. -/
+def lease344CpiStart : SimpleDate := ⟨2019, 1, 1⟩
+
 def tbk344RentCapRuleGroup : RuleGroup RentCapQuery Nat :=
   { groupId := "6098_tbk_m344_rent_cap"
     rules := [
       { id := "tbk_6098_m344_1_tufe",
-        citation := "6098 TBK m. 344/1 (TUFE 12 aylik ortalama tavan)",
-        applies := fun _ => true,
+        citation := "6098 TBK m. 344/1 (TUFE 12 aylik ortalama tavan, 01.01.2019 sonrasi)",
+        applies := fun q => diffDateLe lease344CpiStart q.renewalDate,
         outcome := fun q => q.tufe12mAvgBps },
       { id := "tbk_6098_gecici1_7409_cap25",
         citation := "6098 TBK Gecici m. 1 (7409/4: 11.06.2022-01.07.2023 konut %25 tavan)",
@@ -445,7 +470,8 @@ def hasUniqueRuleIds {α β : Type} (g : RuleGroup α β) : Bool :=
   let ids := g.rules.map (·.id)
   ids.eraseDups.length == ids.length
 
-/-- 6098 TBK m. 344/1 + Gecici m. 1-2 kira artis tavani kapali formulu (bps). -/
+/-- 6098 TBK m. 344/1 + Gecici m. 1-2 kira artis tavani kapali formulu (bps).
+    Yalniz `lease344CpiStart` (01.01.2019) ve sonrasi yenilemeler icin anlamlidir. -/
 def tbk344StatutoryCapBps (q : RentCapQuery) : Nat :=
   if q.isResidential &&
      (inDateWindow q.renewalDate tbkGecici1Start tbkGecici1End ||
@@ -454,16 +480,17 @@ def tbk344StatutoryCapBps (q : RentCapQuery) : Nat :=
   else
     q.tufe12mAvgBps
 
-/-- 6098 TBK m. 344 + Gecici m. 1-2 kural grubu her olguda bosluksuz, catismasizdir ve
-    `tbk344StatutoryCapBps q` ile birebir esittir. -/
-theorem tbk344RentCapRuleGroup_exact_eq (q : RentCapQuery) :
+/-- 6098 TBK m. 344 + Gecici m. 1-2 kural grubu 01.01.2019 ve sonrasindaki her olguda
+    bosluksuz, catismasizdir ve `tbk344StatutoryCapBps q` ile birebir esittir. -/
+theorem tbk344RentCapRuleGroup_exact_eq (q : RentCapQuery)
+    (hCpi : diffDateLe lease344CpiStart q.renewalDate = true) :
     ∃ wid, evalRuleGroup tbk344RentCapRuleGroup q = .resolved wid (tbk344StatutoryCapBps q) := by
   have hDisj := tbk344_gecici_windows_disjoint q.renewalDate
   cases hRes : q.isResidential with
   | false =>
     refine ⟨"tbk_6098_m344_1_tufe", ?_⟩
     unfold evalRuleGroup winningRules applicableRules beatsRel tbk344RentCapRuleGroup tbk344StatutoryCapBps
-    simp [hRes]
+    simp [hRes, hCpi]
   | true =>
     cases hW1 : inDateWindow q.renewalDate tbkGecici1Start tbkGecici1End with
     | true =>
@@ -473,22 +500,24 @@ theorem tbk344RentCapRuleGroup_exact_eq (q : RentCapQuery) :
         · exact absurd ⟨hW1, h⟩ hDisj
       refine ⟨"tbk_6098_gecici1_7409_cap25", ?_⟩
       unfold evalRuleGroup winningRules applicableRules beatsRel tbk344RentCapRuleGroup tbk344StatutoryCapBps
-      simp [hRes, hW1, hW2]
+      simp [hRes, hW1, hW2, hCpi]
     | false =>
       cases hW2 : inDateWindow q.renewalDate tbkGecici2Start tbkGecici2End with
       | true =>
         refine ⟨"tbk_6098_gecici2_7456_cap25", ?_⟩
         unfold evalRuleGroup winningRules applicableRules beatsRel tbk344RentCapRuleGroup tbk344StatutoryCapBps
-        simp [hRes, hW1, hW2]
+        simp [hRes, hW1, hW2, hCpi]
       | false =>
         refine ⟨"tbk_6098_m344_1_tufe", ?_⟩
         unfold evalRuleGroup winningRules applicableRules beatsRel tbk344RentCapRuleGroup tbk344StatutoryCapBps
-        simp [hRes, hW1, hW2]
+        simp [hRes, hW1, hW2, hCpi]
 
-/-- 6098 TBK m. 344 + Gecici m. 1-2 kural grubu her olguda bosluksuz ve catismasiz tek bir tavan uretir. -/
-theorem tbk344RentCapRuleGroup_complete_and_conflictFree (q : RentCapQuery) :
+/-- 6098 TBK m. 344 + Gecici m. 1-2 kural grubu 01.01.2019 ve sonrasindaki her olguda
+    bosluksuz ve catismasiz tek bir tavan uretir. -/
+theorem tbk344RentCapRuleGroup_complete_and_conflictFree (q : RentCapQuery)
+    (hCpi : diffDateLe lease344CpiStart q.renewalDate = true) :
     ∃ wid cap, evalRuleGroup tbk344RentCapRuleGroup q = .resolved wid cap := by
-  rcases tbk344RentCapRuleGroup_exact_eq q with ⟨wid, hEq⟩
+  rcases tbk344RentCapRuleGroup_exact_eq q hCpi with ⟨wid, hEq⟩
   exact ⟨wid, tbk344StatutoryCapBps q, hEq⟩
 
 /-- Uc kanuni kural grubunun tamami benzersiz kural kimliklerine sahiptir. -/
@@ -500,6 +529,8 @@ theorem statutoryRuleGroups_unique_ids :
 
 /-- TBK m. 344 + Gecici m. 1-2 kural grubundaki 3 kuralin tamami canlidir ve sinir tarihleri dogrudur. -/
 theorem tbk344RentCapRuleGroup_boundaries_and_live :
+    evalRuleGroup tbk344RentCapRuleGroup ⟨⟨2018, 12, 31⟩, true, 1100⟩ = .gap ∧
+    evalRuleGroup tbk344RentCapRuleGroup ⟨⟨2019, 1, 1⟩, true, 1100⟩ = .resolved "tbk_6098_m344_1_tufe" 1100 ∧
     evalRuleGroup tbk344RentCapRuleGroup ⟨⟨2022, 6, 10⟩, true, 6000⟩ = .resolved "tbk_6098_m344_1_tufe" 6000 ∧
     evalRuleGroup tbk344RentCapRuleGroup ⟨⟨2022, 6, 11⟩, true, 6000⟩ = .resolved "tbk_6098_gecici1_7409_cap25" 2500 ∧
     evalRuleGroup tbk344RentCapRuleGroup ⟨⟨2023, 7, 1⟩, true, 6000⟩ = .resolved "tbk_6098_gecici1_7409_cap25" 2500 ∧

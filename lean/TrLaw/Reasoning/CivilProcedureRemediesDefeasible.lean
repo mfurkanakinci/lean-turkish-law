@@ -66,22 +66,42 @@ def proceduralDeadlineCalendarVerified (raw : SimpleDate) (subjectToRecess : Boo
   inReligiousCalendarRange raw &&
     (nextBusinessDayCalendarStatus afterRecess == .verified2020_2035)
 
-/-- Gecerli tarih ve ham son gun uzerinde tekil sure denetimi:
-    - `actionDate` veya `rawDeadline` takvimce gecersizse (orn. `2026-02-30`, `0000-01-01`)
-      `.undet` doner; asla sahte `.sat` veya sahte `.viol` uretmez.
-    - `actionDate <= deadline` ise sure korunmustur (`.sat`).
-    - Asildiginda yalniz 2020-2035 dini tatil takvimi dogrulanmissa kesin `.viol` doner;
-      aksi halde bilinmeyen dini bayram uzamasini yok saymadan `.undet` doner. -/
-def evalDeadlineBound (actionDate rawDeadline : SimpleDate) (subjectToRecess : Bool)
-    (expiredCode outOfCoverageCode : String) : Verdict :=
+/-- Sure denetimi, erken (guvenli) ve gec okuma ayrimiyla:
+    - `primarySubject`: erken okumada m. 104 uzamasi uygulanir mi?
+    - `latestSubject`: gec okumada uygulanir mi? (Is sinifi bilinmiyorsa erken okuma uzatmaz,
+      gec okuma uzatir.)
+    - `periodStart`: surenin basladigi gun; 2020 durma penceresiyle (7226 gecici m. 1)
+      ortusme denetimi icindir.
+
+    Sonuc:
+    - Gecersiz tarih → `.undet`.
+    - Erken son gune kadar → `.sat`.
+    - Erken ve gec son gun arasinda → `.undet` (okumaya duyarli: HGK'nin 8 Eylul sayimi,
+      is gunune kaydirmanin tatile dusurdugu son gun, is sinifi veya yarim gun arefe); asla `.viol`.
+    - Gec son gunden sonra: 7226 durma penceresiyle ortusuyorsa `.undet`; 2020-2035 dini tatil
+      takvimi dogrulanmissa `.viol`; aksi halde `.undet`. -/
+def evalDeadlineBoundWith (actionDate rawDeadline : SimpleDate)
+    (primarySubject latestSubject : Bool)
+    (expiredCode outOfCoverageCode : String) (periodStart : Option SimpleDate := none) : Verdict :=
   if !(isValidSimpleDate actionDate && isValidSimpleDate rawDeadline) then
     Verdict.mkUndet (.missingFact "gecersiz_takvim_tarihi_veya_ham_son_gun")
-  else if dateLe actionDate (computeProceduralDeadline rawDeadline subjectToRecess) then
+  else if dateLe actionDate (computeProceduralDeadline rawDeadline primarySubject) then
     Verdict.mkSat
-  else if proceduralDeadlineCalendarVerified rawDeadline subjectToRecess then
+  else if dateLe actionDate (hmkLatestReadingDeadline rawDeadline latestSubject) then
+    Verdict.mkUndet (.openTexture (.custom "hmk6100_m102_104_sure_sonu_okumaya_duyarli"))
+  else if periodStart.any
+      (fun st => overlapsSuspension7226 st (hmkLatestReadingDeadline rawDeadline latestSubject)) then
+    Verdict.mkUndet (.missingFact "sk7226_gecici1_2020_durma_suresi_hesaplanmadi")
+  else if proceduralDeadlineCalendarVerified rawDeadline primarySubject then
     Verdict.mkViol expiredCode
   else
     Verdict.mkUndet (.missingFact outOfCoverageCode)
+
+/-- Adli tatile tabiligi belli surelerde `evalDeadlineBoundWith`. -/
+def evalDeadlineBound (actionDate rawDeadline : SimpleDate) (subjectToRecess : Bool)
+    (expiredCode outOfCoverageCode : String) (periodStart : Option SimpleDate := none) : Verdict :=
+  evalDeadlineBoundWith actionDate rawDeadline subjectToRecess subjectToRecess
+    expiredCode outOfCoverageCode periodStart
 
 /-- Uc degerli mantiksal baglac (`TriBool`). -/
 def triAnd : TriBool → TriBool → TriBool
@@ -299,6 +319,10 @@ structure ActionConditionsInput where
   claimHasMonetarySubject             : Bool := false
   /-- TTK m. 5/A kapsaminda ticari talep kategorisi. -/
   commercialClaim                     : CommercialClaimKind := .nonCommercialOrExempt
+  /-- 6325 m. 18/A-18: ozel kanunda tahkim veya baska bir alternatif cozum yoluna basvurma
+      zorunlulugu ya da tahkim sozlesmesi varsa dava sarti arabuluculuk hukumleri uygulanmaz.
+      (Tahkim ilk itirazi ayri bir HMK sorunudur.) -/
+  arbitrationAgreementOrMandatoryAdr  : TriBool := .no
   /-- 6325 m. 18/A-2: dava acilmadan once arabulucuya basvuruldu mu? (Basvurulmamasi tamamlanamaz.) -/
   mediationApplied                    : Bool := true
   /-- 6325 m. 18/A-2 c. 2: arabuluculuk son tutanagi dilekceye eklendi mi? (1 haftalik kesin sure ile tamamlanabilir.) -/
@@ -333,6 +357,7 @@ inductive ActionConditionsDisposition where
   | dismissNonCurableLisPendens
   | undeterminedPriorProceedingIdentity
   | dismissNonCurableMandatoryMediation
+  | undeterminedMandatoryMediationApplicability
   | grantPeremptoryCurePeriod (statutoryDays? : Option Nat) (reasonCode : String)
   | dismissAfterExpiredCurePeriod
   | deemedNotFiledOrActNotPerformedM77
@@ -393,8 +418,13 @@ def evalActionConditions (r : CivilProcedureReading) (inp : ActionConditionsInpu
     | some out => out
     | none =>
         let reqMed := requiresCommercialMandatoryMediation
-          inp.isCommercialSuitM4 inp.claimHasMonetarySubject inp.commercialClaim
-        if reqMed && !inp.mediationApplied then
+          inp.isCommercialSuitM4 inp.claimHasMonetarySubject inp.commercialClaim &&
+          inp.arbitrationAgreementOrMandatoryAdr != .yes
+        if reqMed && inp.arbitrationAgreementOrMandatoryAdr == .unknown &&
+            (!inp.mediationApplied || !inp.mediationFinalMinutesAttached) then
+          { disposition := .undeterminedMandatoryMediationApplicability
+            verdict := Verdict.mkUndet (.missingFact "huak6325_m18A_18_tahkim_veya_zorunlu_adr_belirsiz") }
+        else if reqMed && !inp.mediationApplied then
           { disposition := .dismissNonCurableMandatoryMediation
             verdict := Verdict.mkViol "ttk6102_m5A_huak6325_m18A_2_arabuluculuk_basvurusu_yok" }
         else
@@ -482,7 +512,11 @@ def thresholdAnchorDate (decisionDate suitFilingDate : SimpleDate) : SimpleDate 
   | .pre7550_judgmentDate => decisionDate
   | .post7550_filingDate  => suitFilingDate
 
-/-- `HMK m. 362/3` zamansal rejimi (`bamJudgmentDate` uzerinden):
+/-- `HMK m. 362/3` zamansal rejimi (`bamJudgmentDate` uzerinden). Okuma kaydi: AYM K.2026/48
+    burada yalniz karar tarihine gore uygulanir; 21.05.2026'dan once verilmis ve sinirin
+    altindaki BAM karari verildiginde kesin oldugu kabul edilmistir. Iptalin henuz
+    kesinlesmemis islere uygulanacagi yonundeki gorus (IYUK bakimindan savunulan) burada
+    modellenmemistir.
     - `preAym2026_48`: `bamJudgmentDate < 2026-05-21` -> `m. 362/3` yok, yalniz `m. 362/1-a` uygulanir
     - `interimGapAymK2026_48`: `2026-05-21 <= bamJudgmentDate < 2026-07-31` -> AYM K.2026/48 ile
       `7589/25` yururlugu arasi bosluk donemi (`.undet`)
@@ -522,7 +556,11 @@ structure IstinafAdmissibilityInput where
   firstInstanceJudgmentDate               : SimpleDate
   serviceDate                             : SimpleDate
   filingDate                              : SimpleDate
-  subjectToRecess                         : Bool := true
+  /-- HMK m. 103 is sinifi. `unknown` ise adli tatil uzamasina bagli basvurular `.undet` kalir. -/
+  recessClass                             : CaseRecessClass := .unknown
+  /-- Kamulastirma bedelinin tespitine iliskin dava mi? (AYM E.2021/34, K.2022/21, RG
+      15.04.2022: m. 341/2 parasal siniri bu davalarda iptal.) -/
+  isExpropriationPriceCase                : Bool := false
   /-- Malvarligi davasi mi? (Malvarligi disi davalarda parasal sinir uygulanmaz.) -/
   isPropertyDispute                       : Bool := true
   /-- HMK m. 341/2: manevi tazminat davalarinda parasal sinira bakilmaksizin istinaf aciktir. -/
@@ -547,6 +585,13 @@ structure IstinafAdmissibilityInput where
   istinafThresholdAtFiling                : Option Nat := none
   deriving DecidableEq, Repr
 
+/-- AYM E.2021/34, K.2022/21'in Resmi Gazete yayim tarihi. -/
+def aym2022_21PublicationDate : SimpleDate := ⟨2022, 4, 15⟩
+
+/-- AYM E.2025/124, K.2025/203 (RG 20.01.2026): m. 362/1-a kamulastirma bedeli davalari
+    yonunden iptal; yayimdan dokuz ay sonra yururluge girer. -/
+def aym2025_203EffectiveDate : SimpleDate := ⟨2026, 10, 20⟩
+
 /-- Istinaf parasal sinir ve `m. 348` katilma yoluyla basvuru denetimi (`HMK m. 341/2-4`, `m. 348`, `Ek m. 1/2`).
     Gerekli parasal sinir `none` ise `.undet` doner; 1 TL gibi kucuk bir alacak asla sahte `.sat` almaz. -/
 def evalIstinafMonetaryGate (inp : IstinafAdmissibilityInput) : Verdict :=
@@ -559,6 +604,9 @@ def evalIstinafMonetaryGate (inp : IstinafAdmissibilityInput) : Verdict :=
       Verdict.mkSat
   else if !inp.isPropertyDispute || inp.isMoralDamagesClaim then
     Verdict.mkSat
+  else if inp.isExpropriationPriceCase &&
+      dateLe aym2022_21PublicationDate inp.firstInstanceJudgmentDate then
+    Verdict.mkSat
   else
     let regime := thresholdRegimeForDate inp.firstInstanceJudgmentDate
     match selectApplicableThreshold regime inp.istinafThresholdAtJudgment inp.istinafThresholdAtFiling with
@@ -569,6 +617,9 @@ def evalIstinafMonetaryGate (inp : IstinafAdmissibilityInput) : Verdict :=
           inp.fullClaimAmount inp.rejectedPortionAmount
         if baseAmt > thr then
           Verdict.mkSat
+        else if inp.isExpropriationPriceCase then
+          -- 15.04.2022 oncesi karar: iptalin kesinlesmemis islere etkisi tartismali.
+          Verdict.mkUndet (.openTexture (.custom "aym_k2022_21_iptalinin_onceki_karara_etkisi"))
         else
           Verdict.mkViol "hmk6100_m341_2_istinaf_parasal_kesinlik_siniri"
 
@@ -597,15 +648,17 @@ def evalIstinafAdmissibility (inp : IstinafAdmissibilityInput) : Verdict :=
                   dateLe cpServDate inp.filingDate) then
           Verdict.mkUndet (.missingFact "hmk6100_m348_1_karsi_dilekce_tarih_sirasi_tutarsiz")
         else
-          let vTime := evalDeadlineBound inp.filingDate (addDays cpServDate 14) inp.subjectToRecess
+          let vTime := evalDeadlineBoundWith inp.filingDate (addDays cpServDate 14)
+            (inp.recessClass.subjectToM104?.getD false) (inp.recessClass.subjectToM104?.getD true)
             "hmk6100_m348_1_katilma_istinaf_suresi_asildi"
-            "hmk6100_m348_1_dini_tatil_takvimi_kapsam_disi"
+            "hmk6100_m348_1_dini_tatil_takvimi_kapsam_disi" (some cpServDate)
           let vMoney := evalIstinafMonetaryGate inp
           Verdict.and vTime vMoney
   else
-    let vTime := evalDeadlineBound inp.filingDate (addDays inp.serviceDate 14) inp.subjectToRecess
+    let vTime := evalDeadlineBoundWith inp.filingDate (addDays inp.serviceDate 14)
+      (inp.recessClass.subjectToM104?.getD false) (inp.recessClass.subjectToM104?.getD true)
       "hmk6100_m345_iki_haftalik_istinaf_suresi_asildi"
-      "hmk6100_m345_dini_tatil_takvimi_kapsam_disi"
+      "hmk6100_m345_dini_tatil_takvimi_kapsam_disi" (some inp.serviceDate)
     let vMoney := evalIstinafMonetaryGate inp
     Verdict.and vTime vMoney
 
@@ -715,7 +768,10 @@ structure TemyizAdmissibilityInput where
   bamJudgmentDate                           : SimpleDate
   serviceDate                               : SimpleDate
   filingDate                                : SimpleDate
-  subjectToRecess                           : Bool := true
+  /-- HMK m. 103 is sinifi (`unknown` ise adli tatil uzamasina bagli basvurular `.undet`). -/
+  recessClass                               : CaseRecessClass := .unknown
+  /-- Kamulastirma bedelinin tespitine iliskin dava mi? (AYM E.2025/124, K.2025/203.) -/
+  isExpropriationPriceCase                  : Bool := false
   category                                  : TemyizCategory := .ordinaryPropertyOrMerits
   /-- HMK m. 366 & m. 348: katilma yoluyla temyiz basvurusu mu? -/
   isCrossAppealByJoinder                    : Bool := false
@@ -792,6 +848,13 @@ def evalTemyizSubjectAndMonetaryGate (r : CivilProcedureReading) (inp : TemyizAd
               inp.fullClaimAmount inp.rejectedPortionAmount
             if baseAmt > temyizThr then
               Verdict.mkSat
+            else if inp.isExpropriationPriceCase &&
+                dateLe aym2025_203EffectiveDate inp.bamJudgmentDate then
+              Verdict.mkSat
+            else if inp.isExpropriationPriceCase &&
+                dateLe aym2022_21PublicationDate inp.bamJudgmentDate then
+              -- Yargitay 5. HD 2022'den itibaren bu davalarda temyiz siniri uygulamamaktadir.
+              Verdict.mkUndet (.openTexture (.custom "kamulastirma_bedeli_temyiz_siniri_5hd_uygulamasi"))
             else if !inp.bamNewMerits.bamAcceptedAndRenderedNewMerits then
               Verdict.mkViol "hmk6100_m362_1_a_temyiz_parasal_kesinlik_siniri"
             else
@@ -817,8 +880,9 @@ def evalTemyizSubjectAndMonetaryGate (r : CivilProcedureReading) (inp : TemyizAd
 /-- Temyiz sure hesabinda efektif adli tatil tabiligi (`HMK m. 103/1-a, b, c, gh & m. 103/4`):
     soybagi / nufus kaydi duzeltme gibi adli tatilde de gorulen kategorilerde `subjectToRecess`
     varsayilani `true` olsa dahi adli tatil uzamasi kendiliginden dislanir (`false`). -/
-def effectiveTemyizSubjectToRecess (inp : TemyizAdmissibilityInput) : Bool :=
-  inp.subjectToRecess && !inp.category.isExemptFromJudicialRecessM103
+def effectiveTemyizSubjectToRecess (inp : TemyizAdmissibilityInput) : Option Bool :=
+  if inp.category.isExemptFromJudicialRecessM103 then some false
+  else inp.recessClass.subjectToM104?
 
 /-- Temyiz basvurusunun tarih gecerliligi, kronoloji, sure (`m. 361` veya katilma yolunda
     `m. 366` / `m. 347-348` karsi dilekce tebliginden 2 hafta; `m. 103` adli tatil istisnasi
@@ -850,15 +914,17 @@ def evalTemyizAdmissibility (r : CivilProcedureReading) (inp : TemyizAdmissibili
                     dateLe cpServDate inp.filingDate) then
             Verdict.mkUndet (.missingFact "hmk6100_m366_m348_1_karsi_dilekce_tarih_sirasi_tutarsiz")
           else
-            let vTime := evalDeadlineBound inp.filingDate (addDays cpServDate 14) effectiveRecess
+            let vTime := evalDeadlineBoundWith inp.filingDate (addDays cpServDate 14)
+              (effectiveRecess.getD false) (effectiveRecess.getD true)
               "hmk6100_m366_m348_1_katilma_temyiz_suresi_asildi"
-              "hmk6100_m366_m348_1_dini_tatil_takvimi_kapsam_disi"
+              "hmk6100_m366_m348_1_dini_tatil_takvimi_kapsam_disi" (some cpServDate)
             let vGate := evalTemyizSubjectAndMonetaryGate r inp
             Verdict.and vTime vGate
     else
-      let vTime := evalDeadlineBound inp.filingDate (addDays inp.serviceDate 14) effectiveRecess
+      let vTime := evalDeadlineBoundWith inp.filingDate (addDays inp.serviceDate 14)
+        (effectiveRecess.getD false) (effectiveRecess.getD true)
         "hmk6100_m361_iki_haftalik_temyiz_suresi_asildi"
-        "hmk6100_m361_dini_tatil_takvimi_kapsam_disi"
+        "hmk6100_m361_dini_tatil_takvimi_kapsam_disi" (some inp.serviceDate)
       let vGate := evalTemyizSubjectAndMonetaryGate r inp
       Verdict.and vTime vGate
 
@@ -950,12 +1016,13 @@ inductive MediationSuspensionResult where
       - Aksi halde (`effectiveStart <= baseRaw`) ham son gun uzerinden `addDays baseRaw suspDays`
         hesaplanir. -/
 def computeM397MediationSuspension (executionRequestDate : SimpleDate)
-    (startOpt finalOpt : Option SimpleDate) : MediationSuspensionResult :=
+    (startOpt finalOpt : Option SimpleDate) (eve : EveRule := .noRoll) :
+    MediationSuspensionResult :=
   if !isValidSimpleDate executionRequestDate then
     .invalidDates
   else
     let baseRaw := addDays executionRequestDate 14
-    let baseDeadline := nextBusinessDay baseRaw
+    let baseDeadline := nextBusinessDay baseRaw [] eve
     match startOpt, finalOpt with
     | none, none => .none
     | some s, some f =>
@@ -1016,8 +1083,11 @@ structure ComplementaryMeasureOutcome where
   deriving DecidableEq
 
 /-- HMK m. 397/1 tamamlayici islem 2 haftalik sure son gunu (arabuluculuk durmasi dahil).
-    `HMK m. 103/1-a` uyarinca ihtiyati tedbir adli tatile tabi degildir; yalniz `HMK m. 93`
-    ve `2429` resmi tatil / hafta sonu uzamasi uygulanir. -/
+    Okuma kaydi: `HMK m. 103/1-a` gecici koruma talepleri ve itirazlar hakkinda "karar
+    verilmesi"ni sayar; esas davayi acma suresini acikca saymaz. Surenin adli tatilde
+    uzamadigi okumasi (erken, guvenli sonuc) benimsenmistir; aksi yonde karar bulunamamistir.
+    Yalniz `HMK m. 93` ve `2429` tatil uzamasi uygulanir. 7226 gecici m. 1/2-c bu sureyi
+    2020 durmasinin disinda tutar. -/
 def m397ComplementaryDeadline (executionRequestDate : SimpleDate)
     (mediationSuspensionDays : Nat := 0) : SimpleDate :=
   computeProceduralDeadline (addDays executionRequestDate (14 + mediationSuspensionDays)) false
@@ -1080,6 +1150,13 @@ def evalM397ComplementaryAction (inp : PreSuitMeasureComplementaryInput) :
           | .validDays _ suspendedRaw => suspendedRaw
           | _ => addDays inp.executionRequestDate 14
         let deadline := nextBusinessDay raw
+        let latest := latestReadingBusinessDay
+          (match computeM397MediationSuspension inp.executionRequestDate
+                  inp.mediationStartDate inp.mediationFinalMinutesDate .roll with
+            | .validDays _ suspendedRaw => suspendedRaw
+            | _ => addDays inp.executionRequestDate 14)
+        let eveOutcome : ComplementaryMeasureOutcome :=
+          { status := .undeterminedDatesOrCalendar, verdict := Verdict.mkHalfDayEveUndet }
         if inp.mainLawsuitFiled && inp.proofSubmittedToExecutingOfficer then
           match inp.mainLawsuitFilingDate, inp.proofSubmissionDate with
           | some suitDate, some proofDate =>
@@ -1099,12 +1176,17 @@ def evalM397ComplementaryAction (inp : PreSuitMeasureComplementaryInput) :
                     if dateLe inp.evalDate deadline then
                       { status := .pendingWithinComplementaryWindow
                         verdict := Verdict.mkUndet (.missingFact "hmk6100_m397_1_memur_belgesi_henuz_alinmadi_sure_suruyor") }
+                    else if dateLe inp.evalDate latest then
+                      eveOutcome
                     else if proceduralDeadlineCalendarVerified raw false then
                       { status := .automaticallyLapsed
                         verdict := Verdict.mkViol "hmk6100_m397_1_memurdan_belge_alinmadi_tedbir_kendiliginden_kalkti" }
                     else
                       { status := .undeterminedDatesOrCalendar
                         verdict := Verdict.mkUndet (.missingFact "hmk6100_m397_1_dini_tatil_takvimi_kapsam_disi") }
+              else if dateLe suitDate latest && dateLe proofDate latest &&
+                  (inp.receiptObtainedFromOfficer != .no || dateLe inp.evalDate latest) then
+                eveOutcome
               else if proceduralDeadlineCalendarVerified raw false then
                 { status := .automaticallyLapsed
                   verdict := Verdict.mkViol "hmk6100_m397_1_iki_hafta_asildi_tedbir_kendiliginden_kalkti" }
@@ -1117,6 +1199,8 @@ def evalM397ComplementaryAction (inp : PreSuitMeasureComplementaryInput) :
         else if dateLe inp.evalDate deadline then
           { status := .pendingWithinComplementaryWindow
             verdict := Verdict.mkUndet (.missingFact "hmk6100_m397_1_iki_haftalik_tamamlayici_sure_henuz_dolmadi") }
+        else if dateLe inp.evalDate latest then
+          eveOutcome
         else if !proceduralDeadlineCalendarVerified raw false then
           { status := .undeterminedDatesOrCalendar
             verdict := Verdict.mkUndet (.missingFact "hmk6100_m397_1_dini_tatil_takvimi_kapsam_disi") }
@@ -1219,7 +1303,7 @@ def evalInterimMeasureObjectionM394 (inp : InterimMeasureObjectionM394Input) : V
     let vPosture := evalInterimMeasureAppeal inp.posture .objectionM394 inp.challengerKind
     let vTime := evalDeadlineBound inp.objectionDate (addDays inp.triggerDate 7) false
       "hmk6100_m394_bir_haftalik_itiraz_suresi_asildi"
-      "hmk6100_m394_dini_tatil_takvimi_kapsam_disi"
+      "hmk6100_m394_dini_tatil_takvimi_kapsam_disi" (some inp.triggerDate)
     let vInterest :=
       match inp.challengerKind with
       | .opposingParty => Verdict.mkSat
@@ -1339,7 +1423,10 @@ structure ArbitrationAnnulmentInput where
 /-- Hakem karari iptal davasi degerlendirme sonucu. -/
 structure ArbitrationAnnulmentOutcome where
   autoStaysEnforcement : Bool
-  enforcementStayed    : Bool
+  /-- Icranin durmus olup olmadigi. MTK m. 15/A'daki kendiliginden durma yalniz dinlenebilir
+      bir iptal davasiyla dogar: gecerli tam feragat veya sure asimi varsa `.no`, bunlar
+      belirsizse `.unknown`. -/
+  enforcementStayed    : TriBool
   waiverStatus         : WaiverValidityStatus
   waiverIsValid        : Bool
   /-- Salt esastan inceleme (`revision au fond`) talebinin kendi basina hukuki durumu. -/
@@ -1406,9 +1493,19 @@ def evalArbitrationAnnulment (r : CivilProcedureReading) (inp : ArbitrationAnnul
   let autoStay := inp.regime.autoStaysEnforcement
   let domesticStayGranted :=
     inp.stayRequestedByParty && (inp.sufficientSecurityPosted == .yes) && inp.courtOrderedStay
-  let stayed := autoStay || domesticStayGranted
   let wStatus := evalAnnulmentWaiverStatus inp.regime inp.waiverScope
     inp.waivingPartiesDomicileOutsideTurkey inp.waiverInArbitrationAgreementOrPostWritten
+  let timeStatus :=
+    if !(isValidOrderedDates inp.notifyDate inp.filingDate) then StatusTag.undet
+    else (evalDeadlineBound inp.filingDate (arbitrationRawDeadline inp.regime inp.notifyDate) false
+      "mtk4686_m15_A_otuz_gunluk_iptal_suresi_asildi" "arbitration_dini_tatil_takvimi_kapsam_disi"
+      (some inp.notifyDate)).status
+  let stayed : TriBool :=
+    if domesticStayGranted then .yes
+    else if !autoStay then .no
+    else if wStatus == .validFullWaiver || timeStatus == .viol then .no
+    else if wStatus == .undeterminedForm || timeStatus != .sat then .unknown
+    else .yes
   let wValid := match wStatus with
     | .validFullWaiver | .validPartialWaiver => true
     | _ => false
@@ -1431,7 +1528,7 @@ def evalArbitrationAnnulment (r : CivilProcedureReading) (inp : ArbitrationAnnul
             | .domesticHmkM439     => "hmk6100_m439_4_bir_aylik_iptal_suresi_asildi"
             | .internationalMtkM15 => "mtk4686_m15_A_otuz_gunluk_iptal_suresi_asildi"
           let vTime := evalDeadlineBound inp.filingDate raw false
-            expiredCode "arbitration_dini_tatil_takvimi_kapsam_disi"
+            expiredCode "arbitration_dini_tatil_takvimi_kapsam_disi" (some inp.notifyDate)
           let vGrounds := evalArbitrationGrounds r inp wStatus
           Verdict.and vTime vGrounds
   { autoStaysEnforcement := autoStay
@@ -1514,90 +1611,30 @@ private theorem isValidSimpleDate_arbitrationRawDeadline (reg : ArbitrationRegim
   · exact isValidSimpleDate_addMonthsClamped d 1 h
   · exact isValidSimpleDate_addDays d 30 h
 
+private theorem evalDeadlineBoundWith_ne_conf (actionDate rawDeadline : SimpleDate)
+    (p q : Bool) (eCode oCode : String) (st : Option SimpleDate) :
+    (evalDeadlineBoundWith actionDate rawDeadline p q eCode oCode st).status ≠ .conf := by
+  unfold evalDeadlineBoundWith
+  repeat' split
+  all_goals simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
+
 private theorem evalDeadlineBound_ne_conf (actionDate rawDeadline : SimpleDate) (rec : Bool)
-    (eCode oCode : String) :
-    (evalDeadlineBound actionDate rawDeadline rec eCode oCode).status ≠ .conf := by
-  unfold evalDeadlineBound
-  split
-  · simp [Verdict.mkUndet]
-  · split
-    · simp [Verdict.mkSat]
-    · split
-      · simp [Verdict.mkViol]
-      · simp [Verdict.mkUndet]
+    (eCode oCode : String) (st : Option SimpleDate := none) :
+    (evalDeadlineBound actionDate rawDeadline rec eCode oCode st).status ≠ .conf :=
+  evalDeadlineBoundWith_ne_conf _ _ _ _ _ _ _
 
 private theorem evalIstinafMonetaryGate_ne_conf (inp : IstinafAdmissibilityInput) :
     (evalIstinafMonetaryGate inp).status ≠ .conf := by
   unfold evalIstinafMonetaryGate
-  split
-  · split
-    · simp [Verdict.mkViol]
-    · split
-      · simp [Verdict.mkViol]
-      · simp [Verdict.mkSat]
-  · split
-    · simp [Verdict.mkSat]
-    · dsimp only
-      split
-      · simp [Verdict.mkUndet]
-      · split
-        · simp [Verdict.mkSat]
-        · simp [Verdict.mkViol]
+  dsimp only
+  repeat' split
+  all_goals simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
 
 private theorem evalTemyizGate_ne_conf (r : CivilProcedureReading) (inp : TemyizAdmissibilityInput) :
     (evalTemyizSubjectAndMonetaryGate r inp).status ≠ .conf := by
   unfold evalTemyizSubjectAndMonetaryGate
-  cases inp.category
-  · dsimp only
-    split
-    · split
-      · simp [Verdict.mkViol]
-      · split
-        · simp [Verdict.mkViol]
-        · simp [Verdict.mkSat]
-    · split
-      · simp [Verdict.mkUndet]
-      · split
-        · simp [Verdict.mkUndet]
-        · split
-          · simp [Verdict.mkSat]
-          · split
-            · simp [Verdict.mkViol]
-            · split
-              · simp [Verdict.mkViol]
-              · simp [Verdict.mkUndet]
-              · split
-                · simp [Verdict.mkUndet]
-                · split
-                  · simp [Verdict.mkSat]
-                  · split
-                    · simp [Verdict.mkViol]
-                    · split
-                      · simp [Verdict.mkViol]
-                      · simp [Verdict.mkViol]
-  · dsimp only
-    split
-    · split
-      · simp [Verdict.mkViol]
-      · split
-        · simp [Verdict.mkViol]
-        · simp [Verdict.mkSat]
-    · simp [Verdict.mkSat]
-  · dsimp only
-    split
-    · split
-      · simp [Verdict.mkViol]
-      · split
-        · simp [Verdict.mkViol]
-        · simp [Verdict.mkSat]
-    · simp [Verdict.mkSat]
-  · simp [Verdict.mkViol]
-  · simp [Verdict.mkViol]
-  · simp [Verdict.mkViol]
-  · simp [Verdict.mkViol]
-  · simp [Verdict.mkViol]
-  · simp [Verdict.mkViol]
-  · simp [Verdict.mkViol]
+  cases inp.category <;> dsimp only <;> repeat' split
+  all_goals simp [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet]
 
 private theorem evalArbitrationGrounds_ne_conf (r : CivilProcedureReading)
     (inp : ArbitrationAnnulmentInput) (ws : WaiverValidityStatus) :
@@ -1845,11 +1882,26 @@ theorem mandatory_commercial_mediation_unapplied_non_curable
     (hComm : inp.isCommercialSuitM4 = true)
     (hMon : inp.claimHasMonetarySubject = true)
     (hCat : inp.commercialClaim.isTtkM5ACategory = true)
-    (hNotApp : inp.mediationApplied = false) :
+    (hNotApp : inp.mediationApplied = false)
+    (hArb : inp.arbitrationAgreementOrMandatoryAdr = .no) :
     (evalActionConditions r inp).disposition = .dismissNonCurableMandatoryMediation ∧
     (evalActionConditions r inp).verdict.status = .viol := by
   simp [evalActionConditions, requiresCommercialMandatoryMediation,
-    hJur, hVen, hNoPrior, hComm, hMon, hCat, hNotApp, Verdict.mkViol]
+    hJur, hVen, hNoPrior, hComm, hMon, hCat, hNotApp, hArb, Verdict.mkViol]
+
+/-- 6325 m. 18/A-18: tahkim sozlesmesi veya ozel kanunda zorunlu alternatif cozum yolu varsa
+    arabulucuya basvurulmamasi dava sartindan ret sonucu dogurmaz; bilgi belirsizse `.undet`. -/
+theorem m18A_18_arbitration_disapplies_mediation_condition (r : CivilProcedureReading) :
+    let base : ActionConditionsInput := {
+      isCommercialSuitM4 := true, claimHasMonetarySubject := true,
+      commercialClaim := .monetaryClaim, mediationApplied := false }
+    (evalActionConditions r base).disposition = .dismissNonCurableMandatoryMediation ∧
+    (evalActionConditions r { base with arbitrationAgreementOrMandatoryAdr := .yes }).disposition =
+      .proceedToMerits ∧
+    (evalActionConditions r { base with arbitrationAgreementOrMandatoryAdr := .unknown }).verdict.status =
+      .undet := by
+  cases r with
+  | mk b c p eq => cases b <;> cases c <;> cases p <;> cases eq <;> decide
 
 /-- 6102 TTK m. 5/A (7445/37 dahil): bes ticari kategori YALNIZCA ticari dava ve konusu para
     oldugunda zorunlu arabuluculuga tabidir; parasal olmayan tespit/tazminat davalari tabi degildir. -/
@@ -1874,7 +1926,8 @@ theorem missing_minutes_7_days_and_expense_advance_14_days_cure_periods
     (hVen : inp.exclusiveVenueSatisfied = true)
     (hNoPrior : inp.priorProceeding = .none)
     (hNotCured : inp.curedByJudgmentDateM115_3 = false)
-    (hNotExp : inp.peremptoryCurePeriodGivenAndExpired = false) :
+    (hNotExp : inp.peremptoryCurePeriodGivenAndExpired = false)
+    (hArb : inp.arbitrationAgreementOrMandatoryAdr = .no) :
     (evalActionConditions r { inp with
       isCommercialSuitM4 := true, claimHasMonetarySubject := true,
       commercialClaim := .monetaryClaim, mediationApplied := true,
@@ -1888,9 +1941,9 @@ theorem missing_minutes_7_days_and_expense_advance_14_days_cure_periods
       .grantPeremptoryCurePeriod (some 14) "hmk6100_m120_2_gider_avansi_iki_hafta_kesin_sure" := by
   constructor
   · simp [evalActionConditions, requiresCommercialMandatoryMediation,
-      CommercialClaimKind.isTtkM5ACategory, hJur, hVen, hNoPrior, hNotCured, hNotExp]
+      CommercialClaimKind.isTtkM5ACategory, hJur, hVen, hNoPrior, hNotCured, hNotExp, hArb]
   · simp [evalActionConditions, requiresCommercialMandatoryMediation,
-      CommercialClaimKind.isTtkM5ACategory, hJur, hVen, hNoPrior, hNotCured, hNotExp]
+      CommercialClaimKind.isTtkM5ACategory, hJur, hVen, hNoPrior, hNotCured, hNotExp, hArb]
 
 /-- HMK m. 77/1: vekaletname eksigi kesin surede giderilmez ve asil taraf da kesin sure icinde
     islemleri kabul ettigini dilekceyle bildirmezse (`.no`), sonuc genel usulden ret degil,
@@ -1905,7 +1958,8 @@ theorem missing_poa_m77_distinct_outcome_after_expired_cure_period
     (hNoExpAdv : inp.missingExpenseAdvanceM114_1_g = false)
     (hPoa : inp.missingPowerOfAttorneyM114_1_f = true)
     (hNoRat : inp.principalRatifiedActionsInTime = .no)
-    (hExp : inp.peremptoryCurePeriodGivenAndExpired = true) :
+    (hExp : inp.peremptoryCurePeriodGivenAndExpired = true)
+    (hArb : inp.arbitrationAgreementOrMandatoryAdr = .no) :
     (evalActionConditions r inp).disposition = .deemedNotFiledOrActNotPerformedM77 ∧
     (evalActionConditions r inp).verdict.status = .viol := by
   have hMed : (requiresCommercialMandatoryMediation inp.isCommercialSuitM4 inp.claimHasMonetarySubject inp.commercialClaim && !inp.mediationApplied) = false ∧
@@ -1913,7 +1967,9 @@ theorem missing_poa_m77_distinct_outcome_after_expired_cure_period
     rcases hNoMin with h0 | ⟨ha, hm⟩
     · simp [h0]
     · simp [ha, hm]
-  simp [evalActionConditions, hJur, hVen, hNoPrior, hMed.1, hMed.2, hNoExpAdv, hPoa, hNoRat, hExp, Verdict.mkViol]
+  have hb : (TriBool.no != TriBool.yes) = true := rfl
+  have hu : (TriBool.no == TriBool.unknown) = false := rfl
+  simp [evalActionConditions, hJur, hVen, hNoPrior, hArb, hb, hu, hMed.1, hMed.2, hNoExpAdv, hPoa, hNoRat, hExp, Verdict.mkViol]
 
 /-- M4 gerileme teoremi (`HMK m. 77/1`): vekaletname kesin sure icinde sunulmasa dahi
     asil taraf verilen kesin sure icinde yapilan islemleri kabul ettigini dilekceyle mahkemeye
@@ -1948,15 +2004,19 @@ theorem curable_defect_cured_by_judgment_date_proceeds_m115_3
               inp.mediationApplied = true)
     (hNotExp : inp.peremptoryCurePeriodGivenAndExpired = false)
     (hNotNoticed : inp.noticedOrRaisedBeforeMerits = false)
-    (hCured : inp.curedByJudgmentDateM115_3 = true) :
+    (hCured : inp.curedByJudgmentDateM115_3 = true)
+    (hArb : inp.arbitrationAgreementOrMandatoryAdr = .no) :
     (evalActionConditions r inp).disposition = .proceedToMerits ∧
     (evalActionConditions r inp).verdict.status = .sat := by
   have hMed : (requiresCommercialMandatoryMediation inp.isCommercialSuitM4 inp.claimHasMonetarySubject inp.commercialClaim && !inp.mediationApplied) = false := by
     rcases hMedOk with h1 | h2
     · simp [h1]
     · simp [h2]
+  have hb : (TriBool.no != TriBool.yes) = true := rfl
+  have hu : (TriBool.no == TriBool.unknown) = false := rfl
   unfold evalActionConditions
-  simp only [hJur, hVen, hNoPrior, hMed, hNotExp, hNotNoticed, hCured, Bool.not_true,
+  simp only [hJur, hVen, hNoPrior, hArb, hb, hu, Bool.and_true, Bool.and_false, Bool.false_and,
+    hMed, hNotExp, hNotNoticed, hCured, Bool.not_true,
     Bool.false_eq_true, ↓reduceIte, Bool.not_false, Bool.and_self]
   split
   · simp [Verdict.mkSat]
@@ -1976,16 +2036,19 @@ theorem m115_3_cure_cannot_override_expired_peremptory_period
     (hDef : (requiresCommercialMandatoryMediation inp.isCommercialSuitM4 inp.claimHasMonetarySubject inp.commercialClaim && !inp.mediationFinalMinutesAttached) = true ∨
             inp.missingExpenseAdvanceM114_1_g = true ∨
             (inp.missingPowerOfAttorneyM114_1_f = true ∧ inp.principalRatifiedActionsInTime = .no))
-    (hExp : inp.peremptoryCurePeriodGivenAndExpired = true) :
+    (hExp : inp.peremptoryCurePeriodGivenAndExpired = true)
+    (hArb : inp.arbitrationAgreementOrMandatoryAdr = .no) :
     (evalActionConditions r { inp with curedByJudgmentDateM115_3 := true }).disposition ≠ .proceedToMerits ∧
     (evalActionConditions r { inp with curedByJudgmentDateM115_3 := true }).verdict.status = .viol := by
   have hMed : (requiresCommercialMandatoryMediation inp.isCommercialSuitM4 inp.claimHasMonetarySubject inp.commercialClaim && !inp.mediationApplied) = false := by
     rcases hMedOk with h1 | h2
     · simp [h1]
     · simp [h2]
+  have hb : (TriBool.no != TriBool.yes) = true := rfl
+  have hu : (TriBool.no == TriBool.unknown) = false := rfl
   unfold evalActionConditions
-  simp only [hJur, hVen, hNoPrior, hMed, hExp, Bool.not_true,
-    Bool.false_eq_true, ↓reduceIte]
+  simp only [hJur, hVen, hNoPrior, hArb, hb, hu, Bool.and_true, Bool.and_false, Bool.false_and,
+    hMed, hExp, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   rcases hDef with h1 | h2 | ⟨h3a, h3b⟩
   · simp [h1, Verdict.mkViol]
   · simp [h2, Verdict.mkViol]
@@ -2007,7 +2070,7 @@ theorem appeal_deadline_matches_hmk6100_istinaf (d : SimpleDate) :
 theorem appeal_deadline_recess_and_holiday_examples :
     computeAppealDeadline ⟨2026, 7, 10⟩ true = ⟨2026, 9, 7⟩ ∧
     computeAppealDeadline ⟨2025, 7, 10⟩ true = ⟨2025, 9, 8⟩ ∧
-    computeAppealDeadline ⟨2026, 3, 5⟩ true = ⟨2026, 3, 23⟩ ∧
+    computeAppealDeadline ⟨2026, 3, 5⟩ true = ⟨2026, 3, 19⟩ ∧
     computeAppealDeadline ⟨2026, 10, 15⟩ true = ⟨2026, 10, 30⟩ := by
   decide
 
@@ -2051,9 +2114,12 @@ theorem appeal_out_of_calendar_coverage_never_spurious_viol
     (hPast : dateLe actionDate (computeProceduralDeadline rawDeadline rec) = false)
     (hOut : proceduralDeadlineCalendarVerified rawDeadline rec = false) :
     (evalDeadlineBound actionDate rawDeadline rec eCode oCode).status = .undet := by
-  simp [evalDeadlineBound, hValA, hValR, hPast, hOut, Verdict.mkUndet]
+  simp only [evalDeadlineBound, evalDeadlineBoundWith, hValA, hValR, hPast, hOut, Bool.and_self,
+    Bool.not_true, Bool.false_eq_true, ↓reduceIte, Option.any_none]
+  split <;> simp [Verdict.mkUndet]
 
-/-- Dogrulanmis 2020-2035 takvimi icinde iki haftalik bagimsiz sureyi asan istinaf ve temyiz
+/-- m. 103'te sayilmayan iste, dogrulanmis 2020-2035 takvimi icinde, hem erken hem gec okumanin
+    iki haftalik son gununu asan ve 2020 durma penceresiyle ortusmeyen istinaf ve temyiz
     basvurulari kesin `.viol` uretir. -/
 theorem appeal_late_filing_within_verified_calendar_viol
     (r : CivilProcedureReading) (inpI : IstinafAdmissibilityInput) (inpT : TemyizAdmissibilityInput)
@@ -2065,8 +2131,12 @@ theorem appeal_late_filing_within_verified_calendar_viol
     (hOrdI : dateLe inpI.suitFilingDate inpI.firstInstanceJudgmentDate = true ∧
              dateLe inpI.firstInstanceJudgmentDate inpI.serviceDate = true ∧
              dateLe inpI.serviceDate inpI.filingDate = true)
-    (hLateI : dateLe inpI.filingDate (computeAppealDeadline inpI.serviceDate inpI.subjectToRecess) = false)
-    (hCovI : proceduralDeadlineCalendarVerified (addDays inpI.serviceDate 14) inpI.subjectToRecess = true)
+    (hClsI : inpI.recessClass = .notListedInM103)
+    (hLateI : dateLe inpI.filingDate (computeAppealDeadline inpI.serviceDate true) = false)
+    (hLatestI : dateLe inpI.filingDate (hmkLatestReadingDeadline (addDays inpI.serviceDate 14) true) = false)
+    (hSuspI : overlapsSuspension7226 inpI.serviceDate
+                (hmkLatestReadingDeadline (addDays inpI.serviceDate 14) true) = false)
+    (hCovI : proceduralDeadlineCalendarVerified (addDays inpI.serviceDate 14) true = true)
     (hNoJoinT : inpT.isCrossAppealByJoinder = false)
     (hValT : isValidSimpleDate inpT.suitFilingDate = true ∧
              isValidSimpleDate inpT.firstInstanceJudgmentDate = true ∧
@@ -2077,8 +2147,12 @@ theorem appeal_late_filing_within_verified_calendar_viol
              dateLe inpT.firstInstanceJudgmentDate inpT.bamJudgmentDate = true ∧
              dateLe inpT.bamJudgmentDate inpT.serviceDate = true ∧
              dateLe inpT.serviceDate inpT.filingDate = true)
-    (hLateT : dateLe inpT.filingDate (computeAppealDeadline inpT.serviceDate (effectiveTemyizSubjectToRecess inpT)) = false)
-    (hCovT : proceduralDeadlineCalendarVerified (addDays inpT.serviceDate 14) (effectiveTemyizSubjectToRecess inpT) = true) :
+    (hClsT : effectiveTemyizSubjectToRecess inpT = some true)
+    (hLateT : dateLe inpT.filingDate (computeAppealDeadline inpT.serviceDate true) = false)
+    (hLatestT : dateLe inpT.filingDate (hmkLatestReadingDeadline (addDays inpT.serviceDate 14) true) = false)
+    (hSuspT : overlapsSuspension7226 inpT.serviceDate
+                (hmkLatestReadingDeadline (addDays inpT.serviceDate 14) true) = false)
+    (hCovT : proceduralDeadlineCalendarVerified (addDays inpT.serviceDate 14) true = true) :
     (evalIstinafAdmissibility inpI).status = .viol ∧
     (evalTemyizAdmissibility r inpT).status = .viol := by
   constructor
@@ -2087,16 +2161,20 @@ theorem appeal_late_filing_within_verified_calendar_viol
     simp only [hValI.1, hValI.2.1, hValI.2.2.1, hValI.2.2.2, hOrdI.1, hOrdI.2.1, hOrdI.2.2,
       hNoJoinI, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
     apply and_status_viol_left _ (evalIstinafMonetaryGate_ne_conf inpI)
-    simp [evalDeadlineBound, computeAppealDeadline] at hLateI ⊢
-    simp [hValI.2.2.2, hRawI, hLateI, hCovI, Verdict.mkViol]
+    have hPrim : dateLe inpI.filingDate
+        (computeProceduralDeadline (addDays inpI.serviceDate 14) true) = false := hLateI
+    simp [evalDeadlineBoundWith, hClsI, CaseRecessClass.subjectToM104?, hValI.2.2.2, hRawI,
+      hPrim, hLatestI, hSuspI, hCovI, Verdict.mkViol]
   · have hRawT := isValidSimpleDate_addDays inpT.serviceDate 14 hValT.2.2.2.1
     unfold evalTemyizAdmissibility
     simp only [hValT.1, hValT.2.1, hValT.2.2.1, hValT.2.2.2.1, hValT.2.2.2.2,
       hOrdT.1, hOrdT.2.1, hOrdT.2.2.1, hOrdT.2.2.2, hNoJoinT,
       Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
     apply and_status_viol_left _ (evalTemyizGate_ne_conf r inpT)
-    simp [evalDeadlineBound, computeAppealDeadline] at hLateT ⊢
-    simp [hValT.2.2.2.2, hRawT, hLateT, hCovT, Verdict.mkViol]
+    have hPrim : dateLe inpT.filingDate
+        (computeProceduralDeadline (addDays inpT.serviceDate 14) true) = false := hLateT
+    simp [evalDeadlineBoundWith, hClsT, hValT.2.2.2.2, hRawT, hPrim, hLatestT, hSuspT, hCovT,
+      Verdict.mkViol]
 
 /-- 7550 sayili Kanun m. 20 (`Ek m. 1/2`): 4 Haziran 2025 oncesi karar tarihi, 4 Haziran 2025
     ve sonrasi dava acilis tarihi esasina gecer. -/
@@ -2118,6 +2196,7 @@ theorem istinaf_7550_filing_date_regime_saves_claim_under_higher_judgment_thresh
     (hNoJoin : inp.isCrossAppealByJoinder = false)
     (hProp : inp.isPropertyDispute = true)
     (hNotMoral : inp.isMoralDamagesClaim = false)
+    (hNotExpr : inp.isExpropriationPriceCase = false)
     (hThrF : inp.istinafThresholdAtFiling = some thrF)
     (hThrJ : inp.istinafThresholdAtJudgment = some thrJ)
     (hAboveFiling : effectiveMonetaryBase inp.isPartialSuit inp.fullClaimAmount inp.rejectedPortionAmount > thrF)
@@ -2130,9 +2209,9 @@ theorem istinaf_7550_filing_date_regime_saves_claim_under_higher_judgment_thresh
   have hRegPre  : thresholdRegimeForDate ⟨2025, 6, 3⟩ = .pre7550_judgmentDate := by decide
   constructor
   · simp [evalIstinafMonetaryGate, hRegPost, selectApplicableThreshold, hNoJoin, hProp, hNotMoral,
-      hThrF, hAboveFiling, Verdict.mkSat]
+      hNotExpr, hThrF, hAboveFiling, Verdict.mkSat]
   · simp [evalIstinafMonetaryGate, hRegPre, selectApplicableThreshold, hNoJoin, hProp, hNotMoral,
-      hThrJ, hNotGtJ, Verdict.mkViol]
+      hNotExpr, hThrJ, hNotGtJ, Verdict.mkViol]
 
 /-- B5 gerileme teoremi: gerekli parasal sinir `none` iken 1 TL tutarindaki malvarligi davasi
     hem istinafta hem temyizde `.undet` doner; ASLA varsayilan 0 siniriyla sahte `.sat` uretmez. -/
@@ -2179,13 +2258,14 @@ theorem istinaf_below_or_equal_threshold_barred
     (hNoJoin : inp.isCrossAppealByJoinder = false)
     (hProp : inp.isPropertyDispute = true)
     (hNotMoral : inp.isMoralDamagesClaim = false)
+    (hNotExpr : inp.isExpropriationPriceCase = false)
     (hThr : selectApplicableThreshold (thresholdRegimeForDate inp.firstInstanceJudgmentDate)
       inp.istinafThresholdAtJudgment inp.istinafThresholdAtFiling = some thr)
     (hLe : effectiveMonetaryBase inp.isPartialSuit inp.fullClaimAmount inp.rejectedPortionAmount ≤ thr) :
     (evalIstinafMonetaryGate inp).status = .viol := by
   have hNotGt : ¬ (effectiveMonetaryBase inp.isPartialSuit inp.fullClaimAmount inp.rejectedPortionAmount > thr) :=
     Nat.not_lt.mpr hLe
-  simp [evalIstinafMonetaryGate, hNoJoin, hProp, hNotMoral, hThr, hNotGt, Verdict.mkViol]
+  simp [evalIstinafMonetaryGate, hNoJoin, hProp, hNotMoral, hNotExpr, hThr, hNotGt, Verdict.mkViol]
 
 /-- HMK m. 348 ve m. 366: parasal sinirin altinda kalan taraf karsi tarafin asil basvurusu
     uzerine katilma yoluyla istinaf/temyiz yoluna basvurabilir (`.sat`); ancak asil basvurudan
@@ -2268,8 +2348,8 @@ theorem cross_appeal_joinder_m347_m348_m366_deadline_runs_from_counterparty_peti
   | mk b c p eq => cases b <;> cases c <;> cases p <;> cases eq <;> decide
 
 /-- M2 gerileme teoremi (`HMK m. 103/1-b, c & m. 103/4`): soybagina iliskin nufus kaydi
-    duzeltme davasinda (`paternityRelatedCivilRegistryM362_1_d_exempt`) varsayilan
-    `subjectToRecess = true` ayariyla dahi adli tatil uzamasi kendiliginden dislanir:
+    duzeltme davasinda (`paternityRelatedCivilRegistryM362_1_d_exempt`) is sinifi
+    belirtilmese de adli tatil uzamasi kendiliginden dislanir:
     - `21.07.2026` tebliginde 2 haftalik sure `04.08.2026` tarihinde dolar; `01.09.2026`
       tarihli temyiz `.viol` olur, `04.08.2026` tarihli temyiz `.sat` olur.
     - Ayni tarihlerde adli tatile tabi olagan malvarligi temyizi `07.09.2026` tarihine
@@ -2290,12 +2370,64 @@ theorem paternity_civil_registry_temyiz_m103_1_b_c_excludes_judicial_recess_by_d
     let ordinaryRecessExtended : TemyizAdmissibilityInput := {
       paternityLate with
         category := .ordinaryPropertyOrMerits,
+        recessClass := .notListedInM103,
         rejectedPortionAmount := 600000,
         temyizThresholdAtFiling := some 500000
     }
     (evalTemyizAdmissibility r paternityLate).status = .viol ∧
     (evalTemyizAdmissibility r paternityTimely).status = .sat ∧
     (evalTemyizAdmissibility r ordinaryRecessExtended).status = .sat := by
+  cases r with
+  | mk b c p eq => cases b <;> cases c <;> cases p <;> cases eq <;> decide
+
+/-- HMK m. 104 okuma farki ve m. 103 is sinifi: 10.07.2026 tebliginde 7 Eylul'e kadar
+    `.sat`; 8 Eylul (HGK sayimi) `.undet`; 9 Eylul `.viol`. Is sinifi bilinmiyorsa uzamasiz son
+    gunden sonrasi `.undet`; isci davasinda (m. 103/1-ç) 24 Temmuz'dan sonrasi `.viol`. -/
+theorem istinaf_recess_reading_and_case_class_witness :
+    let base : IstinafAdmissibilityInput := {
+      suitFilingDate := ⟨2025, 1, 10⟩,
+      firstInstanceJudgmentDate := ⟨2026, 7, 1⟩,
+      serviceDate := ⟨2026, 7, 10⟩,
+      filingDate := ⟨2026, 9, 7⟩,
+      recessClass := .notListedInM103,
+      isPropertyDispute := false }
+    (evalIstinafAdmissibility base).status = .sat ∧
+    (evalIstinafAdmissibility { base with filingDate := ⟨2026, 9, 8⟩ }).status = .undet ∧
+    (evalIstinafAdmissibility { base with filingDate := ⟨2026, 9, 9⟩ }).status = .viol ∧
+    (evalIstinafAdmissibility { base with recessClass := .unknown }).status = .undet ∧
+    (evalIstinafAdmissibility { base with recessClass := .employeeClaim }).status = .viol ∧
+    (evalIstinafAdmissibility { base with
+      recessClass := .employeeClaim, filingDate := ⟨2026, 7, 24⟩ }).status = .sat := by
+  decide
+
+/-- Kamulastirma bedeli davalari (AYM E.2021/34, K.2022/21; E.2025/124, K.2025/203): 15.04.2022
+    sonrasi karar istinafta, 20.10.2026 ve sonrasi BAM karari temyizde parasal sinira takilmaz;
+    ara donemde temyiz okumaya duyarlidir. -/
+theorem expropriation_price_cases_monetary_limits (r : CivilProcedureReading) :
+    let ist : IstinafAdmissibilityInput := {
+      suitFilingDate := ⟨2025, 1, 10⟩,
+      firstInstanceJudgmentDate := ⟨2026, 2, 10⟩,
+      serviceDate := ⟨2026, 3, 2⟩,
+      filingDate := ⟨2026, 3, 10⟩,
+      isExpropriationPriceCase := true,
+      rejectedPortionAmount := 100,
+      istinafThresholdAtFiling := some 44000 }
+    let tem (bam serv fil : SimpleDate) : TemyizAdmissibilityInput := {
+      suitFilingDate := ⟨2025, 1, 10⟩,
+      firstInstanceJudgmentDate := ⟨2025, 6, 10⟩,
+      bamJudgmentDate := bam,
+      serviceDate := serv,
+      filingDate := fil,
+      isExpropriationPriceCase := true,
+      rejectedPortionAmount := 100,
+      temyizThresholdAtFiling := some 500000 }
+    (evalIstinafAdmissibility ist).status = .sat ∧
+    (evalTemyizAdmissibility r (tem ⟨2026, 11, 2⟩ ⟨2026, 11, 3⟩ ⟨2026, 11, 10⟩)).status = .sat ∧
+    (evalTemyizAdmissibility r (tem ⟨2026, 9, 2⟩ ⟨2026, 9, 3⟩ ⟨2026, 9, 10⟩)).status = .undet ∧
+    (evalTemyizSubjectAndMonetaryGate r
+      { tem ⟨2021, 9, 2⟩ ⟨2021, 9, 3⟩ ⟨2021, 9, 10⟩ with
+        suitFilingDate := ⟨2020, 1, 10⟩, firstInstanceJudgmentDate := ⟨2021, 1, 10⟩,
+        temyizThresholdAtJudgment := some 58800 }).status = .viol := by
   cases r with
   | mk b c p eq => cases b <;> cases c <;> cases p <;> cases eq <;> decide
 
@@ -2364,6 +2496,7 @@ theorem temyiz_m362_3_law7589_opens_post_effective_date_when_strictly_below_temy
     (r : CivilProcedureReading) (inp : TemyizAdmissibilityInput) (temyizThr istinafThr : Nat)
     (hCat : inp.category = .ordinaryPropertyOrMerits)
     (hNoJoin : inp.isCrossAppealByJoinder = false)
+    (hNotExpr : inp.isExpropriationPriceCase = false)
     (hVal : isValidSimpleDate inp.suitFilingDate = true ∧
             isValidSimpleDate inp.firstInstanceJudgmentDate = true ∧
             isValidSimpleDate inp.bamJudgmentDate = true)
@@ -2385,7 +2518,7 @@ theorem temyiz_m362_3_law7589_opens_post_effective_date_when_strictly_below_temy
     simp [hNew, hAboveIst, hNotLeD, hNotCosts]
   unfold evalTemyizSubjectAndMonetaryGate
   simp only [hCat, hNoJoin, hVal.1, hVal.2.1, hVal.2.2, Bool.and_self, Bool.not_true,
-    Bool.false_eq_true, ↓reduceIte, hTThr]
+    Bool.false_eq_true, ↓reduceIte, hTThr, hNotExpr, Bool.false_and]
   split
   · simp [Verdict.mkSat]
   · simp [hNew, hReg, hIThr, hQ, Verdict.mkSat]
@@ -2398,6 +2531,7 @@ theorem temyiz_m362_3_law7589_blocked_when_delta_le_or_costs_only
     (r : CivilProcedureReading) (inp : TemyizAdmissibilityInput) (temyizThr istinafThr : Nat)
     (hCat : inp.category = .ordinaryPropertyOrMerits)
     (hNoJoin : inp.isCrossAppealByJoinder = false)
+    (hNotExpr : inp.isExpropriationPriceCase = false)
     (hVal : isValidSimpleDate inp.suitFilingDate = true ∧
             isValidSimpleDate inp.firstInstanceJudgmentDate = true ∧
             isValidSimpleDate inp.bamJudgmentDate = true)
@@ -2426,7 +2560,7 @@ theorem temyiz_m362_3_law7589_blocked_when_delta_le_or_costs_only
     · simp [hUnder, hCosts]
   unfold evalTemyizSubjectAndMonetaryGate
   simp only [hCat, hNoJoin, hVal.1, hVal.2.1, hVal.2.2, Bool.and_self, Bool.not_true,
-    Bool.false_eq_true, ↓reduceIte, hTThr, hNotGt]
+    Bool.false_eq_true, ↓reduceIte, hTThr, hNotGt, hNotExpr, Bool.false_and]
   split
   · simp [Verdict.mkViol]
   · simp only [hReg, hIThr, hQ, Bool.false_eq_true, ↓reduceIte]
@@ -2766,6 +2900,8 @@ theorem m397_pre_suit_expired_window_missing_act_automatically_lapses
     (hNoMed : inp.mediationStartDate = none ∧ inp.mediationFinalMinutesDate = none)
     (hMissing : inp.mainLawsuitFiled = false ∨ inp.proofSubmittedToExecutingOfficer = false)
     (hPast : dateLe inp.evalDate (m397ComplementaryDeadline inp.executionRequestDate 0) = false)
+    (hEve : dateLe inp.evalDate
+      (latestReadingBusinessDay (addDays inp.executionRequestDate 14)) = false)
     (hCov : proceduralDeadlineCalendarVerified (addDays inp.executionRequestDate 14) false = true) :
     (evalM397ComplementaryAction inp).status = .automaticallyLapsed ∧
     (evalM397ComplementaryAction inp).verdict.status = .viol := by
@@ -2777,7 +2913,7 @@ theorem m397_pre_suit_expired_window_missing_act_automatically_lapses
     · simp [h2]
   unfold evalM397ComplementaryAction
   simp only [hPre, hValExec, hValEval, hOrd, hCons, hNoMed.1, hNoMed.2,
-    computeM397MediationSuspension, hNotBoth, hPast', hCov, Bool.and_self,
+    computeM397MediationSuspension, hNotBoth, hPast', hEve, hCov, Bool.and_self,
     Bool.not_true, Bool.false_eq_true, ↓reduceIte]
   split <;> simp [Verdict.mkViol]
 
@@ -2876,26 +3012,58 @@ theorem domestic_security_alone_never_stays_without_court_order
     (r : CivilProcedureReading) (inp : ArbitrationAnnulmentInput)
     (hDom : inp.regime = .domesticHmkM439)
     (hNoOrder : inp.courtOrderedStay = false) :
-    (evalArbitrationAnnulment r { inp with sufficientSecurityPosted := .yes }).enforcementStayed = false := by
+    (evalArbitrationAnnulment r { inp with sufficientSecurityPosted := .yes }).enforcementStayed = .no := by
   simp [evalArbitrationAnnulment, ArbitrationRegime.autoStaysEnforcement, hDom, hNoOrder]
 
 /-- Ic tahkim (`HMK m. 439/4`) ile milletlerarasi tahkim (`MTK m. 15/A`) icra durma farki:
-    - MTK kendiliginden icrayi durdurur (`autoStaysEnforcement = true`, `enforcementStayed = true`).
-    - HMK ic tahkimde kendiliginden durdurmaz; `enforcementStayed = true` YALNIZCA taraf talebi
+    - MTK'da suresinde ve feragatsiz iptal davasi icrayi kendiliginden durdurur
+      (`autoStaysEnforcement = true`, `enforcementStayed = .yes`).
+    - HMK ic tahkimde kendiliginden durdurmaz; `enforcementStayed = .yes` YALNIZCA taraf talebi
       + yeterli teminat (`.yes`) + mahkeme karari birlikte gerceklestiginde olusur. -/
 theorem arbitration_regime_enforcement_stay_contrast
-    (r : CivilProcedureReading) (inp : ArbitrationAnnulmentInput) :
+    (r : CivilProcedureReading) (inp : ArbitrationAnnulmentInput)
+    (hNoWaiver : inp.waiverScope = .none)
+    (hOrd : isValidOrderedDates inp.notifyDate inp.filingDate = true)
+    (hTimely : dateLe inp.filingDate (arbitrationFinalDeadline .internationalMtkM15 inp.notifyDate) = true) :
     (evalArbitrationAnnulment r { inp with regime := .internationalMtkM15 }).autoStaysEnforcement = true ∧
-    (evalArbitrationAnnulment r { inp with regime := .internationalMtkM15 }).enforcementStayed = true ∧
+    (evalArbitrationAnnulment r { inp with regime := .internationalMtkM15 }).enforcementStayed = .yes ∧
     (evalArbitrationAnnulment r { inp with regime := .domesticHmkM439 }).autoStaysEnforcement = false ∧
-    ((evalArbitrationAnnulment r { inp with regime := .domesticHmkM439 }).enforcementStayed = true ↔
+    ((evalArbitrationAnnulment r { inp with regime := .domesticHmkM439 }).enforcementStayed = .yes ↔
       inp.stayRequestedByParty = true ∧ inp.sufficientSecurityPosted = .yes ∧ inp.courtOrderedStay = true) := by
+  have hOrd' := hOrd
+  unfold isValidOrderedDates at hOrd'
+  simp only [Bool.and_eq_true] at hOrd'
+  have hRaw := isValidSimpleDate_arbitrationRawDeadline .internationalMtkM15 inp.notifyDate hOrd'.1.1
+  have hTimely' : dateLe inp.filingDate
+      (computeProceduralDeadline (arbitrationRawDeadline .internationalMtkM15 inp.notifyDate) false) = true := by
+    simpa [arbitrationFinalDeadline, computeProceduralDeadline, applyRecessExtension] using hTimely
   refine ⟨?_, ?_, ?_, ?_⟩
   · simp [evalArbitrationAnnulment, ArbitrationRegime.autoStaysEnforcement]
+  · have h1 : ((WaiverValidityStatus.notApplicableOrInvalid == .validFullWaiver) = false) := by decide
+    have h2 : ((WaiverValidityStatus.notApplicableOrInvalid == .undeterminedForm) = false) := by decide
+    simp [evalArbitrationAnnulment, evalDeadlineBound, evalDeadlineBoundWith,
+      evalAnnulmentWaiverStatus, ArbitrationRegime.autoStaysEnforcement, hNoWaiver, hOrd,
+      hOrd'.1.2, hRaw, hTimely', h1, h2, Verdict.mkSat]
   · simp [evalArbitrationAnnulment, ArbitrationRegime.autoStaysEnforcement]
-  · simp [evalArbitrationAnnulment, ArbitrationRegime.autoStaysEnforcement]
-  · simp [evalArbitrationAnnulment, ArbitrationRegime.autoStaysEnforcement, Bool.and_eq_true,
-      beq_iff_eq, and_assoc]
+  · cases hReq : inp.stayRequestedByParty <;> cases hSec : inp.sufficientSecurityPosted <;>
+      cases hOrdC : inp.courtOrderedStay <;>
+      simp [evalArbitrationAnnulment, ArbitrationRegime.autoStaysEnforcement, *]
+
+/-- MTK m. 15/A: gecerli tam feragat veya 30 gunun asilmasi halinde dinlenebilir iptal davasi
+    bulunmadigindan icra durmus sayilmaz; feragat sekli belirsizse `.unknown`. -/
+theorem mtk_no_automatic_stay_without_admissible_action :
+    let base : ArbitrationAnnulmentInput := {
+      regime := .internationalMtkM15,
+      notifyDate := ⟨2026, 3, 2⟩,
+      filingDate := ⟨2026, 3, 10⟩,
+      waivingPartiesDomicileOutsideTurkey := true }
+    (evalArbitrationAnnulment r_orthodox base).enforcementStayed = .yes ∧
+    (evalArbitrationAnnulment r_orthodox { base with
+      waiverScope := .full, waiverInArbitrationAgreementOrPostWritten := .yes }).enforcementStayed = .no ∧
+    (evalArbitrationAnnulment r_orthodox { base with filingDate := ⟨2026, 5, 4⟩ }).enforcementStayed = .no ∧
+    (evalArbitrationAnnulment r_orthodox { base with waiverScope := .full }).enforcementStayed =
+      .unknown := by
+  decide
 
 /-- 6100 HMK m. 439 (`PremiseKind.institutional`): ic tahkimde iptal davasindan onceden feragat
     kapsam, yerlesim yeri ve yazili sekilden bagimsiz olarak hicbir kosulda gecerli degildir. -/
@@ -2925,7 +3093,7 @@ theorem domestic_hmk_m439_purported_waiver_does_not_bar_timely_annulment
   simp only [hDom, evalAnnulmentWaiverStatus, hOrd.1.1, hOrd.1.2, Bool.and_self, Bool.not_true,
     Bool.false_eq_true, ↓reduceIte, hOrd.2]
   apply and_status_sat_of_both
-  · simp [evalDeadlineBound, hOrd.1.2, hRaw, hTimely', Verdict.mkSat]
+  · simp [evalDeadlineBound, evalDeadlineBoundWith, hOrd.1.2, hRaw, hTimely', Verdict.mkSat]
   · simp [evalArbitrationGrounds, hPlea, Verdict.mkSat]
 
 /-- M15 teoremi (`4686 MTK m. 15/A f. 5`):
@@ -3001,7 +3169,7 @@ theorem arbitration_merits_review_banned_and_unknown_ex_officio_preserves_undet
     unfold evalArbitrationAnnulment
     simp only [hOrd.1.1, hOrd.1.2, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
       hOrd.2, hNoWaiver]
-    apply and_status_viol_right (evalDeadlineBound_ne_conf _ _ _ _ _)
+    apply and_status_viol_right (evalDeadlineBound_ne_conf _ _ _ _ _ _)
     simp [evalArbitrationGrounds, hNoPlea, hNoNA, hNoPub, hMeritsOnly, Verdict.mkViol]
   · intro hNotNA hNotPub hUnk
     have hB1 : (inp.nonArbitrableSubject == .yes) = false := beq_false_of_ne hNotNA
@@ -3010,7 +3178,7 @@ theorem arbitration_merits_review_banned_and_unknown_ex_officio_preserves_undet
     simp only [hOrd.1.1, hOrd.1.2, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
       hOrd.2, hNoWaiver]
     apply and_status_undet_of_sat_left
-    · simp [evalDeadlineBound, hOrd.1.2, hRaw, hTimely', Verdict.mkSat]
+    · simp [evalDeadlineBound, evalDeadlineBoundWith, hOrd.1.2, hRaw, hTimely', Verdict.mkSat]
     · unfold evalArbitrationGrounds
       simp only [hNoPlea, hB1, hB2, hMeritsOnly, Bool.false_and, Bool.and_false, Bool.or_self,
         Bool.not_true, Bool.false_eq_true, ↓reduceIte]
@@ -3038,7 +3206,7 @@ theorem arbitration_ex_officio_non_arbitrable_annuls_without_party_plea
   simp only [hOrd.1.1, hOrd.1.2, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
     hOrd.2, hNoWaiver]
   apply and_status_sat_of_both
-  · simp [evalDeadlineBound, hOrd.1.2, hRaw, hTimely', Verdict.mkSat]
+  · simp [evalDeadlineBound, evalDeadlineBoundWith, hOrd.1.2, hRaw, hTimely', Verdict.mkSat]
   · unfold evalArbitrationGrounds
     dsimp only
     split
@@ -3065,7 +3233,7 @@ theorem arbitration_ex_officio_public_order_annuls_without_party_plea
   simp only [hOrd.1.1, hOrd.1.2, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
     hOrd.2, hNoWaiver]
   apply and_status_sat_of_both
-  · simp [evalDeadlineBound, hOrd.1.2, hRaw, hTimely', Verdict.mkSat]
+  · simp [evalDeadlineBound, evalDeadlineBoundWith, hOrd.1.2, hRaw, hTimely', Verdict.mkSat]
   · unfold evalArbitrationGrounds
     dsimp only
     split
@@ -3105,7 +3273,10 @@ theorem arbitration_out_of_calendar_coverage_no_spurious_viol
   simp only [hOrd.1.1, hOrd.1.2, Bool.and_self, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
     hOrd.2, hNoWaiver]
   apply and_status_undet_of_sat_right
-  · simp [evalDeadlineBound, hOrd.1.2, hRaw, hPast', hOut, Verdict.mkUndet]
+  · unfold evalDeadlineBound evalDeadlineBoundWith
+    repeat' split
+    all_goals simp_all [Verdict.mkUndet, computeProceduralDeadline, applyRecessExtension,
+      hmkLatestReadingDeadline]
   · simp [evalArbitrationGrounds, hPlea, Verdict.mkSat]
 
 /-- Ic tahkim 1 ay (`HMK m. 439/4`) ile milletlerarasi tahkim 30 gun (`MTK m. 15/A`) sure farkinin
@@ -3255,9 +3426,20 @@ example :
     }).status = .viol := by
   decide
 
-/-- Duman kontrolu: 2026 Ramazan bayrami uzamasiyla `m. 397/1` 2 haftalik tamamlayici islem
-    (`2026-03-05` + 14 gun = `2026-03-19` Arefe -> `2026-03-23` Pazartesi) yururlukte kalir. -/
+/-- Duman kontrolu: `m. 397/1` 2 haftalik tamamlayici islem (`2026-03-06` + 14 gun =
+    `2026-03-20` Ramazan Bayrami 1. gunu -> `2026-03-23` Pazartesi) yururlukte kalir; ham son
+    gun yarim gun arefeye (`2026-03-19`) rastlarsa varsayilan okumada sure uzamaz. -/
 example :
+    (evalM397ComplementaryAction {
+      isPreSuitMeasure := true,
+      executionRequestDate := ⟨2026, 3, 6⟩,
+      evalDate := ⟨2026, 3, 25⟩,
+      mainLawsuitFiled := true,
+      mainLawsuitFilingDate := some ⟨2026, 3, 23⟩,
+      proofSubmittedToExecutingOfficer := true,
+      proofSubmissionDate := some ⟨2026, 3, 23⟩,
+      receiptObtainedFromOfficer := .yes
+    }).status = .measureRemainsActive ∧
     (evalM397ComplementaryAction {
       isPreSuitMeasure := true,
       executionRequestDate := ⟨2026, 3, 5⟩,
@@ -3267,7 +3449,17 @@ example :
       proofSubmittedToExecutingOfficer := true,
       proofSubmissionDate := some ⟨2026, 3, 23⟩,
       receiptObtainedFromOfficer := .yes
-    }).status = .measureRemainsActive := by
+    }).status = .undeterminedDatesOrCalendar ∧
+    (evalM397ComplementaryAction {
+      isPreSuitMeasure := true,
+      executionRequestDate := ⟨2026, 3, 5⟩,
+      evalDate := ⟨2026, 3, 25⟩,
+      mainLawsuitFiled := true,
+      mainLawsuitFilingDate := some ⟨2026, 3, 24⟩,
+      proofSubmittedToExecutingOfficer := true,
+      proofSubmissionDate := some ⟨2026, 3, 24⟩,
+      receiptObtainedFromOfficer := .yes
+    }).status = .automaticallyLapsed := by
   decide
 
 /-- Duman kontrolu: 7589/25 `m. 362/3` yururluk (`2026-07-31`) sonrasi BAM yeni esas karari
@@ -3296,6 +3488,16 @@ example :
     }
     (evalTemyizAdmissibility r_orthodox base).status = .sat ∧
     (evalTemyizAdmissibility r_orthodox costsOnly).status = .viol := by
+  decide
+
+/-! ### Yarim gun arefe penceresi: erken son gunden sonra, arefeyi tatil sayan son gune
+    kadar yapilan islem `.viol` degil `.undet` doner (28 Ekim 2026; 19 Mart 2026). -/
+
+example :
+    (evalDeadlineBound ⟨2026, 10, 28⟩ ⟨2026, 10, 28⟩ false "exp" "cov").status = .sat ∧
+    (evalDeadlineBound ⟨2026, 10, 30⟩ ⟨2026, 10, 28⟩ false "exp" "cov").status = .undet ∧
+    (evalDeadlineBound ⟨2026, 11, 2⟩ ⟨2026, 10, 28⟩ false "exp" "cov").status = .viol ∧
+    (evalDeadlineBound ⟨2026, 3, 23⟩ ⟨2026, 3, 19⟩ false "exp" "cov").status = .undet := by
   decide
 
 end TrLaw.Reasoning.CivilProcedureRemediesDefeasible

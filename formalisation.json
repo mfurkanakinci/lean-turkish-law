@@ -163,8 +163,8 @@
     "data": "CC-BY-4.0"
   },
   "metrics": {
-    "publicTheorems": 1772,
-    "zeroAxiomTheorems": 130,
+    "publicTheorems": 1832,
+    "zeroAxiomTheorems": 141,
     "negativeControls": 71,
     "statuteTextChecks": 158,
     "historicalRgFirstPrintChecks": 16,
@@ -172,7 +172,7 @@
     "blueprintModules": 51,
     "executableEngines": 10,
     "reasoningModules": 19,
-    "goldenVectors": 323,
+    "goldenVectors": 326,
     "externalLegalCases": 47,
     "temporalDiffParityCases": 1250,
     "legislativePatchRgLaws": 50,

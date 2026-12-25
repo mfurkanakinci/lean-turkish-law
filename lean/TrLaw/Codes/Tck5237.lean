@@ -17,7 +17,10 @@ namespace TrLaw.Codes.Tck5237
 
 open TrLaw.Iyuk
 
-/-- 1 yıl = 365 gün (süreli hapis üst sınırları için standart gün ölçeği). -/
+/-- 1 yıl = 365 gün (süreli hapis üst sınırları için standart gün ölçeği).
+    Yaklaşıktır: hukuki birim yıl ve aydır. TCK m. 61/6 "bir ay, otuz gündür. Yıl, resmi takvime
+    göre hesap edilir" der; 9 yıl = 3285 ve 15 yıl = 5475 gün bu ölçeğin karşılığıdır, hüküm yıl
+    ve ay olarak kurulur. -/
 def daysPerYear : Nat := 365
 
 /-- TCK m. 35/2: Teşebbüs indirimi (1/4 ile 3/4 arası; `reductionNum / 4`, `1 ≤ reductionNum ≤ 3`). -/
@@ -91,13 +94,51 @@ def baseLimitationMonths : PenaltyCeiling → Nat
     - 12 ≤ yaş < 15 → yetişkin süresinin yarısı (1/2)
     - 15 ≤ yaş < 18 → yetişkin süresinin 2/3'ü
     - ≥ 18          → tam süre
-    - < 12          → ceza sorumluluğu yok (0) -/
+    - < 12          → ceza sorumluluğu yok (0)
+    12-14 yaşta indirim yalnız yaşa bağlıdır (kusur yeteneği aranmaz). Sağır ve dilsizde yaş
+    `effectiveTckAge` ile verilir. Zamanaşımının kesilmesi ve durması (m. 67) ile başlangıç günü
+    (m. 66/6) modellenmez; kesilme halinde tavan `maxExtendedLimitationMonths`'tur. -/
 def statuteOfLimitationsMonths (ceiling : PenaltyCeiling) (age : Nat) : Nat :=
   let base := baseLimitationMonths ceiling
   if age < 12 then 0
   else if age < 15 then base / 2
   else if age < 18 then (base * 2) / 3
   else base
+
+/-- TCK m. 67/4: kesilme halinde zamanaşımı süresi kanundaki sürenin en fazla yarısı kadar uzar. -/
+def maxExtendedLimitationMonths (ceiling : PenaltyCeiling) (age : Nat) : Nat :=
+  let base := statuteOfLimitationsMonths ceiling age
+  base + base / 2
+
+/-- TCK m. 33/1: sağır ve dilsizlerde 12 yaş altı kuralları 15 yaşa, 12-15 kuralları 15-18'e,
+    15-18 kuralları 18-21'e uygulanır. m. 31, m. 50/3, m. 51/1 ve m. 66/2 için etkin yaş. -/
+def effectiveTckAge (age : Nat) (deafMute : Bool) : Nat :=
+  if deafMute && age < 21 then age - 3 else age
+
+/-- Müebbet hapis türü (m. 31/2-3 aralıkları için). -/
+inductive LifeSentenceKind where
+  | aggravatedLife
+  | life
+  deriving DecidableEq, Repr
+
+/-- m. 50/3: daha önce hapis cezasına mahkûm edilmemiş kişinin 30 gün ve daha az hapis cezası ile
+    18 yaşını doldurmamış veya 65 yaşını bitirmiş olanın 1 yıl ve daha az hapis cezası seçenek
+    yaptırıma çevrilir. -/
+def tck50_3MandatoryConversion (sentenceDays age : Nat) (priorPrisonSentence : Bool)
+    (deafMute : Bool := false) : Bool :=
+  !priorPrisonSentence &&
+    (decide (sentenceDays ≤ 30) ||
+      ((decide (effectiveTckAge age deafMute < 18) || decide (65 ≤ age)) &&
+        decide (sentenceDays ≤ daysPerYear)))
+
+/-- m. 51/1: erteleme üst sınırı (yıl); 18 yaşını doldurmamış veya 65 yaşını bitirmiş için 3,
+    diğerleri için 2. Ertelemenin (a) ve (b) koşulları modellenmez. -/
+def tck51SuspensionCeilingYears (age : Nat) (deafMute : Bool := false) : Nat :=
+  if decide (effectiveTckAge age deafMute < 18) || decide (65 ≤ age) then 3 else 2
+
+/-- m. 51/1: süre bakımından ertelenebilirlik. -/
+def tck51WithinSuspensionCeiling (sentenceDays age : Nat) (deafMute : Bool := false) : Bool :=
+  decide (sentenceDays ≤ tck51SuspensionCeilingYears age deafMute * daysPerYear)
 
 /-! ### Makine-Kanıtlı TCK Ceza & Zamanaşımı Teoremleri (Sıfır `sorry`) -/
 
@@ -364,6 +405,41 @@ def computePenaltyDaysForVersion
   let d2 := applyAiding d1 isAiding
   let d3 := applyAgeReductionForVersion ver d2 age eligibleM31F4
   applyDiscretionaryM62 d3 applyM62
+
+/-- m. 31/2-3 uyarınca müebbet cezalarda sonuç (yıl aralığı). -/
+inductive M31LifeOutcome where
+  | noCriminalLiability                  -- 12 yaşını doldurmamış
+  | unreducedSentence                    -- 18+ veya m. 31/4 ile indirim uygulanmaması
+  | range (minYears maxYears : Nat)
+  deriving DecidableEq, Repr
+
+/-- TCK m. 31/2-3: ağırlaştırılmış müebbet ve müebbet cezayı gerektiren suçlarda süreli hapis
+    aralığı (`computeFinalPenaltyDays` yalnız süreli temel ceza içindir; `baseDays` müebbet
+    cezadan üretilmemelidir). 12-14 yaşta kusur yeteneğinin varlığı önkoşuldur. -/
+def m31LifeRange (ver : Tck31Version) (age : Nat) (kind : LifeSentenceKind)
+    (eligibleM31F4 : Bool := false) : M31LifeOutcome :=
+  let under15 : M31LifeOutcome :=
+    match ver, kind with
+    | .v2005_original, .aggravatedLife => .range 9 12
+    | .v2005_original, .life           => .range 7 9
+    | .v2005_5377,     .aggravatedLife => .range 12 15
+    | .v2005_5377,     .life           => .range 9 11
+    | .v2026_7593,     .aggravatedLife => .range 13 18
+    | .v2026_7593,     .life           => .range 10 12
+  let under18 : M31LifeOutcome :=
+    match ver, kind with
+    | .v2005_original, .aggravatedLife => .range 14 20
+    | .v2005_original, .life           => .range 9 12
+    | .v2005_5377,     .aggravatedLife => .range 18 24
+    | .v2005_5377,     .life           => .range 12 15
+    | .v2026_7593,     .aggravatedLife => .range 19 27
+    | .v2026_7593,     .life           => .range 15 18
+  if age < 12 then .noCriminalLiability
+  else if age < 15 then
+    if eligibleM31F4 && ver == .v2026_7593 then under18 else under15
+  else if age < 18 then
+    if eligibleM31F4 && ver == .v2026_7593 then .unreducedSentence else under18
+  else .unreducedSentence
 
 /-- TCK m. 7/2 zaman bakımından uygulama sonucu (suç, ara dönem ve karar sürümleri karşılaştırması). -/
 structure TckTemporalResult where
@@ -643,6 +719,11 @@ structure TckSentencingInput where
   judgeAppliesM31F4  : Bool                 := false
   deriving DecidableEq, Repr
 
+/-- m. 33/1 uygulanmış olgular: sağır ve dilsiz failin girdisi, `computeTypedPenaltyOutcome` ve
+    m. 7/2 hesaplarına verilmeden önce bu dönüşümden geçirilir. -/
+def TckSentencingInput.applyM33 (inp : TckSentencingInput) (deafMute : Bool) : TckSentencingInput :=
+  { inp with age := effectiveTckAge inp.age deafMute }
+
 /-- Katalog dışı suçlarda hakimin m. 31/4 takdiri bayrağı `true` olsa dahi m. 31/4 devre dışı kalır. -/
 def effectiveM31F4 (offense : Tck31OffenseCategory) (judgeAppliesM31F4 : Bool) : Bool :=
   isM31F4CatalogOffense offense && judgeAppliesM31F4
@@ -794,6 +875,28 @@ example :
       = .computed (9 * 365) ∧
     computeTypedPenaltyOutcome { baseDays := 20 * 365, age := 14, offense := .neticesiAgirYaralamaM87_4, judgeAppliesM31F4 := true }
       = .computed 4866 := by
+  decide
+
+/-- TCK m. 33, m. 31/2-3 müebbet aralıkları, m. 67/4 tavanı ve m. 50/3, m. 51/1 yaşlılık kolu. -/
+theorem tck_m33_m31life_m67_m50_m51_witnesses :
+    computeTypedPenaltyOutcome (TckSentencingInput.applyM33 { baseDays := 24 * 365, age := 14 } true)
+      = .noCriminalLiability ∧
+    computeTypedPenaltyOutcome (TckSentencingInput.applyM33 { baseDays := 24 * 365, age := 16 } true)
+      = .computed (9 * 365) ∧
+    computeTypedPenaltyOutcome (TckSentencingInput.applyM33 { baseDays := 24 * 365, age := 20 } true)
+      = .computed (15 * 365) ∧
+    computeTypedPenaltyOutcome (TckSentencingInput.applyM33 { baseDays := 24 * 365, age := 21 } true)
+      = .computed (24 * 365) ∧
+    statuteOfLimitationsMonths .life (effectiveTckAge 19 true) = 200 ∧
+    m31LifeRange .v2026_7593 16 .aggravatedLife = .range 19 27 ∧
+    m31LifeRange .v2005_5377 13 .life = .range 9 11 ∧
+    maxExtendedLimitationMonths .yearsLe5OrFine 25 = 144 ∧
+    maxExtendedLimitationMonths .yearsLe5OrFine 13 = 72 ∧
+    tck51WithinSuspensionCeiling (2 * 365 + 182) 65 = true ∧
+    tck51WithinSuspensionCeiling (2 * 365 + 182) 64 = false ∧
+    tck50_3MandatoryConversion 365 65 false = true ∧
+    tck50_3MandatoryConversion 365 64 false = false ∧
+    statuteOfLimitationsMonths .yearsGt5Lt20 13 = 90 := by
   decide
 
 end TrLaw.Codes.Tck5237

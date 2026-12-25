@@ -156,6 +156,7 @@ for (const c of data.cases) {
         thirdPatGm: inp.thirdPatGm,
         thirdPatGf: inp.thirdPatGf,
       },
+      deathDateIso: inp.deathDate,
       grossAssets: inp.grossAssets,
       debtsAndExpenses: inp.debtsAndExpenses,
       dispositions: inp.dispositions,

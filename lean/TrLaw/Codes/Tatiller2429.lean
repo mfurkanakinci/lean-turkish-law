@@ -150,16 +150,29 @@ instance : ToString HolidayKind where
     | .religious  => "Dini Bayram (2429 s. K. m. 2/B)"
     | .halfDayEve => "Yarım Gün Arefe (2429 s. K. — 13.00'ten itibaren)"
 
-/-- 2429 sayılı Kanun sabit yıllık resmî tatilleri (tam gün). -/
+/-- 2429 sayılı Kanun sabit yıllık resmî tatilleri (tam gün).
+    Sonradan eklenen günler eklendikleri yıldan önce tatil sayılmaz:
+    - 1 Mayıs, 5892 sayılı Kanunla 2009'da eklendi (yayım tarihinde yürürlüğe girdi).
+    - 15 Temmuz, 6752 sayılı Kanunla (RG 29.10.2016) eklendi; ilk kez 2017'de uygulanır.
+    - 31 Aralık 1999, 2429 geçici m. 1 (4500 sayılı Kanun) uyarınca tam gün genel tatildir.
+    2429 sayılı Kanun 19.03.1981'de yürürlüğe girmiştir; daha önceki tarihler modellenmez
+    (dini tatil takvimi kapsamı da zaten 2020-2035 ile sınırlıdır). -/
 def fixedHolidayName? (d : Date) : Option String :=
   match d.month, d.day with
   | 1,  1  => some "Yılbaşı (1 Ocak — 2429 s. K. m. 2/C)"
   | 4,  23 => some "Ulusal Egemenlik ve Çocuk Bayramı (23 Nisan — 2429 s. K. m. 2/A)"
-  | 5,  1  => some "Emek ve Dayanışma Günü (1 Mayıs — 2429 s. K. m. 2/C)"
+  | 5,  1  =>
+      if 2009 ≤ d.year then some "Emek ve Dayanışma Günü (1 Mayıs — 2429 s. K. m. 2/C)"
+      else none
   | 5,  19 => some "Atatürk'ü Anma, Gençlik ve Spor Bayramı (19 Mayıs — 2429 s. K. m. 2/A)"
-  | 7,  15 => some "Demokrasi ve Millî Birlik Günü (15 Temmuz — 2429 s. K. m. 2/C)"
+  | 7,  15 =>
+      if 2017 ≤ d.year then some "Demokrasi ve Millî Birlik Günü (15 Temmuz — 2429 s. K. m. 2/C)"
+      else none
   | 8,  30 => some "Zafer Bayramı (30 Ağustos — 2429 s. K. m. 2/A)"
   | 10, 29 => some "Cumhuriyet Bayramı (29 Ekim — 2429 s. K. m. 1)"
+  | 12, 31 =>
+      if d.year == 1999 then some "31 Aralık 1999 (2429 s. K. geçici m. 1)"
+      else none
   | _,  _  => none
 
 /-- 2020–2035 Türkiye Diyanet takvimi Ramazan Bayramı (3 gün, Hicri 1–3 Şevval) ve
@@ -302,8 +315,8 @@ def religiousHolidayName? (d : Date) : Option String :=
 
 /-- 2429 sayılı Kanun uyarınca saat 13.00'ten itibaren yarım gün resmî tatil olan arefe günleri:
     28 Ekim Cumhuriyet Bayramı Arefesi (m. 1) + 2020–2035 Ramazan ve Kurban Bayramı Arefeleri (m. 2/B).
-    HMK m. 93 ve İYUK m. 8/2 uyarınca sürenin son günü yarım gün resmî tatile rastlarsa
-    süre takip eden ilk iş gününün çalışma saati bitimine kadar uzar. -/
+    Yarım günün süre son gününü ertesi iş gününe taşıyıp taşımadığı metinde açık değildir;
+    bu konuda `EveRule` okumasına bakınız (varsayılan: taşımaz). -/
 def halfDayEveName? (d : Date) : Option String :=
   if d.month == 10 && d.day == 28 then
     some "Cumhuriyet Bayramı Arefesi (28 Ekim — 2429 s. K. m. 1, yarım gün)"
@@ -369,71 +382,121 @@ def holidayKind? (d : Date) : Option HolidayKind :=
   else if isHalfDayEve d then some .halfDayEve
   else none
 
-/-- Sürenin son günü olamayacak tatil günü (hafta sonu VEYA 2429 resmî tatili/arefesi). -/
-def isNonWorkingDeadlineDay (d : Date) : Bool :=
-  isWeekend d || isResmiTatil d
+/-- Yarım gün arefenin süre son gününe etkisi.
+
+    - `noRoll` (varsayılan, erken tarih): arefe süre son günü olabilir. Yargıtay 20. HD,
+      E.2016/1822 K.2016/3711, son günü Ramazan arefesine rastlayan başvuruda ertesi iş gününde
+      verilen dilekçeyi süresinde saymamıştır. 28 Ekim için aynı sonuç kıyasen uygulanır.
+    - `roll`: arefe de tatil günü sayılır ve süre sonraki iş gününe uzar (sonraki tarih;
+      seçilebilir ve raporlanır, varsayılan değildir).
+
+    Fiziken başvuruda arefe günü mesai 13.00'te biter; elektronik başvuru saatine ilişkin
+    uygulama bu modelin konusu değildir. -/
+inductive EveRule where
+  | noRoll
+  | roll
+  deriving DecidableEq, Repr
+
+/-- Sürenin son günü olamayacak tatil günü: hafta sonu veya tam gün 2429 tatili;
+    yarım gün arefe yalnız `EveRule.roll` okumasında. -/
+def isNonWorkingDeadlineDay (d : Date) (eve : EveRule := .noRoll) : Bool :=
+  isWeekend d || isFixedHoliday d || isReligiousHoliday d ||
+    (eve == .roll && isHalfDayEve d)
 
 /-- Bir tarihin neden süre son günü olamadığının açıklayıcı metni (CLI raporlaması için). -/
-def nonWorkingReason? (d : Date) (extraHolidays : List Date := []) : Option String :=
+def nonWorkingReason? (d : Date) (extraStatutoryHolidays : List Date := []) : Option String :=
   let parts : List String :=
     (match fixedHolidayName? d with | some s => [s] | none => []) ++
     (match religiousHolidayName? d with | some s => [s] | none => []) ++
     (match halfDayEveName? d with | some s => [s] | none => []) ++
     (if isWeekend d then [s!"Hafta sonu ({dayOfWeekName d})"] else []) ++
-    (if extraHolidays.contains d then ["Ek idari/özel tatil"] else [])
+    (if extraStatutoryHolidays.contains d then ["Kanunla ek tatil"] else [])
   if parts.isEmpty then none
   else some (String.intercalate " + " parts)
 
 /-- Sınırlı yakıtlı ileri iş günü taraması (bayram + hafta sonu + sabit tatil blokları için). -/
-def nextBusinessDayLoop (fuel : Nat) (extraHolidays : List Date) (cur : Date) : Date :=
+def nextBusinessDayLoop (fuel : Nat) (extraStatutoryHolidays : List Date) (cur : Date)
+    (eve : EveRule := .noRoll) : Date :=
   match fuel with
   | 0 => cur
   | f + 1 =>
-    if isNonWorkingDeadlineDay cur || extraHolidays.contains cur then
-      nextBusinessDayLoop f extraHolidays (nextDay cur)
+    if isNonWorkingDeadlineDay cur eve || extraStatutoryHolidays.contains cur then
+      nextBusinessDayLoop f extraStatutoryHolidays (nextDay cur) eve
     else
       cur
 
-/-- HMK m. 93 / İYUK m. 8/2 ortak iş günü uzaması:
-    Son gün hafta sonuna, sabit resmî tatile, dini bayrama veya yarım gün arefeye
-    rastlarsa takip eden ilk çalışma gününe uzatır (14 günlük yakıt en uzun bayram +
-    hafta sonu + sabit tatil bloklarını aşar). -/
-def nextBusinessDay (d : Date) (extraHolidays : List Date := []) : Date :=
-  nextBusinessDayLoop 14 extraHolidays d
+/-- HMK m. 93 / İYUK m. 8/2 ortak iş günü uzaması: son gün hafta sonuna veya tam gün resmî
+    tatile rastlarsa takip eden ilk çalışma gününe uzatır. Yarım gün arefe yalnız
+    `eve := .roll` okumasında uzatır.
+
+    `extraStatutoryHolidays` yalnız kanunla tatil ilan edilen ek günler içindir. İdari izin
+    günleri verilmez: idari izin usul süresini uzatmaz (HMK m. 93 "resmî tatil günü",
+    İYUK m. 8/2 "tatil günü"). Yakıt ek tatil sayısı kadar artırılır. -/
+def nextBusinessDay (d : Date) (extraStatutoryHolidays : List Date := [])
+    (eve : EveRule := .noRoll) : Date :=
+  nextBusinessDayLoop (extraStatutoryHolidays.length + 14) extraStatutoryHolidays d eve
+
+/-- Arefeyi de tatil sayan en geç son gün (`EveRule.roll`). Varsayılan son günden sonra, fakat
+    bu güne kadar (dahil) yapılan işlem okumaya duyarlıdır; süre değerlendiricileri bu pencerede
+    `.viol` değil `.undet` (`Verdict.mkHalfDayEveUndet`) döner. -/
+def latestReadingBusinessDay (d : Date) (extraStatutoryHolidays : List Date := []) : Date :=
+  nextBusinessDay d extraStatutoryHolidays .roll
+
+/-- Varsayılan (`noRoll`) son gün yarım gün arefeye rastlıyorsa, arefenin de tatil sayıldığı
+    okumadaki daha geç son gün; aksi halde `none`. -/
+def halfDayEveRollAlternative? (d : Date) (extraStatutoryHolidays : List Date := []) :
+    Option Date :=
+  let r := nextBusinessDay d extraStatutoryHolidays
+  if isHalfDayEve r then some (nextBusinessDay r extraStatutoryHolidays .roll) else none
+
+/-- 7226 sayılı Kanun geçici m. 1: usul süreleri 13.03.2020'den itibaren durmuş, durma
+    2480 sayılı Cumhurbaşkanı Kararı ile 15.06.2020'ye kadar uzatılmıştır. Bu durma ve
+    "on beş gün ve daha az kalmış süreler" kuralı hesaplanmaz; yalnız örtüşme raporlanır.
+    (7226 geçici m. 1/2-c uyarınca HMK'daki ihtiyati tedbiri tamamlayan süreler kapsam dışıdır.) -/
+def suspension7226Start : Date := ⟨2020, 3, 13⟩
+def suspension7226End : Date := ⟨2020, 6, 15⟩
+
+/-- `start`..`finalDate` süre aralığı 2020 durma penceresiyle örtüşüyor mu? -/
+def overlapsSuspension7226 (start finalDate : Date) : Bool :=
+  toEpochDay start ≤ toEpochDay suspension7226End &&
+    toEpochDay suspension7226Start ≤ toEpochDay finalDate
 
 /-- İleri iş günü taraması sırasında incelenen TÜM günlerin (başlangıç, atlanan tatiller
     ve bulunan son çalışma günü dahil) 2020–2035 Diyanet dini tatil tablosu aralığında
     kalıp kalmadığını denetler (ADV-047). -/
-def nextBusinessDayLoopCovered (fuel : Nat) (extraHolidays : List Date) (cur : Date) : Bool :=
+def nextBusinessDayLoopCovered (fuel : Nat) (extraStatutoryHolidays : List Date) (cur : Date)
+    (eve : EveRule := .noRoll) : Bool :=
   match fuel with
   | 0 => inReligiousCalendarRange cur
   | f + 1 =>
     if !inReligiousCalendarRange cur then
       false
-    else if isNonWorkingDeadlineDay cur || extraHolidays.contains cur then
-      nextBusinessDayLoopCovered f extraHolidays (nextDay cur)
+    else if isNonWorkingDeadlineDay cur eve || extraStatutoryHolidays.contains cur then
+      nextBusinessDayLoopCovered f extraStatutoryHolidays (nextDay cur) eve
     else
       true
 
 /-- `nextBusinessDay` taramasının 2020–2035 Diyanet dini tatil tablosu kapsamı durumu. -/
-def nextBusinessDayCalendarStatus (d : Date) (extraHolidays : List Date := []) : CalendarCoverageStatus :=
-  if nextBusinessDayLoopCovered 14 extraHolidays d then
+def nextBusinessDayCalendarStatus (d : Date) (extraStatutoryHolidays : List Date := [])
+    (eve : EveRule := .noRoll) : CalendarCoverageStatus :=
+  if nextBusinessDayLoopCovered (extraStatutoryHolidays.length + 14) extraStatutoryHolidays d eve then
     .verified2020_2035
   else
     .outOfReligiousCalendarRange
 
 /-- Uzama sırasında atlanan tüm tatil günlerini ve nedenlerini listeler (CLI çıktısı için). -/
-def explainExtension (start : Date) (extraHolidays : List Date := []) : List (Date × String) :=
+def explainExtension (start : Date) (extraStatutoryHolidays : List Date := [])
+    (eve : EveRule := .noRoll) : List (Date × String) :=
   let rec go (fuel : Nat) (cur : Date) (acc : List (Date × String)) : List (Date × String) :=
     match fuel with
     | 0 => acc.reverse
     | f + 1 =>
-      if isNonWorkingDeadlineDay cur || extraHolidays.contains cur then
-        let reason := (nonWorkingReason? cur extraHolidays).getD "Resmî tatil"
+      if isNonWorkingDeadlineDay cur eve || extraStatutoryHolidays.contains cur then
+        let reason := (nonWorkingReason? cur extraStatutoryHolidays).getD "Resmî tatil"
         go f (nextDay cur) ((cur, reason) :: acc)
       else
         acc.reverse
-  go 14 start []
+  go (extraStatutoryHolidays.length + 14) start []
 
 /-! ### Makine-Kanıtlı 2429 Sayılı Kanun Teoremleri (Sıfır `sorry`) -/
 
@@ -452,10 +515,23 @@ theorem half_day_eve_is_resmi_tatil (d : Date) (h : isHalfDayEve d = true) :
     isResmiTatil d = true := by
   simp [isResmiTatil, h]
 
-/-- Her 2429 resmî tatil günü, süre son günü olamayan tatil günüdür (`isNonWorkingDeadlineDay`). -/
+/-- Arefenin de tatil sayıldığı okumada her 2429 resmî tatili (tam veya yarım gün) süre son
+    günü olamayan tatil günüdür. -/
 theorem resmi_tatil_is_non_working (d : Date) (h : isResmiTatil d = true) :
+    isNonWorkingDeadlineDay d .roll = true := by
+  unfold isResmiTatil at h
+  unfold isNonWorkingDeadlineDay
+  revert h
+  cases isWeekend d <;> cases isFixedHoliday d <;> cases isReligiousHoliday d <;>
+    cases isHalfDayEve d <;> simp
+
+/-- Varsayılan okumada tam gün tatiller (sabit ve dini) süre son günü olamaz. -/
+theorem full_day_holiday_is_non_working (d : Date)
+    (h : (isFixedHoliday d || isReligiousHoliday d) = true) :
     isNonWorkingDeadlineDay d = true := by
-  simp [isNonWorkingDeadlineDay, h]
+  unfold isNonWorkingDeadlineDay
+  revert h
+  cases isWeekend d <;> cases isFixedHoliday d <;> cases isReligiousHoliday d <;> simp
 
 /-- `holidayKind? d` değerinin `some` olması `isResmiTatil d = true` ile birebir denktir. -/
 theorem holidayKind_isSome_iff_resmi_tatil (d : Date) :
@@ -473,11 +549,12 @@ theorem nextBusinessDay_fixed_on_working_day (d : Date)
     `d` tarihinden başlayarak `fuel` gün içinde en az bir çalışma günü (`k ≤ fuel`) varsa,
     `nextBusinessDayLoop` çıktısı ne hafta sonudur, ne 2429 resmî tatilidir, ne de ek tatildir. -/
 theorem nextBusinessDayLoop_is_working_day (fuel : Nat) (extra : List Date) (d : Date)
+    (eve : EveRule := .noRoll)
     (hExists : ∃ k, k ≤ fuel ∧
-      isNonWorkingDeadlineDay (addDays d k) = false ∧
+      isNonWorkingDeadlineDay (addDays d k) eve = false ∧
       extra.contains (addDays d k) = false) :
-    isNonWorkingDeadlineDay (nextBusinessDayLoop fuel extra d) = false ∧
-    extra.contains (nextBusinessDayLoop fuel extra d) = false := by
+    isNonWorkingDeadlineDay (nextBusinessDayLoop fuel extra d eve) eve = false ∧
+    extra.contains (nextBusinessDayLoop fuel extra d eve) = false := by
   induction fuel generalizing d with
   | zero =>
     rcases hExists with ⟨k, hk, hnw, hex⟩
@@ -486,7 +563,7 @@ theorem nextBusinessDayLoop_is_working_day (fuel : Nat) (extra : List Date) (d :
     simpa [nextBusinessDayLoop, addDays] using And.intro hnw hex
   | succ f ih =>
     unfold nextBusinessDayLoop
-    by_cases hblock : (isNonWorkingDeadlineDay d || extra.contains d) = true
+    by_cases hblock : (isNonWorkingDeadlineDay d eve || extra.contains d) = true
     · simp only [hblock, ↓reduceIte]
       apply ih (nextDay d)
       rcases hExists with ⟨k, hk, hnw, hex⟩
@@ -499,8 +576,8 @@ theorem nextBusinessDayLoop_is_working_day (fuel : Nat) (extra : List Date) (d :
         refine ⟨k', Nat.le_of_succ_le_succ hk, ?_, ?_⟩
         · simpa [addDays] using hnw
         · simpa [addDays] using hex
-    · have hfalse : (isNonWorkingDeadlineDay d || extra.contains d) = false := by
-        cases h : (isNonWorkingDeadlineDay d || extra.contains d)
+    · have hfalse : (isNonWorkingDeadlineDay d eve || extra.contains d) = false := by
+        cases h : (isNonWorkingDeadlineDay d eve || extra.contains d)
         · rfl
         · exact absurd h hblock
       simp only [hfalse, Bool.false_eq_true, ↓reduceIte]
@@ -512,36 +589,43 @@ theorem nextBusinessDayLoop_is_working_day (fuel : Nat) (extra : List Date) (d :
 theorem nextBusinessDay_is_working_day (d : Date)
     (hExists : ∃ k, k ≤ 14 ∧ isNonWorkingDeadlineDay (addDays d k) = false) :
     isNonWorkingDeadlineDay (nextBusinessDay d) = false := by
-  have h := nextBusinessDayLoop_is_working_day 14 [] d (by
+  have h := nextBusinessDayLoop_is_working_day 14 [] d .noRoll (by
     rcases hExists with ⟨k, hk, hnw⟩
     exact ⟨k, hk, hnw, rfl⟩)
   exact h.1
 
-/-- `nextBusinessDay` çıktısının `isResmiTatil = false` ve `isWeekend = false` oluşu. -/
+/-- `nextBusinessDay` çıktısı tam gün resmî tatil veya hafta sonu değildir (varsayılan okumada
+    yarım gün arefe olabilir). -/
 theorem nextBusinessDay_not_resmi_tatil (d : Date)
     (hExists : ∃ k, k ≤ 14 ∧ isNonWorkingDeadlineDay (addDays d k) = false) :
-    isResmiTatil (nextBusinessDay d) = false ∧ isWeekend (nextBusinessDay d) = false := by
+    (isFixedHoliday (nextBusinessDay d) || isReligiousHoliday (nextBusinessDay d)) = false ∧
+    isWeekend (nextBusinessDay d) = false := by
   have h := nextBusinessDay_is_working_day d hExists
   unfold isNonWorkingDeadlineDay at h
-  simp only [Bool.or_eq_false_iff] at h
-  exact ⟨h.2, h.1⟩
+  have hb : (EveRule.noRoll == EveRule.roll) = false := by decide
+  simp only [hb, Bool.false_and, Bool.or_false, Bool.or_eq_false_iff] at h
+  exact ⟨by simp [h.1.2, h.2], h.1.1⟩
 
 /-! ### Somut 2026 Ramazan, 2026 Kurban, 28 Ekim Arefe ve 2033 Çift Ramazan Kanıtları (`by decide`) -/
 
-/-- 2026 Ramazan Bayramı (19 Mart Arefe, 20–22 Mart Bayram) → 23 Mart 2026 Pazartesi. -/
+/-- 2026 Ramazan Bayramı (19 Mart Arefe, 20–22 Mart Bayram). Arefe varsayılan okumada son gün
+    olabilir; arefeyi de tatil sayan okumada 23 Mart 2026 Pazartesiye uzar. -/
 theorem ramazan_2026_extension :
     holidayKind? ⟨2026, 3, 19⟩ = some .halfDayEve ∧
     holidayKind? ⟨2026, 3, 20⟩ = some .religious ∧
     holidayKind? ⟨2026, 3, 21⟩ = some .religious ∧
     holidayKind? ⟨2026, 3, 22⟩ = some .religious ∧
-    nextBusinessDay ⟨2026, 3, 19⟩ = ⟨2026, 3, 23⟩ ∧
+    nextBusinessDay ⟨2026, 3, 19⟩ = ⟨2026, 3, 19⟩ ∧
+    nextBusinessDay ⟨2026, 3, 19⟩ [] .roll = ⟨2026, 3, 23⟩ ∧
+    halfDayEveRollAlternative? ⟨2026, 3, 19⟩ = some ⟨2026, 3, 23⟩ ∧
     nextBusinessDay ⟨2026, 3, 20⟩ = ⟨2026, 3, 23⟩ ∧
     nextBusinessDay ⟨2026, 3, 21⟩ = ⟨2026, 3, 23⟩ ∧
     nextBusinessDay ⟨2026, 3, 22⟩ = ⟨2026, 3, 23⟩ ∧
     dayOfWeek ⟨2026, 3, 23⟩ = 1 := by
   decide
 
-/-- 2026 Kurban Bayramı (26 Mayıs Arefe, 27–30 Mayıs Bayram + 31 Mayıs Pazar) → 1 Haziran 2026 Pazartesi. -/
+/-- 2026 Kurban Bayramı (26 Mayıs Arefe, 27–30 Mayıs Bayram + 31 Mayıs Pazar). Bayram günleri
+    1 Haziran 2026'ya uzar; arefe yalnız `roll` okumasında. -/
 theorem kurban_2026_extension :
     holidayKind? ⟨2026, 5, 26⟩ = some .halfDayEve ∧
     holidayKind? ⟨2026, 5, 27⟩ = some .religious ∧
@@ -549,17 +633,20 @@ theorem kurban_2026_extension :
     holidayKind? ⟨2026, 5, 29⟩ = some .religious ∧
     holidayKind? ⟨2026, 5, 30⟩ = some .religious ∧
     isWeekend ⟨2026, 5, 31⟩ = true ∧
-    nextBusinessDay ⟨2026, 5, 26⟩ = ⟨2026, 6, 1⟩ ∧
+    nextBusinessDay ⟨2026, 5, 26⟩ = ⟨2026, 5, 26⟩ ∧
+    nextBusinessDay ⟨2026, 5, 26⟩ [] .roll = ⟨2026, 6, 1⟩ ∧
     nextBusinessDay ⟨2026, 5, 27⟩ = ⟨2026, 6, 1⟩ ∧
     nextBusinessDay ⟨2026, 5, 30⟩ = ⟨2026, 6, 1⟩ ∧
     dayOfWeek ⟨2026, 6, 1⟩ = 1 := by
   decide
 
-/-- 28 Ekim Cumhuriyet Bayramı Arefesi (yarım gün) + 29 Ekim Cumhuriyet Bayramı → 30 Ekim 2026 Cuma. -/
+/-- 28 Ekim Cumhuriyet Bayramı Arefesi (yarım gün): varsayılan okumada son gün 28 Ekim,
+    `roll` okumasında 30 Ekim; 29 Ekim tam gün tatildir. -/
 theorem cumhuriyet_28_ekim_eve_extension :
     holidayKind? ⟨2026, 10, 28⟩ = some .halfDayEve ∧
     holidayKind? ⟨2026, 10, 29⟩ = some .fixed ∧
-    nextBusinessDay ⟨2026, 10, 28⟩ = ⟨2026, 10, 30⟩ ∧
+    nextBusinessDay ⟨2026, 10, 28⟩ = ⟨2026, 10, 28⟩ ∧
+    nextBusinessDay ⟨2026, 10, 28⟩ [] .roll = ⟨2026, 10, 30⟩ ∧
     nextBusinessDay ⟨2026, 10, 29⟩ = ⟨2026, 10, 30⟩ := by
   decide
 
@@ -573,14 +660,39 @@ theorem year_2033_double_ramazan_verified :
     nextBusinessDay ⟨2033, 1, 1⟩ = ⟨2033, 1, 5⟩ := by
   decide
 
+/-! ### Sonradan eklenen tatiller, ek tatil yakıtı ve 2020 durma örtüşmesi -/
+
+/-- 1 Mayıs 2009'dan, 15 Temmuz 2017'den önce tatil değildir; 31 Aralık 1999 tatildir
+    (2429 geçici m. 1). -/
+theorem later_added_holidays_respect_commencement :
+    isFixedHoliday ⟨2008, 5, 1⟩ = false ∧
+    isFixedHoliday ⟨2009, 5, 1⟩ = true ∧
+    isFixedHoliday ⟨2015, 7, 15⟩ = false ∧
+    isFixedHoliday ⟨2016, 7, 15⟩ = false ∧
+    isFixedHoliday ⟨2017, 7, 15⟩ = true ∧
+    isFixedHoliday ⟨1999, 12, 31⟩ = true ∧
+    isFixedHoliday ⟨2026, 12, 31⟩ = false ∧
+    nextBusinessDay ⟨1999, 12, 31⟩ = ⟨2000, 1, 3⟩ := by
+  decide
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 1000000 in
+/-- Yirmi ardışık ek kanuni tatil: tarama yakıtı listenin uzunluğu kadar arttığı için sonuç
+    tatil listesinin içinde kalmaz. -/
+theorem long_extra_holiday_run_does_not_end_on_holiday :
+    nextBusinessDay ⟨2026, 11, 2⟩ ((List.range 20).map (addDays ⟨2026, 11, 2⟩)) =
+      ⟨2026, 11, 23⟩ := by
+  decide +kernel
+
 /-! ### ADV-047 Takvim Kapsamı Sınırı Teoremleri (2020–2035, Sıfır `sorry`) -/
 
 /-- Tarama doğrulanmışsa (`nextBusinessDayLoopCovered = true`), hem başlangıç günü hem
     de bulunan sonuç iş günü kesinlikle 2020–2035 Diyanet tablosu içindedir. -/
 theorem nextBusinessDayLoopCovered_bounds (fuel : Nat) (extra : List Date) (d : Date)
-    (hCov : nextBusinessDayLoopCovered fuel extra d = true) :
+    (eve : EveRule := .noRoll)
+    (hCov : nextBusinessDayLoopCovered fuel extra d eve = true) :
     inReligiousCalendarRange d = true ∧
-    inReligiousCalendarRange (nextBusinessDayLoop fuel extra d) = true := by
+    inReligiousCalendarRange (nextBusinessDayLoop fuel extra d eve) = true := by
   induction fuel generalizing d with
   | zero =>
     simp [nextBusinessDayLoopCovered, nextBusinessDayLoop] at hCov ⊢
@@ -593,7 +705,7 @@ theorem nextBusinessDayLoopCovered_bounds (fuel : Nat) (extra : List Date) (d : 
       simp [hRange] at hCov
     | true =>
       simp only [hRange, Bool.not_true, Bool.false_eq_true, ↓reduceIte] at hCov
-      cases hBlk : (isNonWorkingDeadlineDay d || extra.contains d) with
+      cases hBlk : (isNonWorkingDeadlineDay d eve || extra.contains d) with
       | false =>
         simp [hRange]
       | true =>

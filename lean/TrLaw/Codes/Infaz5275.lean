@@ -44,6 +44,7 @@ def daysPerYear : Nat := 365
 def daysPerMonth : Nat := 30
 
 /-- Kanundaki kritik suç tarihi ve yürürlük eşikleri. -/
+def date3713Effective : SimpleDate := ⟨1991, 4, 12⟩     -- 3713 s.K. RG 12/4/1991 (Geçici m. 7: m. 17 yalnız sonraki fiillere)
 def date6545Effective : SimpleDate := ⟨2014, 6, 28⟩      -- 6545 s.K. yürürlük (m. 108/8-9, Geçici m. 9/4)
 def dateKhk671Cutoff : SimpleDate := ⟨2016, 7, 1⟩        -- KHK-671/32 (6757/28) suç tarihi eşiği (dahil)
 def dateKhk671Effective : SimpleDate := ⟨2016, 8, 17⟩    -- KHK-671/32 RG 17/8/2016 (1/2 KS + 2 yıl DS)
@@ -330,23 +331,27 @@ def selectFavorableAcrossVersions
     (days : Nat) (c : OffenseClass) (isChild inOrg : Bool) (recid : RecidivismKind) : Option Nat :=
   versions.foldl (fun acc v => favorableOptionCr acc (determinateCrUnderVersion v days c isChild inOrg recid)) none
 
-/-- Koşullu salıverilmenin yasak olduğu haller (`5275 m. 107/16` ve `3713 m. 17/2-4`). -/
+/-- Koşullu salıverilmenin yasak olduğu haller (`5275 m. 107/16` ve `3713 m. 17/2-4`).
+    3713 Geçici m. 7: m. 17 yalnız Kanunun yürürlüğünden sonra işlenen suçlara uygulanır.
+    Daha eski fiillerde 3713 Geçici m. 1 (08.04.1991'e kadar işlenen suçlar) ayrıca modellenmez. -/
 def isConditionalReleaseBarred
     (s : SentenceKind)
     (c : OffenseClass)
     (inOrganization : Bool)
     (terrorDisqualified : Bool)
-    (commutedFromDeathPenalty : Bool) : Bool :=
-  if c == .terrorism3713 && terrorDisqualified then true -- 3713 m. 17/2-3
+    (commutedFromDeathPenalty : Bool)
+    (offenseDate : SimpleDate := dateDefaultEvaluation) : Bool :=
+  let m17Applies := c == .terrorism3713 && decide (toEpochDay date3713Effective ≤ toEpochDay offenseDate)
+  if m17Applies && terrorDisqualified then true -- 3713 m. 17/2-3
   else
     match s with
     | .aggravatedLife =>
       match c with
-      | .terrorism3713 => true                  -- 3713 m. 17/4
+      | .terrorism3713 => m17Applies            -- 3713 m. 17/4
       | .stateSecurityCh456 => inOrganization   -- 5275 m. 107/16
       | _ => false
     | .life =>
-      c == .terrorism3713 && commutedFromDeathPenalty -- 3713 m. 17/4
+      m17Applies && commutedFromDeathPenalty    -- 3713 m. 17/4
     | _ => false
 
 /-- Tek ceza için koşullu salıverilme süresi (kurumda sayılan kredi günü).
@@ -366,7 +371,7 @@ def singleConditionalReleaseDays
     (terrorDisqualified : Bool := false)
     (commutedFromDeathPenalty : Bool := false)
     (evalDate : SimpleDate := dateDefaultEvaluation) : Option Nat :=
-  if isConditionalReleaseBarred s c inOrganization terrorDisqualified commutedFromDeathPenalty then none
+  if isConditionalReleaseBarred s c inOrganization terrorDisqualified commutedFromDeathPenalty offenseDate then none
   else
     let effRecid := effectiveRecidivism isChildAtOffense recid
     let orgAdult := !isChildAtOffense && (inOrganization || c == .organizedCrimeM220 || c == .terrorism3713)
@@ -500,9 +505,13 @@ structure ExecutionResult where
   law7550FloorApplied : Bool
   gecici6Applied : Bool
   gecici10Applied : Bool
+  communityWorkPrecedesImprisonment : Bool := false
   deriving DecidableEq, Repr
 
-/-- 5275 sayılı Kanun seçili hükümler tek-hüküm infaz hesaplayıcısı. -/
+/-- 5275 sayılı Kanun seçili hükümler tek-hüküm infaz hesaplayıcısı.
+    Adli para cezasından çevrilen hapiste (m. 106/3) Cumhuriyet savcısı önce kamuya yararlı işte
+    çalışmaya karar verir; `netPrisonDays` yalnız bu yükümlülüğe uyulmaması halinde cezaevinde
+    geçecek üst sayıdır (`communityWorkPrecedesImprisonment`). -/
 def computeExecution (inp : ExecutionInput) : ExecutionResult :=
   let effRecid := effectiveRecidivism inp.isChildAtOffense inp.recidivism
   match inp.sentence with
@@ -539,7 +548,8 @@ def computeExecution (inp : ExecutionInput) : ExecutionResult :=
         effectiveRecidivism := effRecid
         law7550FloorApplied := false
         gecici6Applied := false
-        gecici10Applied := false }
+        gecici10Applied := false
+        communityWorkPrecedesImprisonment := true }
   | _ =>
     match singleConditionalReleaseDays inp.sentence inp.offense inp.offenseDate
             inp.isChildAtOffense inp.inOrganization inp.recidivism
@@ -902,9 +912,9 @@ theorem cr_le_imposed_determinate
     ∀ cr, singleConditionalReleaseDays (.determinate days) c d ch org r vCh tDis cDp evalD = some cr → cr ≤ days := by
   intro cr hEq
   unfold singleConditionalReleaseDays at hEq
-  by_cases hBar : isConditionalReleaseBarred (.determinate days) c org tDis cDp = true
+  by_cases hBar : isConditionalReleaseBarred (.determinate days) c org tDis cDp d = true
   · simp [hBar] at hEq
-  · simp only [hBar, Bool.false_eq_true, ↓reduceIte] at hEq
+  · simp only [hBar] at hEq
     unfold selectFavorableAcrossVersions at hEq
     exact foldl_favorable_le_bound days (applicableLawVersions d evalD)
       (fun v => determinateCrUnderVersion v days c ch org r)
@@ -1042,8 +1052,8 @@ theorem m108_8_child_victim_life_years
     (d evalD : SimpleDate) (c : OffenseClass) (ch org : Bool) (r : RecidivismKind)
     (hPost6545 : toEpochDay d ≥ toEpochDay date6545Effective)
     (hPost7550Eval : toEpochDay evalD ≥ toEpochDay dateLaw7550Effective)
-    (hNotBarAgg : isConditionalReleaseBarred .aggravatedLife c org false false = false)
-    (hNotBarLife : isConditionalReleaseBarred .life c org false false = false) :
+    (hNotBarAgg : isConditionalReleaseBarred .aggravatedLife c org false false d = false)
+    (hNotBarLife : isConditionalReleaseBarred .life c org false false d = false) :
     singleConditionalReleaseDays .aggravatedLife c d ch org r true false false evalD = some (39 * daysPerYear) ∧
     singleConditionalReleaseDays .life c d ch org r true false false evalD = some (33 * daysPerYear) := by
   unfold singleConditionalReleaseDays
@@ -1068,13 +1078,14 @@ theorem m108_8_not_retroactive_pre_6545
     Bool.true_and, BEq.rfl, decide_eq_true_eq] <;>
     simp
 
-/-- Teorem 8 (Evrensel — 3713 m. 17/2-4): Terör suçunda firar/ayaklanmadan mahkumiyet, 3 hücre
-    hapsi veya kesinleşme sonrası ikinci terör suçunda süreli hapis dahil KS yasaktır;
-    ölüm cezasından dönüştürülen müebbette de KS yoktur. -/
-theorem terror_3713_bars_cr (days : Nat) (d evalD : SimpleDate) (ch org : Bool) (r : RecidivismKind) :
+/-- Teorem 8 (Evrensel — 3713 m. 17/2-4, Geçici m. 7): Kanunun yürürlüğünden sonraki terör
+    suçunda firar/ayaklanmadan mahkumiyet, 3 hücre hapsi veya kesinleşme sonrası ikinci terör
+    suçunda süreli hapis dahil KS yasaktır; ölüm cezasından dönüştürülen müebbette de KS yoktur. -/
+theorem terror_3713_bars_cr (days : Nat) (d evalD : SimpleDate) (ch org : Bool) (r : RecidivismKind)
+    (hPost3713 : toEpochDay date3713Effective ≤ toEpochDay d) :
     singleConditionalReleaseDays (.determinate days) .terrorism3713 d ch org r false true false evalD = none ∧
     singleConditionalReleaseDays .life .terrorism3713 d ch org r false false true evalD = none := by
-  simp [singleConditionalReleaseDays, isConditionalReleaseBarred]
+  simp [singleConditionalReleaseDays, isConditionalReleaseBarred, hPost3713]
 
 /-- Teorem 9 (Evrensel — 5275 m. 108/10): Tüm yasa sürümlerinde çocuk hükümlülerde m. 108/9 (3/4)
     uygulanmaz; cinsel ve uyuşturucu suçlarında temel oran daima 2/3 kalır. -/
@@ -1592,6 +1603,17 @@ theorem anomaly_2026_08_18_law7593_child_cliff :
     after.allInPrisonPhysicalDays - before.allInPrisonPhysicalDays = 730 ∧
     childDsCheck.netPrisonDays = 183 ∧
     childDsCheck.appliedDsDays = 364 := by
+  decide
+
+/-- 3713 Geçici m. 7: Kanundan önceki fiilde m. 17 yasakları uygulanmaz. m. 106/3: çevrilen
+    adli para cezasında önce kamuya yararlı iş. -/
+theorem infaz_3713_commencement_and_m106_witnesses :
+    (singleConditionalReleaseDays .aggravatedLife .terrorism3713 ⟨1990, 6, 1⟩ false true .none).isSome = true ∧
+    singleConditionalReleaseDays .aggravatedLife .terrorism3713 ⟨1991, 4, 12⟩ false true .none = none ∧
+    isConditionalReleaseBarred (.determinate 3650) .terrorism3713 true true false ⟨1990, 6, 1⟩ = false ∧
+    (computeExecution
+      { sentence := .convertedFine 365, offense := .general, offenseDate := ⟨2023, 7, 1⟩ }
+      ).communityWorkPrecedesImprisonment = true := by
   decide
 
 end TrLaw.Codes.Infaz5275

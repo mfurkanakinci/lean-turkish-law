@@ -127,7 +127,14 @@ def evalRehireF4 (app : RehireApplicationState) (vac : VacancyAndEmployerAction)
 /-- 4857 sayılı İş Kanunu m. 31 tam karar fonksiyonu.
     f. 3 son cümle ("bu madde hükümleri uygulanmaz") belirli süreli sözleşme bekleme süresi içinde
     kendiliğinden sona eriyorsa f. 1-4 dahil tüm maddeyi kapatır; f. 1'deki muvazzaf askerlik
-    dışlaması ise yalnızca f. 1-3'ü kapatır, f. 4 ("Herhangi bir askeri ve kanuni ödev") sürer. -/
+    dışlaması ise yalnızca f. 1-3'ü kapatır, f. 4 ("Herhangi bir askeri ve kanuni ödev") sürer.
+
+    Kayda geçen seçimler:
+    - Belirli süreli sözleşme cümlesi ("yukarıda yazılı süre içinde kendiliğinden sona eriyorsa")
+      yalnız bekleme süresi bulunan grupta uygulanır. Muvazzaf askerlik ve bir yıldan az kıdem
+      dallarında yazılı bir bekleme süresi olmadığından f. 4 sürdürülür; diğer okuma mümkündür.
+    - f. 4 tazminatı "aranan şartlar bulunduğu halde" doğar; bu şartlar ayrı girdi değildir,
+      `immediateVacancyRefused` veya `firstFutureVacancyBypassed` seçilirken var sayılır. -/
 def evalM31 (inp : M31Input) : M31Result :=
   let baseDays := calendarTwoMonthDays inp.departureDate
   let rawWait := computeWaitingDaysFromBase baseDays inp.tenureYears

@@ -52,11 +52,11 @@ def allEngineScopes : List EngineScope := [
     modeledScopeTr := "IYUK m. 7 (60/30 gun), m. 8 (tatil ve son gun uzamasi), m. 10/11 basvuru akisi ve m. 61 calismaya ara verme (20 Temmuz - 31 Agustos + 7 gun)."
     modeledScopeEn := "IYUK Arts. 7 (60/30 days), 8 (holiday roll-forward), 10/11 administrative petition flow, and Art. 61 judicial recess."
     excludedRulesTr := [
-      "Ozel kanunlarda ongorulen kisa dava sureleri (orn. ivedi yargilama m. 20/A, merkezi sinav m. 20/B, vergi odeme emri 15 gun)",
+      "Ozel kanunlarda ongorulen kisa dava sureleri (orn. vergi odeme emri 15 gun; ivedi yargilama m. 20/A ve merkezi sinav m. 20/B dava acma suresi hesaplanir, yargilama ici sureler hesaplanmaz)",
       "Gecmis yillara ozgu gecici sure durma duzenlemeleri (orn. 7226 sayili Kanun COVID-19 veya 2023 deprem OHAL kararnameleri)"
     ]
     excludedRulesEn := [
-      "Special statutory short deadlines (e.g., expedited procedure Art. 20/A, Art. 20/B, tax payment-order 15-day rule)",
+      "Special statutory short deadlines (e.g., the tax payment-order 15-day rule; only the filing periods of Arts. 20/A and 20/B are computed, not the in-proceeding periods)",
       "Emergency nationwide deadline suspension decrees (e.g., COVID-19 Law 7226 or 2023 earthquake decrees)"
     ]
   },
@@ -286,11 +286,13 @@ def allReasoningScopes : List EngineScope := [
     modeledScopeEn := "Law 4857 Arts. 18/1-5 job-security scope & executive carve-out, Art. 19 notice/defense gates, Art. 26/1 6-workday & exact calendar-year forfeiture, Law 7036 Art. 3 mediation & Art. 20/1 holiday-rolled 2-week filing window, Art. 21/1-3-6 post-judgment consequences, open-texture boundary, and 16-reading space."
     excludedRulesTr := [
       "Is guvencesi disindaki olagan fesihlerde 4857 m. 17/6 kotuniyet tazminati ve m. 5 esit davranma aykiriligi tespiti",
-      "Somut olayda gecerli neden, hakli neden veya son care (ultima ratio) takdirinin yargisal degerlendirmesi"
+      "Somut olayda gecerli neden, hakli neden veya son care (ultima ratio) takdirinin yargisal degerlendirmesi",
+      "7036 m. 3/1 ikinci cumlesindeki itirazin iptali, menfi tespit ve istirdat davalari (7445, 01.09.2023) ayri talep turu olarak; 7036 m. 8/1-a temyiz yasagi"
     ]
     excludedRulesEn := [
       "Bad-faith compensation (Art. 17/6) and equal-treatment violations (Art. 5) for out-of-scope ordinary terminations",
-      "Fact-specific judicial determination of valid cause, just cause, or ultima ratio proportionality"
+      "Fact-specific judicial determination of valid cause, just cause, or ultima ratio proportionality",
+      "Objection-annulment, negative-declaratory and restitution suits under Law 7036 Art. 3/1 second sentence (from 2023-09-01) as separate claim kinds; the Art. 8/1-a bar on appeals to the Court of Cassation"
     ]
   },
   {
@@ -299,15 +301,17 @@ def allReasoningScopes : List EngineScope := [
     leanModules := ["TrLaw.Reasoning.ContractsObligationsDefeasible"]
     labelTr := "Sozlesme hukumsuzlugu, GIK, tuketici haksiz sarti, sorumsuzluk, gabin ve uyarlama modeli"
     labelEn := "Contract nullity, standard terms (GIK), consumer unfair terms, non-liability, exploitation, and hardship model"
-    modeledScopeTr := "TBK m. 27/1 kesin hukumsuzluk, m. 115/1-3 sorumsuzluk yasaklari, m. 20-21-22-25 GIK yururluk/icerik denetimi, 6502 TKHK m. 5/1-7 tekil ve standart tuketici haksiz sarti/yorum/ispat yuku, TTK m. 18/2 basiretli tacir doktrini, TBK m. 28 takvim-kesin (TBK m. 93 tatil uzamali ve 2020-2035 kapsam kontrollu) 1/5 yil sinirlari, TBK m. 138 uyarlama ve 16-okumali yorum uzayi."
-    modeledScopeEn := "TBK Art. 27/1 nullity, Art. 115/1-3 non-liability bars, Arts. 20-22 & 25 GIK incorporation/content control, Law 6502 Art. 5/1-7 consumer unfair terms/interpretation/burden of proof, TTK Art. 18/2 prudent-merchant doctrine, TBK Art. 28 calendar-exact (Art. 93 holiday-rolled & 2020-2035 coverage-checked) 1/5-year bars, TBK Art. 138 hardship, and 16-reading space."
+    modeledScopeTr := "TBK m. 27/1 kesin hukumsuzluk, m. 115/1-3 sorumsuzluk yasaklari, m. 20-25 GIK yururluk/yorum/icerik denetimi, 6502 TKHK m. 5/1-7 tekil ve standart tuketici haksiz sarti/yorum/ispat yuku, TTK m. 18/2 basiretli tacir doktrini, TBK m. 28 takvim-kesin (TBK m. 93 tatil uzamali ve 2020-2035 kapsam kontrollu) 1/5 yil sinirlari, TBK m. 138 uyarlama ve 16-okumali yorum uzayi."
+    modeledScopeEn := "TBK Art. 27/1 nullity, Art. 115/1-3 non-liability bars, Arts. 20-25 GIK incorporation/interpretation/content control, Law 6502 Art. 5/1-7 consumer unfair terms/interpretation/burden of proof, TTK Art. 18/2 prudent-merchant doctrine, TBK Art. 28 calendar-exact (Art. 93 holiday-rolled & 2020-2035 coverage-checked) 1/5-year bars, TBK Art. 138 hardship, and 16-reading space."
     excludedRulesTr := [
       "2020-2035 dini tatil takvimi araligi disindaki yillarda dini bayram kaynakli TBK m. 93 uzamasi (kapsam disinda belirsiz birakilir)",
-      "Somut olayda ahlaka aykirilik, durustluk kuralina aykiri dengesizlik veya asiri ifa guclugunun olgusal takdiri"
+      "Somut olayda ahlaka aykirilik, durustluk kuralina aykiri dengesizlik veya asiri ifa guclugunun olgusal takdiri",
+      "TBK m. 93 bakimindan Cumartesinin tatil sayilmadigi okuma (ortak takvim Cumartesiyi tatil sayar)"
     ]
     excludedRulesEn := [
       "TBK Art. 93 religious-holiday rollovers outside the verified 2020-2035 calendar range (kept undetermined)",
-      "Fact-specific judicial evaluation of immorality, good-faith imbalance, or excessive hardship"
+      "Fact-specific judicial evaluation of immorality, good-faith imbalance, or excessive hardship",
+      "The reading under which Saturday is not a holiday for TBK Art. 93 (the shared calendar treats it as one)"
     ]
   },
   {
@@ -371,11 +375,13 @@ def allReasoningScopes : List EngineScope := [
     modeledScopeEn := "TTK Art. 18/3 qualified channels, TTK Art. 82 (10y) & VUK Art. 253 (5y) retention & loss certificate, TTK Arts. 418/421/445-447/479 & SPKn Art. 29/6 quorums/annulment/nullity, maritime Arts. 1186-1188, VUK Arts. 114/344/359, KDV Arts. 28 & 29/3, and 4-reading space."
     excludedRulesTr := [
       "Limited sirket ve kooperatiflere ozgu ayrik genel kurul nisap kurallari",
-      "Transfer fiyatlandirmasi, ortulu sermaye ve cifte vergilendirmeyi onleme anlasmasi hesaplamalari"
+      "Transfer fiyatlandirmasi, ortulu sermaye ve cifte vergilendirmeyi onleme anlasmasi hesaplamalari",
+      "6362 m. 29/6'da TTK m. 436/1 uyarinca oy kullanamayan paylarin hesaptan cikarilmasi (girdilerde cikarilmis varsayilir)"
     ]
     excludedRulesEn := [
       "Separate general-assembly quorum rules for limited liability companies and cooperatives",
-      "Transfer pricing, disguised capital, and double-taxation treaty calculations"
+      "Transfer pricing, disguised capital, and double-taxation treaty calculations",
+      "Excluding the votes barred by TTK Art. 436/1 from the SPKn Art. 29/6 count (the inputs are assumed to exclude them)"
     ]
   },
   {
@@ -388,11 +394,13 @@ def allReasoningScopes : List EngineScope := [
     modeledScopeEn := "Law 6502 Arts. 8-12 defect/repair/limitation, Art. 48 & Distance Reg. 14d/1y withdrawal & Art. 15 carve-outs, TBK Art. 344 CPI rent cap, TBK Arts. 72 & 151-166 suspension/interruption/joint defenses, FSEK Arts. 27/31/35/38, and 8-reading space."
     excludedRulesTr := [
       "Konut kiralarinda bes yil sonrasi TBK m. 344/3 rayic kira tespiti ve tahliye sebepleri (m. 350-352)",
-      "FSEK kapsaminda eser sahipliginin olgusal hususiyet degerlendirmesi ve komsu haklar"
+      "FSEK kapsaminda eser sahipliginin olgusal hususiyet degerlendirmesi ve komsu haklar",
+      "TBK m. 155 (muteselsil borclu ve kefile sirayet) ve m. 158 (altmis gunluk ek sure); 01.07.2012 oncesi islemeye baslayan zamanasimi"
     ]
     excludedRulesEn := [
       "Post-five-year market rent determination under TBK Art. 344/3 and eviction grounds (Arts. 350-352)",
-      "Fact-specific originality assessment under FSEK and neighboring rights"
+      "Fact-specific originality assessment under FSEK and neighboring rights",
+      "TBK Art. 155 (effect on co-debtors and surety) and Art. 158 (60-day extension); prescription running from before 2012-07-01"
     ]
   },
   {
@@ -482,7 +490,7 @@ def allReasoningScopes : List EngineScope := [
   },
   {
     engineId := "reasoning-surety-spousal-consent-aval"
-    statute := "6098 TBK m. 582-585, 590/1, 603 + 4721 TMK m. 9-15 + 6102 TTK m. 670, 700-702, 794/2 + Yargitay IBBGK 2018/5"
+    statute := "6098 TBK m. 582-585, 590/1, 598/3, 603 + 6502 m. 4/6 + 4721 TMK m. 9-15 + 6102 TTK m. 670, 700-702, 794/2 + Yargitay IBBGK 2018/5"
     leanModules := ["TrLaw.Reasoning.SuretySpousalConsentAvalDefeasible"]
     labelTr := "Kefalet nitelikli sekli, es rizasi istisnalari, gercek kisi garantisi ve aval ayrimi modeli"
     labelEn := "Surety qualified form, spousal-consent exemptions, personal guarantee, and aval distinction model"
@@ -490,10 +498,12 @@ def allReasoningScopes : List EngineScope := [
     modeledScopeEn := "TBK Art. 583 handwritten max-amount/date/joint-surety clauses & amendments, Art. 584 spousal-consent timing & Art. 584/3 commercial carve-outs, Art. 603 personal-guarantee extension, TTK Arts. 700-702 aval & binding Yargitay IBBGK 2018/5 boundary, Arts. 585/590 simple surety, and 16-reading space."
     excludedRulesTr := [
       "Tuzel kisilerin verdigi garanti sozlesmeleri (TBK m. 603 yalniz gercek kisilere uygulanir)",
+      "TBK m. 586 muteselsil kefile basvuru kosullarinin denetimi (konkordato modulunde islenir; burada belirsiz birakilir)",
       "Kambiyo senedinde ciranta/kesideci sorumlulugu ve munferit rucu hesaplamalari"
     ]
     excludedRulesEn := [
       "Corporate guarantee contracts (TBK Art. 603 applies solely to natural-person personal securities)",
+      "Testing the TBK Art. 586 conditions for pursuing a joint surety (handled in the concordat module; kept undetermined here)",
       "Endorser/drawer recourse chains and granular contribution accounting on negotiable instruments"
     ]
   },

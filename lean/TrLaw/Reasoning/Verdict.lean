@@ -128,6 +128,14 @@ def Verdict.mkUndet (head : UncertaintyItem) (tail : List UncertaintyItem := [])
   { status := .undet, violations := [], uncertain := head :: tail, collisions := []
     wf := by simp [WellFormedFields] }
 
+/-- Yarım gün arefe okuması (`Tatiller2429.EveRule`) metinde açık değildir: son günü yalnız
+    arefeyi tatil sayan okumada korunan işlem için ortak açık doku kodu. -/
+def halfDayEveOpenCode : String := "tatiller2429_yarim_gun_arefe_sure_sonu_okumaya_duyarli"
+
+/-- Arefe penceresindeki işlem için ortak `.undet` (açık doku) hükmü. -/
+def Verdict.mkHalfDayEveUndet : Verdict :=
+  Verdict.mkUndet (.openTexture (.custom halfDayEveOpenCode))
+
 def Verdict.mkConf (head : NormativeCollision) (tail : List NormativeCollision := []) : Verdict :=
   { status := .conf, violations := [], uncertain := [], collisions := head :: tail
     wf := by simp [WellFormedFields] }
@@ -326,7 +334,8 @@ structure KvkkGeneralGroundInput where
   m5_2_f_noHarmFundamentalRights  : TriBool := .no
   deriving DecidableEq, Repr
 
-/-- 6698 m. 6/3 (a..g, 7499/33) & m. 6/4 ozel nitelikli kisisel veri isleme sarti girdisi. -/
+/-- 6698 m. 6/3 (a..g, 7499/33) & m. 6/4 ozel nitelikli kisisel veri isleme sarti girdisi.
+    Bentler 01.06.2024'ten beri yururlukteki metindir; daha onceki islemeye uygulanmaz. -/
 structure KvkkSpecialGroundInput where
   m6_3_a_explicitConsent          : TriBool := .no
   m6_3_b_expresslyProvidedByLaw   : TriBool := .no

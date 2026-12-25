@@ -312,6 +312,21 @@ def build_real_bundles(sources: dict[str, dict[str, Any]]) -> list[dict[str, Any
             "actCompletedBefore7589Cutoff": before_flag,
             "priorIslahCountByParty": prior_islah,
         }
+        # Maddi olgular acikca verilir (verilmeyen olgu "unknown" kalir ve .sat uretmez).
+        prem.update(
+            {
+                "claimDivisible": "yes",
+                "expressWaiverAtFiling": "no",
+                "investigationClosed": "no",
+                "priorM109_4IncreaseUsed": "no",
+            }
+            if ak == "m109_4Increase"
+            else {
+                "claimBecameDeterminable": "yes",
+                "investigationClosed": "no",
+                "withinJudicialPeriod": "yes",
+            }
+        )
         prem.update(extra_subst)
         bundles.append(
             {

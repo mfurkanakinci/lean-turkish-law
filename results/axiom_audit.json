@@ -1,8 +1,8 @@
 {
   "auditedDate": "2026-12-25",
   "leanVersion": "4.36.0",
-  "totalPublicTheorems": 1832,
-  "axiomCleanTheorems": 1832,
+  "totalPublicTheorems": 1834,
+  "axiomCleanTheorems": 1834,
   "zeroAxiomTheorems": 141,
   "allowedAxioms": [
     "Classical.choice",
@@ -10,7 +10,7 @@
     "propext"
   ],
   "axiomUsageCounts": {
-    "propext": 1691,
+    "propext": 1693,
     "Classical.choice": 334,
     "Quot.sound": 540
   },
@@ -23,8 +23,8 @@
     "executableTotal": 208,
     "reasoningUniversalInvariants": 957,
     "reasoningFiniteExhaustive": 116,
-    "reasoningConcreteDecideChecks": 269,
-    "reasoningTotal": 1342,
+    "reasoningConcreteDecideChecks": 271,
+    "reasoningTotal": 1344,
     "graphAuditUniversalInvariants": 184,
     "graphAuditConcreteDecideChecks": 98,
     "graphAuditTotal": 282,
@@ -322,10 +322,10 @@
     },
     {
       "module": "TrLaw.Reasoning.LaborTerminationDefeasible",
-      "theoremCount": 55,
+      "theoremCount": 57,
       "universalCount": 43,
       "finiteExhaustiveCount": 2,
-      "concreteDecideCount": 10,
+      "concreteDecideCount": 12,
       "exampleCount": 6
     },
     {

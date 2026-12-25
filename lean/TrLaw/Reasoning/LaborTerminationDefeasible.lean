@@ -49,9 +49,11 @@ inductive ReadingCoordinate where
       hukuki tespit gerektirir.
     - R2 (`m. 19/2` sakli tutma cumlesi): dogrudan kanun lafzina dayanan metinsel oncul.
     - R3 (`m. 19/1` yazili sekil): yerlesik Yargitay ictihadina dayanan oncul. M. 25'e
-      dayanan hakli derhal fesihte yazili sekil aranmaz (HGK E. 2009/9-195, K. 2009/238;
-      9. HD E. 2016/23167, K. 2016/18189; 22. HD E. 2017/36034, K. 2017/15792). M. 25/son'un
-      yalniz 18, 20 ve 21'e atfi ayni sonucu destekler.
+      dayanan hakli derhal fesihte m. 19/1 yazili sekli aranmaz (HGK E. 2009/9-195,
+      K. 2009/238; 9. HD E. 2016/23167, K. 2016/18189; 22. HD E. 2017/36034, K. 2017/15792).
+      M. 25/son'un yalniz 18, 20 ve 21'e atfi ayni sonucu destekler. Bu oncul yalniz m. 19/1
+      hakkindadir; 24.07.2025'ten itibaren m. 109'daki yazili bildirim cumlesi ayrica
+      denetlenir (`evalM109WrittenNotice`).
     - R4 (`son care / olcululuk`): 4857 m. 18/1 lafzinda acikca yer almayan, yerlesik
       Yargitay ictihadi ile sekillenmis kurumsal/yorumsal oncul. -/
 def coordinatePremiseKind : ReadingCoordinate → PremiseKind
@@ -73,7 +75,8 @@ structure LaborReading where
   defenseRequiredIn25II     : Bool
   /-- R3 (`4857 m. 19/1`, `m. 25/son` atif siniri — `PremiseKind.institutional`):
       `false`: m. 19/1 yazili sekil sarti m. 25/II derhal fesih icin gecerlilik sarti degildir
-      (yerlesik Yargitay ictihadi, kanonik).
+      (yerlesik Yargitay ictihadi, kanonik). 24.07.2025 ve sonrasinda yazisiz fesih yine de
+      `.sat` uretmez; bkz. `evalM109WrittenNotice`.
       `true`: is guvencesi kapsaminda m. 25/II feshinde de m. 19/1 yazili sekli arayan karsi-okuma. -/
   writtenFormRequiredIn25II : Bool
   /-- R4 (feshin son care / olcululuk ilkesi — `PremiseKind.institutional` / `interpretive`):
@@ -258,6 +261,22 @@ def exceedsOneCalendarYear (actDate terminationDate : SimpleDate) : Bool :=
 def isValidOrderedDatePair (d1 d2 : SimpleDate) : Bool :=
   isValidDate d1 && isValidDate d2 && dateLe d1 d2
 
+/-- 4857 m. 109 (7555 s. K. m. 23; yururluk 24.07.2025): "Is sozlesmesinin feshi sonucunu
+    doguracak bildirimler her halde yazili yapilir." -/
+def m109WrittenNoticeInForce (terminationDate : SimpleDate) : Bool :=
+  dateLe ⟨2025, 7, 24⟩ terminationDate
+
+/-- Isverenin derhal feshinde m. 109 yazili bildirim kapisi. Metin yazili sekli emreder, fakat
+    uymamanin sonucu (ispat sarti, gecersizlik ya da feshin haksiz sayilmasi) yeni metin icin
+    ictihatla belirlenmemistir; onceki kararlar m. 109'u ispat sarti saymisti (HGK E. 2014/2165,
+    K. 2017/141). Bu yuzden yazisiz bildirim ne `.sat` ne `.viol` uretir. Iscinin derhal feshi
+    (m. 24/II) bu modulde denetlenmez. -/
+def evalM109WrittenNotice (inp : TerminationFacts) : Verdict :=
+  if m109WrittenNoticeInForce inp.terminationDate && !inp.writtenNotice then
+    Verdict.mkUndet (.openTexture (.custom "is4857_m109_written_notice_sanction_unsettled"))
+  else
+    Verdict.mkSat
+
 /-- 4857 m. 19/1 ve m. 19/2 usul kapisi degerlendiricisi (yalniz is guvencesi kapsaminda etkindir).
     M. 19/2 savunmayi "davranisi veya verimi" ile ilgili nedenlerde arar; m. 18/1 ise
     "yeterliliginden veya davranislarindan" der. `validCauseConductOrPerformance` turu salt
@@ -282,7 +301,7 @@ def evalM19Procedure (r : LaborReading) (inp : TerminationFacts) : Verdict :=
         else Verdict.mkViol "is4857_m19_1_missing_written_or_clear_reason"
     | .immediateEmployerM25_II =>
         let v19_1 :=
-          if !r.writtenFormRequiredIn25II then Verdict.mkSat
+          if !r.writtenFormRequiredIn25II then evalM109WrittenNotice inp
           else if inp.writtenNotice && inp.reasonClearAndPrecise then Verdict.mkSat
           else Verdict.mkViol "is4857_m19_1_missing_written_or_clear_reason"
         let v19_2 :=
@@ -291,7 +310,7 @@ def evalM19Procedure (r : LaborReading) (inp : TerminationFacts) : Verdict :=
           else Verdict.mkViol "is4857_m19_2_missing_worker_defense_in_25II"
         Verdict.and v19_1 v19_2
     | .immediateEmployerM25_Other =>
-        Verdict.mkSat
+        evalM109WrittenNotice inp
 
 /-- 4857 m. 26/1 hak dusurucu sure kapisi (yalniz m. 24/II ve m. 25/II). Maddi cikar istisnasi
     burada yalniz m. 25/II'ye uygulanir; metindeki "iscinin olayda maddi cikar saglamasi halinde"
@@ -689,16 +708,9 @@ private theorem statusAnd_eq_viol_right {a b : StatusTag} (ha : a ≠ .conf) (hb
 
 private theorem evalM19Procedure_ne_conf (r : LaborReading) (inp : TerminationFacts) :
     (evalM19Procedure r inp).status ≠ .conf := by
-  unfold evalM19Procedure
-  split
-  · simp [Verdict.mkSat]
-  · cases inp.groundKind <;> simp [Verdict.mkSat, Verdict.mkViol, Verdict.and]
-    · split <;> split <;> simp [statusAnd]
-    · split <;> simp
-    · split <;> split <;>
-        (try split) <;>
-        (try split) <;>
-        simp [statusAnd]
+  unfold evalM19Procedure evalM109WrittenNotice
+  cases inp.groundKind <;> (repeat' split) <;>
+    simp_all [Verdict.mkSat, Verdict.mkViol, Verdict.mkUndet, Verdict.and, statusAnd]
 
 private theorem evalM26Forfeiture_ne_conf (inp : TerminationFacts) :
     (evalM26Forfeiture inp).status ≠ .conf := by
@@ -945,7 +957,7 @@ theorem m19_2_canonical_saving_clause_exempts_25II_from_defense
     (hkind : inp.groundKind = .immediateEmployerM25_II) :
     evalM19Procedure r { inp with defenseTaken := false } =
       evalM19Procedure r { inp with defenseTaken := true } := by
-  unfold evalM19Procedure
+  unfold evalM19Procedure evalM109WrittenNotice
   simp [hkind, hr]
 
 /-- 4857 m. 18/3 (a..f) + m. 25/son: is guvencesi kapsamindaki TUM isveren fesihlerinde
@@ -1590,10 +1602,12 @@ theorem open_texture_preserved_m25II_when_hard_gates_pass
   have hr3 : r.writtenFormRequiredIn25II = false := by
     rcases r with ⟨r1, r2, r3, r4⟩
     cases r1 <;> cases r2 <;> cases r3 <;> cases r4 <;> simp [isAdmissibleReading] at hadm ⊢
-  have hm19 : (evalM19Procedure r inp).status = .sat := by
-    unfold evalM19Procedure
+  have hm19 : (evalM19Procedure r inp).status = .sat ∨
+      (evalM19Procedure r inp).status = .undet := by
+    unfold evalM19Procedure evalM109WrittenNotice
     cases hsc : inJobSecurityScope r inp.scope <;>
-      simp [hkind, hr2, hr3, Verdict.and, Verdict.mkSat, statusAnd]
+      cases hw : (m109WrittenNoticeInForce inp.terminationDate && !inp.writtenNotice) <;>
+      simp [hkind, hr2, hr3, Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
   have hm26 : (evalM26Forfeiture inp).status = .sat := by
     have hgt6 : ¬ inp.workingDaysSinceLearned > 6 := Nat.not_lt.mpr h6
     rcases hyear with hy | hmb
@@ -1603,8 +1617,9 @@ theorem open_texture_preserved_m25II_when_hard_gates_pass
     unfold evalImmediateSubstantive
     cases inJobSecurityScope r inp.scope <;>
       simp [hkind, hproh, hunk, Verdict.and, Verdict.mkSat, Verdict.mkUndet, statusAnd]
-  simp [evaluateTermination, JobSecurityEvalResult.status?, JobSecurityEvalResult.verdict?,
-        hkind, Verdict.and, hm19, hm26, hsub, statusAnd]
+  rcases hm19 with hm19 | hm19 <;>
+    simp [evaluateTermination, JobSecurityEvalResult.status?, JobSecurityEvalResult.verdict?,
+          hkind, Verdict.and, hm19, hm26, hsub, statusAnd]
 
 /-- Is guvencesi kapsamindaki gecerli sebep feshinde `substantiveCause = .unknown` iken
     sonuc hicbir okumada ve hicbir olgu kombinasyonunda sessizce `some .sat` uretmez. -/
@@ -1654,6 +1669,26 @@ theorem sensitivity_R2_defenseRequiredIn25II :
 theorem sensitivity_R3_writtenFormRequiredIn25II :
     (evaluateTermination ⟨false, false, false, true⟩ w_R3_facts).status? = some .sat ∧
     (evaluateTermination ⟨false, false, true,  true⟩ w_R3_facts).status? = some .viol := by
+  decide
+
+/-- m. 109 degisikliginden once (23.07.2025) yazisiz m. 25/II feshi usul kapisindan gecer;
+    24.07.2025'ten itibaren sonuc belirsizdir. -/
+theorem m109_written_notice_boundary_20250724 :
+    (evalM19Procedure r_statutory
+      { w_R3_facts with terminationDate := ⟨2025, 7, 23⟩ }).status = .sat ∧
+    (evalM19Procedure r_statutory
+      { w_R3_facts with terminationDate := ⟨2025, 7, 24⟩ }).status = .undet := by
+  decide
+
+/-- 24.07.2025 sonrasi yazisiz m. 25/II feshi kanonik okumada ne gecerli ne gecersiz sayilir;
+    m. 19/1 yazili sekli arayan karsi-okumada gecersizdir. -/
+theorem m109_oral_25II_after_amendment_is_open :
+    (evaluateTermination r_statutory
+      { w_R3_facts with actDate := ⟨2025, 8, 1⟩, terminationDate := ⟨2025, 8, 10⟩ }).status?
+        = some .undet ∧
+    (evaluateTermination ⟨false, false, true, true⟩
+      { w_R3_facts with actDate := ⟨2025, 8, 1⟩, terminationDate := ⟨2025, 8, 10⟩ }).status?
+        = some .viol := by
   decide
 
 /-- m. 25/II feshinde yazili sekil arayan okuma sonucu degistirir, fakat kabul edilen

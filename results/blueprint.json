@@ -7,8 +7,8 @@
     "provedNodes": 40,
     "totalLeanModulesMapped": 51,
     "moduleCoveragePercent": 100.0,
-    "totalPublicTheorems": 1832,
-    "axiomCleanTheorems": 1832,
+    "totalPublicTheorems": 1834,
+    "axiomCleanTheorems": 1834,
     "verifiedKeyTheorems": 151,
     "totalNegativeControlsMapped": 71,
     "negativeControlCoveragePercent": 100.0,
@@ -30,7 +30,7 @@
       "L3": {
         "nodes": 19,
         "modules": 19,
-        "theorems": 1342,
+        "theorems": 1344,
         "negativeControls": 39
       }
     }
@@ -1593,10 +1593,10 @@
       "leanModules": [
         "TrLaw.Reasoning.LaborTerminationDefeasible"
       ],
-      "theoremCount": 55,
+      "theoremCount": 57,
       "universalCount": 43,
       "finiteExhaustiveCount": 2,
-      "concreteDecideCount": 10,
+      "concreteDecideCount": 12,
       "exampleCount": 6,
       "readingSpaceSize": 16,
       "keyTheorems": [

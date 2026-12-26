@@ -96,6 +96,12 @@ The modules below compiled and proved their theorems while encoding rules that d
 - **After:** the check also runs outside coverage, so 29 and 30 employees give the same result on this point. The employee's own immediate termination (m. 24/II), which v0.1.10 did not check at all and passed as `.sat`, is now checked the same way, because art. 109 does not say whose notice it means.
 - **Takeaway:** a general rule must not be placed behind the scope gate of a special regime; test it on both sides of the threshold.
 
+### CORR-19 — 2026-12-26 — VAT deduction time limit applied to events before it existed (v0.1.12)
+- **Before:** `evalVatDeductionM29_3` applied the calendar-year limit of art. 29/3 of Law 3065 to every taxable event from 1985, so a July 1985 event deducted in January 1986 was `.viol`.
+- **Missed:** the limit was added by art. 9 of Law 3297, in force on 20.06.1986. Art. 29 of the Law as published on 02.11.1984 has no time limit; its paragraph 3 concerns the Ministry's powers.
+- **After:** events before 20.06.1986 are `.undet`.
+- **Takeaway:** check the commencement of the paragraph, not only of the Law.
+
 ---
 
 ## Representative Rejected Candidates (Not Legal Faults)

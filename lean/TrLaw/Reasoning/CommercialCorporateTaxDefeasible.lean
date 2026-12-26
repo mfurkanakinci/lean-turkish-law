@@ -1569,7 +1569,8 @@ structure VatDeductionInputM29_3 where
     - Gecersiz tarih, 1970 oncesi yil, `1 .. 12` disi ay veya ters kronoloji `.undet` doner.
     - 2018'den onceki olaylarda (7104 sayili Kanun oncesi metin) sinir olayin takvim yilidir;
       2018 olayinda belge 2019 takvim yili asilmadan kaydedilmisse indirilebilir (KDV Genel
-      Uygulama Tebligi Seri No: 23 m. 8). 1985 oncesi olaylar `.undet`.
+      Uygulama Tebligi Seri No: 23 m. 8). Sure siniri 3297 sayili Kanunun 9 uncu maddesiyle
+      eklenmistir (yururluk 20.06.1986), daha onceki olaylar `.undet`.
     - 7440/16 surekli akis kurali 12.03.2023'ten itibaren; Subat-11 Mart 2023 ithalatlarinda
       uygulanip uygulanmayacagi `.unknown` sayilir, daha oncekilerde yoktur.
     - Takip eden takvim yili (`taxableEventDate.year + 1`) asildiginda:
@@ -1603,8 +1604,8 @@ def evalVatDeductionM29_3 (inp : VatDeductionInputM29_3) : Verdict :=
           inp.taxableEventDate.month ≤ inp.deductionPeriodMonth)
     if !(dateLe inp.taxableEventDate inp.bookRecordingDate && eventBeforeOrInDeductionPeriod) then
       Verdict.mkUndet (.missingFact "kdv3065_m29_3_inconsistent_chronology")
-    else if inp.taxableEventDate.year < 1985 then
-      Verdict.mkUndet (.missingFact "kdv3065_m29_3_event_before_1985")
+    else if !dateLe ⟨1986, 6, 20⟩ inp.taxableEventDate then
+      Verdict.mkUndet (.missingFact "kdv3065_m29_3_event_before_19860620")
     else if inp.deductionPeriodYear > vatM29_3LimitYear inp.taxableEventDate then
       match inp.forceMajeureOrSpecialExtension with
       | .no =>
@@ -1652,7 +1653,8 @@ def evalVatDeductionM29_3 (inp : VatDeductionInputM29_3) : Verdict :=
             Verdict.and vRecorded (Verdict.mkViol "kdv3065_m29_3_period_mismatch_with_book_recording")
 
 /-- KDV m. 29/3 zaman taniklari: 2017 olayinda indirim yalniz olayin takvim yilinda;
-    12.03.2023 oncesi ithalatta surekli akis ozel hukmu yoktur. -/
+    12.03.2023 oncesi ithalatta surekli akis ozel hukmu yoktur; 20.06.1986 oncesi olaya
+    sure siniri uygulanmaz. -/
 theorem kdv_m29_3_temporal_witnesses :
     (evalVatDeductionM29_3
       { taxableEventDate := ⟨2017, 5, 10⟩, bookRecordingDate := ⟨2018, 3, 1⟩,
@@ -1664,7 +1666,12 @@ theorem kdv_m29_3_temporal_witnesses :
         deductionPeriodYear := 2020, deductionPeriodMonth := 3,
         documentRecordedInStatutoryBooks := .yes, continuousFlowImportSpecialRule := .yes,
         continuousFlowVatPaidByReturnDueDate := .yes,
-        forceMajeureOrSpecialExtension := .no }).status = .viol := by
+        forceMajeureOrSpecialExtension := .no }).status = .viol ∧
+    (evalVatDeductionM29_3
+      { taxableEventDate := ⟨1985, 7, 1⟩, bookRecordingDate := ⟨1986, 1, 1⟩,
+        deductionPeriodYear := 1986, deductionPeriodMonth := 1,
+        documentRecordedInStatutoryBooks := .yes, continuousFlowImportSpecialRule := .no,
+        forceMajeureOrSpecialExtension := .no }).status = .undet := by
   decide
 
 -- Teblig Seri No: 23 m. 8: 2018 olayina ait belge 2019 icinde kaydedilirse indirilebilir.
@@ -3763,7 +3770,7 @@ theorem kdv_m29_3_exceeded_following_calendar_year_viol_or_fm_undet (inp : VatDe
     (hMoLo : 1 ≤ inp.deductionPeriodMonth)
     (hMoHi : inp.deductionPeriodMonth ≤ 12)
     (hOrd : dateLe inp.taxableEventDate inp.bookRecordingDate = true)
-    (h1985 : 1985 ≤ inp.taxableEventDate.year)
+    (h1986 : dateLe ⟨1986, 6, 20⟩ inp.taxableEventDate = true)
     (hExceed : inp.deductionPeriodYear > inp.taxableEventDate.year + 1) :
     (inp.forceMajeureOrSpecialExtension = .no →
       (evalVatDeductionM29_3 inp).status = .viol) ∧
@@ -3771,19 +3778,18 @@ theorem kdv_m29_3_exceeded_following_calendar_year_viol_or_fm_undet (inp : VatDe
       (evalVatDeductionM29_3 inp).status = .undet) := by
   have h1970d : 1970 ≤ inp.deductionPeriodYear := by omega
   have hEvLt : inp.taxableEventDate.year < inp.deductionPeriodYear := by omega
-  have h85 : ¬ inp.taxableEventDate.year < 1985 := by omega
   have hLim : inp.deductionPeriodYear > vatM29_3LimitYear inp.taxableEventDate := by
     unfold vatM29_3LimitYear; split <;> omega
   constructor
   · intro hNoFm
     unfold evalVatDeductionM29_3
-    simp [hv1, hv2, h1970a, h1970b, h1970d, hMoLo, hMoHi, hOrd, hEvLt, h85, hLim, hNoFm, Verdict.mkViol]
+    simp [hv1, hv2, h1970a, h1970b, h1970d, hMoLo, hMoHi, hOrd, hEvLt, h1986, hLim, hNoFm, Verdict.mkViol]
   · intro hFm
     rcases hFm with hYes | hUnk
     · unfold evalVatDeductionM29_3
-      simp [hv1, hv2, h1970a, h1970b, h1970d, hMoLo, hMoHi, hOrd, hEvLt, h85, hLim, hYes, Verdict.mkUndet]
+      simp [hv1, hv2, h1970a, h1970b, h1970d, hMoLo, hMoHi, hOrd, hEvLt, h1986, hLim, hYes, Verdict.mkUndet]
     · unfold evalVatDeductionM29_3
-      simp [hv1, hv2, h1970a, h1970b, h1970d, hMoLo, hMoHi, hOrd, hEvLt, h85, hLim, hUnk, Verdict.mkUndet]
+      simp [hv1, hv2, h1970a, h1970b, h1970d, hMoLo, hMoHi, hOrd, hEvLt, h1986, hLim, hUnk, Verdict.mkUndet]
 
 /-- T67 (M12 Regresyon): 3065 KDV m. 29/3 (7440/16 surekli akis ithali dahil) tum sinir vakalari:
     1. Takip eden takvim yili icinde kanuni deftere kayit ve ayni donem indirimi -> `.sat`.

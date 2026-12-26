@@ -1522,14 +1522,16 @@ def evalAdminPenaltyAllowedDespiteCriminal (taxLoss : TaxLossPenaltyInput)
     | .acquitted .unknown =>
         Verdict.mkUndet (.missingFact "vuk213_aym_2019_4_acquittal_factual_basis_unknown")
 
-/-- 3065 sayili KDV Kanunu m. 28 kanuni temel oran (%10) ve Cumhurbaskani yetki sinirlari [%1, %40]. -/
-def kdvStatutoryBaseRatePct : Nat := 10
-def kdvPresidentialMinRatePct : Nat := 1
-def kdvPresidentialMaxRatePct : Nat := 40
+/-- 3065 sayili KDV Kanunu m. 28 kanuni temel oran (%10) ve Cumhurbaskani yetki sinirlari [%1, %40].
+    Oranlar baz puandir (%1 = 100), boylece %18,5 gibi kesirli oranlar (1850) ifade edilebilir. -/
+def kdvStatutoryBaseRateBps : Nat := 1000
+def kdvPresidentialMinRateBps : Nat := 100
+def kdvPresidentialMaxRateBps : Nat := 4000
 
-/-- 3065 KDV m. 28 Cumhurbaskani oran belirleme yetkisi sinir denetimi (`[1%, 40%]`). -/
-def evalPresidentialKdvRateM28 (ratePct : Nat) : Verdict :=
-  if kdvPresidentialMinRatePct ≤ ratePct && ratePct ≤ kdvPresidentialMaxRatePct then
+/-- 3065 KDV m. 28 Cumhurbaskani oran belirleme yetkisi sinir denetimi (`[1%, 40%]`);
+    `rateBps` baz puan cinsindendir. -/
+def evalPresidentialKdvRateBpsM28 (rateBps : Nat) : Verdict :=
+  if kdvPresidentialMinRateBps ≤ rateBps && rateBps ≤ kdvPresidentialMaxRateBps then
     Verdict.mkSat
   else
     Verdict.mkViol "ultra_vires_kdv_rate"
@@ -3743,20 +3745,20 @@ theorem vuk_m359_d_7423_1_bracket_36_to_96_months :
 
 /-- T63: 3065 KDV m. 28: %0 oran belirlenmesi Cumhurbaskani yetkisini asar (`ultra_vires_kdv_rate`). -/
 theorem kdv_m28_zero_rate_ultra_vires :
-    evalPresidentialKdvRateM28 0 = Verdict.mkViol "ultra_vires_kdv_rate" := by
+    evalPresidentialKdvRateBpsM28 0 = Verdict.mkViol "ultra_vires_kdv_rate" := by
   decide
 
 /-- T64: 3065 KDV m. 28: %40 uzerindeki her oran Cumhurbaskani yetkisini asar (`ultra_vires_kdv_rate`). -/
-theorem kdv_m28_above_40_ultra_vires (ratePct : Nat) (hGt : ratePct > 40) :
-    evalPresidentialKdvRateM28 ratePct = Verdict.mkViol "ultra_vires_kdv_rate" := by
-  unfold evalPresidentialKdvRateM28 kdvPresidentialMinRatePct kdvPresidentialMaxRatePct
-  have hFalse : decide (ratePct ≤ 40) = false := decide_eq_false (by omega)
+theorem kdv_m28_above_40_ultra_vires (rateBps : Nat) (hGt : rateBps > 4000) :
+    evalPresidentialKdvRateBpsM28 rateBps = Verdict.mkViol "ultra_vires_kdv_rate" := by
+  unfold evalPresidentialKdvRateBpsM28 kdvPresidentialMinRateBps kdvPresidentialMaxRateBps
+  have hFalse : decide (rateBps ≤ 4000) = false := decide_eq_false (by omega)
   simp [hFalse]
 
-/-- T65: 3065 KDV m. 28: `%1 .. %40` araligindaki her tam sayi oran Cumhurbaskani yetkisi icindedir (`.sat`). -/
-theorem kdv_m28_within_1_to_40_valid (ratePct : Nat) (hLo : 1 ≤ ratePct) (hHi : ratePct ≤ 40) :
-    evalPresidentialKdvRateM28 ratePct = Verdict.mkSat := by
-  unfold evalPresidentialKdvRateM28 kdvPresidentialMinRatePct kdvPresidentialMaxRatePct
+/-- T65: 3065 KDV m. 28: `%1 .. %40` araligindaki her baz puan orani Cumhurbaskani yetkisi icindedir (`.sat`). -/
+theorem kdv_m28_within_1_to_40_valid (rateBps : Nat) (hLo : 100 ≤ rateBps) (hHi : rateBps ≤ 4000) :
+    evalPresidentialKdvRateBpsM28 rateBps = Verdict.mkSat := by
+  unfold evalPresidentialKdvRateBpsM28 kdvPresidentialMinRateBps kdvPresidentialMaxRateBps
   simp [hLo, hHi]
 
 /-- T66 (M12): 3065 KDV m. 29/3: vergiyi doguran olayin vuku buldugu takvim yilini takip eden
@@ -4031,14 +4033,14 @@ example :
     }).status = .viol := by
   decide
 
-/-- 3065 KDV m. 28: %1, %10, %20, %40 `.sat`; %0 ve %41 `.viol` (`ultra_vires_kdv_rate`). -/
+/-- 3065 KDV m. 28 (baz puan): %1, %10, %18,5, %40 `.sat`; %0,99 ve %40,01 `.viol` (`ultra_vires_kdv_rate`). -/
 example :
-    evalPresidentialKdvRateM28 1 = Verdict.mkSat ∧
-    evalPresidentialKdvRateM28 10 = Verdict.mkSat ∧
-    evalPresidentialKdvRateM28 20 = Verdict.mkSat ∧
-    evalPresidentialKdvRateM28 40 = Verdict.mkSat ∧
-    evalPresidentialKdvRateM28 0 = Verdict.mkViol "ultra_vires_kdv_rate" ∧
-    evalPresidentialKdvRateM28 41 = Verdict.mkViol "ultra_vires_kdv_rate" := by
+    evalPresidentialKdvRateBpsM28 100 = Verdict.mkSat ∧
+    evalPresidentialKdvRateBpsM28 1000 = Verdict.mkSat ∧
+    evalPresidentialKdvRateBpsM28 1850 = Verdict.mkSat ∧
+    evalPresidentialKdvRateBpsM28 4000 = Verdict.mkSat ∧
+    evalPresidentialKdvRateBpsM28 99 = Verdict.mkViol "ultra_vires_kdv_rate" ∧
+    evalPresidentialKdvRateBpsM28 4001 = Verdict.mkViol "ultra_vires_kdv_rate" := by
   decide
 
 /-! ### Yarim gun arefe penceresi: erken son gunden sonra, arefeyi tatil sayan son gune
